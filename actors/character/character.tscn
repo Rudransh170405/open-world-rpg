@@ -1,9 +1,9 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://actors/character/character_pawn.gd" id="1_pawn"]
 [ext_resource type="Script" path="res://actors/character/character_motor.gd" id="2_motor"]
 [ext_resource type="Resource" path="res://actors/character/default_movement.tres" id="3_def"]
-[ext_resource type="PackedScene" path="res://assets/characters/quaternius/casual_male.gltf" id="4_model"]
+[ext_resource type="PackedScene" path="res://assets/characters/mannequin/mannequin.fbx" id="4_model"]
 
 [ext_resource type="Script" path="res://actors/character/character_animator.gd" id="5_anim"]
 [ext_resource type="AnimationNodeBlendTree" path="res://actors/character/character_tree.tres" id="6_tree"]
@@ -11,8 +11,6 @@
 [ext_resource type="Script" path="res://combat/hurtbox_rig.gd" id="8_rig"]
 [ext_resource type="Script" path="res://combat/weapon_holder.gd" id="9_weapons"]
 [ext_resource type="Resource" path="res://combat/weapons/fists.tres" id="10_fists"]
-[ext_resource type="Resource" path="res://combat/weapons/pistol.tres" id="11_pistol"]
-[ext_resource type="Resource" path="res://combat/weapons/rifle.tres" id="12_rifle"]
 [ext_resource type="Script" path="res://combat/weapon_def.gd" id="13_def"]
 [ext_resource type="Resource" path="res://combat/moves/brawler_style.tres" id="14_style"]
 
@@ -50,5 +48,5 @@ script = ExtResource("8_rig")
 
 [node name="Weapons" type="Node" parent="."]
 script = ExtResource("9_weapons")
-weapons = Array[ExtResource("13_def")]([ExtResource("10_fists"), ExtResource("11_pistol"), ExtResource("12_rifle")])
+weapons = Array[ExtResource("13_def")]([ExtResource("10_fists")])
 melee = ExtResource("14_style")

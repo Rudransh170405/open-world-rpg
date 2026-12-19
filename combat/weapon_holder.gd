@@ -25,7 +25,7 @@ const AIM_POSE_HOLD := 1.0     ## s the arm stays raised after a hip-fire shot
 ## +Z points up out of the back of the hand. The gun model's barrel is +X, its top is +Y.
 const GRIP_BASIS := Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0))
 const GRIP_OFFSET := Vector3(0.0, 0.02, 0.03)   ## m, in the bone frame (forward, up)
-const HAND_BONE := "Fist.R"
+const HAND_BONE := "mixamorig_RightHand"
 
 @export var weapons: Array[WeaponDef] = []
 @export var start_index := 0
@@ -49,6 +49,7 @@ var _combo := -1               ## step of the current/last swing in its string (
 var _combo_left := 0.0         ## s left to continue the string
 var swing_move: MeleeMove      ## the move being played (kept after it ends: the last move)
 var swing_finisher := false
+var finishers_done := 0        ## strings finished: picks the next kick finisher
 var swing_dir := Vector3.ZERO  ## horizontal direction of the current swing
 var swing_target: Node3D = null ## the actor the swing locked on to (or null)
 var _approach_left := -1.0     ## s left to rush in to a locked target before the move starts
@@ -289,10 +290,12 @@ func _start_swing(intent: PawnIntent, kind: MeleeMove.Kind) -> void:
 		swing_dir = _flat_dir_to(swing_target)
 		clinch = _flat_distance(swing_target) <= melee.clinch_range
 	var sprinting := intent.sprint and Vector2(intent.move.x, intent.move.z).length() > 0.5
-	swing_move = melee.pick(kind, _combo, clinch, sprinting)
+	swing_move = melee.pick(kind, _combo, clinch, sprinting, finishers_done)
 	if swing_move == null:
 		return
 	swing_finisher = swing_move.finisher
+	if swing_finisher:
+		finishers_done += 1
 	_swing_hits.clear()
 	# Out of range of a locked target: rush in first, then play the move (Architecture §3.7).
 	if swing_target != null and _flat_distance(swing_target) > swing_move.contact + 0.05:

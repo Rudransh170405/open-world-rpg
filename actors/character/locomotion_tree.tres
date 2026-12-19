@@ -1,25 +1,26 @@
 [gd_resource type="AnimationNodeStateMachine" format=3]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6uroi"]
-animation = &"Jump"
+animation = &"loco/Jump"
 
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_ohdli"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tyk4x"]
-animation = &"Idle"
+animation = &"loco/Idle"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6s4tf"]
-animation = &"Walk"
+animation = &"loco/Walk"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kaabj"]
-animation = &"Run"
+animation = &"loco/Run"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_x01oi"]
-animation = &"Run"
+animation = &"loco/Sprint"
 
 [sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_x4sqt"]
 min_space = 0.0
 max_space = 8.0
+sync_mode = 1
 blend_point_0/node = SubResource("AnimationNodeAnimation_tyk4x")
 blend_point_0/pos = 0.0
 blend_point_0/name = &"idle"

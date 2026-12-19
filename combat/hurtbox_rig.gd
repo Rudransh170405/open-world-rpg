@@ -7,20 +7,20 @@ extends Node
 
 ## bone, end joint (bone whose rest origin ends the capsule; "" = sphere), part, radius (m)
 const LAYOUT := [
-	["Head", "", Hurtbox.Part.HEAD, 0.27],   # big stylised head: bone at the neck top
-	["Abdomen", "Neck", Hurtbox.Part.TORSO, 0.2],
-	["Hips", "Abdomen", Hurtbox.Part.TORSO, 0.19],
-	["UpperArm.L", "LowerArm.L", Hurtbox.Part.LIMB, 0.07],
-	["LowerArm.L", "Fist.L", Hurtbox.Part.LIMB, 0.06],
-	["UpperArm.R", "LowerArm.R", Hurtbox.Part.LIMB, 0.07],
-	["LowerArm.R", "Fist.R", Hurtbox.Part.LIMB, 0.06],
-	["UpperLeg.L", "LowerLeg.L", Hurtbox.Part.LIMB, 0.09],
-	["LowerLeg.L", "Foot.L", Hurtbox.Part.LIMB, 0.075],
-	["UpperLeg.R", "LowerLeg.R", Hurtbox.Part.LIMB, 0.09],
-	["LowerLeg.R", "Foot.R", Hurtbox.Part.LIMB, 0.075],
+	["mixamorig_Head", "", Hurtbox.Part.HEAD, 0.13],
+	["mixamorig_Spine1", "mixamorig_Neck", Hurtbox.Part.TORSO, 0.17],
+	["mixamorig_Hips", "mixamorig_Spine1", Hurtbox.Part.TORSO, 0.16],
+	["mixamorig_LeftArm", "mixamorig_LeftForeArm", Hurtbox.Part.LIMB, 0.06],
+	["mixamorig_LeftForeArm", "mixamorig_LeftHand", Hurtbox.Part.LIMB, 0.05],
+	["mixamorig_RightArm", "mixamorig_RightForeArm", Hurtbox.Part.LIMB, 0.06],
+	["mixamorig_RightForeArm", "mixamorig_RightHand", Hurtbox.Part.LIMB, 0.05],
+	["mixamorig_LeftUpLeg", "mixamorig_LeftLeg", Hurtbox.Part.LIMB, 0.08],
+	["mixamorig_LeftLeg", "mixamorig_LeftFoot", Hurtbox.Part.LIMB, 0.065],
+	["mixamorig_RightUpLeg", "mixamorig_RightLeg", Hurtbox.Part.LIMB, 0.08],
+	["mixamorig_RightLeg", "mixamorig_RightFoot", Hurtbox.Part.LIMB, 0.065],
 ]
 
-const HEAD_CENTRE_UP := 0.3   ## m from the head bone to the middle of the head
+const HEAD_CENTRE_UP := 0.09   ## m from the head bone (top of the neck) to the middle of the head
 
 ## Shared by all hurtboxes this rig makes; defaults to the owner's HealthComponent.
 @export var health_path: NodePath = ^"../Health"
@@ -39,7 +39,7 @@ func _ready() -> void:
 		if bone < 0:
 			continue
 		var att := BoneAttachment3D.new()
-		att.name = "Hurt_" + String(row[0]).replace(".", "_")
+		att.name = "Hurt_" + String(row[0]).trim_prefix("mixamorig_")
 		att.bone_name = row[0]
 		var hb := Hurtbox.new()
 		hb.name = "Hurtbox"
@@ -52,7 +52,7 @@ func _ready() -> void:
 			var sphere := SphereShape3D.new()
 			sphere.radius = radius
 			shape.shape = sphere
-			# head: centre above the bone origin (Quaternius head bone sits at the jaw)
+			# head: centre above the bone origin (the head bone sits at the top of the neck)
 			shape.position = rest.basis.inverse() * Vector3(0, HEAD_CENTRE_UP / s, 0)
 		else:
 			var end := sk.get_bone_global_rest(sk.find_bone(row[1])).origin

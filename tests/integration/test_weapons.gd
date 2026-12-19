@@ -1,11 +1,13 @@
 extends TestCase
 ## Weapons (M3 step 2): damage falloff, fire rate, ammo and reload, hitscan damage and body
 ## parts, the muzzle check (no shooting through a wall the aim ray sees past), the punch hit
-## window, the character's bone hurtboxes, and the aim/punch animation layers.
-## The martial-arts moveset is in test_martial_arts.gd.
+## window, the character's bone hurtboxes, the gun model, and the strafe legs.
+## The martial-arts moveset is in test_martial_arts.gd. The player no longer carries guns (scrapped
+## for powers); the gun code stays for later, so these tests hand the pawn a pistol and a rifle.
 
 const CHARACTER := preload("res://actors/character/character.tscn")
 const PISTOL := preload("res://combat/weapons/pistol.tres")
+const RIFLE := preload("res://combat/weapons/rifle.tres")
 
 var scene: Node3D
 
@@ -22,6 +24,8 @@ func _setup() -> CharacterPawn:
 	floor_body.add_child(fs)
 	scene.add_child(floor_body)
 	var pawn: CharacterPawn = CHARACTER.instantiate()
+	var holder: WeaponHolder = pawn.get_node("Weapons")
+	holder.weapons = holder.weapons + [PISTOL, RIFLE] as Array[WeaponDef]
 	scene.add_child(pawn)
 	pawn.teleport(Vector3.ZERO, 0.0)
 	pawn.weapons.rng.seed = 7
@@ -191,14 +195,14 @@ func test_character_hurtboxes() -> bool:
 			head = hb
 	assert_true(head != null and head.health == pawn.health, "head hurtbox wired to the pawn's health")
 	var hp := (head.get_child(0) as Node3D).global_position
-	print("    head hurtbox centre at %.2f m (character 1.83 m, head 1.1-1.73 m)" % hp.y)
-	assert_true(hp.y > 1.25 and hp.y < 1.6, "head hurtbox at head height")
+	print("    head hurtbox centre at %.2f m (mannequin 1.75 m, head 1.5-1.75 m)" % hp.y)
+	assert_true(hp.y > 1.5 and hp.y < 1.75, "head hurtbox at head height")
 	var space := scene.get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(Vector3(hp.x, hp.y, -5), hp, Layers.HURTBOX)
 	q.collide_with_areas = true
 	var hit := space.intersect_ray(q)
 	assert_true(hit.get("collider") == head, "a ray at the head finds the head hurtbox")
-	q = PhysicsRayQueryParameters3D.create(Vector3(0, 0.75, -5), Vector3(0, 0.75, 0), Layers.HURTBOX)
+	q = PhysicsRayQueryParameters3D.create(Vector3(0, 1.2, -5), Vector3(0, 1.2, 0), Layers.HURTBOX)
 	q.collide_with_areas = true
 	hit = space.intersect_ray(q)
 	assert_true(hit.get("collider") is Hurtbox and (hit.collider as Hurtbox).part == Hurtbox.Part.TORSO, "chest height is torso")
@@ -208,21 +212,14 @@ func test_character_hurtboxes() -> bool:
 	scene.free()
 	return true
 
-func test_aim_pose_and_gun_model() -> bool:
+## (No aim pose since guns were scrapped for the player: the model still goes in the hand.)
+func test_gun_model_in_hand() -> bool:
 	var pawn := _setup()
 	await _equip(pawn, &"pistol")
-	var anim := pawn.get_node("AnimationTree") as CharacterAnimator
-	assert_true(anim.aim_amount < 0.1, "arm down when not aiming")
-	pawn.intent.aim = true
-	pawn.intent.aim_direction = Vector3.FORWARD
-	await _ticks(30)
-	assert_true(anim.aim_amount > 0.9, "arm up while aiming (%.2f)" % anim.aim_amount)
 	var gun := pawn.find_child("Weapon", true, false) as Node3D
 	assert_true(gun != null, "gun model in the hand")
 	var m := pawn.weapons.muzzle_position()
-	print("    pistol muzzle at %s (aiming forward)" % m)
-	assert_true(m.y > 0.9 and m.y < 1.35, "muzzle at shoulder height while aiming")
-	assert_true(m.z < -0.4, "muzzle out in front")
+	assert_true(m.is_finite() and m.y > 0.5 and m.y < 1.8, "muzzle on the body (%s)" % m)
 	await _equip(pawn, &"fists")
 	assert_true(pawn.find_child("Weapon", true, false) == null, "no model for fists")
 	scene.free()

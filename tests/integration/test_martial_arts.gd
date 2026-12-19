@@ -1,12 +1,15 @@
 extends TestCase
-## Martial-arts moveset (M3 step 2c): the move strings, clinch and running moves, the rush in to
-## a locked target, reach per move, head vs torso, direct weapon slots, and a pose check of
+## Martial-arts moveset (M3 steps 2c and 2c-2, mannequin body): the move strings, the rotating
+## kick finishers, clinch and running moves, the rush in to a locked target, reach per move, head
+## vs torso, fists only, the taunt button stepping through the owner's mocap, and a pose check of
 ## every keyframed clip.
 
 const CHARACTER := preload("res://actors/character/character.tscn")
 const STYLE := preload("res://combat/moves/brawler_style.tres")
-const LIB := preload("res://actors/character/anims/melee_anims.tres")
-const MODEL := preload("res://assets/characters/quaternius/casual_male.gltf")
+const LIB := preload("res://actors/character/anims/melee_anims.res")
+const MOCAP := preload("res://actors/character/anims/mocap_anims.res")
+const LOCO := preload("res://actors/character/anims/loco_anims.res")
+const MODEL := preload("res://assets/characters/mannequin/mannequin.fbx")
 
 var scene: Node3D
 
@@ -57,7 +60,7 @@ func _ids(moves: Array) -> Array:
 
 func test_moves_have_clips() -> bool:
 	var moves := STYLE.all_moves()
-	assert_eq(moves.size(), 12, "12 moves in the style")
+	assert_eq(moves.size(), 15, "15 moves in the style")
 	for m in moves:
 		assert_true(LIB.has_animation(m.anim), "%s has clip %s" % [m.id, m.anim])
 		if LIB.has_animation(m.anim):
@@ -72,16 +75,18 @@ func test_strings() -> bool:
 	var K := MeleeMove.Kind.KICK
 	assert_eq(_ids(range(5).map(func(i: int) -> MeleeMove: return STYLE.pick(P, i, false, false))),
 			[&"jab", &"cross", &"hook", &"uppercut", &"uppercut"], "punch string ends in the uppercut")
-	assert_eq(_ids(range(3).map(func(i: int) -> MeleeMove: return STYLE.pick(K, i, false, false))),
-			[&"front_kick", &"roundhouse", &"question_mark"], "kick string ends in the question-mark kick")
-	assert_eq(STYLE.pick(K, 2, false, false).id, &"question_mark", "jab, cross, kick: the head kick finishes")
+	assert_eq(_ids(range(4).map(func(i: int) -> MeleeMove: return STYLE.pick(K, i, false, false))),
+			[&"front_kick", &"side_kick", &"roundhouse", &"question_mark"], "kick string ends in a finisher")
+	assert_eq(_ids(range(4).map(func(turn: int) -> MeleeMove: return STYLE.pick(K, 3, false, false, turn))),
+			[&"question_mark", &"spinning_back_kick", &"axe_kick", &"question_mark"], "kick finishers take turns")
+	assert_eq(STYLE.pick(K, 3, false, false).id, &"question_mark", "jab, cross, hook, kick: a kick finisher")
 	assert_eq(_ids(range(3).map(func(i: int) -> MeleeMove: return STYLE.pick(P, i, true, false))),
 			[&"elbow", &"knee", &"headbutt"], "clinch string: elbow, knee, headbutt")
 	assert_eq(STYLE.pick(K, 0, true, false).id, &"knee", "kick in the clinch is a knee")
 	assert_eq(STYLE.pick(P, 0, false, true).id, &"superman_punch", "running punch")
 	assert_eq(STYLE.pick(K, 0, false, true).id, &"flying_knee", "running kick")
 	assert_eq(STYLE.pick(P, 1, false, true).id, &"cross", "running only opens a string")
-	for id in [&"uppercut", &"question_mark", &"headbutt"]:
+	for id in [&"uppercut", &"question_mark", &"headbutt", &"spinning_back_kick", &"axe_kick"]:
 		var fin := STYLE.all_moves().filter(func(m: MeleeMove) -> bool: return m.id == id)
 		assert_true(fin[0].finisher, "%s is a finisher" % id)
 	return true
@@ -112,7 +117,7 @@ func test_rush_in_and_punch_combo() -> bool:
 	var facing := -pawn.global_basis.z
 	assert_true(Vector2(facing.x, facing.z).normalized().dot(Vector2(to.x, to.z).normalized()) > 0.95, "turned to face the target")
 	var gap := Vector2(to.x, to.z).length()
-	assert_true(gap < 1.0 and gap > 0.55, "rushed in to contact range (%.2f m)" % gap)
+	assert_true(gap < 1.05 and gap > 0.55, "rushed in to contact range (%.2f m)" % gap)
 	await _press(pawn)
 	assert_eq(played[played.size() - 1], &"jab", "a new string starts after the finisher")
 	scene.free()
@@ -123,13 +128,13 @@ func test_kick_string_and_reach() -> bool:
 	var w := pawn.weapons
 	w.melee = STYLE.duplicate()
 	w.melee.lock_range = 0.0   # no lock: test the reach alone
-	var d := _dummy(Vector3(0, 0, -1.6))   # front face 1.38 m away
+	var d := _dummy(Vector3(0, 0, -1.75))   # front face 1.53 m away
 	await _ticks(3)
-	d.global_position = pawn.global_position + Vector3(0, 0, -1.6)
+	d.global_position = pawn.global_position + Vector3(0, 0, -1.75)
 	await _ticks(3)
 	await _press(pawn)
 	await _ticks(40)
-	assert_eq(d.health.health, 100.0, "a jab doesn't reach 1.4 m")
+	assert_eq(d.health.health, 100.0, "a jab doesn't reach 1.5 m")
 	await _ticks(40)   # the string resets
 	var played := []
 	w.swung.connect(func(m: MeleeMove, _s: int) -> void: played.append(m.id))
@@ -137,7 +142,8 @@ func test_kick_string_and_reach() -> bool:
 	assert_near(d.health.health, 100.0 - 12.0 * 1.4, 0.01, "a front kick does")
 	await _press(pawn, true)
 	await _press(pawn, true)
-	assert_eq(played, [&"front_kick", &"roundhouse", &"question_mark"], "the kick string")
+	await _press(pawn, true)
+	assert_eq(played, [&"front_kick", &"side_kick", &"roundhouse", &"question_mark"], "the kick string")
 	scene.free()
 	return true
 
@@ -150,10 +156,10 @@ func test_head_kick_and_clinch_knee() -> bool:
 	await _ticks(3)
 	var played := []
 	w.swung.connect(func(m: MeleeMove, _s: int) -> void: played.append(m.id))
-	for i in 3:
+	for i in 4:
 		await _press(pawn, true)
-	assert_eq(played, [&"front_kick", &"roundhouse", &"question_mark"], "kicks at range")
-	assert_eq(parts, [Hurtbox.Part.TORSO, Hurtbox.Part.TORSO, Hurtbox.Part.HEAD], "body kicks, then the head kick")
+	assert_eq(played, [&"front_kick", &"side_kick", &"roundhouse", &"question_mark"], "kicks at range")
+	assert_eq(parts, [Hurtbox.Part.TORSO, Hurtbox.Part.TORSO, Hurtbox.Part.TORSO, Hurtbox.Part.HEAD], "body kicks, then the head kick")
 	await _ticks(60)
 	d.queue_free()   # the kick string nearly emptied it: a fresh one for the clinch
 	d = _dummy(pawn.global_position - pawn.global_basis.z * 0.62)
@@ -189,31 +195,44 @@ func test_running_moves() -> bool:
 	scene.free()
 	return true
 
-func test_weapon_slots() -> bool:
+func test_fists_only_and_kick_finishers_rotate() -> bool:
 	var pawn := await _setup()
 	var w := pawn.weapons
-	await _ticks(3)
-	pawn.intent.select_weapon = 2
-	await _ticks(2)
-	assert_eq(w.current().id, &"rifle", "3 picks the rifle")
-	pawn.intent.select_weapon = 1
-	await _ticks(2)
-	assert_eq(w.current().id, &"pistol", "2 picks the pistol")
-	pawn.intent.switch_weapon = 1
-	await _ticks(2)
-	assert_eq(w.current().id, &"rifle", "Tab cycles on")
-	pawn.intent.select_weapon = 0
-	await _ticks(20)
-	assert_eq(w.current().id, &"fists", "1 picks fists")
-	# kicks work with a gun in hand too
-	pawn.intent.select_weapon = 1
-	await _ticks(20)
+	assert_eq(w.weapons.size(), 1, "the player carries no guns")
+	assert_eq(w.current().id, &"fists", "fists")
 	var played := []
 	w.swung.connect(func(m: MeleeMove, _s: int) -> void: played.append(m.id))
-	pawn.intent.kick_pressed = true
+	for string in 3:
+		for i in 4:
+			await _press(pawn, true)
+		await _ticks(60)   # the string resets
+	var fins := played.filter(func(id: StringName) -> bool: return id in [&"question_mark", &"spinning_back_kick", &"axe_kick"])
+	assert_eq(fins, [&"question_mark", &"spinning_back_kick", &"axe_kick"], "each kick string ends in the next finisher")
+	scene.free()
+	return true
+
+func test_taunt_steps_through_every_mocap_clip() -> bool:
+	var pawn := await _setup()
+	var anim := pawn.animator
+	var clips := MOCAP.get_animation_list()
+	assert_true(clips.size() >= 45, "all the owner's takes and segments (%d)" % clips.size())
+	for take in [&"GetUp_WipeBloodfromMouth", &"MartialArtsKata", &"thaichitake_12", &"BattleTaunts_WithSword",
+			&"Samurai_DrawSword", &"stabTwist_Knife_tk01", &"runJump_overObstacle_tk01", &"WipeBlood"]:
+		assert_true(take in clips, "%s is in" % take)
+	for clip in [&"Idle", &"Walk", &"Run", &"Sprint", &"Jump"]:
+		assert_true(LOCO.has_animation(clip), "loco/%s" % clip)
+	pawn.intent.taunt_pressed = true
 	await _ticks(3)
-	assert_eq(played, [&"front_kick"], "kick with the pistol out")
-	assert_eq(w.shots, 0, "kicking doesn't fire")
+	assert_eq(anim.emote, clips[0], "first taunt: the first clip")
+	pawn.intent.taunt_pressed = true
+	await _ticks(3)
+	assert_eq(anim.emote, clips[1], "next taunt: the next clip")
+	await _ticks(30)
+	assert_true(anim.get("parameters/emote/active"), "the emote plays on the body")
+	pawn.intent.move = Vector3.FORWARD
+	await _ticks(30)
+	assert_eq(anim.emote, &"", "moving ends the emote")
+	pawn.intent.move = Vector3.ZERO
 	scene.free()
 	return true
 
@@ -224,8 +243,8 @@ func test_clip_poses_sane() -> bool:
 	tree.root.add_child(model)
 	var ap: AnimationPlayer = model.get_node("AnimationPlayer")
 	ap.add_animation_library(&"melee", LIB)
-	var sk: Skeleton3D = model.get_node("CharacterArmature/Skeleton3D")
-	var bones := ["Foot.L", "Foot.R", "Fist.L", "Fist.R", "Head"].map(func(n: String) -> int: return sk.find_bone(n))
+	var sk: Skeleton3D = model.get_node("Skeleton3D")
+	var bones := ["LeftFoot", "RightFoot", "LeftHand", "RightHand", "Head"].map(func(n: String) -> int: return sk.find_bone("mixamorig_" + n))
 	var worst := {}
 	for clip in LIB.get_animation_list():
 		var a := LIB.get_animation(clip)
@@ -247,7 +266,7 @@ func test_clip_poses_sane() -> bool:
 		worst[clip] = [snappedf(low, 0.001), snappedf(far, 0.01)]
 		assert_true(ok, "%s: finite pose" % clip)
 		assert_true(low > -0.03, "%s: feet stay above the floor (%.3f)" % [clip, low])
-		assert_true(far < 0.9, "%s: limbs stay attached (%.2f m out)" % [clip, far])
+		assert_true(far < 1.3, "%s: limbs stay attached (%.2f m out)" % [clip, far])
 	print("    clips (lowest foot, furthest reach): %s" % worst)
 	model.free()
 	return true

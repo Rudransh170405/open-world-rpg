@@ -7,7 +7,7 @@ const LOOK := ["look_left", "look_right", "look_up", "look_down"]   # arrow keys
 const REQUIRED_ACTIONS := ["move_forward", "move_back", "move_left", "move_right", "sprint",
 		"jump", "crouch", "interact", "enter_exit_vehicle", "aim", "fire", "reload", "pause",
 		"accelerate", "brake_reverse", "steer_left", "steer_right", "handbrake", "horn",
-		"camera_reset", "weapon_next", "weapon_prev"] + LOOK
+		"camera_reset", "kick", "taunt"] + LOOK
 
 func test_renderer_and_physics() -> bool:
 	assert_eq(ProjectSettings.get_setting("rendering/renderer/rendering_method"), "mobile", "renderer (D-13)")

@@ -2,11 +2,13 @@ class_name MeleeSet
 extends Resource
 ## A fighting style: strings of MeleeMoves for punches and kicks, plus close-range (clinch) and
 ## running variants (Architecture §3.7). Punches and kicks share one combo counter: press n of a
-## string plays move n of the list for that button (the last one repeats), so jab, cross, kick
-## ends in the head kick. A list's last move is its finisher; the string restarts after it.
+## string plays move n of the list for that button (the last one repeats). The punch list ends in
+## its finisher. Kicks past the kick list end the string with a finisher from `kick_finishers`,
+## a different one each string (`turn`): question-mark, spinning back kick, axe kick.
 
 @export var punches: Array[MeleeMove] = []   ## jab, cross, hook, uppercut
-@export var kicks: Array[MeleeMove] = []     ## front kick, roundhouse, question mark
+@export var kicks: Array[MeleeMove] = []     ## front kick, side kick, roundhouse
+@export var kick_finishers: Array[MeleeMove] = []   ## question mark, spinning back kick, axe kick
 @export var clinch_punches: Array[MeleeMove] = []   ## elbow, knee, headbutt
 @export var clinch_kick: MeleeMove
 @export var sprint_punch: MeleeMove
@@ -19,8 +21,8 @@ extends Resource
 @export var clinch_range := 0.7             ## m: a locked target this close switches to the clinch
 @export var combo_window := 0.45             ## s after a move's recovery to continue the string
 
-## The move for a press. `step` is 0-based in the current string.
-func pick(kind: MeleeMove.Kind, step: int, clinch: bool, sprinting: bool) -> MeleeMove:
+## The move for a press. `step` is 0-based in the current string; `turn` counts finished strings.
+func pick(kind: MeleeMove.Kind, step: int, clinch: bool, sprinting: bool, turn := 0) -> MeleeMove:
 	if sprinting and step == 0:
 		var s := sprint_kick if kind == MeleeMove.Kind.KICK else sprint_punch
 		if s != null:
@@ -30,6 +32,8 @@ func pick(kind: MeleeMove.Kind, step: int, clinch: bool, sprinting: bool) -> Mel
 			return clinch_kick
 		if not clinch_punches.is_empty():
 			return _at(clinch_punches, step)
+	if kind == MeleeMove.Kind.KICK and step >= kicks.size() and not kick_finishers.is_empty():
+		return kick_finishers[turn % kick_finishers.size()]
 	var list := kicks if kind == MeleeMove.Kind.KICK else punches
 	return _at(list, step)
 
@@ -38,7 +42,7 @@ static func _at(list: Array[MeleeMove], step: int) -> MeleeMove:
 
 func all_moves() -> Array[MeleeMove]:
 	var out: Array[MeleeMove] = []
-	for m in punches + kicks + clinch_punches + [clinch_kick, sprint_punch, sprint_kick]:
+	for m in punches + kicks + kick_finishers + clinch_punches + [clinch_kick, sprint_punch, sprint_kick]:
 		if m != null and not m in out:
 			out.append(m)
 	return out

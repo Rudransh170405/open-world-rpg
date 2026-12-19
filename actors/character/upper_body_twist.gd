@@ -5,7 +5,7 @@ extends SkeletonModifier3D
 ## aiming and sets `twist` to the opposite, so the legs run where the character moves while the
 ## chest and gun stay on the aim (this pack has no strafe clips).
 
-@export var bone_name := "Hips"
+@export var bone_name := "mixamorig_Spine"
 var twist := 0.0   ## radians about world up
 var _bone := -1
 

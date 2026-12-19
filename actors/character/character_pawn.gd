@@ -7,8 +7,9 @@ extends CharacterBody3D
 @onready var motor: CharacterMotor = $Motor
 @onready var weapons: WeaponHolder = get_node_or_null("Weapons")
 @onready var health: HealthComponent = get_node_or_null("Health")
+@onready var animator: CharacterAnimator = get_node_or_null("AnimationTree")
 
-const EYE_HEIGHT := 1.45   ## m, middle of the (large) head
+const EYE_HEIGHT := 1.58   ## m, eye level of the mannequin body
 
 var intent := PawnIntent.new()
 var controller: Node = null
@@ -39,6 +40,8 @@ func _physics_process(delta: float) -> void:
 	intent.sprint = saved_sprint
 	if weapons != null and (health == null or not health.dead):
 		weapons.tick(delta, intent)
+	if intent.taunt_pressed and animator != null and (weapons == null or not weapons.is_swinging()):
+		animator.next_emote()
 	intent.clear_edges()
 
 ## During a move, don't slide into the target closer than the move's contact distance: the

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MeleeSet" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="MeleeSet" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://combat/melee_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://combat/melee_move.gd" id="2_mv"]
@@ -9,6 +9,9 @@
 [ext_resource type="Resource" path="res://combat/moves/front_kick.tres" id="m_front_kick"]
 [ext_resource type="Resource" path="res://combat/moves/roundhouse.tres" id="m_roundhouse"]
 [ext_resource type="Resource" path="res://combat/moves/question_mark.tres" id="m_question_mark"]
+[ext_resource type="Resource" path="res://combat/moves/side_kick.tres" id="m_side_kick"]
+[ext_resource type="Resource" path="res://combat/moves/spinning_back_kick.tres" id="m_spinning_back_kick"]
+[ext_resource type="Resource" path="res://combat/moves/axe_kick.tres" id="m_axe_kick"]
 [ext_resource type="Resource" path="res://combat/moves/elbow.tres" id="m_elbow"]
 [ext_resource type="Resource" path="res://combat/moves/knee.tres" id="m_knee"]
 [ext_resource type="Resource" path="res://combat/moves/headbutt.tres" id="m_headbutt"]
@@ -18,7 +21,8 @@
 [resource]
 script = ExtResource("1_set")
 punches = Array[ExtResource("2_mv")]([ExtResource("m_jab"), ExtResource("m_cross"), ExtResource("m_hook"), ExtResource("m_uppercut")])
-kicks = Array[ExtResource("2_mv")]([ExtResource("m_front_kick"), ExtResource("m_roundhouse"), ExtResource("m_question_mark")])
+kicks = Array[ExtResource("2_mv")]([ExtResource("m_front_kick"), ExtResource("m_side_kick"), ExtResource("m_roundhouse")])
+kick_finishers = Array[ExtResource("2_mv")]([ExtResource("m_question_mark"), ExtResource("m_spinning_back_kick"), ExtResource("m_axe_kick")])
 clinch_punches = Array[ExtResource("2_mv")]([ExtResource("m_elbow"), ExtResource("m_knee"), ExtResource("m_headbutt")])
 clinch_kick = ExtResource("m_knee")
 sprint_punch = ExtResource("m_superman_punch")
