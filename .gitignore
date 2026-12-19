@@ -1,0 +1,9 @@
+# Godot editor cache (rebuilt by --import)
+.godot/
+# Exports and temp files
+export/
+*.tmp
+*.translation
+# OS clutter
+.DS_Store
+Thumbs.db

@@ -1,0 +1,134 @@
+# Decisions — Open World RPG
+
+**Date:** 2026-12-19 · **Status:** approved (technical direction, signed off by the project owner)
+Related: [Risks and decisions](RISKS_AND_DECISIONS.md) · [Architecture](GAME_ARCHITECTURE.md) · [Roadmap](DEVELOPMENT_ROADMAP.md)
+
+This file closes every open decision in `RISKS_AND_DECISIONS.md §2` and the hardware
+questions in `GAME_ARCHITECTURE.md §6.1`. Where this file and another doc disagree,
+**this file wins**. Change a decision only by editing this file, with a dated line in §5.
+
+---
+
+## 1. The game we are actually building
+
+**One developer plus Claude Code.** That fact sets the scope more than any technology choice.
+
+- **Pitch:** a compact, stylised, third-person crime open world. One dense city district
+  plus a strip of hills and coast road. Walk, drive, shoot, run missions, get chased.
+- **"GTA-style" means the loop, not the size:** free roam → steal a car → mission →
+  wanted level → escape. A small world that is dense and reactive beats a big empty one.
+- **World: 6 × 6 km (36 km²)**, about 45 % of GTA V's land area. Laid out as rings:
+  - **City core** ~1.5 × 1.5 km: dense streets, shops, police station, missions.
+  - **Suburbs + industrial** around it: lower density, repeated house/warehouse blocks.
+  - **Countryside** (most of the map): hills, forest, farms, a lake, a coast road, a small
+    village, dirt tracks. Cheap to render, filled procedurally (trees, rocks, fences via the
+    Terrain3D instancer and placement scripts).
+  - **A highway loop** connecting everything, so driving across the map feels big (~3–4 min).
+- Built **inside-out**: the grid and coordinates cover 6 × 6 km from day one, but the core
+  is filled first (M1 1 km² greybox → M2 city core → M2b full map).
+- **Life:** random killable pedestrians everywhere in town; **animals** in the countryside
+  (see §4a).
+- **Art:** **stylised low-poly**, built on free CC0 packs (Kenney, Quaternius, Kay Lousberg)
+  and simple shaders. No realistic PBR content pipeline.
+- **Content target for the slice:** 5 story missions, 2 side activities, 3 drivable
+  vehicles, 2 weapons + melee, 1 faction of enemies, police with 3 wanted levels.
+
+## 2. Closed decisions
+
+| ID | Decision | Choice | Why |
+|---|---|---|---|
+| D-01 | Voxel Tools | **Dropped.** Clone archived, not used | Custom engine build forever (R-07); no voxel need |
+| D-02 | VFX | **`GPUParticles3D` only.** Effekseer not adopted | One pipeline; no VFX artist; unverified Forward+ path |
+| D-03 | Terrain3D | **First try the official `v1.1.0-stable` release (ships prebuilt Windows binaries)** with the audit's `t3d_test.gd` on the dev laptop. If it fails on 4.8, fall back to `main` @ `ea9067b` + the `double_slider.gd` patch, cross-compiled for Windows (MinGW) by Claude Code. Record whichever wins in `addons/terrain_3d/PINNED.md`. If neither works on the iGPU, replace Terrain3D with a plain heightmap mesh (enough for 4 km²) | The dev machine is Windows; avoid needing a local C++ toolchain |
+| D-04 | World size / precision | **6 × 6 km, single precision, centred on origin (±3 km), no origin shifting.** Terrain at **2 m vertex spacing** (≈ 115 MiB RAM for 36 km²), 1 m only if the core needs it and memory allows | ±3 km keeps float error under 0.5 mm (R-08); 2 m spacing keeps resident terrain within the iGPU RAM budget (R-02) |
+| D-05 | Vehicle physics | **`VehicleBody3D` first.** Custom raycast vehicle only if the M1 playtest fails handling | Verified under Jolt; cheapest start |
+| D-06 | Language | **GDScript only.** C++ GDExtension only with profiler evidence | One toolchain; Claude Code iterates fastest here |
+| D-07 | Dialogue | **Dialogue Manager addon (GDScript)**, confirmed at M4 | Text-scripted dialogue is faster to write and for Claude Code to generate than a custom graph |
+| D-08 | Global illumination | **None.** Sun + sky ambient + distance fog + stylised shaders. No SSAO/SSIL/SDFGI/SSR/volumetric fog | Not available in the Mobile renderer and too expensive on an iGPU; stylised art doesn't need them |
+| D-09 | Platforms | **PC only: Windows (primary) + Linux.** No consoles. Steam Deck = nice-to-have, not a target | Console ports need licensed porters (R-18) |
+| D-10 | GDExtension binaries | **Built locally once per pin bump, committed through Git LFS.** CI builds later if needed | Solo dev; keep CI simple |
+| D-11 | Art style | **Stylised low-poly** (see §1) | Only style one person can fill a city with |
+| D-12 | Multiplayer | **None, ever.** | Retrofitting networking is a rewrite |
+| D-13 | Renderer | **Mobile renderer (Vulkan)**, not Forward+. In M1 the perf harness runs once under Forward+ and once under Mobile on the dev laptop; keep Mobile unless Forward+ is within 10 % | Dev machine has integrated graphics and 8 GB shared RAM; Mobile is Godot's lighter desktop-capable renderer |
+
+## 3. Technical targets (replaces Architecture §6.1–6.2 assumptions)
+
+| Item | Value |
+|---|---|
+| Dev machine | **Windows laptop, integrated graphics (no dedicated GPU), 8 GB RAM shared with the iGPU.** Exact CPU/iGPU: owner to fill in (Task Manager → Performance → GPU 0) ___ |
+| Minimum spec | **= the dev laptop** → **30 FPS @ 720p** (render scale 0.75–1.0, FSR 1 upscale to 1080p allowed) |
+| Recommended spec | Any dedicated GPU from GTX 1650 up, 16 GB RAM → 60 FPS @ 1080p. Not testable by us; budgets are designed so it follows from hitting the minimum |
+| Renderer | Mobile (Vulkan), see D-13 |
+| Shadows | Sun only, 2 cascades, max 80 m; no shadowed omni/spot lights |
+| Physics | Jolt, 60 Hz, interpolation **on** |
+| RAM budget (game process) | **≤ 2.5 GB total**: engine + code 500 MiB · terrain ≤ 130 MiB · streamed world meshes/textures ≤ 950 MiB · characters + animation ≤ 300 MiB · audio ≤ 200 MiB · UI ≤ 100 MiB. Editor + Claude Code + browser need the rest |
+| Textures | Low-poly + small palette textures (≤ 512 px, one shared atlas where possible), VRAM-compressed |
+
+**All work from M1 onward runs on the dev laptop**, not a cloud container: playtesting and
+frame times are only real there. **Daily habit:** close the browser and other heavy apps while
+running the game; 8 GB is tight with the editor open.
+
+## 4. Scope cuts to the architecture (until a milestone proves we need them)
+
+The architecture stays the target shape. These parts are **deferred or simplified**:
+
+| Architecture section | Change |
+|---|---|
+| §3.4 Animation | No vertex-animation crowd impostors. Mid/far NPCs just cull or use visibility ranges |
+| §3.8 NPC tiers | Only **T0, T1, T3**. Budgets (iGPU): ≤ 6 T0, ≤ 15 T0+T1 pedestrians, ≤ 8 physical vehicles, ≤ 20 kinematic traffic cars. Raise only after measuring headroom |
+| §3.5 Traffic | One lane graph for the district's road loop + junctions; no highways |
+| §3.11 Cinematics | `AnimationPlayer` cutscenes with skip. Role binding only for the player + 1 NPC |
+| §3.12 RPG | Health, armour, money, 3 upgradable stats, weapon/vehicle unlocks. No affixes, no XP levels |
+| §3.13 Streaming | **Required** (36 km²). `WorldStreamer` with **256 m cells**, active ring 3 × 3, visual ring **2 cells** (not 3, for the iGPU), HLOD + distance fog beyond. Terrain itself stays resident (Terrain3D has no streaming); buildings, props, foliage, nav and spawners stream per cell |
+| §4 Autoloads | Created only when the first system needs them, not as empty stubs |
+| §5.10 Git | Trunk + short branches, no PR process required (solo); still squash-merge feature branches |
+
+## 4a. Pedestrians and animals
+
+**Pedestrians (killable):**
+- Spawn around the player from per-district density tables (more downtown, fewer in suburbs,
+  almost none in countryside), with varied looks from modular character parts.
+- Behaviours: wander sidewalks, idle, phone, react to gunfire/crashes (flee, cower, some
+  fight back or call police), get hit by cars.
+- **Killable by anything:** guns, melee, cars, explosions. Death → ragdoll; bodies despawn
+  after 60 s or when out of view. Killing raises the wanted level if witnessed.
+- Same pawn/controller/health code as enemies (Architecture §1.2), just a different
+  `NpcDef` and AI profile.
+
+**Animals (killable):**
+- Countryside and edges of town: **deer, rabbits, cows, boars, dogs, birds**
+  (birds as cheap flocks, no physics).
+- Simple AI on the same framework: `Wander → Graze/Idle → Alert → Flee`, plus `Attack`
+  for boars and stray dogs. Spawned by biome tables (forest, farm, field, town edge).
+- Killable, ragdoll or a death animation; cows/deer can be hit by cars.
+- Counts **inside** the NPC budget: ≤ 8 animals active near the player on the iGPU.
+
+## 5. Revised roadmap
+
+| Milestone | Goal | Exit criteria (summary) |
+|---|---|---|
+| **M0** Foundation | Repo hygiene, Terrain3D pinned, CI, decisions recorded | CI green; opens on Windows with terrain; empty export launches |
+| **M1** Traversal slice | Walk + drive in 1 × 1 km greybox | Spawn → car → drive 1 km → exit, no errors; movement metrics measured; p95 frame time under budget on dev machine; handling signed off |
+| **M2** Streaming + city core | `WorldStreamer`, cell bakers, 1.5 × 1.5 km greybox city core on the 6 × 6 km grid | Drive the core at top speed, p99 < 33 ms on the dev laptop; memory flat over 20 min; 50-cell load/unload leak test passes |
+| **M2b** Full map | Terrain for all 36 km², highway loop, suburbs, countryside, village, procedural foliage/props | Drive edge to edge at top speed with no streaming hitch > 33 ms; total RAM within budget |
+| **M3** Combat + NPCs + animals | Weapons, damage, enemy AI, **killable pedestrians**, **animals**, traffic, police wanted 1–3 | 6-NPC firefight at 30 FPS on the dev laptop; no stuck agents > 2 s; police chase works |
+| **M4** Missions | MissionDirector, dialogue, cutscene, 1 full mission | Mission plays, fails, retries, aborts with zero leftovers |
+| **M5** Save + progression | Save/load anywhere safe, money, stats, unlocks | Save mid-drive → reload restores state; old-save fixture migrates |
+| **M6** Environment, audio, UI | Day/night, rain, music states, engine audio, HUD, minimap, menus | Full cycle inside frame budget; menus gamepad-navigable |
+| **M7** Vertical slice | Art pass on the district, 5 missions, 2 side activities | Playable 30–45 min start to finish; measured cost per km² |
+
+## 6. Doc corrections
+
+- `TECHNICAL_AUDIT.md` / `DEPENDENCY_VERIFICATION.md`: replace `VOXEL_BUILD_RESULT`,
+  `VOXEL_BUILD_SUMMARY` and `VOXEL_SHORT` with **"Not pursued — Voxel Tools dropped (D-01)."**
+- `TECHNICAL_AUDIT.md §4`: "Skills installed — verified, **loaded in new sessions**"
+  (not "now loaded in session").
+- `CLAUDE.md`: remove the `godot-voxel` path; add "Read `docs/DECISIONS.md` and
+  `docs/PROGRESS.md` before any task."
+
+## 7. Change log
+
+- 2026-12-19 — All decisions D-01..D-12 closed; scope set to solo + Claude Code.
+- 2026-12-19 — Dev machine is a Windows iGPU laptop with 8 GB RAM: added D-13 (Mobile renderer), made the laptop the minimum spec, cut GI/post effects (D-08), lowered NPC budgets, changed D-03 to try prebuilt Windows Terrain3D first.
+- 2026-12-19 — Owner wants a big map: world set to 6 × 6 km (city core + suburbs + countryside + highway), terrain at 2 m spacing, streaming reinstated (M2/M2b), killable pedestrians and animals added (§4a).
+- 2026-12-19 — §6 applied. The Voxel placeholders had already been filled with the measured build result, so they now read "Dropped (D-01)" and keep that evidence for the record.
