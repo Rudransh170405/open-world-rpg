@@ -31,6 +31,9 @@ var _orphans: Dictionary = {}       # path -> true: threaded loads that fell out
 var _focus_cell := Vector2i(1 << 20, 0)
 var _full: Node3D
 var _hlod_root: Node3D
+var _occ_root: Node3D
+var _occ_free: Array[OccluderInstance3D] = []   # pooled, hidden
+var _occ_used: Dictionary = {}                  # Vector2i -> Array[OccluderInstance3D]
 
 ## Stats (for the F3 overlay and the perf runs).
 var last_work_ms := 0.0
@@ -47,6 +50,9 @@ func _ready() -> void:
 	_hlod_root = Node3D.new()
 	_hlod_root.name = "HLOD"
 	add_child(_hlod_root)
+	_occ_root = Node3D.new()
+	_occ_root.name = "Occluders"
+	add_child(_occ_root)
 	for z in range(WorldGrid.MIN_CELL, WorldGrid.MAX_CELL + 1):
 		for x in range(WorldGrid.MIN_CELL, WorldGrid.MAX_CELL + 1):
 			var c := Vector2i(x, z)
@@ -87,7 +93,7 @@ func hlod_visible(c: Vector2i) -> bool:
 	return h != null and h.visible
 
 func stats() -> Dictionary:
-	return {loaded = _nodes.size(), pending = pending_count(), orphans = _orphans.size(),
+	return {loaded = _nodes.size(), pending = pending_count(), orphans = _orphans.size(), occluders = occluder_pool_size(),
 			work_ms = last_work_ms, max_work_ms = max_work_ms, max_add_ms = max_add_ms, max_free_ms = max_free_ms, loads = loads_total, unloads = unloads_total}
 
 ## True when every wanted cell is in the tree and nothing is queued.
@@ -259,9 +265,37 @@ func _drop_built(c: Vector2i) -> void:
 	if node != null:
 		node.free()
 
+## Occluders come from a pool that only grows: Godot 4.8 leaks a little memory for every
+## OccluderInstance3D freed, but not for one that is moved, resized and hidden.
+func _place_occluders(c: Vector2i, node: Cell) -> void:
+	var used: Array[OccluderInstance3D] = []
+	for i in node.occluder_centres.size():
+		var occ: OccluderInstance3D
+		if _occ_free.is_empty():
+			occ = OccluderInstance3D.new()
+			occ.occluder = BoxOccluder3D.new()
+			_occ_root.add_child(occ)
+		else:
+			occ = _occ_free.pop_back()
+		(occ.occluder as BoxOccluder3D).size = node.occluder_sizes[i]
+		occ.position = node.position + node.occluder_centres[i]
+		occ.visible = true
+		used.append(occ)
+	_occ_used[c] = used
+
+func _release_occluders(c: Vector2i) -> void:
+	for occ: OccluderInstance3D in _occ_used.get(c, []):
+		occ.visible = false
+		_occ_free.append(occ)
+	_occ_used.erase(c)
+
+func occluder_pool_size() -> int:
+	return _occ_root.get_child_count() if _occ_root != null else 0
+
 func _add_cell(c: Vector2i, node: Cell) -> void:
 	var t0 := Time.get_ticks_usec()
 	_full.add_child(node)
+	_place_occluders(c, node)
 	max_add_ms = maxf(max_add_ms, (Time.get_ticks_usec() - t0) / 1000.0)
 	_nodes[c] = node
 	_state[c] = State.IN_TREE
@@ -277,6 +311,7 @@ func _free_cell(c: Vector2i) -> void:
 	var h: Node3D = _hlods.get(c)
 	if h != null:
 		h.visible = true
+	_release_occluders(c)
 	_nodes.erase(c)
 	_state.erase(c)
 	var t0 := Time.get_ticks_usec()

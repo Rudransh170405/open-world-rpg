@@ -34,6 +34,19 @@ func _same_set(a: Array, b: Array) -> bool:
 			return false
 	return true
 
+func _visible_occluders(s: WorldStreamer) -> int:
+	var n := 0
+	for o in s.get_node("Occluders").get_children():
+		if (o as Node3D).visible:
+			n += 1
+	return n
+
+func _wanted_occluders(s: WorldStreamer) -> int:
+	var n := 0
+	for c in s.loaded_cells():
+		n += s.cell_node(c).occluder_centres.size()
+	return n
+
 func test_loads_right_cells() -> bool:
 	var pair := _make()
 	var s: WorldStreamer = pair[0]
@@ -45,6 +58,7 @@ func test_loads_right_cells() -> bool:
 	assert_true(_same_set(s.loaded_cells(), _expected(Vector2i(0, 0), s)), "5 × 5 around (0,0) loaded (%d)" % s.loaded_cells().size())
 	assert_true(not s.hlod_visible(Vector2i(0, 0)) and s.hlod_visible(Vector2i(-3, -3)), "HLOD hidden where full, shown beyond")
 	assert_true(s.is_active(Vector2i(1, 1)) and not s.is_active(Vector2i(2, 2)), "active = 3 × 3")
+	assert_eq(_visible_occluders(s), _wanted_occluders(s), "one visible pooled occluder per tall building loaded")
 	# Move to the NE corner cell (2, 2): within 2 loads, beyond 3 unloads, ring 3 is kept.
 	focus.global_position = WorldGrid.cell_centre(Vector2i(2, 2))
 	frames = await _settle(s)
@@ -53,6 +67,8 @@ func test_loads_right_cells() -> bool:
 		assert_true(s.is_loaded(c), "loaded near (2,2): %s" % c)
 	assert_true(s.is_loaded(Vector2i(-1, 0)), "ring 3 cell (-1,0) kept (hysteresis)")
 	assert_true(not s.is_loaded(Vector2i(-2, 0)) and s.hlod_visible(Vector2i(-2, 0)), "ring 4 cell (-2,0) unloaded, HLOD back")
+	assert_eq(_visible_occluders(s), _wanted_occluders(s), "unloaded cells hand their occluders back")
+	assert_true(s.occluder_pool_size() >= _wanted_occluders(s), "pool reused, not shrunk")
 	s.free()
 	focus.free()
 	return true

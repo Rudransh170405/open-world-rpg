@@ -172,7 +172,10 @@ func _build_cell(c: Vector2i) -> Dictionary:
 	var bmesh := _building_mesh(buildings, true)
 	if bmesh != null:
 		(BuildKit.child(body, MeshInstance3D.new(), "Mesh") as MeshInstance3D).mesh = bmesh
-	var occluders := BuildKit.child(cell, Node3D.new(), "Occluders")
+	# Occluder boxes are stored as data; Cell._ready makes the OccluderInstance3Ds on the main
+	# thread (the raycast occlusion culler isn't safe to feed from the instantiate worker).
+	var occ_centres := PackedVector3Array()
+	var occ_sizes := PackedVector3Array()
 	for i in buildings.size():
 		var b: Dictionary = buildings[i]
 		var cs := BuildKit.child(body, CollisionShape3D.new(), "Shape%02d" % i) as CollisionShape3D
@@ -181,11 +184,10 @@ func _build_cell(c: Vector2i) -> Dictionary:
 		cs.shape = shape
 		cs.position = b.centre
 		if b.size.y >= 12.0:
-			var occ := BuildKit.child(occluders, OccluderInstance3D.new(), "Occ%02d" % i) as OccluderInstance3D
-			var bo := BoxOccluder3D.new()
-			bo.size = b.size * 0.95   # a little inside the walls so it never hides its own faces
-			occ.occluder = bo
-			occ.position = b.centre
+			occ_centres.append(b.centre)
+			occ_sizes.append(b.size * 0.95)   # a little inside the walls so it never hides its own faces
+	cell.set("occluder_centres", occ_centres)
+	cell.set("occluder_sizes", occ_sizes)
 
 	# Roads: visual only (the car drives on the terrain collision beneath).
 	var st := SurfaceTool.new()

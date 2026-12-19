@@ -7,6 +7,11 @@ extends Node3D
 
 @export var cell := Vector2i.ZERO
 @export var prop_multimesh_path: NodePath = ^"Props/Visual"
+## Occluder boxes (cell space), as data. The WorldStreamer places pooled OccluderInstance3Ds on
+## them: creating and freeing occluders leaks inside Godot 4.8's raycast occlusion culler (about
+## 170 bytes each, docs/M2_METRICS.md) and isn't thread-safe from the instantiate worker.
+@export var occluder_centres := PackedVector3Array()
+@export var occluder_sizes := PackedVector3Array()
 
 var _props := {}   # prop_id -> Prop
 var applied_deltas := 0
