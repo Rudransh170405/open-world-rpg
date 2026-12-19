@@ -1,24 +1,67 @@
 extends Node
-## Boot/game root (main.tscn). Spawns the player character and the M1 car at the world's
-## markers, a PlayerController that possesses the character, and the CameraRig.
-## On every possession change the camera mode and Terrain3D's collision target follow the pawn.
+## Boot/game root (main.tscn). Loads the world, spawns the player character and a car at the
+## world's markers, a PlayerController that possesses the character, and the CameraRig.
+## On every possession change the camera mode, Terrain3D's collision target and the
+## WorldStreamer's focus follow the pawn.
+##
+## World choice (user args after `--`): `--world=city` (default, the M2 city core) or
+## `--world=m1` (the M1 greybox). The M1 perf route (`--perf-route`) implies `--world=m1`.
 
 const CHARACTER := preload("res://actors/character/character.tscn")
 const SEDAN := preload("res://actors/vehicle/sedan.tscn")
 const CAMERA_RIG := preload("res://camera/camera_rig.tscn")
 const DEBUG_OVERLAY := preload("res://ui/debug_overlay.gd")
+const WORLDS := {
+	"city": "res://world/city/city_core.tscn",
+	"m1": "res://world/m1/m1_greybox.tscn",
+}
+const HINTS := {
+	"city": "M2 city: WASD move, Shift sprint, Space jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), F3 stats, Esc frees mouse",
+	"m1": "M1: WASD move, Shift sprint, Space jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse",
+}
 
-@onready var world: Node3D = $World
-@onready var terrain: Node3D = $World/Terrain3D
+## Which world to load; empty = from the command line (tests set it before adding the node).
+@export var world_name := ""
+
+var world: Node3D
+var terrain: Node3D
+var streamer: WorldStreamer   # null in worlds that don't stream (M1)
 
 var controller: PlayerController
 var player: CharacterPawn
 var car: VehiclePawn
 var rig: CameraRig
 
+## The world named on the command line (`--world=NAME`), else m1 for the M1 route, else city.
+static func world_from_args(args: PackedStringArray) -> String:
+	for a in args:
+		if a.begins_with("--world="):
+			return a.trim_prefix("--world=")
+	return "m1" if "--perf-route" in args else "city"
+
 func _ready() -> void:
+	if world_name.is_empty():
+		world_name = world_from_args(OS.get_cmdline_user_args())
+	if not WORLDS.has(world_name):
+		push_error("Unknown --world=%s (known: %s); using city" % [world_name, ", ".join(WORLDS.keys())])
+		world_name = "city"
+	world = (load(WORLDS[world_name]) as PackedScene).instantiate()
+	world.name = "World"
+	add_child(world)
+	move_child(world, 0)
+	terrain = world.get_node("Terrain3D")
+	streamer = world.get_node_or_null("WorldStreamer") as WorldStreamer
+	var hint := get_node_or_null("UI/Label") as Label
+	if hint != null:
+		hint.text = HINTS.get(world_name, "")
+
 	var actors := world.get_node("Actors")
 	var spawn: Marker3D = world.get_node("Markers/PlayerSpawn")
+	if streamer != null:
+		# Load the cells around the spawn now, so the first frame isn't an empty city.
+		streamer.focus = spawn
+		var primed := streamer.prime()
+		print("world=%s cells=%d primed=%d hlods=%d" % [world_name, streamer.available_cells().size(), primed, streamer.get_node("HLOD").get_child_count()])
 	player = CHARACTER.instantiate()
 	actors.add_child(player)
 	player.teleport(spawn.global_position, spawn.global_rotation.y)
@@ -42,6 +85,7 @@ func _ready() -> void:
 	var overlay: DebugOverlay = DEBUG_OVERLAY.new()
 	overlay.name = "DebugOverlay"
 	overlay.speed_source = _controlled_speed
+	overlay.streamer = streamer
 	add_child(overlay)
 
 	if "--perf-route" in OS.get_cmdline_user_args():
@@ -55,6 +99,8 @@ func _ready() -> void:
 
 func _on_possessed(pawn: Node) -> void:
 	terrain.collision_target = pawn   # dynamic terrain collision follows whatever the player controls
+	if streamer != null:
+		streamer.focus = pawn as Node3D   # and so does cell streaming
 	rig.set_target(pawn)
 	if pawn is VehiclePawn:
 		rig.set_behaviour(rig.behaviour_named("VehicleChase"))

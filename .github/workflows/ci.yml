@@ -73,11 +73,18 @@ jobs:
           git status --porcelain world/cells world/city
           test -z "$(git status --porcelain world/cells world/city)"
 
+      - name: City boot (headless smoke, no error lines)
+        # main.tscn boots the city core by default: 600 frames, cells streamed around the spawn.
+        run: |
+          timeout 120 ~/godot/godot --headless --path . --quit-after 600 2>&1 | tee city.log
+          grep -q "world=city cells=36 primed=15" city.log
+          ! grep -E "^(ERROR|SCRIPT ERROR|WARNING)" city.log
+
       - name: M1 route (headless smoke, no error lines)
         # Walk to the car, drive 1 km, get out. Frame times here mean nothing (no GPU);
         # this proves the route completes with a clean log. Real numbers come from the laptop.
         run: |
-          timeout 300 ~/godot/godot --headless --path . -- --perf-route 2>&1 | tee route.log
+          timeout 300 ~/godot/godot --headless --path . -- --world=m1 --perf-route 2>&1 | tee route.log
           grep -q "result=ok" route.log
           ! grep -E "^(ERROR|SCRIPT ERROR|WARNING)" route.log
 

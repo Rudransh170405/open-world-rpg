@@ -1,13 +1,9 @@
-[gd_scene load_steps=3 format=3]
-
-[ext_resource type="PackedScene" path="res://world/m1/m1_greybox.tscn" id="1_world"]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://game/game.gd" id="2_game"]
 
 [node name="Main" type="Node"]
 script = ExtResource("2_game")
-
-[node name="World" parent="." instance=ExtResource("1_world")]
 
 [node name="UI" type="CanvasLayer" parent="."]
 
@@ -16,4 +12,4 @@ offset_left = 24.0
 offset_top = 24.0
 offset_right = 624.0
 offset_bottom = 60.0
-text = "M1: WASD move, Shift sprint, Space jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse"
+text = ""

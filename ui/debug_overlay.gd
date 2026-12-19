@@ -7,6 +7,7 @@ const WINDOW := 300
 
 @export var start_visible := false
 var speed_source: Callable = Callable()   # returns m/s, set by game.gd
+var streamer: WorldStreamer               # optional: adds a streaming line (M2)
 
 var _times := PackedFloat32Array()
 var _label: Label
@@ -57,4 +58,13 @@ func _process(delta: float) -> void:
 		Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
-		speed, speed * 3.6, RenderingServer.get_current_rendering_method()]
+		speed, speed * 3.6, RenderingServer.get_current_rendering_method()] + streaming_line(streamer)
+
+## "cells 25 (+1 pending) in (0,0)  stream 0.31 ms, max 1.20 ms  loads 40 / unloads 15", or "".
+static func streaming_line(s: WorldStreamer) -> String:
+	if s == null:
+		return ""
+	var st := s.stats()
+	var fc := s.focus_cell()
+	return "\ncells %d (+%d pending) in (%d,%d)   stream %.2f ms, max %.2f ms   loads %d / unloads %d" % [
+		st.loaded, st.pending, fc.x, fc.y, st.work_ms, st.max_work_ms, st.loads, st.unloads]
