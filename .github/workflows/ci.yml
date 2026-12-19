@@ -10,8 +10,10 @@ jobs:
     timeout-minutes: 15
     env:
       GODOT_VERSION: 4.8-stable
-      # Only LFS file the headless tests need. Keeps GitHub's free LFS bandwidth quota intact.
-      LFS_INCLUDE: addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so
+      # Only the LFS files the headless tests need (comma-separated). Keeps GitHub's free LFS
+      # bandwidth quota intact. Add an asset here when a test loads it.
+      LFS_INCLUDE: addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so,assets/characters/quaternius/casual_male.gltf
+      LFS_TERRAIN_LIB: addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so
     steps:
       - name: Checkout (no LFS)
         uses: actions/checkout@v4
@@ -30,7 +32,8 @@ jobs:
       - name: Pull only the needed LFS objects
         run: |
           git lfs pull --include="$LFS_INCLUDE" --exclude=""
-          file "$LFS_INCLUDE" | grep -q ELF   # fail early if we still have a pointer file
+          file "$LFS_TERRAIN_LIB" | grep -q ELF   # fail early if we still have a pointer file
+          ! git lfs ls-files --include="$LFS_INCLUDE" | grep -q ' - '   # '-' = pointer, '*' = real file
 
       - name: Cache Godot
         id: godot-cache

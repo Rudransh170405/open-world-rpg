@@ -1,6 +1,6 @@
 # Progress
 
-Current milestone: **M0 Foundation** · Rules: [DECISIONS.md](DECISIONS.md) wins over every other doc.
+Current milestone: **M1 Traversal slice** (M0 done) · Rules: [DECISIONS.md](DECISIONS.md) wins over every other doc.
 
 ## M0 steps
 
@@ -35,3 +35,18 @@ godot --headless --path . --script res://tests/runner.gd -- unit  # one folder
 - 2026-12-19 — M0 started.
 
 **M0 complete 2026-12-19.** All cloud steps and the laptop checklist pass. Windows Terrain3D DLLs confirmed loading. Next: M1.
+
+## M1 steps
+
+Plan: walk + drive in a 1 × 1 km greybox (DEVELOPMENT_ROADMAP M1, DECISIONS §5). Each step: built and tested headless in the cloud, `m1:` commit pushed to `main`, then a short laptop check by the owner.
+
+| # | Step | Status | Evidence | Laptop check |
+|---|---|---|---|---|
+| 1 | Character asset | ✅ done 2026-12-19 | Quaternius *Ultimate Animated Character* `Casual_Male` (CC0, `LICENSE.txt` + `SOURCE.md`), fetched through the Google Drive connector. Import: `root_scale` 0.55 → 1.83 m tall; Idle/Walk/Run loop. `test_character_asset.gd` 18 checks pass. CI now pulls this file from LFS too. **Deviation:** no `SkeletonProfileHumanoid` retarget: this rig's feet are IK bones parented to the root, so a humanoid bone map can't match its hierarchy. The shared-library retarget moves to when we adopt a humanoid-rig pack (e.g. Quaternius *Universal Animation Library*) | `git pull`, open `assets/characters/quaternius/casual_male.gltf`, Animation panel: Idle/Walk/Run play |
+| 2 | 1 × 1 km greybox | ⏳ | | |
+| 3 | Input + controller + character | ⏳ | | |
+| 4 | CameraRig | ⏳ | | |
+| 5 | Locomotion animation | ⏳ | | |
+| 6 | Vehicle + enter/exit | ⏳ | | |
+| 7 | Debug overlay + perf harness | ⏳ | | |
+| 8 | Metrics, playtest, sign-off | ⏳ | | |
