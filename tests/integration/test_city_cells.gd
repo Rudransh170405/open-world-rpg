@@ -75,4 +75,5 @@ func test_buildings_collide_and_props_break() -> bool:
 		if DisplayServer.get_name() != "headless":
 			assert_near(mm.get_instance_transform(p.mm_index).basis.get_scale().length(), 0.0, 0.001, "instance hidden")
 	cell.free()
+	WorldState.clear()   # destroy() recorded a delta; don't leak it into later tests
 	return true

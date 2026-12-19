@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.8", "Mobile")
 [autoload]
 
 InputContexts="*res://autoload/input_contexts.gd"
+WorldState="*res://autoload/world_state.gd"
 
 [editor_plugins]
 
