@@ -55,7 +55,7 @@ questions in `GAME_ARCHITECTURE.md §6.1`. Where this file and another doc disag
 
 | Item | Value |
 |---|---|
-| Dev machine | **Windows laptop, integrated graphics (no dedicated GPU), 8 GB RAM shared with the iGPU.** Exact CPU/iGPU: owner to fill in (Task Manager → Performance → GPU 0) ___ |
+| Dev machine | **Windows laptop, integrated graphics (no dedicated GPU), 8 GB RAM shared with the iGPU.** Exact: **Intel Core i5-1135G7** (11th gen, 4 cores / 8 threads, 2.4 GHz base) with **Intel Iris Xe Graphics**; 7.7 GB usable RAM (≈ 90 % used with the editor open) |
 | Minimum spec | **= the dev laptop** → **30 FPS @ 720p** (render scale 0.75–1.0, FSR 1 upscale to 1080p allowed) |
 | Recommended spec | Any dedicated GPU from GTX 1650 up, 16 GB RAM → 60 FPS @ 1080p. Not testable by us; budgets are designed so it follows from hitting the minimum |
 | Renderer | Mobile (Vulkan), see D-13 |

@@ -16,11 +16,11 @@ Current milestone: **M0 Foundation** · Rules: [DECISIONS.md](DECISIONS.md) wins
 
 ## Laptop checklist (only doable on the Windows dev laptop)
 
-- [ ] Install **Godot 4.8 standard** (not the .NET build).
-- [ ] Install **Git for Windows** with Git LFS, then `git lfs install`.
-- [ ] Clone the repo, open it in the editor: Terrain3D loads **under the Mobile renderer**, no errors in Output.
+- [x] Install **Godot 4.8 standard** (not the .NET build).
+- [x] Install **Git for Windows** with Git LFS, then `git lfs install`.
+- [~] Clone the repo, open it in the editor: Terrain3D loads (Terrain3D panel present, 2026-12-19) and the placeholder scene runs from the editor. Still to confirm: Rendering Method = mobile, no errors in Output.
 - [ ] Run the Windows export (`rpg.exe`): placeholder scene shows.
-- [ ] Fill the exact CPU / iGPU into DECISIONS.md §3.
+- [x] Fill the exact CPU / iGPU into DECISIONS.md §3: i5-1135G7 + Iris Xe, 7.7 GB RAM.
 
 ## How to run tests
 
