@@ -10,7 +10,7 @@ Current milestone: **M0 Foundation** · Rules: [DECISIONS.md](DECISIONS.md) wins
 | 2 | Repo hygiene | ✅ done 2026-12-19 | `.gitignore`, `.gitattributes` (16 LFS patterns, `git check-attr` confirms `.png`/`.so` → lfs); clones moved to `/home/user/repos/_archive/` (JoltPhysics, recastnavigation, godot_voxel, Effekseer, EffekseerForGodot4, godot-src) |
 | 3 | Terrain3D pin (D-03) | ✅ done 2026-12-19 | **v1.1.0-stable** passes `t3d_test.gd` on 4.8 (height 10.00/10.00, ball rests at 5.40). Release zip download blocked in cloud, so built from the tag: Linux debug+release, Windows debug+release (MinGW). `double_slider.gd` 4.8 patch applied. See `addons/terrain_3d/PINNED.md`. Windows DLL load test pending on laptop |
 | 4 | project.godot settings + placeholder main scene | ✅ done 2026-12-19 | Mobile renderer, Jolt 60 Hz, physics interpolation on, occlusion culling on, 12 layer names, 24 input actions (OnFoot + Vehicle, physical keycodes, `device -1`, look_* gamepad-only), `main.tscn` placeholder. Checks: project checker 0 errors 0 warnings; `check_3d_scene.gd` 0 problems; 300-frame headless run 0 error lines; layer/action check 24 actions 0 bad. Reproducible with `tools/setup/m0_project_settings.gd` |
-| 5 | Test runner + CI | ⏳ | |
+| 5 | Test runner + CI | ✅ done 2026-12-19 (CI run itself pending push) | `tests/runner.gd` + `TestCase`; 4 tests / 89 checks pass with a clean log (0 ERROR/WARNING lines). **Runner proven:** a deliberately wrong value and a deliberate crash both reported FAIL with exit 1; after removing that file, exit 0. `.github/workflows/ci.yml`: import → project checker → compile check → tests; fetches only the Linux Terrain3D `.so` from LFS, cached by object id; Godot cached |
 | 6 | Export templates + Windows export | ⏳ | |
 | 7 | Private GitHub repo + push | ⏳ | |
 
@@ -21,6 +21,14 @@ Current milestone: **M0 Foundation** · Rules: [DECISIONS.md](DECISIONS.md) wins
 - [ ] Clone the repo, open it in the editor: Terrain3D loads **under the Mobile renderer**, no errors in Output.
 - [ ] Run the Windows export (`rpg.exe`): placeholder scene shows.
 - [ ] Fill the exact CPU / iGPU into DECISIONS.md §3.
+
+## How to run tests
+
+```
+godot --headless --path . --import
+godot --headless --path . --script res://tests/runner.gd          # all
+godot --headless --path . --script res://tests/runner.gd -- unit  # one folder
+```
 
 ## Log
 

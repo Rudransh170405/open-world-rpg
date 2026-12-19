@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GODOT_VERSION: 4.8-stable
+      # Only LFS file the headless tests need. Keeps GitHub's free LFS bandwidth quota intact.
+      LFS_INCLUDE: addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so
+    steps:
+      - name: Checkout (no LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: List needed LFS objects (cache key)
+        run: git lfs ls-files --long --include="$LFS_INCLUDE" | cut -d' ' -f1 > .lfs-ids && cat .lfs-ids
+
+      - name: Restore LFS cache
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-ids') }}
+
+      - name: Pull only the needed LFS objects
+        run: |
+          git lfs pull --include="$LFS_INCLUDE" --exclude=""
+          file "$LFS_INCLUDE" | grep -q ELF   # fail early if we still have a pointer file
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q g.zip && rm g.zip
+          mv Godot_v*_linux.x86_64 godot
+
+      - name: Godot version
+        run: ~/godot/godot --headless --version
+
+      - name: Import project
+        run: timeout 300 ~/godot/godot --headless --path . --import > import.log 2>&1 || (cat import.log; exit 1)
+
+      - name: Static check - project files
+        run: python3 .agents/skills/godot-nodes-scenes/scripts/check_godot_project.py .
+
+      - name: Static check - scripts compile
+        run: timeout 300 ~/godot/godot --headless --path . --script .agents/skills/godot-gdscript/assets/check_scripts_compile.gd
+
+      - name: Tests
+        run: timeout 600 ~/godot/godot --headless --path . --script res://tests/runner.gd 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs
+          path: "*.log"
