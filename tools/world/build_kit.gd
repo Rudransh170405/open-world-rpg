@@ -68,13 +68,14 @@ static func add_terrain(tree: SceneTree, parent: Node, dir: String, pixels: int,
 static func vertex_color_material(shadows := true) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true   # palette colours are authored in sRGB; linear washes them out
 	m.roughness = 0.9
 	if not shadows:
 		m.disable_receive_shadows = true
 	return m
 
 ## Appends an axis-aligned box (centre, size) with a flat colour. `bottom` = emit the bottom face.
-static func add_box(st: SurfaceTool, centre: Vector3, size: Vector3, color: Color, bottom := false) -> void:
+static func add_box(st: SurfaceTool, centre: Vector3, size: Vector3, color: Color, bottom := false, roof := Color(0, 0, 0, 0)) -> void:
 	var h := size * 0.5
 	var faces := [
 		[Vector3.UP, Vector3(-1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, -1), Vector3(-1, 1, -1)],
@@ -85,8 +86,8 @@ static func add_box(st: SurfaceTool, centre: Vector3, size: Vector3, color: Colo
 	]
 	if bottom:
 		faces.append([Vector3.DOWN, Vector3(-1, -1, -1), Vector3(1, -1, -1), Vector3(1, -1, 1), Vector3(-1, -1, 1)])
-	st.set_color(color)
 	for f in faces:
+		st.set_color(roof if f[0] == Vector3.UP and roof.a > 0.0 else color)
 		st.set_normal(f[0])
 		var q: Array[Vector3] = []
 		for k in range(1, 5):

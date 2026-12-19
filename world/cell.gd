@@ -1,7 +1,7 @@
 class_name Cell
 extends Node3D
 ## Root of a streamed cell scene (world/cells/x_z/cell.scn). Buildings render as one merged mesh,
-## props through one MultiMesh (copied in _ready, so every loaded copy has its own); every prop
+## props through one MultiMesh (built in _ready from the Prop nodes, one per loaded copy); every prop
 ## also has its own StaticBody3D (Prop) so it can change state. On entering the tree the cell
 ## re-applies the player's changes stored in WorldState.
 
@@ -17,9 +17,9 @@ var _props := {}   # prop_id -> Prop
 var applied_deltas := 0
 
 func _ready() -> void:
-	_own_multimesh()
 	for p in find_children("*", "Prop", true, false):
 		_props[(p as Prop).prop_id] = p
+	_build_prop_visuals()
 	var ws := get_node_or_null("/root/WorldState")
 	if ws != null:
 		applied_deltas = ws.apply_to(self)
@@ -30,23 +30,22 @@ func prop(prop_id: int) -> Prop:
 func prop_count() -> int:
 	return _props.size()
 
-## The PackedScene's MultiMesh is shared by every instance while the scene stays cached, so
-## prop changes in one copy would show in another. Give this copy its own. (resource_local_to_scene
-## can't be used: its duplicate fails on the headless renderer, which keeps no buffer.)
-func _own_multimesh() -> void:
+## Build this copy's props MultiMesh from its Prop nodes (position, box size, tint). The saved
+## MultiMesh holds no instances: a shared one would carry one copy's changes into another, and
+## reading instance data back is renderer-dependent (the headless renderer keeps none).
+func _build_prop_visuals() -> void:
 	var mmi := get_node_or_null(prop_multimesh_path) as MultiMeshInstance3D
 	if mmi == null or mmi.multimesh == null:
 		return
 	var src := mmi.multimesh
 	var mm := MultiMesh.new()
-	mm.transform_format = src.transform_format
-	mm.use_colors = src.use_colors
-	mm.use_custom_data = src.use_custom_data
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
 	mm.mesh = src.mesh
-	mm.instance_count = src.instance_count
-	var buf := src.buffer
-	if not buf.is_empty() and buf.size() == mm.buffer.size():
-		mm.buffer = buf
+	mm.instance_count = _props.size()
+	for p: Prop in _props.values():
+		mm.set_instance_transform(p.mm_index, p.visual_transform())
+		mm.set_instance_color(p.mm_index, p.tint)
 	mmi.multimesh = mm
 
 func set_instance_transform(index: int, xform: Transform3D) -> void:

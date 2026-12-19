@@ -7,14 +7,19 @@ extends SceneTree
 
 const TERRAIN_DIR := "res://world/city/terrain"
 const SCENE_PATH := "res://world/city/city_core.tscn"
-const PALETTE := [Color(0.72, 0.70, 0.66), Color(0.60, 0.63, 0.68), Color(0.78, 0.74, 0.62),
-		Color(0.55, 0.52, 0.50), Color(0.66, 0.60, 0.55)]
+## Building colours (sRGB): brick, sand, stone, slate, terracotta, pale blue, olive, teal grey.
+const PALETTE := [Color(0.62, 0.32, 0.26), Color(0.80, 0.72, 0.56), Color(0.76, 0.74, 0.69),
+		Color(0.38, 0.42, 0.48), Color(0.75, 0.45, 0.32), Color(0.62, 0.72, 0.82),
+		Color(0.55, 0.58, 0.42), Color(0.45, 0.58, 0.62)]
+const LAMP_TINT := Color(0.22, 0.22, 0.24)
+const BIN_TINT := Color(0.15, 0.45, 0.22)
 const ASPHALT := Color(0.18, 0.18, 0.2)
 const LAMP_SIZE := Vector3(0.25, 5.0, 0.25)
 const BIN_SIZE := Vector3(0.8, 1.0, 0.8)
 
 var _mat_shadow: StandardMaterial3D
 var _mat_flat: StandardMaterial3D
+var _mat_building: ShaderMaterial
 var _lamp_shape := BoxShape3D.new()
 var _bin_shape := BoxShape3D.new()
 
@@ -24,6 +29,8 @@ func _init() -> void:
 func _build() -> void:
 	_mat_shadow = BuildKit.vertex_color_material()
 	_mat_flat = BuildKit.vertex_color_material(false)
+	_mat_building = ShaderMaterial.new()
+	_mat_building.shader = load("res://world/city/materials/building.gdshader")
 	_lamp_shape.size = LAMP_SIZE
 	_bin_shape.size = BIN_SIZE
 	var ok := true
@@ -61,6 +68,7 @@ func _build_city_scene() -> bool:
 	var terrain := await BuildKit.add_terrain(self, world, TERRAIN_DIR, CityLayout.TERRAIN_PIXELS,
 			CityLayout.VERTEX_SPACING, CityLayout.TERRAIN_ORIGIN,
 			func(x: float, z: float) -> float: return CityLayout.height_at(x, z, noise))
+	_add_ground_texture(terrain)
 	# Streams world/cells around the possessed pawn (game.gd sets the focus). The script goes on
 	# after the node is in the tree, so its _ready (which adds the HLODs) never runs at build time.
 	BuildKit.child(world, Node3D.new(), "WorldStreamer").set_script(WorldStreamer)
@@ -77,6 +85,24 @@ func _build_city_scene() -> bool:
 	print("city scene: regions=%d save=%s" % [terrain.data.get_region_count(), error_string(err)])
 	world.free()
 	return err == OK
+
+## One generated ground texture (pavement grey with seeded noise), so Terrain3D shows ground
+## instead of its no-texture checkerboard. Ours (generated here), so no licence to track.
+func _add_ground_texture(terrain: Node3D) -> void:
+	var size := 64
+	var img := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = CityLayout.SEED
+	for y in size:
+		for x in size:
+			var v := 0.34 + rng.randf_range(-0.03, 0.03)
+			img.set_pixel(x, y, Color(v, v * 0.98, v * 0.94, 0.5))   # alpha = height for blending
+	img.generate_mipmaps()
+	var asset: Resource = ClassDB.instantiate("Terrain3DTextureAsset")
+	asset.name = "Pavement"
+	asset.albedo_texture = ImageTexture.create_from_image(img)
+	asset.uv_scale = 0.25
+	terrain.assets.set_texture_asset(0, asset)
 
 # --- One cell ---------------------------------------------------------------------------------
 
@@ -209,7 +235,7 @@ func _build_cell(c: Vector2i) -> Dictionary:
 	var unit := BoxMesh.new()
 	unit.material = _mat_shadow
 	mm.mesh = unit
-	mm.instance_count = props.size()
+	mm.instance_count = 0   # Cell._ready fills it from the Prop nodes (each loaded copy gets its own)
 	var mmi := BuildKit.child(props_node, MultiMeshInstance3D.new(), "Visual") as MultiMeshInstance3D
 	mmi.multimesh = mm
 	var data := CellData.new()
@@ -219,12 +245,11 @@ func _build_cell(c: Vector2i) -> Dictionary:
 		var kind: String = props[i][0]
 		var pos: Vector3 = props[i][1]
 		var size := LAMP_SIZE if kind == "lamp" else BIN_SIZE
-		mm.set_instance_transform(i, Transform3D(Basis().scaled(size), pos))
-		mm.set_instance_color(i, Color(0.3, 0.3, 0.32) if kind == "lamp" else Color(0.2, 0.45, 0.25))
 		var pb := BuildKit.child(props_node, StaticBody3D.new(), "P%03d" % i) as StaticBody3D
 		pb.set_script(Prop)
 		pb.set("prop_id", i)
 		pb.set("mm_index", i)
+		pb.set("tint", LAMP_TINT if kind == "lamp" else BIN_TINT)
 		pb.position = pos
 		pb.collision_layer = Layers.WORLD_DYNAMIC
 		pb.collision_mask = 0
@@ -261,10 +286,10 @@ func _building_mesh(buildings: Array[Dictionary], with_bottom: bool) -> ArrayMes
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for b in buildings:
-		BuildKit.add_box(st, b.centre, b.size, b.color, with_bottom)
+		BuildKit.add_box(st, b.centre, b.size, b.color, with_bottom, (b.color as Color).darkened(0.35))
 	st.index()
 	var m := st.commit()
-	m.surface_set_material(0, _mat_shadow)
+	m.surface_set_material(0, _mat_building)
 	return m
 
 ## HLOD: the cell's buildings and roads as two meshes, no collision, no shadows, no props.

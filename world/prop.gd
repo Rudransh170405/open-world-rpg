@@ -9,6 +9,7 @@ signal state_changed(prop: Prop)
 
 @export var prop_id := 0
 @export var mm_index := 0
+@export var tint := Color(0.5, 0.5, 0.5)
 var destroyed := false
 var opened := false
 
@@ -44,10 +45,16 @@ func apply_moved(local_pos: Vector3, yaw: float) -> void:
 	position = local_pos
 	rotation = Vector3(0, yaw, 0)
 	reset_physics_interpolation()
-	_set_visual(Transform3D(Basis(Vector3.UP, yaw).scaled(size()), local_pos))
+	_set_visual(visual_transform())
 
 func apply_opened(open: bool) -> void:
 	opened = open   # no openable props in the M2 greybox; doors and crates use this in M3+
+
+## Where the prop's MultiMesh instance goes: a unit box scaled to the prop, at the prop.
+func visual_transform() -> Transform3D:
+	if destroyed:
+		return Transform3D(Basis().scaled(Vector3.ZERO), position)
+	return Transform3D(Basis(Vector3.UP, rotation.y).scaled(size()), position)
 
 ## The prop's box size, from its collision shape (the visual is a unit box scaled to it).
 func size() -> Vector3:

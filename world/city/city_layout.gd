@@ -31,7 +31,7 @@ const LAMP_PITCH := 32.0
 
 ## Spawn: player beside the car at the west end of the z = 64 straight; car faces +x.
 const PLAYER_SPAWN := Vector3(-690, 0.1, 74)
-const PLAYER_SPAWN_YAW_DEG := 90.0
+const PLAYER_SPAWN_YAW_DEG := -90.0   # facing +x (Godot forward is -z): along the street into the city
 const CAR_SPAWN := Vector3(-680, 0.6, 64)
 const CAR_SPAWN_YAW_DEG := 90.0
 

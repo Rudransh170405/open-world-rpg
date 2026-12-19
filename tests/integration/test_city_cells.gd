@@ -35,6 +35,14 @@ func test_cell_contents_and_add_time() -> bool:
 		assert_eq(cell.cell, c, "cell %s knows its coords" % c)
 		assert_eq(cell.position, WorldGrid.cell_origin(c), "cell %s at its origin" % c)
 		assert_eq(cell.prop_count(), data.prop_ids.size(), "cell %s props match its data" % c)
+		# Each loaded copy builds its own props MultiMesh from its Prop nodes (the saved one is empty).
+		var mm := (cell.get_node("Props/Visual") as MultiMeshInstance3D).multimesh
+		assert_eq(mm.instance_count, cell.prop_count(), "cell %s draws one instance per prop" % c)
+		var twin := ps.instantiate() as Cell
+		tree.root.add_child(twin)
+		var twin_mm := (twin.get_node("Props/Visual") as MultiMeshInstance3D).multimesh
+		assert_true(twin_mm != mm, "cell %s: a second copy gets its own MultiMesh" % c)
+		twin.free()
 		assert_true(data.car_spawns.size() > 0, "cell %s has car spawns" % c)
 		assert_true(nav.get_polygon_count() > 0, "cell %s nav baked" % c)
 		var h := hlod.instantiate()
