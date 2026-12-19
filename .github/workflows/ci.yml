@@ -12,7 +12,7 @@ jobs:
       GODOT_VERSION: 4.8-stable
       # Only the LFS files the headless tests need (comma-separated). Keeps GitHub's free LFS
       # bandwidth quota intact. Add an asset here when a test loads it.
-      LFS_INCLUDE: addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so,assets/characters/quaternius/casual_male.gltf
+      LFS_INCLUDE: addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so,assets/characters/quaternius/casual_male.gltf,world/m1/terrain/*.res
       LFS_TERRAIN_LIB: addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so
     steps:
       - name: Checkout (no LFS)
