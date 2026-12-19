@@ -46,9 +46,16 @@ Keep Mobile unless Forward+ is within 10 %.
 
 | Renderer | p50 ms | p95 ms | p99 ms | max ms | frames > 33 ms | Result |
 |---|---|---|---|---|---|---|
-| Mobile | _pending_ | | | | | |
-| Forward+ | _pending_ | | | | | |
+| **Mobile** | 16.67 | **16.67** | 16.99 | 33.33 | 0 of 3404 | ✅ within budget, locked to 60 FPS by vsync |
+| Forward+ | 16.67 | 24.10 | 38.49 | 54.69 | 50 of 3280 | p95 45 % worse than Mobile |
+
+Run 2026-12-19 on the owner's laptop, both routes completed (1000 m, max 2.4 m off the road
+centreline). **Decision (D-13): keep Mobile.** Forward+ is not within 10 %.
+
+Mobile sat on the 60 Hz vsync cap, so its real headroom is larger than these numbers show. To
+measure it later (M2 streaming will need it), add `--disable-vsync`:
+`... --path . --resolution 1280x720 --disable-vsync -- --perf-route`.
 
 ## Handling sign-off
 
-_Pending the owner's playtest (M1 step 8)._
+**Signed off 2026-12-19 by the owner:** driving on the laptop "works fine, everything works good". No tuning changes requested; the values above stand. D-05 holds: `VehicleBody3D`, no custom raycast vehicle.

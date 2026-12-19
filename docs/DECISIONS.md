@@ -49,7 +49,7 @@ questions in `GAME_ARCHITECTURE.md §6.1`. Where this file and another doc disag
 | D-10 | GDExtension binaries | **Built locally once per pin bump, committed through Git LFS.** CI builds later if needed | Solo dev; keep CI simple |
 | D-11 | Art style | **Stylised low-poly** (see §1) | Only style one person can fill a city with |
 | D-12 | Multiplayer | **None, ever.** | Retrofitting networking is a rewrite |
-| D-13 | Renderer | **Mobile renderer (Vulkan)**, not Forward+. In M1 the perf harness runs once under Forward+ and once under Mobile on the dev laptop; keep Mobile unless Forward+ is within 10 % | Dev machine has integrated graphics and 8 GB shared RAM; Mobile is Godot's lighter desktop-capable renderer |
+| D-13 | Renderer | **Mobile renderer (Vulkan)**, not Forward+. In M1 the perf harness runs once under Forward+ and once under Mobile on the dev laptop; keep Mobile unless Forward+ is within 10 %. **Measured 2026-12-19 (M1 route, 720p, dev laptop): Mobile p95 16.67 ms (vsync-capped), Forward+ p95 24.10 ms with 50 frames > 33 ms → Mobile kept** (docs/M1_METRICS.md) | Dev machine has integrated graphics and 8 GB shared RAM; Mobile is Godot's lighter desktop-capable renderer |
 
 ## 3. Technical targets (replaces Architecture §6.1–6.2 assumptions)
 
