@@ -13,7 +13,7 @@ func test_state_flow() -> bool:
 	assert_true(anim.get_node_or_null(anim.anim_player) is AnimationPlayer, "anim_player path resolves")
 	await f.frames(30)
 	assert_eq(anim.current_state(), &"Locomotion", "idle: Locomotion state")
-	assert_near(anim.get("parameters/Locomotion/speed/blend_position"), 0.0, 0.05, "idle blend ~0")
+	assert_near(anim.get("parameters/base/Locomotion/speed/blend_position"), 0.0, 0.05, "idle blend ~0")
 
 	var sk: Skeleton3D = pawn.find_children("*", "Skeleton3D", true, false)[0]
 	var leg := sk.find_bone("UpperLeg.L")
@@ -23,7 +23,7 @@ func test_state_flow() -> bool:
 		await tree.physics_frame
 		if i % 10 == 0:
 			poses.append(sk.get_bone_pose_rotation(leg))
-	assert_near(anim.get("parameters/Locomotion/speed/blend_position"), 5.0, 0.1, "running blend ~5")
+	assert_near(anim.get("parameters/base/Locomotion/speed/blend_position"), 5.0, 0.1, "running blend ~5")
 	var moving := false
 	for i in range(1, poses.size()):
 		if not (poses[i] as Quaternion).is_equal_approx(poses[0]):

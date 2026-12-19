@@ -11,6 +11,18 @@ var jump_held := false
 var interact_pressed := false
 var enter_exit_pressed := false
 
+## Combat (any controller). `aim_origin`/`aim_direction` are the world-space aim ray: the camera
+## ray for the player, the eyes for an NPC. WeaponHolder corrects it from the muzzle.
+var aim := false
+var fire_pressed := false   # edge
+var fire_held := false
+var reload_pressed := false # edge
+var switch_weapon := 0      # edge: +1 next, -1 previous
+var aim_origin := Vector3.ZERO
+var aim_direction := Vector3.ZERO
+## When non-zero, the body turns to face this (horizontal) direction instead of the move direction.
+var face_direction := Vector3.ZERO
+
 ## Vehicle: -1..1
 var throttle := 0.0
 var brake := 0.0
@@ -23,5 +35,8 @@ func clear_edges() -> void:
 	jump_pressed = false
 	interact_pressed = false
 	enter_exit_pressed = false
+	fire_pressed = false
+	reload_pressed = false
+	switch_weapon = 0
 	horn_pressed = false
 	camera_reset_pressed = false

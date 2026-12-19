@@ -11,6 +11,8 @@ const ENTER_RADIUS := 2.0
 var pawn: Node = null
 ## Node whose global yaw defines "forward" for on-foot movement.
 var view: Node3D = null
+## The camera rig: aim ray source and aim camera switch (null in tests without a camera).
+var rig: CameraRig = null
 ## The on-foot body, kept while driving.
 var character: CharacterPawn = null
 var vehicle: VehiclePawn = null
@@ -22,6 +24,9 @@ func possess(new_pawn: Node) -> void:
 	pawn = new_pawn
 	if pawn is CharacterPawn:
 		character = pawn
+		var w := character.weapons
+		if w != null and not w.recoil.is_connected(_on_recoil):
+			w.recoil.connect(_on_recoil)
 	if pawn != null and pawn.has_method("possess"):
 		pawn.possess(self)
 	possessed.emit(pawn)
@@ -39,6 +44,15 @@ func _physics_process(delta: float) -> void:
 			intent.jump_pressed = intent.jump_pressed or Input.is_action_just_pressed("jump")
 			intent.jump_held = Input.is_action_pressed("jump")
 			intent.interact_pressed = intent.interact_pressed or Input.is_action_just_pressed("interact")
+			intent.aim = Input.is_action_pressed("aim")
+			intent.fire_pressed = intent.fire_pressed or Input.is_action_just_pressed("fire")
+			intent.fire_held = Input.is_action_pressed("fire")
+			intent.reload_pressed = intent.reload_pressed or Input.is_action_just_pressed("reload")
+			if Input.is_action_just_pressed("weapon_next"):
+				intent.switch_weapon = 1
+			elif Input.is_action_just_pressed("weapon_prev"):
+				intent.switch_weapon = -1
+			update_aim(intent)
 			if Input.is_action_just_pressed("enter_exit_vehicle"):
 				try_enter_vehicle()
 		InputContexts.Context.VEHICLE:
@@ -51,6 +65,32 @@ func _physics_process(delta: float) -> void:
 			intent.camera_reset_pressed = intent.camera_reset_pressed or Input.is_action_just_pressed("camera_reset")
 			if Input.is_action_just_pressed("enter_exit_vehicle"):
 				try_exit_vehicle()
+
+## Aim ray from the camera through the screen centre, started level with the character so it
+## can't hit things between the camera and the player; the body faces it while the gun is up.
+## Also swaps the camera between orbit and over-the-shoulder.
+func update_aim(intent: PawnIntent) -> void:
+	if character == null:
+		return
+	var w := character.weapons
+	if rig != null:
+		var cam := rig.camera
+		var dir := -cam.global_basis.z
+		var origin := cam.global_position
+		var ahead := (character.eye_position() - origin).dot(dir)
+		intent.aim_origin = origin + dir * maxf(ahead, 0.0)
+		intent.aim_direction = dir
+		var gun_aim := intent.aim and w != null and w.current() != null and not w.current().is_melee()
+		var want := rig.behaviour_named("AimShoulder" if gun_aim else "OrbitFollow")
+		if want != null and rig.behaviour != want and rig.target == character:
+			rig.set_behaviour(want)
+	var face := intent.aim or (w != null and (w.gun_raised() or w.is_swinging()))
+	intent.face_direction = intent.aim_direction if face else Vector3.ZERO
+
+func _on_recoil(pitch_deg: float, yaw_deg: float) -> void:
+	if rig != null and rig.target == character:
+		rig.pitch += deg_to_rad(pitch_deg)
+		rig.yaw += deg_to_rad(yaw_deg)
 
 ## Nearest vehicle whose Interact area is within ENTER_RADIUS of the character, or null.
 func find_vehicle() -> VehiclePawn:

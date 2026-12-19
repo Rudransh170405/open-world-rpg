@@ -12,6 +12,7 @@ extends Resource
 @export var ground_decel := 40.0
 @export var air_accel := 8.0
 @export var turn_rate := 12.0       # 1/s, facing follows the move direction
+@export var aim_turn_rate := 25.0   # 1/s, facing follows the aim direction
 @export_group("Jump")
 @export var gravity := 22.0
 @export var jump_height := 1.2      # metres, full hold

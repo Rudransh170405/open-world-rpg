@@ -11,12 +11,15 @@ const CHARACTER := preload("res://actors/character/character.tscn")
 const SEDAN := preload("res://actors/vehicle/sedan.tscn")
 const CAMERA_RIG := preload("res://camera/camera_rig.tscn")
 const DEBUG_OVERLAY := preload("res://ui/debug_overlay.gd")
+const COMBAT_HUD := preload("res://ui/combat_hud.gd")
+## Practice targets beside the city spawn: offsets from the spawn (x along the street, z across).
+const RANGE_TARGETS := [Vector3(14, 0, 6), Vector3(20, 0, 7), Vector3(28, 0, 5)]
 const WORLDS := {
 	"city": "res://world/city/city_core.tscn",
 	"m1": "res://world/m1/m1_greybox.tscn",
 }
 const HINTS := {
-	"city": "M2 city: WASD move, Shift sprint, Space jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), F3 stats, Esc frees mouse",
+	"city": "City: WASD move, Shift sprint, Space jump, RMB aim, LMB fire/punch, R reload, wheel switch weapon, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), F3 stats, Esc frees mouse",
 	"m1": "M1: WASD move, Shift sprint, Space jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse",
 }
 
@@ -31,6 +34,8 @@ var controller: PlayerController
 var player: CharacterPawn
 var car: VehiclePawn
 var rig: CameraRig
+var hud: CombatHud
+var targets: Array[TargetDummy] = []
 
 ## The world named on the command line (`--world=NAME`), else m1 for the M1 route, else city.
 static func world_from_args(args: PackedStringArray) -> String:
@@ -79,8 +84,16 @@ func _ready() -> void:
 	controller.name = "PlayerController"
 	add_child(controller)
 	controller.view = rig.pivot
+	controller.rig = rig
 	controller.possessed.connect(_on_possessed)
 	controller.possess(player)
+
+	hud = COMBAT_HUD.new()
+	hud.name = "CombatHud"
+	hud.controller = controller
+	add_child(hud)
+	if world_name == "city":
+		_place_targets(actors, spawn)
 
 	var overlay: DebugOverlay = DEBUG_OVERLAY.new()
 	overlay.name = "DebugOverlay"
@@ -112,6 +125,19 @@ func _ready() -> void:
 		overlay.visible = true
 	elif DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+## Three practice dummies on the pavement ahead of the spawn, facing it.
+func _place_targets(actors: Node, spawn: Marker3D) -> void:
+	var basis := Basis(Vector3.UP, spawn.global_rotation.y)
+	for off: Vector3 in RANGE_TARGETS:
+		var d := TargetDummy.new()
+		d.name = "Target%d" % targets.size()
+		actors.add_child(d)
+		# forward is -z in the spawn's frame; offsets are (along, 0, side)
+		var p := spawn.global_position + basis * Vector3(off.z, 0, -off.x)
+		d.global_position = Vector3(p.x, spawn.global_position.y - 0.1, p.z)
+		d.rotation.y = spawn.global_rotation.y
+		targets.append(d)
 
 func _on_possessed(pawn: Node) -> void:
 	terrain.collision_target = pawn   # dynamic terrain collision follows whatever the player controls

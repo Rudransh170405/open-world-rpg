@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://combat/weapon_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/weapons/quaternius/assault_rifle_1.fbx" id="2_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rifle"
+display_name = "Rifle"
+kind = 1
+automatic = true
+fire_interval = 0.1
+damage = 20.0
+falloff_start = 40.0
+falloff_end = 100.0
+min_damage_fraction = 0.6
+max_range = 200.0
+impulse = 5.0
+hip_spread_deg = 3.0
+aim_spread_deg = 0.7
+bloom_per_shot_deg = 0.35
+bloom_max_deg = 3.5
+recoil_pitch_deg = 0.9
+recoil_yaw_deg = 0.4
+magazine = 30
+reserve_start = 120
+reload_time = 2.0
+model = ExtResource("2_model")
+model_length = 0.8
+grip_from_back = 0.35
+two_handed = true
+loudness = 100.0

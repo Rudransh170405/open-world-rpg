@@ -1,0 +1,355 @@
+class_name WeaponHolder
+extends Node
+## The weapons a pawn carries and the one in its hands (Architecture §3.7). Any controller drives
+## it through PawnIntent (aim, fire, reload, switch, aim ray); the pawn calls tick() each physics
+## step. Hitscan: the aim ray finds the aim point, then a ray from the muzzle to that point decides
+## what is really hit, so a gun can't shoot through a wall the camera sees past.
+## Melee: a sphere query in front of the chest during the swing's hit window, once per target.
+
+signal fired(muzzle: Vector3, end: Vector3, hit: Dictionary)
+signal swung
+signal hit_landed(target: Node, dealt: float)
+signal reload_started(time: float)
+signal reload_finished
+signal switched(def: WeaponDef)
+signal recoil(pitch_deg: float, yaw_deg: float)
+signal dry_fired
+
+## What a shot can stop on. Hurtboxes are areas; props, cars and the world are bodies.
+const SHOT_MASK := Layers.WORLD_STATIC | Layers.TERRAIN | Layers.WORLD_DYNAMIC | Layers.VEHICLE | Layers.HURTBOX
+const COOLDOWN_EPS := 0.001   ## float slack so a 0.1 s interval is 6 ticks, not 7
+const SWITCH_TIME := 0.25      ## s before a new weapon can fire
+const AIM_POSE_HOLD := 1.0     ## s the arm stays raised after a hip-fire shot
+## Gun placement in the right fist bone (Quaternius rig): the bone's +Y runs along the forearm,
+## +Z points up out of the back of the hand. The gun model's barrel is +X, its top is +Y.
+const GRIP_BASIS := Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0))
+const GRIP_OFFSET := Vector3(0.0, 0.02, 0.03)   ## m, in the bone frame (forward, up)
+const HAND_BONE := "Fist.R"
+
+@export var weapons: Array[WeaponDef] = []
+@export var start_index := 0
+## Chest height above the pawn origin: melee centre and fallback muzzle.
+@export var chest_height := 1.0
+
+var index := -1
+var mag := PackedInt32Array()
+var reserve := PackedInt32Array()
+var aiming := false
+var rng := RandomNumberGenerator.new()
+var shots := 0                 ## total shots fired (tests, perf)
+
+var _cooldown := 0.0
+var _reload_left := -1.0
+var _swing_t := -1.0
+var _swing_hits: Array[HealthComponent] = []
+var _bloom := 0.0
+var _pose_hold := 0.0
+var _exclude: Array[RID] = []
+var _hand: BoneAttachment3D
+var _model: Node3D
+var _muzzle: Marker3D
+var _last_aim_dir := Vector3.FORWARD
+
+func _ready() -> void:
+	for w in weapons:
+		mag.append(w.magazine)
+		reserve.append(w.reserve_start)
+	if not weapons.is_empty():
+		equip(clampi(start_index, 0, weapons.size() - 1))
+	var fx := ShotFx.new()
+	fx.name = "ShotFx"
+	add_child(fx)
+	fx.bind(self)
+
+func pawn() -> Node3D:
+	return get_parent() as Node3D
+
+func current() -> WeaponDef:
+	return weapons[index] if index >= 0 and index < weapons.size() else null
+
+func ammo() -> int:
+	return mag[index] if index >= 0 else 0
+
+func reserve_ammo() -> int:
+	return reserve[index] if index >= 0 else 0
+
+func is_reloading() -> bool:
+	return _reload_left >= 0.0
+
+func is_swinging() -> bool:
+	return _swing_t >= 0.0
+
+## Gun raised: aiming, or just fired from the hip.
+func gun_raised() -> bool:
+	var w := current()
+	return w != null and not w.is_melee() and (aiming or _pose_hold > 0.0) and not is_reloading()
+
+func spread_deg() -> float:
+	var w := current()
+	if w == null:
+		return 0.0
+	return (w.aim_spread_deg if aiming else w.hip_spread_deg) + _bloom
+
+func equip(i: int) -> void:
+	if i < 0 or i >= weapons.size():
+		return
+	index = i
+	_reload_left = -1.0
+	_swing_t = -1.0
+	_cooldown = SWITCH_TIME
+	_bloom = 0.0
+	_pose_hold = 0.0
+	_show_model()
+	switched.emit(current())
+
+func cycle(step: int) -> void:
+	if weapons.size() > 1:
+		equip(posmod(index + step, weapons.size()))
+
+func give_ammo(i: int, amount: int) -> void:
+	reserve[i] += amount
+
+func tick(delta: float, intent: PawnIntent) -> void:
+	var w := current()
+	if w == null:
+		return
+	if intent.switch_weapon != 0:
+		cycle(intent.switch_weapon)
+		w = current()
+	aiming = intent.aim
+	if intent.aim_direction.length_squared() > 0.0001:
+		_last_aim_dir = intent.aim_direction.normalized()
+	_cooldown = maxf(_cooldown - delta, 0.0)
+	_pose_hold = maxf(_pose_hold - delta, 0.0)
+	_bloom = maxf(_bloom - w.bloom_decay_deg * delta, 0.0)
+
+	if is_reloading():
+		_reload_left -= delta
+		if _reload_left <= 0.0:
+			_finish_reload()
+	elif intent.reload_pressed:
+		start_reload()
+
+	if is_swinging():
+		_tick_swing(delta)
+
+	var wants := intent.fire_pressed or (w.automatic and intent.fire_held)
+	if wants and _cooldown <= COOLDOWN_EPS and not is_reloading() and not is_swinging():
+		if w.is_melee():
+			_start_swing()
+		elif mag[index] > 0:
+			_fire_hitscan(intent)
+		elif intent.fire_pressed:
+			dry_fired.emit()
+			start_reload()
+
+func start_reload() -> bool:
+	var w := current()
+	if w == null or not w.uses_ammo() or is_reloading():
+		return false
+	if mag[index] >= w.magazine or reserve[index] <= 0:
+		return false
+	_reload_left = w.reload_time
+	reload_started.emit(w.reload_time)
+	return true
+
+func _finish_reload() -> void:
+	var w := current()
+	var take := mini(w.magazine - mag[index], reserve[index])
+	mag[index] += take
+	reserve[index] -= take
+	_reload_left = -1.0
+	reload_finished.emit()
+
+# --- hitscan --------------------------------------------------------------------------------
+
+func muzzle_position() -> Vector3:
+	if _muzzle != null and _muzzle.is_inside_tree():
+		return _muzzle.global_position
+	var p := pawn()
+	return p.global_position + Vector3.UP * chest_height - p.global_basis.z * 0.4
+
+func _fire_hitscan(intent: PawnIntent) -> void:
+	var w := current()
+	var p := pawn()
+	var origin := intent.aim_origin
+	var dir := intent.aim_direction
+	if dir.length_squared() < 0.0001:   # no aim ray given: straight ahead from the chest
+		origin = p.global_position + Vector3.UP * chest_height
+		dir = -p.global_basis.z
+	dir = _spread(dir.normalized(), deg_to_rad(spread_deg()))
+	var space := p.get_world_3d().direct_space_state
+	var far := origin + dir * w.max_range
+	var aim_hit := _ray(space, origin, far)
+	var aim_point: Vector3 = aim_hit.position if not aim_hit.is_empty() else far
+	var muzzle := muzzle_position()
+	var to := aim_point - muzzle
+	var hit := {}
+	if to.length() > 0.01:
+		hit = _ray(space, muzzle, muzzle + to.normalized() * (to.length() + 0.05))
+		if hit.is_empty() and not aim_hit.is_empty():
+			hit = aim_hit
+	var end: Vector3 = hit.position if not hit.is_empty() else aim_point
+	if not hit.is_empty():
+		_apply_hit(hit, (end - muzzle).normalized(), muzzle.distance_to(end))
+	mag[index] -= 1
+	shots += 1
+	_cooldown = w.fire_interval
+	_bloom = minf(_bloom + w.bloom_per_shot_deg, w.bloom_max_deg)
+	_pose_hold = AIM_POSE_HOLD
+	recoil.emit(w.recoil_pitch_deg, rng.randf_range(-w.recoil_yaw_deg, w.recoil_yaw_deg))
+	fired.emit(muzzle, end, hit)
+	Events.shot_fired.emit(muzzle, p, w.loudness)
+
+func _ray(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(from, to, SHOT_MASK, _exclusions())
+	q.collide_with_areas = true
+	return space.intersect_ray(q)
+
+func _apply_hit(hit: Dictionary, dir: Vector3, distance: float) -> void:
+	var w := current()
+	var c: Object = hit.collider
+	var pos: Vector3 = hit.position
+	if c is Hurtbox:
+		var e := DamageEvent.make(w.damage_at(distance), DamageEvent.Type.BULLET, pawn(), pos, dir * w.impulse)
+		var dealt := (c as Hurtbox).receive(e)
+		hit_landed.emit(c, dealt)
+	elif c is RigidBody3D:
+		var b := c as RigidBody3D
+		b.apply_impulse(dir * w.impulse, pos - b.global_position)
+	elif c is Node and (c as Node).has_method("take_hit"):
+		(c as Node).call("take_hit", DamageEvent.make(w.damage_at(distance), DamageEvent.Type.BULLET, pawn(), pos, dir * w.impulse))
+
+## A random direction inside a cone of half-angle `angle` around `dir` (uniform over the disc).
+func _spread(dir: Vector3, angle: float) -> Vector3:
+	if angle <= 0.0:
+		return dir
+	var side := dir.cross(Vector3.UP)
+	if side.length_squared() < 0.0001:
+		side = dir.cross(Vector3.RIGHT)
+	side = side.normalized()
+	var up := side.cross(dir).normalized()
+	var r := tan(angle) * sqrt(rng.randf())
+	var a := rng.randf() * TAU
+	return (dir + side * cos(a) * r + up * sin(a) * r).normalized()
+
+func _exclusions() -> Array[RID]:
+	if _exclude.is_empty():
+		var p := pawn()
+		if p is CollisionObject3D:
+			_exclude.append((p as CollisionObject3D).get_rid())
+		for n in p.find_children("*", "Hurtbox", true, false):
+			_exclude.append((n as Hurtbox).get_rid())
+	return _exclude
+
+## Call when the pawn's hurtboxes change (they are collected once).
+func refresh_exclusions() -> void:
+	_exclude.clear()
+
+# --- melee ------------------------------------------------------------------------------------
+
+func _start_swing() -> void:
+	_swing_t = 0.0
+	_swing_hits.clear()
+	_cooldown = current().fire_interval
+	swung.emit()
+
+func _tick_swing(delta: float) -> void:
+	var w := current()
+	_swing_t += delta
+	if _swing_t >= w.melee_hit_start and _swing_t <= w.melee_hit_end + delta:
+		_melee_query()
+	if _swing_t > w.melee_hit_end + delta:
+		_swing_t = -1.0
+
+func melee_centre() -> Vector3:
+	var p := pawn()
+	var fwd := Vector3(_last_aim_dir.x, 0, _last_aim_dir.z)
+	if not aiming or fwd.length_squared() < 0.0001:
+		fwd = -p.global_basis.z
+	return p.global_position + Vector3.UP * chest_height + fwd.normalized() * current().melee_reach
+
+func _melee_query() -> void:
+	var w := current()
+	var p := pawn()
+	var q := PhysicsShapeQueryParameters3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = w.melee_radius
+	q.shape = sphere
+	q.transform = Transform3D(Basis(), melee_centre())
+	q.collision_mask = Layers.HURTBOX
+	q.collide_with_areas = true
+	q.collide_with_bodies = false
+	q.exclude = _exclusions()
+	var best: Dictionary = {}   # HealthComponent -> Hurtbox (one hit per victim per swing)
+	for r in p.get_world_3d().direct_space_state.intersect_shape(q, 16):
+		var hb := r.collider as Hurtbox
+		if hb == null or hb.health == null or hb.health in _swing_hits:
+			continue
+		if not best.has(hb.health) or hb.part == Hurtbox.Part.TORSO:
+			best[hb.health] = hb
+	for h: HealthComponent in best:
+		var hb: Hurtbox = best[h]
+		_swing_hits.append(h)
+		var dir := (hb.global_position - p.global_position)
+		dir.y = 0.0
+		var e := DamageEvent.make(w.damage, DamageEvent.Type.MELEE, p, hb.global_position, dir.normalized() * w.impulse)
+		hit_landed.emit(hb, hb.receive(e))
+
+# --- model ------------------------------------------------------------------------------------
+
+func _skeleton() -> Skeleton3D:
+	var found := pawn().find_children("*", "Skeleton3D", true, false)
+	return found[0] as Skeleton3D if not found.is_empty() else null
+
+func _show_model() -> void:
+	if _model != null:
+		_model.queue_free()
+		_model = null
+		_muzzle = null
+	var w := current()
+	if w == null or w.model == null or not is_inside_tree():
+		return
+	if _hand == null:
+		var sk := _skeleton()
+		if sk == null or sk.find_bone(HAND_BONE) < 0:
+			return
+		_hand = BoneAttachment3D.new()
+		_hand.name = "RightHand"
+		_hand.bone_name = HAND_BONE
+		sk.add_child(_hand)
+	var holder := Node3D.new()
+	holder.name = "Weapon"
+	var gun := w.model.instantiate() as Node3D
+	holder.add_child(gun)
+	var box := _model_aabb(gun)
+	# The skeleton's world scale (import root_scale) applies inside the attachment: undo it.
+	var world_scale := _hand.get_parent_node_3d().global_basis.get_scale().x
+	var s := w.model_length / maxf(box.size.x, 0.0001) / maxf(world_scale, 0.0001)
+	# Grip (the model's origin) in the fist, the barrel along the forearm.
+	var grip := Vector3.ZERO
+	if w.grip_from_back > 0.0:
+		grip = Vector3(box.position.x + box.size.x * w.grip_from_back, 0, 0)
+	gun.position = -grip
+	holder.transform = Transform3D(GRIP_BASIS.scaled(Vector3.ONE * s), GRIP_OFFSET / world_scale)
+	_muzzle = Marker3D.new()
+	_muzzle.name = "Muzzle"
+	_muzzle.position = Vector3(box.end.x, box.position.y + box.size.y * 0.8, box.get_center().z) - grip
+	holder.add_child(_muzzle)
+	_hand.add_child(holder)
+	_model = holder
+
+static func _model_aabb(root: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var xf := Transform3D()
+		var cur: Node = mi
+		while cur != root and cur is Node3D:
+			xf = (cur as Node3D).transform * xf
+			cur = cur.get_parent()
+		var b := xf * mi.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out

@@ -1,0 +1,32 @@
+[gd_resource type="AnimationNodeBlendTree" format=3]
+
+[ext_resource type="AnimationNodeStateMachine" path="res://actors/character/locomotion_tree.tres" id="1_kisgn"]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_348rq"]
+filter_enabled = true
+filters = ["CharacterArmature/Skeleton3D:Abdomen", "CharacterArmature/Skeleton3D:Fist.L", "CharacterArmature/Skeleton3D:Fist.R", "CharacterArmature/Skeleton3D:Head", "CharacterArmature/Skeleton3D:LowerArm.L", "CharacterArmature/Skeleton3D:LowerArm.R", "CharacterArmature/Skeleton3D:Neck", "CharacterArmature/Skeleton3D:Shoulder.L", "CharacterArmature/Skeleton3D:Shoulder.R", "CharacterArmature/Skeleton3D:Torso", "CharacterArmature/Skeleton3D:UpperArm.L", "CharacterArmature/Skeleton3D:UpperArm.R"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sambd"]
+animation = &"combat/AimOneHand"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_fimb4"]
+filter_enabled = true
+filters = ["CharacterArmature/Skeleton3D:Abdomen", "CharacterArmature/Skeleton3D:Fist.L", "CharacterArmature/Skeleton3D:Fist.R", "CharacterArmature/Skeleton3D:Head", "CharacterArmature/Skeleton3D:LowerArm.L", "CharacterArmature/Skeleton3D:LowerArm.R", "CharacterArmature/Skeleton3D:Neck", "CharacterArmature/Skeleton3D:Shoulder.L", "CharacterArmature/Skeleton3D:Shoulder.R", "CharacterArmature/Skeleton3D:Torso", "CharacterArmature/Skeleton3D:UpperArm.L", "CharacterArmature/Skeleton3D:UpperArm.R"]
+fadein_time = 0.08
+fadeout_time = 0.15
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hu12v"]
+animation = &"Punch"
+
+[resource]
+nodes/base/node = ExtResource("1_kisgn")
+nodes/base/position = Vector2(0, 0)
+nodes/aim_pose/node = SubResource("AnimationNodeAnimation_sambd")
+nodes/aim_pose/position = Vector2(0, 200)
+nodes/aim/node = SubResource("AnimationNodeBlend2_348rq")
+nodes/aim/position = Vector2(300, 0)
+nodes/punch_clip/node = SubResource("AnimationNodeAnimation_hu12v")
+nodes/punch_clip/position = Vector2(300, 200)
+nodes/punch/node = SubResource("AnimationNodeOneShot_fimb4")
+nodes/punch/position = Vector2(550, 0)
+node_connections = [&"output", 0, &"punch", &"aim", 0, &"base", &"aim", 1, &"aim_pose", &"punch", 0, &"aim", &"punch", 1, &"punch_clip"]

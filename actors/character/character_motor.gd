@@ -54,6 +54,8 @@ func tick(delta: float, intent: PawnIntent) -> void:
 			target_speed = def.walk_speed
 		else:
 			target_speed = def.run_speed
+		if intent.aim:
+			target_speed = minf(target_speed, def.aim_speed)
 	var wanted := move.normalized() * target_speed if amount > 0.001 else Vector3.ZERO
 	var horizontal := Vector3(body.velocity.x, 0, body.velocity.z)
 	var rate := def.ground_accel if amount > 0.001 else def.ground_decel
@@ -83,8 +85,12 @@ func tick(delta: float, intent: PawnIntent) -> void:
 	var fall_speed := -body.velocity.y
 	body.move_and_slide()
 
-	# Face the move direction.
-	if amount > 0.001:
+	# Face the aim direction when a controller asks for it, else the move direction.
+	var face := Vector3(intent.face_direction.x, 0.0, intent.face_direction.z)
+	if face.length_squared() > 0.0001:
+		var yaw := atan2(-face.x, -face.z)
+		body.rotation.y = lerp_angle(body.rotation.y, yaw, 1.0 - exp(-def.aim_turn_rate * delta))
+	elif amount > 0.001:
 		var yaw := atan2(-move.x, -move.z)
 		body.rotation.y = lerp_angle(body.rotation.y, yaw, 1.0 - exp(-def.turn_rate * delta))
 

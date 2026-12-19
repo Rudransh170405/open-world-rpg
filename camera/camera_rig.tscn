@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://camera/camera_rig.gd" id="1_rig"]
 [ext_resource type="Script" path="res://camera/orbit_follow.gd" id="2_orbit"]
 [ext_resource type="Script" path="res://camera/vehicle_chase.gd" id="3_chase"]
+[ext_resource type="Script" path="res://camera/aim_shoulder.gd" id="4_aim"]
 
 [node name="CameraRig" type="Node3D"]
 top_level = true
@@ -23,3 +24,6 @@ script = ExtResource("2_orbit")
 
 [node name="VehicleChase" type="Node" parent="."]
 script = ExtResource("3_chase")
+
+[node name="AimShoulder" type="Node" parent="."]
+script = ExtResource("4_aim")
