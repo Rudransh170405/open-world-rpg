@@ -52,6 +52,10 @@ func _physics_process(delta: float) -> void:
 				intent.switch_weapon = 1
 			elif Input.is_action_just_pressed("weapon_prev"):
 				intent.switch_weapon = -1
+			for slot in 3:
+				if Input.is_action_just_pressed("weapon_%d" % (slot + 1)):
+					intent.select_weapon = slot
+			intent.kick_pressed = intent.kick_pressed or Input.is_action_just_pressed("kick")
 			update_aim(intent)
 			if Input.is_action_just_pressed("enter_exit_vehicle"):
 				try_enter_vehicle()

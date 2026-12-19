@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://actors/character/character_pawn.gd" id="1_pawn"]
 [ext_resource type="Script" path="res://actors/character/character_motor.gd" id="2_motor"]
@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://combat/weapons/pistol.tres" id="11_pistol"]
 [ext_resource type="Resource" path="res://combat/weapons/rifle.tres" id="12_rifle"]
 [ext_resource type="Script" path="res://combat/weapon_def.gd" id="13_def"]
+[ext_resource type="Resource" path="res://combat/moves/brawler_style.tres" id="14_style"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.35
@@ -50,3 +51,4 @@ script = ExtResource("8_rig")
 [node name="Weapons" type="Node" parent="."]
 script = ExtResource("9_weapons")
 weapons = Array[ExtResource("13_def")]([ExtResource("10_fists"), ExtResource("11_pistol"), ExtResource("12_rifle")])
+melee = ExtResource("14_style")

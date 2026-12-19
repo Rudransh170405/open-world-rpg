@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_mv"]
+
+[resource]
+script = ExtResource("1_mv")
+id = &"cross"
+display_name = "Cross"
+kind = 0
+anim = &"Cross"
+hit_start = 0.14
+hit_end = 0.25
+recover = 0.38
+reach = 0.95
+radius = 0.42
+contact = 0.85
+height = 1.05
+aim_head = false
+damage_mult = 1.1
+impulse_mult = 1.2
+hit_stop = 0.06
+shake = 0.3
+lunge = 0.5
+finisher = false
+full_body = false

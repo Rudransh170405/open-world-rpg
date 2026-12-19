@@ -4,10 +4,11 @@ extends Node
 ## it through PawnIntent (aim, fire, reload, switch, aim ray); the pawn calls tick() each physics
 ## step. Hitscan: the aim ray finds the aim point, then a ray from the muzzle to that point decides
 ## what is really hit, so a gun can't shoot through a wall the camera sees past.
-## Melee: a sphere query in front of the chest during the swing's hit window, once per target.
+## Melee: the MeleeSet picks a move per press (punch or kick string, clinch, running moves); a
+## sphere query at the move's reach and height during its hit window hits each target once.
 
 signal fired(muzzle: Vector3, end: Vector3, hit: Dictionary)
-signal swung(step: int, finisher: bool)
+signal swung(move: MeleeMove, step: int)
 signal hit_landed(target: Node, dealt: float, melee: bool, finisher: bool, killed: bool)
 signal reload_started(time: float)
 signal reload_finished
@@ -28,6 +29,8 @@ const HAND_BONE := "Fist.R"
 
 @export var weapons: Array[WeaponDef] = []
 @export var start_index := 0
+## The fighting style used by punches with fists and kicks with any weapon.
+@export var melee: MeleeSet
 ## Chest height above the pawn origin: melee centre and fallback muzzle.
 @export var chest_height := 1.0
 
@@ -42,11 +45,13 @@ var _cooldown := 0.0
 var _reload_left := -1.0
 var _swing_t := -1.0
 var _swing_hits: Array[HealthComponent] = []
-var _combo := -1               ## step of the current/last swing (0-based)
-var _combo_left := 0.0         ## s left to continue the combo
+var _combo := -1               ## step of the current/last swing in its string (0-based)
+var _combo_left := 0.0         ## s left to continue the string
+var swing_move: MeleeMove      ## the move being played (kept after it ends: the last move)
 var swing_finisher := false
 var swing_dir := Vector3.ZERO  ## horizontal direction of the current swing
 var swing_target: Node3D = null ## the actor the swing locked on to (or null)
+var _approach_left := -1.0     ## s left to rush in to a locked target before the move starts
 var _bloom := 0.0
 var _pose_hold := 0.0
 var _exclude: Array[RID] = []
@@ -82,7 +87,11 @@ func is_reloading() -> bool:
 	return _reload_left >= 0.0
 
 func is_swinging() -> bool:
-	return _swing_t >= 0.0
+	return _swing_t >= 0.0 or _approach_left >= 0.0
+
+## True while rushing in to a locked target, before the move's clip starts.
+func approaching() -> bool:
+	return _approach_left >= 0.0
 
 ## Gun raised: aiming, or just fired from the hip.
 func gun_raised() -> bool:
@@ -96,11 +105,12 @@ func spread_deg() -> float:
 	return (w.aim_spread_deg if aiming else w.hip_spread_deg) + _bloom
 
 func equip(i: int) -> void:
-	if i < 0 or i >= weapons.size():
+	if i < 0 or i >= weapons.size() or i == index:
 		return
 	index = i
 	_reload_left = -1.0
 	_swing_t = -1.0
+	_approach_left = -1.0
 	_cooldown = SWITCH_TIME
 	_bloom = 0.0
 	_pose_hold = 0.0
@@ -121,6 +131,9 @@ func tick(delta: float, intent: PawnIntent) -> void:
 	if intent.switch_weapon != 0:
 		cycle(intent.switch_weapon)
 		w = current()
+	if intent.select_weapon >= 0:
+		equip(intent.select_weapon)
+		w = current()
 	aiming = intent.aim
 	if intent.aim_direction.length_squared() > 0.0001:
 		_last_aim_dir = intent.aim_direction.normalized()
@@ -139,10 +152,15 @@ func tick(delta: float, intent: PawnIntent) -> void:
 	if is_swinging():
 		_tick_swing(delta)
 
+	var ready := _cooldown <= COOLDOWN_EPS and not is_reloading() and not is_swinging()
+	if intent.kick_pressed and ready and melee != null:
+		_start_swing(intent, MeleeMove.Kind.KICK)
+		return
 	var wants := intent.fire_pressed or (w.automatic and intent.fire_held)
-	if wants and _cooldown <= COOLDOWN_EPS and not is_reloading() and not is_swinging():
+	if wants and ready:
 		if w.is_melee():
-			_start_swing(intent)
+			if melee != null:
+				_start_swing(intent, MeleeMove.Kind.PUNCH)
 		elif mag[index] > 0:
 			_fire_hitscan(intent)
 		elif intent.fire_pressed:
@@ -254,14 +272,8 @@ func refresh_exclusions() -> void:
 
 # --- melee ------------------------------------------------------------------------------------
 
-func _start_swing(intent: PawnIntent) -> void:
-	var w := current()
-	_combo = (_combo + 1) % maxi(w.combo_length, 1) if _combo_left > 0.0 else 0
-	swing_finisher = w.combo_length > 1 and _combo == w.combo_length - 1
-	_swing_t = 0.0
-	_swing_hits.clear()
-	_cooldown = w.finisher_interval if swing_finisher else w.fire_interval
-	_combo_left = _cooldown + w.combo_window
+func _start_swing(intent: PawnIntent, kind: MeleeMove.Kind) -> void:
+	_combo = _combo + 1 if _combo_left > 0.0 and not swing_finisher else 0
 	# Swing where the player is steering, else where the body already faces (aiming: the aim).
 	var p := pawn()
 	var want := Vector3(intent.move.x, 0, intent.move.z)
@@ -272,17 +284,38 @@ func _start_swing(intent: PawnIntent) -> void:
 	want.y = 0.0
 	swing_dir = want.normalized()
 	swing_target = find_melee_target(swing_dir)
+	var clinch := false
 	if swing_target != null:
 		swing_dir = _flat_dir_to(swing_target)
-	swung.emit(_combo, swing_finisher)
+		clinch = _flat_distance(swing_target) <= melee.clinch_range
+	var sprinting := intent.sprint and Vector2(intent.move.x, intent.move.z).length() > 0.5
+	swing_move = melee.pick(kind, _combo, clinch, sprinting)
+	if swing_move == null:
+		return
+	swing_finisher = swing_move.finisher
+	_swing_hits.clear()
+	# Out of range of a locked target: rush in first, then play the move (Architecture §3.7).
+	if swing_target != null and _flat_distance(swing_target) > swing_move.contact + 0.05:
+		_approach_left = melee.approach_time
+		_combo_left = _approach_left + swing_move.recover + melee.combo_window
+	else:
+		_begin_move()
+
+func _begin_move() -> void:
+	_approach_left = -1.0
+	_swing_t = 0.0
+	_cooldown = swing_move.recover
+	_combo_left = _cooldown + melee.combo_window
+	swung.emit(swing_move, _combo)
 
 ## The nearest living actor with hurtboxes within lock range and angle of `dir`.
 func find_melee_target(dir: Vector3) -> Node3D:
-	var w := current()
+	if melee == null or melee.lock_range <= 0.0:
+		return null
 	var p := pawn()
 	var q := PhysicsShapeQueryParameters3D.new()
 	var sphere := SphereShape3D.new()
-	sphere.radius = w.melee_lock_range
+	sphere.radius = melee.lock_range
 	q.shape = sphere
 	q.transform = Transform3D(Basis(), p.global_position + Vector3.UP)
 	q.collision_mask = Layers.HURTBOX
@@ -291,7 +324,7 @@ func find_melee_target(dir: Vector3) -> Node3D:
 	q.exclude = _exclusions()
 	var best: Node3D = null
 	var best_score := INF
-	var cos_max := cos(deg_to_rad(w.melee_lock_angle_deg))
+	var cos_max := cos(deg_to_rad(melee.lock_angle_deg))
 	for r in p.get_world_3d().direct_space_state.intersect_shape(q, 32):
 		var hb := r.collider as Hurtbox
 		if hb == null or hb.health == null or hb.health.dead:
@@ -302,7 +335,7 @@ func find_melee_target(dir: Vector3) -> Node3D:
 		var to := actor.global_position - p.global_position
 		to.y = 0.0
 		var d := to.length()
-		if d < 0.01 or d > w.melee_lock_range:
+		if d < 0.01 or d > melee.lock_range:
 			continue
 		var c := to.normalized().dot(dir)
 		if c < cos_max:
@@ -318,26 +351,42 @@ func _flat_dir_to(n: Node3D) -> Vector3:
 	to.y = 0.0
 	return to.normalized() if to.length_squared() > 0.0001 else swing_dir
 
-## True while the swing should step toward its locked target (before the hit, out of reach).
+func _flat_distance(n: Node3D) -> float:
+	var to := n.global_position - pawn().global_position
+	to.y = 0.0
+	return to.length()
+
+## Move amount while stepping into the locked target, 0 when not lunging.
+func lunge_amount() -> float:
+	if approaching():
+		return 1.0
+	return swing_move.lunge if lunging() else 0.0
+
+## True while the swing should step toward its locked target: the rush in, then small steps
+## before the hit while still out of contact range (the big heads clip closer than that).
 func lunging() -> bool:
 	if not is_swinging() or swing_target == null or not is_instance_valid(swing_target):
 		return false
-	var w := current()
-	var start := w.finisher_hit_start if swing_finisher else w.melee_hit_start
-	var d := (swing_target.global_position - pawn().global_position)
-	d.y = 0.0
-	return _swing_t < start and d.length() > w.melee_reach * 0.92   # stop ~1 m away: the big head clips closer
+	if approaching():
+		return true
+	return _swing_t < swing_move.hit_start and _flat_distance(swing_target) > swing_move.contact
 
 func _tick_swing(delta: float) -> void:
-	var w := current()
-	_swing_t += delta
-	if swing_target != null and is_instance_valid(swing_target):
+	var locked := swing_target != null and is_instance_valid(swing_target)
+	if locked:
 		swing_dir = _flat_dir_to(swing_target)
-	var start := w.finisher_hit_start if swing_finisher else w.melee_hit_start
-	var end := w.finisher_hit_end if swing_finisher else w.melee_hit_end
-	if _swing_t >= start and _swing_t <= end + delta:
+	if approaching():
+		_approach_left -= delta
+		# start a little early at speed: the body still slides a bit while it plants
+		var v := pawn().get("velocity") as Vector3 if pawn().get("velocity") != null else Vector3.ZERO
+		var closing := maxf(v.dot(swing_dir), 0.0) * 0.12
+		if not locked or _flat_distance(swing_target) <= swing_move.contact + 0.05 + closing or _approach_left <= 0.0:
+			_begin_move()
+		return
+	_swing_t += delta
+	if _swing_t >= swing_move.hit_start and _swing_t <= swing_move.hit_end + delta:
 		_melee_query()
-	if _swing_t > end + delta:
+	if _swing_t > swing_move.hit_end + delta:
 		_swing_t = -1.0
 		swing_target = null
 
@@ -346,43 +395,52 @@ func melee_centre() -> Vector3:
 	var fwd := swing_dir
 	if fwd.length_squared() < 0.0001:
 		fwd = -p.global_basis.z
-	var reach := current().melee_reach
+	var m := swing_move
+	var reach := m.reach
 	if swing_target != null and is_instance_valid(swing_target):
 		# locked: hit where the target is, even point-blank
-		var d := swing_target.global_position - p.global_position
-		d.y = 0.0
-		reach = clampf(d.length(), 0.3, reach)
-	return p.global_position + Vector3.UP * chest_height + fwd.normalized() * reach
+		reach = clampf(_flat_distance(swing_target), 0.3, reach)
+	return p.global_position + Vector3.UP * m.height + fwd.normalized() * reach
 
 func _melee_query() -> void:
-	var w := current()
+	var m := swing_move
 	var p := pawn()
 	var q := PhysicsShapeQueryParameters3D.new()
 	var sphere := SphereShape3D.new()
-	sphere.radius = w.melee_radius
+	sphere.radius = m.radius
 	q.shape = sphere
-	q.transform = Transform3D(Basis(), melee_centre())
+	var centre := melee_centre()
+	q.transform = Transform3D(Basis(), centre)
 	q.collision_mask = Layers.HURTBOX
 	q.collide_with_areas = true
 	q.collide_with_bodies = false
 	q.exclude = _exclusions()
-	var best: Dictionary = {}   # HealthComponent -> Hurtbox (one hit per victim per swing)
+	# One hit per victim per move: the head if the move goes for it, else the torso, else a limb.
+	var best: Dictionary = {}   # HealthComponent -> Hurtbox
 	for r in p.get_world_3d().direct_space_state.intersect_shape(q, 16):
 		var hb := r.collider as Hurtbox
 		if hb == null or hb.health == null or hb.health in _swing_hits:
 			continue
-		if not best.has(hb.health) or hb.part == Hurtbox.Part.TORSO:
+		if not best.has(hb.health) or _part_rank(hb.part, m) < _part_rank((best[hb.health] as Hurtbox).part, m):
 			best[hb.health] = hb
 	for h: HealthComponent in best:
 		var hb: Hurtbox = best[h]
 		_swing_hits.append(h)
 		var dir := (hb.global_position - p.global_position)
 		dir.y = 0.0
-		var mult := w.finisher_damage_mult if swing_finisher else 1.0
-		var push := w.finisher_impulse_mult if swing_finisher else 1.0
-		var e := DamageEvent.make(w.damage * mult, DamageEvent.Type.MELEE, p, hb.global_position, dir.normalized() * w.impulse * push)
+		var dmg := melee.base_damage * m.damage_mult
+		var e := DamageEvent.make(dmg, DamageEvent.Type.MELEE, p, hb.global_position,
+				dir.normalized() * melee.base_impulse * m.impulse_mult)
 		var dealt := hb.receive(e)
-		hit_landed.emit(hb, dealt, true, swing_finisher, h.dead)
+		hit_landed.emit(hb, dealt, true, m.finisher, h.dead)
+
+static func _part_rank(part: Hurtbox.Part, m: MeleeMove) -> int:
+	match part:
+		Hurtbox.Part.HEAD:
+			return 0 if m.aim_head else 1
+		Hurtbox.Part.TORSO:
+			return 1 if m.aim_head else 0
+	return 2
 
 # --- model ------------------------------------------------------------------------------------
 

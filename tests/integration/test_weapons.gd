@@ -2,6 +2,7 @@ extends TestCase
 ## Weapons (M3 step 2): damage falloff, fire rate, ammo and reload, hitscan damage and body
 ## parts, the muzzle check (no shooting through a wall the aim ray sees past), the punch hit
 ## window, the character's bone hurtboxes, and the aim/punch animation layers.
+## The martial-arts moveset is in test_martial_arts.gd.
 
 const CHARACTER := preload("res://actors/character/character.tscn")
 const PISTOL := preload("res://combat/weapons/pistol.tres")
@@ -160,22 +161,22 @@ func test_muzzle_blocked_by_wall() -> bool:
 
 func test_punch_hit_window() -> bool:
 	var pawn := _setup()
-	var w := pawn.weapons
 	await _equip(pawn, &"fists")
-	var d := _dummy(Vector3(0, 0, -1.2))
+	var d := _dummy(Vector3(0, 0, -0.85))   # in contact range: the jab plays at once
 	await _ticks(3)
 	pawn.intent.fire_pressed = true
-	await _ticks(12)   # 0.2 s: fist not out yet
+	await _ticks(4)   # 0.07 s: fist not out yet (window 0.12-0.22 s)
 	assert_eq(d.health.health, 100.0, "no damage before the hit window")
-	assert_true((pawn.get_node("AnimationTree") as CharacterAnimator).punching(), "punch layer playing")
-	await _ticks(30)
-	assert_near(d.health.health, 88.0, 0.01, "one punch lands once (12)")
+	await _ticks(6)
+	assert_true((pawn.get_node("AnimationTree") as CharacterAnimator).punching(), "melee layer playing")
+	await _ticks(24)
+	assert_near(d.health.health, 90.4, 0.01, "one jab lands once (12 × 0.8)")
 	await _ticks(60)   # let the combo window close
 	d.global_position = pawn.global_position + Vector3(0, 0, -4.5)
 	await _ticks(3)
 	pawn.intent.fire_pressed = true
 	await _ticks(45)
-	assert_near(d.health.health, 88.0, 0.01, "out of reach: no damage")
+	assert_near(d.health.health, 90.4, 0.01, "out of reach and lock range: no damage")
 	scene.free()
 	return true
 
@@ -224,42 +225,6 @@ func test_aim_pose_and_gun_model() -> bool:
 	assert_true(m.z < -0.4, "muzzle out in front")
 	await _equip(pawn, &"fists")
 	assert_true(pawn.find_child("Weapon", true, false) == null, "no model for fists")
-	scene.free()
-	return true
-
-func test_combo_and_target_lock() -> bool:
-	var pawn := _setup()
-	var w := pawn.weapons
-	await _equip(pawn, &"fists")
-	# a dummy 2 m away, 40° to the right of where the pawn faces: the swing locks on and steps in
-	var d := _dummy(Vector3(2.0 * sin(deg_to_rad(40.0)), 0, -2.0 * cos(deg_to_rad(40.0))))
-	await _ticks(3)
-	var hooks := {"n": 0}
-	w.swung.connect(func(_s: int, fin: bool) -> void: if fin: hooks.n += 1)
-	var dealt := []
-	w.hit_landed.connect(func(_t: Node, amount: float, melee: bool, fin: bool, _k: bool) -> void:
-		if melee: dealt.append([amount, fin]))
-	for i in 3:
-		pawn.intent.fire_pressed = true
-		await _ticks(30 if i < 2 else 50)   # each press inside the combo window
-	assert_eq(w.swing_target, null, "lock released after the swing")
-	assert_eq(dealt.size(), 3, "three hits landed (locked on, stepped in)")
-	assert_eq(hooks.n, 1, "the third swing is the hook")
-	if dealt.size() == 3:
-		assert_near(dealt[0][0], 12.0, 0.01, "jab 12")
-		assert_near(dealt[2][0], 21.6, 0.01, "hook ×1.8")
-		assert_true(dealt[2][1], "hook reported as finisher")
-	var to := d.global_position - pawn.global_position
-	var facing := -pawn.global_basis.z
-	assert_true(Vector2(facing.x, facing.z).normalized().dot(Vector2(to.x, to.z).normalized()) > 0.95, "turned to face the target")
-	# after a pause the combo starts again from a jab
-	await _ticks(60)
-	var n := dealt.size()
-	pawn.intent.fire_pressed = true
-	await _ticks(30)
-	print("    combo hits: %s; dummy at %.2f m" % [str(dealt), (d.global_position - pawn.global_position).length()])
-	assert_eq(dealt.size(), n + 1, "fourth swing lands")
-	assert_near(dealt[dealt.size() - 1][0], 12.0, 0.01, "combo reset after the window")
 	scene.free()
 	return true
 

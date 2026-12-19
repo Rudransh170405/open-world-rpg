@@ -33,22 +33,6 @@ enum Kind { MELEE, HITSCAN }
 @export var reserve_start := 48
 @export var reload_time := 1.4
 
-@export_group("Melee")
-@export var melee_reach := 1.1          ## m in front of the chest
-@export var melee_radius := 0.45
-@export var melee_hit_start := 0.26     ## s after the swing starts (Punch at 1.35×: fist out 0.26-0.40)
-@export var melee_hit_end := 0.40
-@export var melee_lock_range := 3.0     ## m: a swing turns to and steps toward the nearest target in front
-@export var melee_lock_angle_deg := 70.0
-@export var melee_lunge_speed := 0.5    ## move amount (0..1) while stepping into a locked target
-@export var combo_window := 0.5         ## s after a swing in which the next press continues the combo
-@export var combo_length := 3           ## the last hit of a combo is the finisher (hook)
-@export var finisher_damage_mult := 1.8
-@export var finisher_impulse_mult := 3.0
-@export var finisher_interval := 0.75   ## s, the hook's swing (SwordSlash at 1.35×: 0.77 s)
-@export var finisher_hit_start := 0.15
-@export var finisher_hit_end := 0.31
-
 @export_group("Presentation")
 @export var model: PackedScene
 @export var model_length := 0.22        ## m, the model is scaled to this length

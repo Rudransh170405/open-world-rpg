@@ -29,8 +29,10 @@ func _physics_process(delta: float) -> void:
 	if weapons != null and weapons.is_swinging() and weapons.swing_dir != Vector3.ZERO:
 		intent.face_direction = weapons.swing_dir
 		if weapons.lunging():
-			intent.move = weapons.swing_dir * weapons.current().melee_lunge_speed
-			intent.sprint = false
+			intent.move = weapons.swing_dir * weapons.lunge_amount()
+			intent.sprint = weapons.approaching()
+	if weapons != null and weapons.is_swinging() and weapons.swing_move != null and not weapons.approaching():
+		_plant_before(weapons.swing_target, weapons.swing_move.contact, delta)
 	motor.tick(delta, intent)
 	intent.move = saved_move
 	intent.face_direction = saved_face
@@ -38,6 +40,21 @@ func _physics_process(delta: float) -> void:
 	if weapons != null and (health == null or not health.dead):
 		weapons.tick(delta, intent)
 	intent.clear_edges()
+
+## During a move, don't slide into the target closer than the move's contact distance: the
+## speed toward it is capped so this tick ends exactly at contact.
+func _plant_before(target: Node3D, contact: float, delta: float) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var to := target.global_position - global_position
+	to.y = 0.0
+	if to.length_squared() < 0.0001:
+		return
+	var dir := to.normalized()
+	var toward := velocity.dot(dir)
+	var allowed := maxf(to.length() - contact, 0.0) / maxf(delta, 0.0001)
+	if toward > allowed:
+		velocity -= dir * (toward - allowed)
 
 ## Teleport without the camera or interpolation swooping across the map.
 func teleport(to: Vector3, yaw := rotation.y) -> void:

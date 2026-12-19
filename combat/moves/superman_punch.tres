@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_mv"]
+
+[resource]
+script = ExtResource("1_mv")
+id = &"superman_punch"
+display_name = "Superman punch"
+kind = 0
+anim = &"SupermanPunch"
+hit_start = 0.26
+hit_end = 0.4
+recover = 0.62
+reach = 1.0
+radius = 0.5
+contact = 0.95
+height = 1.15
+aim_head = true
+damage_mult = 1.8
+impulse_mult = 3.5
+hit_stop = 0.12
+shake = 0.55
+lunge = 0.9
+finisher = false
+full_body = true

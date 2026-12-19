@@ -18,6 +18,8 @@ var fire_pressed := false   # edge
 var fire_held := false
 var reload_pressed := false # edge
 var switch_weapon := 0      # edge: +1 next, -1 previous
+var select_weapon := -1     # edge: weapon slot to equip, -1 = none
+var kick_pressed := false   # edge
 var aim_origin := Vector3.ZERO
 var aim_direction := Vector3.ZERO
 ## When non-zero, the body turns to face this (horizontal) direction instead of the move direction.
@@ -38,5 +40,7 @@ func clear_edges() -> void:
 	fire_pressed = false
 	reload_pressed = false
 	switch_weapon = 0
+	select_weapon = -1
+	kick_pressed = false
 	horn_pressed = false
 	camera_reset_pressed = false

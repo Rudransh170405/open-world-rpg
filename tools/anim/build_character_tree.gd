@@ -3,14 +3,15 @@ extends SceneTree
 ##   actors/character/anims/combat_anims.tres  AnimationLibrary "combat": AimOneHand (one-frame
 ##       hold pose = frame 0 of Shoot_OneHanded, arm straight out)
 ##   actors/character/character_tree.tres      BlendTree: base (locomotion state machine)
-##       -> aim (Blend2, upper body) -> punch_up -> punch_full -> hook_up -> hook_full -> output
-##       (OneShots; *_up are filtered to the upper body for punching on the move)
-## Run after build_locomotion_tree.gd:  godot --headless --path . -s tools/anim/build_character_tree.gd
+##       -> aim (Blend2, upper body) -> melee_up -> melee_full -> output
+##       (OneShots over a Transition of every melee clip; melee_up is filtered to the upper body)
+## Run after build_locomotion_tree.gd and build_melee_anims.gd:  godot --headless --path . -s tools/anim/build_character_tree.gd
 
 const MODEL := "res://assets/characters/quaternius/casual_male.gltf"
 const LOCOMOTION := "res://actors/character/locomotion_tree.tres"
 const LIB_OUT := "res://actors/character/anims/combat_anims.tres"
 const TREE_OUT := "res://actors/character/character_tree.tres"
+const MELEE_LIB := "res://actors/character/anims/melee_anims.tres"
 const SKELETON := "CharacterArmature/Skeleton3D"
 const UPPER := ["Abdomen", "Torso", "Neck", "Head", "Shoulder.L", "UpperArm.L", "LowerArm.L", "Fist.L",
 		"Shoulder.R", "UpperArm.R", "LowerArm.R", "Fist.R"]
@@ -62,26 +63,38 @@ func _init() -> void:
 	bt.add_node("aim", aim, Vector2(300, 0))
 	bt.connect_node("aim", 0, "base")
 	bt.connect_node("aim", 1, "aim_pose")
-	# Melee one-shots, each fed through a TimeScale (set by CharacterAnimator.MELEE_SPEED):
-	# full body when standing, upper body only when moving; Punch for jabs, SwordSlash as the hook.
+	# Melee: two one-shots, each fed by a Transition holding every clip of the "melee" library
+	# (tools/anim/build_melee_anims.gd) and a TimeScale. melee_up is filtered to the upper body
+	# (punching on the move); melee_full plays on the whole body (standing, kicks, knees).
+	var moves: AnimationLibrary = load(MELEE_LIB)
 	var prev := "aim"
 	var x := 550
-	for spec: Array in [["punch_up", "Punch", true], ["punch_full", "Punch", false],
-			["hook_up", "SwordSlash", true], ["hook_full", "SwordSlash", false]]:
-		var shot := AnimationNodeOneShot.new()
-		if spec[2]:
-			upper_filter(shot)
-		shot.fadein_time = 0.06
-		shot.fadeout_time = 0.15
+	for spec: Array in [["melee_up", true], ["melee_full", false]]:
 		var n: String = spec[0]
-		bt.add_node(n + "_clip", _clip(spec[1]), Vector2(x - 250, 250))
+		var shot := AnimationNodeOneShot.new()
+		if spec[1]:
+			upper_filter(shot)
+		shot.fadein_time = 0.05
+		shot.fadeout_time = 0.12
+		var pick := AnimationNodeTransition.new()
+		pick.xfade_time = 0.0
+		var k := 0
+		for clip: StringName in moves.get_animation_list():
+			pick.add_input(String(clip))
+			bt.add_node("%s_%s" % [n, clip], _clip("melee/" + clip), Vector2(x - 500, 250 + 60 * k))
+			k += 1
+		bt.add_node(n + "_pick", pick, Vector2(x - 250, 250))
+		k = 0
+		for clip: StringName in moves.get_animation_list():
+			bt.connect_node(n + "_pick", k, "%s_%s" % [n, clip])
+			k += 1
 		bt.add_node(n + "_speed", AnimationNodeTimeScale.new(), Vector2(x - 100, 250))
-		bt.connect_node(n + "_speed", 0, n + "_clip")
+		bt.connect_node(n + "_speed", 0, n + "_pick")
 		bt.add_node(n, shot, Vector2(x, 0))
 		bt.connect_node(n, 0, prev)
 		bt.connect_node(n, 1, n + "_speed")
 		prev = n
-		x += 250
+		x += 700
 	bt.connect_node("output", 0, prev)
 	var err2 := ResourceSaver.save(bt, TREE_OUT)
 	print("character tree: ", error_string(err2))

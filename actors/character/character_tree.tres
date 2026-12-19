@@ -10,44 +10,204 @@ filters = ["CharacterArmature/Skeleton3D:Abdomen", "CharacterArmature/Skeleton3D
 animation = &"combat/AimOneHand"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_fimb4"]
-fadein_time = 0.06
-fadeout_time = 0.15
+fadein_time = 0.05
+fadeout_time = 0.12
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hu12v"]
-animation = &"SwordSlash"
+animation = &"melee/Cross"
 
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_rxl7h"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rxl7h"]
+animation = &"melee/Elbow"
 
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_s54uc"]
-filter_enabled = true
-filters = ["CharacterArmature/Skeleton3D:Abdomen", "CharacterArmature/Skeleton3D:Fist.L", "CharacterArmature/Skeleton3D:Fist.R", "CharacterArmature/Skeleton3D:Head", "CharacterArmature/Skeleton3D:LowerArm.L", "CharacterArmature/Skeleton3D:LowerArm.R", "CharacterArmature/Skeleton3D:Neck", "CharacterArmature/Skeleton3D:Shoulder.L", "CharacterArmature/Skeleton3D:Shoulder.R", "CharacterArmature/Skeleton3D:Torso", "CharacterArmature/Skeleton3D:UpperArm.L", "CharacterArmature/Skeleton3D:UpperArm.R"]
-fadein_time = 0.06
-fadeout_time = 0.15
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_s54uc"]
+animation = &"melee/FlyingKnee"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_o02tr"]
-animation = &"SwordSlash"
+animation = &"melee/FrontKick"
 
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_pveln"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pveln"]
+animation = &"melee/Guard"
 
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_avit0"]
-fadein_time = 0.06
-fadeout_time = 0.15
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_avit0"]
+animation = &"melee/Headbutt"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_v2su5"]
-animation = &"Punch"
+animation = &"melee/Hook"
 
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_7qawm"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7qawm"]
+animation = &"melee/Jab"
 
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_kmvb8"]
-filter_enabled = true
-filters = ["CharacterArmature/Skeleton3D:Abdomen", "CharacterArmature/Skeleton3D:Fist.L", "CharacterArmature/Skeleton3D:Fist.R", "CharacterArmature/Skeleton3D:Head", "CharacterArmature/Skeleton3D:LowerArm.L", "CharacterArmature/Skeleton3D:LowerArm.R", "CharacterArmature/Skeleton3D:Neck", "CharacterArmature/Skeleton3D:Shoulder.L", "CharacterArmature/Skeleton3D:Shoulder.R", "CharacterArmature/Skeleton3D:Torso", "CharacterArmature/Skeleton3D:UpperArm.L", "CharacterArmature/Skeleton3D:UpperArm.R"]
-fadein_time = 0.06
-fadeout_time = 0.15
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kmvb8"]
+animation = &"melee/Knee"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dhmo2"]
-animation = &"Punch"
+animation = &"melee/QuestionMark"
 
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_43q6g"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_43q6g"]
+animation = &"melee/Roundhouse"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tafip"]
+animation = &"melee/SupermanPunch"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_e01r8"]
+animation = &"melee/Uppercut"
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_sk5fj"]
+input_0/name = "Cross"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "Elbow"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+input_2/name = "FlyingKnee"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "FrontKick"
+input_3/auto_advance = false
+input_3/break_loop_at_end = false
+input_3/reset = true
+input_4/name = "Guard"
+input_4/auto_advance = false
+input_4/break_loop_at_end = false
+input_4/reset = true
+input_5/name = "Headbutt"
+input_5/auto_advance = false
+input_5/break_loop_at_end = false
+input_5/reset = true
+input_6/name = "Hook"
+input_6/auto_advance = false
+input_6/break_loop_at_end = false
+input_6/reset = true
+input_7/name = "Jab"
+input_7/auto_advance = false
+input_7/break_loop_at_end = false
+input_7/reset = true
+input_8/name = "Knee"
+input_8/auto_advance = false
+input_8/break_loop_at_end = false
+input_8/reset = true
+input_9/name = "QuestionMark"
+input_9/auto_advance = false
+input_9/break_loop_at_end = false
+input_9/reset = true
+input_10/name = "Roundhouse"
+input_10/auto_advance = false
+input_10/break_loop_at_end = false
+input_10/reset = true
+input_11/name = "SupermanPunch"
+input_11/auto_advance = false
+input_11/break_loop_at_end = false
+input_11/reset = true
+input_12/name = "Uppercut"
+input_12/auto_advance = false
+input_12/break_loop_at_end = false
+input_12/reset = true
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_ite1c"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_xljds"]
+filter_enabled = true
+filters = ["CharacterArmature/Skeleton3D:Abdomen", "CharacterArmature/Skeleton3D:Fist.L", "CharacterArmature/Skeleton3D:Fist.R", "CharacterArmature/Skeleton3D:Head", "CharacterArmature/Skeleton3D:LowerArm.L", "CharacterArmature/Skeleton3D:LowerArm.R", "CharacterArmature/Skeleton3D:Neck", "CharacterArmature/Skeleton3D:Shoulder.L", "CharacterArmature/Skeleton3D:Shoulder.R", "CharacterArmature/Skeleton3D:Torso", "CharacterArmature/Skeleton3D:UpperArm.L", "CharacterArmature/Skeleton3D:UpperArm.R"]
+fadein_time = 0.05
+fadeout_time = 0.12
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wq8qi"]
+animation = &"melee/Cross"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_r28i1"]
+animation = &"melee/Elbow"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_oeivt"]
+animation = &"melee/FlyingKnee"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_m1xyf"]
+animation = &"melee/FrontKick"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1gbcw"]
+animation = &"melee/Guard"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ru35q"]
+animation = &"melee/Headbutt"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fbb48"]
+animation = &"melee/Hook"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_k5rpa"]
+animation = &"melee/Jab"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6beco"]
+animation = &"melee/Knee"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_x35oy"]
+animation = &"melee/QuestionMark"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_12ihh"]
+animation = &"melee/Roundhouse"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qjxjp"]
+animation = &"melee/SupermanPunch"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5nb8j"]
+animation = &"melee/Uppercut"
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_b66uc"]
+input_0/name = "Cross"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "Elbow"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+input_2/name = "FlyingKnee"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "FrontKick"
+input_3/auto_advance = false
+input_3/break_loop_at_end = false
+input_3/reset = true
+input_4/name = "Guard"
+input_4/auto_advance = false
+input_4/break_loop_at_end = false
+input_4/reset = true
+input_5/name = "Headbutt"
+input_5/auto_advance = false
+input_5/break_loop_at_end = false
+input_5/reset = true
+input_6/name = "Hook"
+input_6/auto_advance = false
+input_6/break_loop_at_end = false
+input_6/reset = true
+input_7/name = "Jab"
+input_7/auto_advance = false
+input_7/break_loop_at_end = false
+input_7/reset = true
+input_8/name = "Knee"
+input_8/auto_advance = false
+input_8/break_loop_at_end = false
+input_8/reset = true
+input_9/name = "QuestionMark"
+input_9/auto_advance = false
+input_9/break_loop_at_end = false
+input_9/reset = true
+input_10/name = "Roundhouse"
+input_10/auto_advance = false
+input_10/break_loop_at_end = false
+input_10/reset = true
+input_11/name = "SupermanPunch"
+input_11/auto_advance = false
+input_11/break_loop_at_end = false
+input_11/reset = true
+input_12/name = "Uppercut"
+input_12/auto_advance = false
+input_12/break_loop_at_end = false
+input_12/reset = true
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_6ngw4"]
 
 [resource]
 nodes/base/node = ExtResource("1_kisgn")
@@ -56,28 +216,68 @@ nodes/aim_pose/node = SubResource("AnimationNodeAnimation_sambd")
 nodes/aim_pose/position = Vector2(0, 200)
 nodes/aim/node = SubResource("AnimationNodeBlend2_348rq")
 nodes/aim/position = Vector2(300, 0)
-nodes/punch_up_clip/node = SubResource("AnimationNodeAnimation_dhmo2")
-nodes/punch_up_clip/position = Vector2(300, 250)
-nodes/punch_up_speed/node = SubResource("AnimationNodeTimeScale_43q6g")
-nodes/punch_up_speed/position = Vector2(450, 250)
-nodes/punch_up/node = SubResource("AnimationNodeOneShot_kmvb8")
-nodes/punch_up/position = Vector2(550, 0)
-nodes/punch_full_clip/node = SubResource("AnimationNodeAnimation_v2su5")
-nodes/punch_full_clip/position = Vector2(550, 250)
-nodes/punch_full_speed/node = SubResource("AnimationNodeTimeScale_7qawm")
-nodes/punch_full_speed/position = Vector2(700, 250)
-nodes/punch_full/node = SubResource("AnimationNodeOneShot_avit0")
-nodes/punch_full/position = Vector2(800, 0)
-nodes/hook_up_clip/node = SubResource("AnimationNodeAnimation_o02tr")
-nodes/hook_up_clip/position = Vector2(800, 250)
-nodes/hook_up_speed/node = SubResource("AnimationNodeTimeScale_pveln")
-nodes/hook_up_speed/position = Vector2(950, 250)
-nodes/hook_up/node = SubResource("AnimationNodeOneShot_s54uc")
-nodes/hook_up/position = Vector2(1050, 0)
-nodes/hook_full_clip/node = SubResource("AnimationNodeAnimation_hu12v")
-nodes/hook_full_clip/position = Vector2(1050, 250)
-nodes/hook_full_speed/node = SubResource("AnimationNodeTimeScale_rxl7h")
-nodes/hook_full_speed/position = Vector2(1200, 250)
-nodes/hook_full/node = SubResource("AnimationNodeOneShot_fimb4")
-nodes/hook_full/position = Vector2(1300, 0)
-node_connections = [&"output", 0, &"hook_full", &"aim", 0, &"base", &"aim", 1, &"aim_pose", &"punch_up_speed", 0, &"punch_up_clip", &"punch_up", 0, &"aim", &"punch_up", 1, &"punch_up_speed", &"punch_full_speed", 0, &"punch_full_clip", &"punch_full", 0, &"punch_up", &"punch_full", 1, &"punch_full_speed", &"hook_up_speed", 0, &"hook_up_clip", &"hook_up", 0, &"punch_full", &"hook_up", 1, &"hook_up_speed", &"hook_full_speed", 0, &"hook_full_clip", &"hook_full", 0, &"hook_up", &"hook_full", 1, &"hook_full_speed"]
+nodes/melee_up_Cross/node = SubResource("AnimationNodeAnimation_wq8qi")
+nodes/melee_up_Cross/position = Vector2(50, 250)
+nodes/melee_up_Elbow/node = SubResource("AnimationNodeAnimation_r28i1")
+nodes/melee_up_Elbow/position = Vector2(50, 310)
+nodes/melee_up_FlyingKnee/node = SubResource("AnimationNodeAnimation_oeivt")
+nodes/melee_up_FlyingKnee/position = Vector2(50, 370)
+nodes/melee_up_FrontKick/node = SubResource("AnimationNodeAnimation_m1xyf")
+nodes/melee_up_FrontKick/position = Vector2(50, 430)
+nodes/melee_up_Guard/node = SubResource("AnimationNodeAnimation_1gbcw")
+nodes/melee_up_Guard/position = Vector2(50, 490)
+nodes/melee_up_Headbutt/node = SubResource("AnimationNodeAnimation_ru35q")
+nodes/melee_up_Headbutt/position = Vector2(50, 550)
+nodes/melee_up_Hook/node = SubResource("AnimationNodeAnimation_fbb48")
+nodes/melee_up_Hook/position = Vector2(50, 610)
+nodes/melee_up_Jab/node = SubResource("AnimationNodeAnimation_k5rpa")
+nodes/melee_up_Jab/position = Vector2(50, 670)
+nodes/melee_up_Knee/node = SubResource("AnimationNodeAnimation_6beco")
+nodes/melee_up_Knee/position = Vector2(50, 730)
+nodes/melee_up_QuestionMark/node = SubResource("AnimationNodeAnimation_x35oy")
+nodes/melee_up_QuestionMark/position = Vector2(50, 790)
+nodes/melee_up_Roundhouse/node = SubResource("AnimationNodeAnimation_12ihh")
+nodes/melee_up_Roundhouse/position = Vector2(50, 850)
+nodes/melee_up_SupermanPunch/node = SubResource("AnimationNodeAnimation_qjxjp")
+nodes/melee_up_SupermanPunch/position = Vector2(50, 910)
+nodes/melee_up_Uppercut/node = SubResource("AnimationNodeAnimation_5nb8j")
+nodes/melee_up_Uppercut/position = Vector2(50, 970)
+nodes/melee_up_pick/node = SubResource("AnimationNodeTransition_b66uc")
+nodes/melee_up_pick/position = Vector2(300, 250)
+nodes/melee_up_speed/node = SubResource("AnimationNodeTimeScale_6ngw4")
+nodes/melee_up_speed/position = Vector2(450, 250)
+nodes/melee_up/node = SubResource("AnimationNodeOneShot_xljds")
+nodes/melee_up/position = Vector2(550, 0)
+nodes/melee_full_Cross/node = SubResource("AnimationNodeAnimation_hu12v")
+nodes/melee_full_Cross/position = Vector2(750, 250)
+nodes/melee_full_Elbow/node = SubResource("AnimationNodeAnimation_rxl7h")
+nodes/melee_full_Elbow/position = Vector2(750, 310)
+nodes/melee_full_FlyingKnee/node = SubResource("AnimationNodeAnimation_s54uc")
+nodes/melee_full_FlyingKnee/position = Vector2(750, 370)
+nodes/melee_full_FrontKick/node = SubResource("AnimationNodeAnimation_o02tr")
+nodes/melee_full_FrontKick/position = Vector2(750, 430)
+nodes/melee_full_Guard/node = SubResource("AnimationNodeAnimation_pveln")
+nodes/melee_full_Guard/position = Vector2(750, 490)
+nodes/melee_full_Headbutt/node = SubResource("AnimationNodeAnimation_avit0")
+nodes/melee_full_Headbutt/position = Vector2(750, 550)
+nodes/melee_full_Hook/node = SubResource("AnimationNodeAnimation_v2su5")
+nodes/melee_full_Hook/position = Vector2(750, 610)
+nodes/melee_full_Jab/node = SubResource("AnimationNodeAnimation_7qawm")
+nodes/melee_full_Jab/position = Vector2(750, 670)
+nodes/melee_full_Knee/node = SubResource("AnimationNodeAnimation_kmvb8")
+nodes/melee_full_Knee/position = Vector2(750, 730)
+nodes/melee_full_QuestionMark/node = SubResource("AnimationNodeAnimation_dhmo2")
+nodes/melee_full_QuestionMark/position = Vector2(750, 790)
+nodes/melee_full_Roundhouse/node = SubResource("AnimationNodeAnimation_43q6g")
+nodes/melee_full_Roundhouse/position = Vector2(750, 850)
+nodes/melee_full_SupermanPunch/node = SubResource("AnimationNodeAnimation_tafip")
+nodes/melee_full_SupermanPunch/position = Vector2(750, 910)
+nodes/melee_full_Uppercut/node = SubResource("AnimationNodeAnimation_e01r8")
+nodes/melee_full_Uppercut/position = Vector2(750, 970)
+nodes/melee_full_pick/node = SubResource("AnimationNodeTransition_sk5fj")
+nodes/melee_full_pick/position = Vector2(1000, 250)
+nodes/melee_full_speed/node = SubResource("AnimationNodeTimeScale_ite1c")
+nodes/melee_full_speed/position = Vector2(1150, 250)
+nodes/melee_full/node = SubResource("AnimationNodeOneShot_fimb4")
+nodes/melee_full/position = Vector2(1250, 0)
+node_connections = [&"output", 0, &"melee_full", &"aim", 0, &"base", &"aim", 1, &"aim_pose", &"melee_up_pick", 0, &"melee_up_Cross", &"melee_up_pick", 1, &"melee_up_Elbow", &"melee_up_pick", 2, &"melee_up_FlyingKnee", &"melee_up_pick", 3, &"melee_up_FrontKick", &"melee_up_pick", 4, &"melee_up_Guard", &"melee_up_pick", 5, &"melee_up_Headbutt", &"melee_up_pick", 6, &"melee_up_Hook", &"melee_up_pick", 7, &"melee_up_Jab", &"melee_up_pick", 8, &"melee_up_Knee", &"melee_up_pick", 9, &"melee_up_QuestionMark", &"melee_up_pick", 10, &"melee_up_Roundhouse", &"melee_up_pick", 11, &"melee_up_SupermanPunch", &"melee_up_pick", 12, &"melee_up_Uppercut", &"melee_up_speed", 0, &"melee_up_pick", &"melee_up", 0, &"aim", &"melee_up", 1, &"melee_up_speed", &"melee_full_pick", 0, &"melee_full_Cross", &"melee_full_pick", 1, &"melee_full_Elbow", &"melee_full_pick", 2, &"melee_full_FlyingKnee", &"melee_full_pick", 3, &"melee_full_FrontKick", &"melee_full_pick", 4, &"melee_full_Guard", &"melee_full_pick", 5, &"melee_full_Headbutt", &"melee_full_pick", 6, &"melee_full_Hook", &"melee_full_pick", 7, &"melee_full_Jab", &"melee_full_pick", 8, &"melee_full_Knee", &"melee_full_pick", 9, &"melee_full_QuestionMark", &"melee_full_pick", 10, &"melee_full_Roundhouse", &"melee_full_pick", 11, &"melee_full_SupermanPunch", &"melee_full_pick", 12, &"melee_full_Uppercut", &"melee_full_speed", 0, &"melee_full_pick", &"melee_full", 0, &"melee_up", &"melee_full", 1, &"melee_full_speed"]

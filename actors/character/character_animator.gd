@@ -3,8 +3,8 @@ extends AnimationTree
 ## Feeds the character AnimationTree from gameplay state (CharacterMotor, WeaponHolder), never
 ## from input. Root motion is off: velocity is code-driven (Architecture §3.4).
 ## Tree (tools/anim/build_character_tree.gd): base = locomotion state machine, then upper-body
-## `aim` (gun raised, hold pose) and the melee one-shots (Punch jabs, SwordSlash as the hook;
-## full body when standing, upper body on the move).
+## `aim` (gun raised, hold pose) and the melee one-shots: the move's clip from the "melee"
+## library, full body when standing or for kicks, upper body for punches on the move.
 ## Strafing with a gun up: the model turns toward the walking direction (up to LEG_MAX) and
 ## UpperBodyTwist turns the chest back to the aim; walking backwards plays the run in reverse.
 
@@ -13,8 +13,9 @@ const AIM_RATE := 14.0       # 1/s, raise/lower the gun arm
 const LEG_RATE := 10.0       # 1/s, legs turning toward the walking direction
 const LEG_MAX := deg_to_rad(75.0)
 const BACKPEDAL_FROM := deg_to_rad(110.0)
-const MELEE_SPEED := 1.35    # melee clips play faster than authored: snappier hits
 const COMBAT_LIB := preload("res://actors/character/anims/combat_anims.tres")
+const MELEE_LIB := preload("res://actors/character/anims/melee_anims.tres")
+const MELEE_SHOTS := ["melee_up", "melee_full"]
 
 @export var motor_path: NodePath = ^"../Motor"
 @export var weapons_path: NodePath = ^"../Weapons"
@@ -42,8 +43,8 @@ func _ready() -> void:
 	var ap := get_node_or_null(anim_player) as AnimationPlayer
 	if ap != null and not ap.has_animation_library(&"combat"):
 		ap.add_animation_library(&"combat", COMBAT_LIB)
-	for n in ["punch_up", "punch_full", "hook_up", "hook_full"]:
-		set("parameters/%s_speed/scale" % n, MELEE_SPEED)
+	if ap != null and not ap.has_animation_library(&"melee"):
+		ap.add_animation_library(&"melee", MELEE_LIB)
 	if weapons != null:
 		weapons.swung.connect(_on_swung)
 	active = true
@@ -87,12 +88,14 @@ func _process(delta: float) -> void:
 	aim_amount = lerpf(aim_amount, want, 1.0 - exp(-AIM_RATE * delta))
 	set("parameters/aim/blend_amount", aim_amount)
 
-func _on_swung(_step: int, finisher: bool) -> void:
+func _on_swung(move: MeleeMove, _step: int) -> void:
 	var moving := motor != null and motor.horizontal_speed() > 1.0 and not (weapons != null and weapons.lunging())
-	var n := ("hook" if finisher else "punch") + ("_up" if moving else "_full")
-	for other in ["punch_up", "punch_full", "hook_up", "hook_full"]:
+	var n := "melee_up" if moving and not move.full_body else "melee_full"
+	for other: String in MELEE_SHOTS:
 		if other != n:
 			set("parameters/%s/request" % other, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+	set("parameters/%s_pick/transition_request" % n, String(move.anim))
+	set("parameters/%s_speed/scale" % n, move.speed)
 	set("parameters/%s/request" % n, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 func current_state() -> StringName:
@@ -100,7 +103,7 @@ func current_state() -> StringName:
 	return playback.get_current_node()
 
 func punching() -> bool:
-	for n in ["punch_up", "punch_full", "hook_up", "hook_full"]:
+	for n: String in MELEE_SHOTS:
 		if get("parameters/%s/active" % n):
 			return true
 	return false

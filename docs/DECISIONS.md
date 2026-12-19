@@ -132,3 +132,5 @@ The architecture stays the target shape. These parts are **deferred or simplifie
 - 2026-12-19 — Dev machine is a Windows iGPU laptop with 8 GB RAM: added D-13 (Mobile renderer), made the laptop the minimum spec, cut GI/post effects (D-08), lowered NPC budgets, changed D-03 to try prebuilt Windows Terrain3D first.
 - 2026-12-19 — Owner wants a big map: world set to 6 × 6 km (city core + suburbs + countryside + highway), terrain at 2 m spacing, streaming reinstated (M2/M2b), killable pedestrians and animals added (§4a).
 - 2026-12-19 — §6 applied. The Voxel placeholders had already been filled with the measured build result, so they now read "Dropped (D-01)" and keep that evidence for the record.
+- 2026-12-19 — Audio: from M3 on, every new action gets a rough placeholder sound when it is built (generated, CC0, same file names later), starting with melee and guns, then the car. Final audio is still M6. Agreed with the owner on a call.
+- 2026-12-19 — Melee is a martial-arts moveset (punch and kick strings, clinch, running moves) keyframed in-house, inside the existing "2 weapons + melee" scope.

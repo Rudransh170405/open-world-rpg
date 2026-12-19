@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_mv"]
+
+[resource]
+script = ExtResource("1_mv")
+id = &"knee"
+display_name = "Knee"
+kind = 1
+anim = &"Knee"
+hit_start = 0.17
+hit_end = 0.3
+recover = 0.45
+reach = 0.65
+radius = 0.45
+contact = 0.6
+height = 0.85
+aim_head = false
+damage_mult = 1.5
+impulse_mult = 2.0
+hit_stop = 0.08
+shake = 0.4
+lunge = 0.3
+finisher = false
+full_body = true

@@ -2,6 +2,8 @@ class_name CombatHud
 extends CanvasLayer
 ## Minimal combat HUD (M3; styled in M6): crosshair whose gap follows the weapon's spread,
 ## weapon + ammo, health bar, and three wanted stars (filled by the wanted system in step 8).
+## Switching weapons flashes the slot strip (1 Fists  2 Pistol  3 Rifle) in the centre; a melee
+## finisher calls out its name.
 ## Reads state; never changes it (`game-ui-ux` skill: event-free polling is fine at this size).
 
 var controller: PlayerController
@@ -10,6 +12,14 @@ var _marker_left := 0.0
 var _marker_kill := false
 
 const MARKER_TIME := 0.18
+const SWITCH_FLASH := 1.2      ## s the weapon strip stays up after a switch
+const CALLOUT_TIME := 0.7      ## s a finisher's name stays up
+
+var switch_left := 0.0
+var callout := ""
+var callout_left := 0.0
+var _last_weapon := -2
+var _last_move: MeleeMove
 
 ## Flash the hit marker (white X; red for a kill).
 func hit_marker(kill: bool) -> void:
@@ -27,7 +37,22 @@ func _ready() -> void:
 	add_child(_canvas)
 
 func _process(delta: float) -> void:
-	_marker_left = maxf(_marker_left - delta / maxf(Engine.time_scale, 0.01), 0.0)
+	var real := delta / maxf(Engine.time_scale, 0.01)
+	_marker_left = maxf(_marker_left - real, 0.0)
+	switch_left = maxf(switch_left - real, 0.0)
+	callout_left = maxf(callout_left - real, 0.0)
+	var c := _character()
+	if c != null and c.weapons != null:
+		var w := c.weapons
+		if w.index != _last_weapon:
+			if _last_weapon != -2:
+				switch_left = SWITCH_FLASH
+			_last_weapon = w.index
+		var m := w.swing_move if w.is_swinging() else null
+		if m != _last_move and m != null and m.finisher:
+			callout = m.display_name.to_upper() + "!"
+			callout_left = CALLOUT_TIME
+		_last_move = m
 	_canvas.queue_redraw()
 
 func _character() -> CharacterPawn:
@@ -75,6 +100,25 @@ func _draw_hud() -> void:
 		var pos := Vector2(size.x - 24.0 - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, size.y - 28.0)
 		_canvas.draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color.BLACK)
 		_canvas.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+	# weapon strip after a switch, centre
+	if w != null and switch_left > 0.0:
+		var a := clampf(switch_left / 0.3, 0.0, 1.0)
+		var x := centre.x - 0.5 * w.weapons.size() * 150.0
+		for i in w.weapons.size():
+			var label := "%d  %s" % [i + 1, w.weapons[i].display_name]
+			var on := i == w.index
+			var fs := 30 if on else 20
+			var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var p := Vector2(x + i * 150.0 + 75.0 - tw * 0.5, centre.y + 140.0)
+			_canvas.draw_string_outline(font, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0, 0, 0, a))
+			_canvas.draw_string(font, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 0.85, 0.3, a) if on else Color(1, 1, 1, 0.7 * a))
+	# finisher callout, above centre
+	if callout_left > 0.0:
+		var a2 := clampf(callout_left / 0.25, 0.0, 1.0)
+		var tw2 := font.get_string_size(callout, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+		var p2 := Vector2(centre.x - tw2 * 0.5, centre.y - 150.0)
+		_canvas.draw_string_outline(font, p2, callout, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 8, Color(0, 0, 0, a2))
+		_canvas.draw_string(font, p2, callout, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(1, 0.55, 0.2, a2))
 	# health, bottom left
 	if c.health != null:
 		var r := Rect2(24, size.y - 44, 220, 14)
