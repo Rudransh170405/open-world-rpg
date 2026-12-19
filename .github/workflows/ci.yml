@@ -65,6 +65,14 @@ jobs:
       - name: Tests
         run: timeout 600 ~/godot/godot --headless --path . --script res://tests/runner.gd 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
 
+      - name: M1 route (headless smoke, no error lines)
+        # Walk to the car, drive 1 km, get out. Frame times here mean nothing (no GPU);
+        # this proves the route completes with a clean log. Real numbers come from the laptop.
+        run: |
+          timeout 300 ~/godot/godot --headless --path . -- --perf-route 2>&1 | tee route.log
+          grep -q "result=ok" route.log
+          ! grep -E "^(ERROR|SCRIPT ERROR|WARNING)" route.log
+
       - name: Upload logs on failure
         if: failure()
         uses: actions/upload-artifact@v4

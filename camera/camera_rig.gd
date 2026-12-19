@@ -20,6 +20,9 @@ var _cut := true
 
 func _ready() -> void:
 	top_level = true
+	# Moved in _process from the target's interpolated transform, so the rig itself must not be
+	# physics-interpolated (that is what triggers "Interpolated Camera3D ... outside physics process").
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	arm.collision_mask = Layers.WORLD_STATIC | Layers.TERRAIN | Layers.CAMERA_BLOCK
 	var sphere := SphereShape3D.new()
 	sphere.radius = 0.2

@@ -6,6 +6,7 @@ extends Node
 const CHARACTER := preload("res://actors/character/character.tscn")
 const SEDAN := preload("res://actors/vehicle/sedan.tscn")
 const CAMERA_RIG := preload("res://camera/camera_rig.tscn")
+const DEBUG_OVERLAY := preload("res://ui/debug_overlay.gd")
 
 @onready var world: Node3D = $World
 @onready var terrain: Node3D = $World/Terrain3D
@@ -37,7 +38,19 @@ func _ready() -> void:
 	controller.view = rig.pivot
 	controller.possessed.connect(_on_possessed)
 	controller.possess(player)
-	if DisplayServer.get_name() != "headless":
+
+	var overlay: DebugOverlay = DEBUG_OVERLAY.new()
+	overlay.name = "DebugOverlay"
+	overlay.speed_source = _controlled_speed
+	add_child(overlay)
+
+	if "--perf-route" in OS.get_cmdline_user_args():
+		var runner := RouteRunner.new()
+		runner.name = "RouteRunner"
+		runner.game = self
+		add_child(runner)
+		overlay.visible = true
+	elif DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _on_possessed(pawn: Node) -> void:
@@ -56,3 +69,8 @@ func _on_camera_reset() -> void:
 	var chase := rig.behaviour_named("VehicleChase") as VehicleChase
 	if rig.behaviour == chase:
 		chase.reset_behind(rig)
+
+func _controlled_speed() -> float:
+	if controller.pawn is VehiclePawn:
+		return (controller.pawn as VehiclePawn).linear_velocity.length()
+	return player.velocity.length()
