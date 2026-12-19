@@ -1,6 +1,6 @@
 # Progress
 
-Current milestone: **next milestone (planning)** · M0, M1 done; M2 closed by your call 2026-12-19 (laptop perf runs deferred) · City direction: [CITY_VISION.md](CITY_VISION.md) · Rules: [DECISIONS.md](DECISIONS.md) wins over every other doc.
+Current milestone: **M3 combat + NPCs** · M0, M1 done; M2 closed by your call 2026-12-19 (laptop perf runs deferred) · City direction: [CITY_VISION.md](CITY_VISION.md) · Rules: [DECISIONS.md](DECISIONS.md) wins over every other doc.
 
 ## M0 steps
 
@@ -70,3 +70,20 @@ Plan: streaming + 1.5 × 1.5 km greybox city core on the 6 × 6 km grid (DEVELOP
 | 8 | Laptop runs + sign-off | ⏭ deferred by you 2026-12-19 ("everything looks fine, move to the next milestone") | The laptop runs below were not made, so p99 < 33 ms and the 20-minute soak are **not measured on the laptop yet**. Headless: leak test green, 8-minute soak flat. Run them any time; the commands stay valid | Close everything else. In the project folder (PowerShell), using the **console** Godot exe:<br>1. `git pull`, then the import once: `& "C:\path\to\Godot_v4.8-stable_win64_console.exe" --headless --path . --import`<br>2. Core lap, vsync off: `& "C:\path\to\Godot_v4.8-stable_win64_console.exe" --path . --resolution 1280x720 -- --perf-route=core --vsync=off`<br>3. Core lap, vsync on: `& "C:\path\to\Godot_v4.8-stable_win64_console.exe" --path . --resolution 1280x720 -- --perf-route=core`<br>4. 20-minute soak: `& "C:\path\to\Godot_v4.8-stable_win64_console.exe" --path . --resolution 1280x720 -- --perf-soak=20`<br>Steps 2 and 3 take about 2½ minutes each, step 4 takes 20 minutes; each closes itself. Then send me the new `PERF core` and `SOAK` lines from `%APPDATA%\Godot\app_userdata\Open World RPG\perf\summary.txt`, and drive around the city yourself for a bit (F3 for stats) |
 
 **M2 closed 2026-12-19 by your call.** Done: streaming, city core, WorldState, leak test, game integration, perf harness. Not done: laptop sign-off runs (step 8). Your direction for the city (a live, varied city, not empty boxes) is in [CITY_VISION.md](CITY_VISION.md); we come back to the city after the next milestone.
+
+## M3 steps
+
+Plan: combat + NPCs + city life (DEVELOPMENT_ROADMAP M3, DECISIONS §4–5). Exit: 6-NPC firefight at 30 FPS on the laptop, no stuck agents > 2 s, AI flicker < 2 transitions/s, police chase works, population budget holds while driving. Same workflow as M2 (`m3:` commit + push per step). **Kept for later:** countryside animals (deer, cows, boars, rabbits, horses) go with M2b; the city vision pass ([CITY_VISION.md](CITY_VISION.md)) is still owed.
+
+| # | Step | Status | Evidence | Laptop check |
+|---|---|---|---|---|
+| 1 | Damage core + Events bus | ✅ done 2026-12-19 | `combat/damage_event.gd` (amount, type bullet/melee/vehicle/fall/explosion, source, hit point, impulse), `combat/hurtbox.gd` (Area3D on layer `hurtbox`, head ×2 / torso ×1 / limb ×0.7, finds the actor's health), `combat/health_component.gd` (armour by `dmg·50/(50+armour)`, fall ignores armour, dies once, heal/reset). New autoload `Events` (`shot_fired`, `damaged`, `died`, `crime` + crime kinds). Tests: `test_combat_damage.gd` 26 checks (multipliers, armour maths, overkill capped, death once, bus events), `test_hurtbox_query.gd` (a ray on world_static\|terrain\|hurtbox hits the hurtbox; a wall in front blocks it). 43 tests pass, checker 0/0, 85 scripts compile | none (no visible change yet) |
+| 2 | Weapons + player combat | ⏳ next | | |
+| 3 | NPC actor + AI framework + navigation | | | |
+| 4 | Combat AI + factions + CombatDirector | | | |
+| 5 | Hit reactions, death, ragdoll, respawn | | | |
+| 6 | Pedestrians + PopulationManager | | | |
+| 7 | Traffic | | | |
+| 8 | Wanted system + police | | | |
+| 9 | City animals | | | |
+| 10 | Perf harness + laptop sign-off | | | |
