@@ -1,0 +1,61 @@
+[gd_resource type="AnimationNodeStateMachine" format=3]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6uroi"]
+animation = &"Jump"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_ohdli"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tyk4x"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6s4tf"]
+animation = &"Walk"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kaabj"]
+animation = &"Run"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_x01oi"]
+animation = &"Run"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_x4sqt"]
+min_space = 0.0
+max_space = 8.0
+blend_point_0/node = SubResource("AnimationNodeAnimation_tyk4x")
+blend_point_0/pos = 0.0
+blend_point_0/name = &"idle"
+blend_point_1/node = SubResource("AnimationNodeAnimation_6s4tf")
+blend_point_1/pos = 1.8
+blend_point_1/name = &"walk"
+blend_point_2/node = SubResource("AnimationNodeAnimation_kaabj")
+blend_point_2/pos = 5.0
+blend_point_2/name = &"run"
+blend_point_3/node = SubResource("AnimationNodeAnimation_x01oi")
+blend_point_3/pos = 7.5
+blend_point_3/name = &"sprint"
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_qkt3n"]
+nodes/speed/node = SubResource("AnimationNodeBlendSpace1D_x4sqt")
+nodes/speed/position = Vector2(0, 0)
+nodes/rate/node = SubResource("AnimationNodeTimeScale_ohdli")
+nodes/rate/position = Vector2(250, 0)
+node_connections = [&"output", 0, &"rate", &"rate", 0, &"speed"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7d6uo"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_rbxpg"]
+xfade_time = 0.1
+advance_mode = 2
+advance_condition = &"airborne"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_tx7dh"]
+xfade_time = 0.12
+advance_mode = 2
+advance_condition = &"grounded"
+
+[resource]
+states/Air/node = SubResource("AnimationNodeAnimation_6uroi")
+states/Air/position = Vector2(450, 100)
+states/Locomotion/node = SubResource("AnimationNodeBlendTree_qkt3n")
+states/Locomotion/position = Vector2(200, 100)
+transitions = ["Start", "Locomotion", SubResource("AnimationNodeStateMachineTransition_7d6uo"), "Locomotion", "Air", SubResource("AnimationNodeStateMachineTransition_rbxpg"), "Air", "Locomotion", SubResource("AnimationNodeStateMachineTransition_tx7dh")]
