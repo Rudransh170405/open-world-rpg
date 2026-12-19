@@ -17,7 +17,7 @@ the Windows compiler differs (MinGW instead of MSVC).
 | File | Built with | Status |
 |---|---|---|
 | `libterrain.linux.debug.x86_64.so` | `scons platform=linux target=template_debug` | `docs/audit/scripts/t3d_test.gd` passes on Godot 4.8 |
-| `libterrain.linux.release.x86_64.so` | `scons platform=linux target=template_release` | load-tested through the Linux export (M0 step 6) |
+| `libterrain.linux.release.x86_64.so` | `scons platform=linux target=template_release` | loaded by the Linux release export (M0 step 6: Terrain3D classes registered in `--verbose` output) |
 | `libterrain.windows.debug.x86_64.dll` | `scons platform=windows use_mingw=yes target=template_debug` (MinGW-w64 GCC 13, posix threads) | **not load-tested yet: needs the laptop** |
 | `libterrain.windows.release.x86_64.dll` | same, `target=template_release` | **not load-tested yet: needs the laptop**. Imports only `KERNEL32.dll` and `msvcrt.dll` |
 
@@ -28,6 +28,9 @@ Open the project in **Godot 4.8 standard under the Mobile renderer** (the projec
 D-13). Add a `Terrain3D` node to a test scene: there should be no errors in Output, the terrain should draw,
 and one sculpt stroke should work. If the DLL fails to load, download the official v1.1.0-stable release zip
 on the laptop and replace only `bin/*.dll`.
+
+## Known upstream issue (harmless, not patched)
+`src/export_plugin.gd:21` prints `SCRIPT ERROR: Invalid call. Nonexistent function 'get_version' in base 'Nil'` during **headless** exports: it reads the editor's selected terrain, which is null. The plugin does nothing anyway (its own comment says so) and the export succeeds. Not patched, to keep local changes to the one approved patch.
 
 ## Re-verify on every bump
 Run the test runner (`tests/runner.gd`, which includes the Terrain3D integration test) plus
