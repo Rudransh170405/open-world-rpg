@@ -35,3 +35,6 @@ on the laptop and replace only `bin/*.dll`.
 ## Re-verify on every bump
 Run the test runner (`tests/runner.gd`, which includes the Terrain3D integration test) plus
 the laptop check above.
+
+## Laptop check (2026-12-19)
+Windows DLLs load on the dev laptop (i5-1135G7, Iris Xe) under the Mobile renderer: editor shows the Terrain3D panel, no errors, and the exported `rpg.exe` runs.
