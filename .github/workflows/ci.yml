@@ -7,7 +7,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       GODOT_VERSION: 4.8-stable
       # Only the LFS files the headless tests need (comma-separated). Keeps GitHub's free LFS
@@ -87,6 +87,21 @@ jobs:
           timeout 300 ~/godot/godot --headless --path . -- --world=m1 --perf-route 2>&1 | tee route.log
           grep -q "result=ok" route.log
           ! grep -E "^(ERROR|SCRIPT ERROR|WARNING)" route.log
+
+      - name: M2 core route (headless smoke, no error lines)
+        # Full-throttle lap of the city core (~3.7 km) with cell streaming; real frame times come
+        # from the laptop. Fails on a crash, leaving the road, or any ERROR/WARNING line.
+        run: |
+          timeout 600 ~/godot/godot --headless --path . -- --perf-route=core 2>&1 | tee core.log
+          grep -q "result=ok" core.log
+          ! grep -E "^(ERROR|SCRIPT ERROR|WARNING)" core.log
+
+      - name: M2 soak (2-minute headless smoke, no error lines)
+        # The real check is 20 minutes on the laptop; this proves the soak mode runs clean.
+        run: |
+          timeout 400 ~/godot/godot --headless --path . -- --perf-soak=2 2>&1 | tee soak.log
+          grep -q "result=ok" soak.log
+          ! grep -E "^(ERROR|SCRIPT ERROR|WARNING)" soak.log
 
       - name: Upload logs on failure
         if: failure()

@@ -122,6 +122,16 @@ func _autopilot(car: VehiclePawn) -> void:
 	car.intent.throttle = clampf((want - v) * 0.4, 0.0, 1.0)
 	car.intent.brake = clampf((v - want) * 0.25, 0.0, 1.0)
 
+## Append one line to user://perf/summary.txt (on Windows the game has no console to print to).
+static func append_summary(text: String) -> void:
+	DirAccess.make_dir_recursive_absolute("user://perf")
+	var summary_path := "user://perf/summary.txt"
+	var sf := FileAccess.open(summary_path, FileAccess.READ_WRITE) if FileAccess.file_exists(summary_path) else FileAccess.open(summary_path, FileAccess.WRITE)
+	if sf != null:
+		sf.seek_end()
+		sf.store_line(text)
+		sf.close()
+
 func _finish(failure: String) -> void:
 	if phase == Phase.DONE:
 		return
@@ -153,10 +163,5 @@ func _finish(failure: String) -> void:
 		"ok" if failure.is_empty() else "FAIL: " + failure, ProjectSettings.globalize_path(path)])
 	print(line)
 	# Also append to a text file: on Windows the game has no console to print to.
-	var summary_path := "user://perf/summary.txt"
-	var sf := FileAccess.open(summary_path, FileAccess.READ_WRITE) if FileAccess.file_exists(summary_path) else FileAccess.open(summary_path, FileAccess.WRITE)
-	if sf != null:
-		sf.seek_end()
-		sf.store_line(stamp + " " + line)
-		sf.close()
+	append_summary(stamp + " " + line)
 	get_tree().quit(0 if failure.is_empty() else 1)

@@ -88,7 +88,23 @@ func _ready() -> void:
 	overlay.streamer = streamer
 	add_child(overlay)
 
-	if "--perf-route" in OS.get_cmdline_user_args():
+	var args := OS.get_cmdline_user_args()
+	if "--vsync=off" in args:
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var city_perf := CityRunner.from_args(args)
+	if not city_perf.is_empty():
+		if streamer == null:
+			push_error("--perf-route=core / --perf-soak need the city world")
+			get_tree().quit(1)
+			return
+		var cr := CityRunner.new()
+		cr.name = "CityRunner"
+		cr.game = self
+		cr.mode = city_perf.mode
+		cr.soak_minutes = city_perf.get("minutes", 20.0)
+		add_child(cr)
+		overlay.visible = true
+	elif "--perf-route" in args:
 		var runner := RouteRunner.new()
 		runner.name = "RouteRunner"
 		runner.game = self
