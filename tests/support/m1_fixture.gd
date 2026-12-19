@@ -15,6 +15,7 @@ static func create(t: SceneTree, at: Vector3) -> M1Fixture:
 	f.tree = t
 	f.camera = Camera3D.new()
 	f.camera.position = at + Vector3(0, 10, 10)
+	f.camera.current = true
 	t.root.add_child(f.camera)
 	f.world = (load(SCENE) as PackedScene).instantiate()
 	t.root.add_child(f.world)

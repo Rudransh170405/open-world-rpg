@@ -16,4 +16,4 @@ offset_left = 24.0
 offset_top = 24.0
 offset_right = 624.0
 offset_bottom = 60.0
-text = "M1: WASD/stick move, Shift sprint, Space jump, mouse/right stick look, Esc frees mouse"
+text = "M1: WASD move, Shift sprint, Space jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse"

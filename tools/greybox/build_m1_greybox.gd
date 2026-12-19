@@ -31,6 +31,7 @@ func _build() -> void:
 	spawn.rotation_degrees.y = M1Layout.PLAYER_SPAWN_YAW_DEG
 	var car := _child(markers, Marker3D.new(), "CarSpawn") as Marker3D
 	car.position = M1Layout.CAR_SPAWN
+	car.rotation_degrees.y = M1Layout.CAR_SPAWN_YAW_DEG
 	_child(_root, Node3D.new(), "Actors")
 
 	terrain.data.save_directory(TERRAIN_DIR)

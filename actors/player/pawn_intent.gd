@@ -16,8 +16,12 @@ var throttle := 0.0
 var brake := 0.0
 var steer := 0.0
 var handbrake := false
+var horn_pressed := false
+var camera_reset_pressed := false
 
 func clear_edges() -> void:
 	jump_pressed = false
 	interact_pressed = false
 	enter_exit_pressed = false
+	horn_pressed = false
+	camera_reset_pressed = false

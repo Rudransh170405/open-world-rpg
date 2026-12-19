@@ -25,10 +25,7 @@ func _ready() -> void:
 	sphere.radius = 0.2
 	arm.shape = sphere
 	arm.margin = 0.05
-	for c in get_children():
-		if c is CameraBehaviour:
-			set_behaviour(c)
-			break
+	behaviour = get_node_or_null("OrbitFollow") as CameraBehaviour
 
 func set_target(t: Node3D) -> void:
 	target = t
@@ -39,7 +36,8 @@ func set_target(t: Node3D) -> void:
 
 func set_behaviour(b: CameraBehaviour) -> void:
 	behaviour = b
-	b.enter(self)
+	if target != null:
+		b.enter(self)
 
 func behaviour_named(n: String) -> CameraBehaviour:
 	return get_node_or_null(n) as CameraBehaviour

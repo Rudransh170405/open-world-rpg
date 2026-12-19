@@ -28,10 +28,11 @@ const STEP_HEIGHTS := [0.2, 0.35, 0.5]
 const RAMP_ANGLES := [30.0, 45.0, 50.0]
 const RAMP_HEIGHT := 4.0             # each ramp ends on a 4 m high platform
 
-## Spawn and parked car (west straight, facing +z).
+## Spawn, and the parked car at the start of the north 800 m straight (car faces +x).
 const PLAYER_SPAWN := Vector3(-380, 0.1, -110)
 const PLAYER_SPAWN_YAW_DEG := 180.0   # facing +z: the test course and the town
-const CAR_SPAWN := Vector3(-400, 0.6, -95)
+const CAR_SPAWN := Vector3(-360, 0.6, -150)
+const CAR_SPAWN_YAW_DEG := 90.0       # VehicleBody3D drives along its +z; +90° yaw points it at +x
 
 static func height_at(x: float, z: float, noise: FastNoiseLite) -> float:
 	var dx := maxf(absf(x) - FLAT_HALF.x, 0.0)
