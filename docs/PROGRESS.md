@@ -1,6 +1,6 @@
 # Progress
 
-Current milestone: **M2 Streaming + city core** (not started) · M0 and M1 done · Rules: [DECISIONS.md](DECISIONS.md) wins over every other doc.
+Current milestone: **M2 Streaming + city core** (in progress) · M0 and M1 done · Rules: [DECISIONS.md](DECISIONS.md) wins over every other doc.
 
 ## M0 steps
 
@@ -60,7 +60,7 @@ Plan: streaming + 1.5 × 1.5 km greybox city core on the 6 × 6 km grid (DEVELOP
 | # | Step | Status | Evidence | Laptop check |
 |---|---|---|---|---|
 | 1 | World grid | ✅ done 2026-12-19 | `world/world_grid.gd` (`WorldGrid`): 256 m cells, −12…11 on both axes (±3 km), floor-based lookup (negatives correct), Chebyshev rings, cell folder and file paths. `test_world_grid.gd` 17 checks pass | none |
-| 2 | City core generator + cell bakers | ⏳ | | |
+| 2 | City core generator + cell bakers | ✅ done 2026-12-19 | `tools/world/build_city_core.gd` (seed in `CityLayout`, shared pieces in `BuildKit`). It builds the 6 × 6 cell core in about 6 s: 419 buildings and 2835 props (lamps and bins with stable `prop_id`s), 12 m roads every 128 m, plus a 2 × 2 km resident terrain (16 Terrain3D regions, 1.5 MB). Each cell has `cell.scn` (one StaticBody with a box shape per building, a merged mesh, roads, a props MultiMesh, BoxOccluder3D on buildings ≥ 12 m), `cell_hlod.scn` (merged, no collision, no shadows), `cell_nav.res` (baked NavigationMesh, 0.5 m cells; project nav map cell size set to match) and `cell_data.tres` (car and walk spawns, prop ids). **Reproducible:** two builds give byte-identical files for all 163 outputs, with fixed uids, sub-resource ids and node ids; CI rebuilds and fails on any diff. `test_city_cells.gd`: all 36 cells load; **add_child median 0.26 ms, max 0.43 ms** (budget 2 ms); about 0.5 MiB static memory per cell; roof ray hit; prop destroy. 24 tests pass, checker 0/0, 70 scripts compile. Cells are in LFS (`*.scn` added). Not done: the M1 builder still uses its own copies of the env/terrain helpers, so its output stays unchanged | none (the city becomes playable in step 6) |
 | 3 | WorldStreamer | ⏳ | | |
 | 4 | WorldState (cell deltas) | ⏳ | | |
 | 5 | Leak test + memory budget | ⏳ | | |

@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://tnomvt2le30a"]
+
+[sub_resource type="ProceduralSkyMaterial" id="r2"]
+
+[sub_resource type="Sky" id="r1"]
+sky_material = SubResource("r2")
+
+[sub_resource type="Environment" id="r0"]
+background_mode = 2
+sky = SubResource("r1")
+ambient_light_source = 3
+tonemap_mode = 4
+fog_enabled = true
+fog_light_color = Color(0.62, 0.68, 0.75, 1)
+fog_density = 0.0015
+fog_sky_affect = 0.3
+
+[sub_resource type="Terrain3DMaterial" id="r3"]
+_shader_parameters = {
+&"bias_distance": null,
+&"blend_sharpness": null,
+&"depth_blur": null,
+&"distant_normal_scale": null,
+&"flat_terrain_normals": null,
+&"general_uniforms": null,
+&"ground_level": null,
+&"mipmap_bias": null,
+&"mipmaps": null,
+&"private": null,
+&"region_blend": null
+}
+show_checkered = true
+
+[sub_resource type="StandardMaterial3D" id="r6"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="r5"]
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("r6")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DAssets" id="r4"]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("r5")])
+
+[node name="World" type="Node3D" unique_id=1004969853]
+
+[node name="Environment" type="Node3D" parent="." unique_id=100696408]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=17972711]
+environment = SubResource("r0")
+
+[node name="Sun" type="DirectionalLight3D" parent="Environment" unique_id=731630976]
+transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 80.0
+
+[node name="Terrain3D" type="Terrain3D" parent="." unique_id=658697423]
+data_directory = "res://world/city/terrain"
+material = SubResource("r3")
+assets = SubResource("r4")
+collision_layer = 2
+collision_mask = 0
+vertex_spacing = 2.0
+displacement_sharpness = 0.5
+free_editor_textures = false
+show_checkered = true
+top_level = true
+metadata/_edit_lock_ = true
+
+[node name="Cells" type="Node3D" parent="." unique_id=189703030]
+
+[node name="Markers" type="Node3D" parent="." unique_id=308472824]
+
+[node name="PlayerSpawn" type="Marker3D" parent="Markers" unique_id=729795968]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -690, 0.1, 74)
+
+[node name="CarSpawn" type="Marker3D" parent="Markers" unique_id=237271049]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -680, 0.6, 64)
+
+[node name="Actors" type="Node3D" parent="." unique_id=811139055]
