@@ -8,7 +8,7 @@ Current milestone: **M0 Foundation** · Rules: [DECISIONS.md](DECISIONS.md) wins
 |---|---|---|---|
 | 1 | DECISIONS §6 doc corrections | ✅ done 2026-12-19 | `grep VOXEL_\|godot-voxel` finds nothing outside DECISIONS.md; CLAUDE.md rewritten |
 | 2 | Repo hygiene | ✅ done 2026-12-19 | `.gitignore`, `.gitattributes` (16 LFS patterns, `git check-attr` confirms `.png`/`.so` → lfs); clones moved to `/home/user/repos/_archive/` (JoltPhysics, recastnavigation, godot_voxel, Effekseer, EffekseerForGodot4, godot-src) |
-| 3 | Terrain3D pin (D-03) | ⏳ | |
+| 3 | Terrain3D pin (D-03) | ✅ done 2026-12-19 | **v1.1.0-stable** passes `t3d_test.gd` on 4.8 (height 10.00/10.00, ball rests at 5.40). Release zip download blocked in cloud, so built from the tag: Linux debug+release, Windows debug+release (MinGW). `double_slider.gd` 4.8 patch applied. See `addons/terrain_3d/PINNED.md`. Windows DLL load test pending on laptop |
 | 4 | project.godot settings + placeholder main scene | ⏳ | |
 | 5 | Test runner + CI | ⏳ | |
 | 6 | Export templates + Windows export | ⏳ | |

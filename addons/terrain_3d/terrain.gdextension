@@ -1,7 +1,7 @@
 [configuration]
 
 entry_symbol = "terrain_3d_init"
-compatibility_minimum = 4.6
+compatibility_minimum = 4.5
 
 [icons]
 
@@ -41,9 +41,6 @@ android.release.arm32 = "res://addons/terrain_3d/bin/libterrain.android.release.
 
 ios.debug = "res://addons/terrain_3d/bin/libterrain.ios.debug.universal.dylib"
 ios.release = "res://addons/terrain_3d/bin/libterrain.ios.release.universal.dylib"
-
-#visionos.debug = "res://addons/terrain_3d/bin/libterrain.visionos.debug.arm64.dylib"
-#visionos.release = "res://addons/terrain_3d/bin/libterrain.visionos.release.arm64.dylib"
 
 web.release.wasm32.nothreads = "res://addons/terrain_3d/bin/libterrain.web.release.wasm32.nothreads.wasm"
 web.release.wasm32.threads = "res://addons/terrain_3d/bin/libterrain.web.release.wasm32.threads.wasm"
