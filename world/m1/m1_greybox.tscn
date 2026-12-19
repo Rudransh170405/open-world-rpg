@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=4]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_nat3w"]
 
@@ -629,41 +629,83 @@ size = Vector3(4, 0.5, 6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_4sju4"]
 size = Vector3(4, 0.5, 6)
 
-[sub_resource type="BoxMesh" id="BoxMesh_umdxj"]
-material = SubResource("StandardMaterial3D_eq4iq")
-size = Vector3(4, 0.5, 8)
+[sub_resource type="ArrayMesh" id="ArrayMesh_umdxj"]
+_surfaces = [{
+"aabb": AABB(-2, 0, 0, 4, 4, 6.928203),
+"format": 34359738375,
+"material": SubResource("StandardMaterial3D_eq4iq"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AAAAwAAAAAAAAAAAAAAAwAAAgEDXs91AAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAwAAAgEDXs91AAAAAQAAAgEDXs91AAAAAwAAAAAAAAAAAAAAAwAAAAADXs91AAAAAwAAAgEDXs91AAAAAQAAAAAAAAAAAAAAAQAAAgEDXs91AAAAAQAAAAADXs91AAAAAwAAAAADXs91AAAAAQAAAAADXs91AAAAAwAAAgEDXs91AAAAAQAAAAADXs91AAAAAQAAAgEDXs91AAAAAwAAAgEDXs91AAAAAwAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAwAAAAADXs91AAAAAQAAAAAAAAAAAAAAAQAAAAADXs91AAAAAwAAAAADXs91AVc5+igVZobuXxEwis12SqI9HHo9LopKoj0cej0uikqiXxEwis12SqNkuGTZ/T/LLVc5+igVZobv/v//fmRmY2ZfETCKzXZKoj0cej0uikqjZLhk2f0/yy/8f/98cR1SV/7//35kZmNn/H//fHEdUlZfETCKzXZKo/x//3xxHVJXZLhk2f0/yy5fETCKzXZKoVc5+igVZobuPRx6PS6KSqP+//9+ZGZjZj0cej0uikqj/H//fHEdUlf+//9+ZGZjZ")
+}]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_5jy3m"]
-size = Vector3(4, 0.5, 8)
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_5jy3m"]
+points = PackedVector3Array(-2, 0, 0, 2, 0, 0, -2, 0, 6.928203, 2, 0, 6.928203, -2, 4, 6.928203, 2, 4, 6.928203)
 
 [sub_resource type="BoxMesh" id="BoxMesh_72cps"]
 material = SubResource("StandardMaterial3D_eq4iq")
-size = Vector3(4, 0.5, 8)
+size = Vector3(4, 4, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5d6s3"]
-size = Vector3(4, 0.5, 8)
+size = Vector3(4, 4, 4)
 
-[sub_resource type="BoxMesh" id="BoxMesh_3uxuy"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_3uxuy"]
+_surfaces = [{
+"aabb": AABB(-2, 0, 0, 4, 4, 4),
+"format": 34359738375,
+"material": SubResource("StandardMaterial3D_eq4iq"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AAAAwAAAAAAAAAAAAAAAwAAAgEAAAIBAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAwAAAgEAAAIBAAAAAQAAAgEAAAIBAAAAAwAAAAAAAAAAAAAAAwAAAAAAAAIBAAAAAwAAAgEAAAIBAAAAAQAAAAAAAAAAAAAAAQAAAgEAAAIBAAAAAQAAAAAAAAIBAAAAAwAAAAAAAAIBAAAAAQAAAAAAAAIBAAAAAwAAAgEAAAIBAAAAAQAAAAAAAAIBAAAAAQAAAgEAAAIBAAAAAwAAAgEAAAIBAAAAAwAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAwAAAAAAAAIBAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAIBAAAAAwAAAAAAAAIBA/7++kgNS/bmow6oqy1uAqVRV/Zj9mNOhVFX9mP2Y06Gow6oqy1uAqUEt/z9IWSrP/7++kgNS/bn/v//fmRmY2ajDqirLW4CpVFX9mP2Y06FBLf8/SFkqz/8f/98cR1SV/7//35kZmNn/H//fHEdUlajDqirLW4Cp/x//3xxHVJVBLf8/SFkqz6jDqirLW4Cp/7++kgNS/blUVf2Y/ZjTof+//9+ZGZjZVFX9mP2Y06H/H//fHEdUlf+//9+ZGZjZ")
+}]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_xshaa"]
+points = PackedVector3Array(-2, 0, 0, 2, 0, 0, -2, 0, 4, 2, 0, 4, -2, 4, 4, 2, 4, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kne3t"]
 material = SubResource("StandardMaterial3D_eq4iq")
-size = Vector3(4, 0.5, 8)
+size = Vector3(4, 4, 4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_xshaa"]
-size = Vector3(4, 0.5, 8)
+[sub_resource type="BoxShape3D" id="BoxShape3D_fim08"]
+size = Vector3(4, 4, 4)
 
-[node name="World" type="Node3D" unique_id=1322468931]
+[sub_resource type="ArrayMesh" id="ArrayMesh_so648"]
+_surfaces = [{
+"aabb": AABB(-2, 0, 0, 4, 4, 3.3563986),
+"format": 34359738375,
+"material": SubResource("StandardMaterial3D_eq4iq"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AAAAwAAAAAAAAAAAAAAAwAAAgEA8z1ZAAAAAQAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAwAAAgEA8z1ZAAAAAQAAAgEA8z1ZAAAAAwAAAAAAAAAAAAAAAwAAAAAA8z1ZAAAAAwAAAgEA8z1ZAAAAAQAAAAAAAAAAAAAAAQAAAgEA8z1ZAAAAAQAAAAAA8z1ZAAAAAwAAAAAA8z1ZAAAAAQAAAAAA8z1ZAAAAAwAAAgEA8z1ZAAAAAQAAAAAA8z1ZAAAAAQAAAgEA8z1ZAAAAAwAAAgEA8z1ZAAAAAwAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAwAAAAAA8z1ZAAAAAQAAAAAAAAAAAAAAAQAAAAAA8z1ZAAAAAwAAAAAA8z1ZASLyIlUZQ3bk8xHwup1yOqZJYKpwqlUegklgqnCqVR6A8xHwup1yOqdYrM0RGXcXPSLyIlUZQ3bn/v//fmRmY2TzEfC6nXI6pklgqnCqVR6DWKzNERl3Fz/8f/98cR1SV/7//35kZmNn/H//fHEdUlTzEfC6nXI6p/x//3xxHVJXWKzNERl3FzzzEfC6nXI6pSLyIlUZQ3bmSWCqcKpVHoP+//9+ZGZjZklgqnCqVR6D/H//fHEdUlf+//9+ZGZjZ")
+}]
 
-[node name="Environment" type="Node3D" parent="." unique_id=1194773008]
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_3aeg3"]
+points = PackedVector3Array(-2, 0, 0, 2, 0, 0, -2, 0, 3.3563986, 2, 0, 3.3563986, -2, 4, 3.3563986, 2, 4, 3.3563986)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=1563664280]
+[sub_resource type="BoxMesh" id="BoxMesh_h0i5e"]
+material = SubResource("StandardMaterial3D_eq4iq")
+size = Vector3(4, 4, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_57srd"]
+size = Vector3(4, 4, 4)
+
+[node name="World" type="Node3D" unique_id=374750490]
+
+[node name="Environment" type="Node3D" parent="." unique_id=1298087903]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=1321493870]
 environment = SubResource("Environment_nweov")
 
-[node name="Sun" type="DirectionalLight3D" parent="Environment" unique_id=61217330]
+[node name="Sun" type="DirectionalLight3D" parent="Environment" unique_id=593235630]
 transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
 shadow_enabled = true
 directional_shadow_mode = 1
 directional_shadow_max_distance = 80.0
 
-[node name="Terrain3D" type="Terrain3D" parent="." unique_id=1908055198]
+[node name="Terrain3D" type="Terrain3D" parent="." unique_id=182917498]
 data_directory = "res://world/m1/terrain"
 material = SubResource("Terrain3DMaterial_6hcdj")
 assets = SubResource("Terrain3DAssets_rw0hv")
@@ -676,840 +718,870 @@ show_checkered = true
 top_level = true
 metadata/_edit_lock_ = true
 
-[node name="Static" type="Node3D" parent="." unique_id=1681329902]
+[node name="Static" type="Node3D" parent="." unique_id=1982070687]
 
-[node name="Roads" type="Node3D" parent="Static" unique_id=1563535539]
+[node name="Roads" type="Node3D" parent="Static" unique_id=830333927]
 
-[node name="RoadNorth" type="MeshInstance3D" parent="Static/Roads" unique_id=909341600]
+[node name="RoadNorth" type="MeshInstance3D" parent="Static/Roads" unique_id=1379995182]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -150)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_s8y4e")
 
-[node name="RoadSouth" type="MeshInstance3D" parent="Static/Roads" unique_id=1550769634]
+[node name="RoadSouth" type="MeshInstance3D" parent="Static/Roads" unique_id=394723064]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 150)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_y8epc")
 
-[node name="RoadWest" type="MeshInstance3D" parent="Static/Roads" unique_id=915582721]
+[node name="RoadWest" type="MeshInstance3D" parent="Static/Roads" unique_id=1977101224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -400, 0.02, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_et3k2")
 
-[node name="RoadEast" type="MeshInstance3D" parent="Static/Roads" unique_id=1843438639]
+[node name="RoadEast" type="MeshInstance3D" parent="Static/Roads" unique_id=1823733308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 400, 0.02, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_rf21n")
 
-[node name="Buildings" type="Node3D" parent="Static" unique_id=665122069]
+[node name="Buildings" type="Node3D" parent="Static" unique_id=27087865]
 
-[node name="Building000" type="StaticBody3D" parent="Static/Buildings" unique_id=1128318397]
+[node name="Building000" type="StaticBody3D" parent="Static/Buildings" unique_id=486961066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -280, 9.908366, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building000" unique_id=355245922]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building000" unique_id=1968662514]
 mesh = SubResource("BoxMesh_3dbi0")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building000" unique_id=1500614274]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building000" unique_id=901395055]
 shape = SubResource("BoxShape3D_7r7qv")
 
-[node name="Building001" type="StaticBody3D" parent="Static/Buildings" unique_id=1322580726]
+[node name="Building001" type="StaticBody3D" parent="Static/Buildings" unique_id=812366725]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -280, 13.244488, -30)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building001" unique_id=342374446]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building001" unique_id=885479084]
 mesh = SubResource("BoxMesh_0nkya")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building001" unique_id=1805882872]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building001" unique_id=1280631069]
 shape = SubResource("BoxShape3D_oxjsa")
 
-[node name="Building002" type="StaticBody3D" parent="Static/Buildings" unique_id=1759097518]
+[node name="Building002" type="StaticBody3D" parent="Static/Buildings" unique_id=1564661444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -280, 9.989136, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building002" unique_id=1913889729]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building002" unique_id=1595114644]
 mesh = SubResource("BoxMesh_c8cuy")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building002" unique_id=1900295706]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building002" unique_id=1394373092]
 shape = SubResource("BoxShape3D_nvdlp")
 
-[node name="Building003" type="StaticBody3D" parent="Static/Buildings" unique_id=895183890]
+[node name="Building003" type="StaticBody3D" parent="Static/Buildings" unique_id=901474609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -280, 8.613335, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building003" unique_id=1007520866]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building003" unique_id=131376049]
 mesh = SubResource("BoxMesh_vn4up")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building003" unique_id=753859947]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building003" unique_id=750282480]
 shape = SubResource("BoxShape3D_8707k")
 
-[node name="Building004" type="StaticBody3D" parent="Static/Buildings" unique_id=1118380548]
+[node name="Building004" type="StaticBody3D" parent="Static/Buildings" unique_id=1995350826]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -280, 14.765343, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building004" unique_id=821934438]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building004" unique_id=1953365284]
 mesh = SubResource("BoxMesh_mi7yo")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building004" unique_id=2052665646]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building004" unique_id=935814130]
 shape = SubResource("BoxShape3D_y716e")
 
-[node name="Building005" type="StaticBody3D" parent="Static/Buildings" unique_id=438004491]
+[node name="Building005" type="StaticBody3D" parent="Static/Buildings" unique_id=78895821]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 9.177361, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building005" unique_id=237670057]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building005" unique_id=1477896866]
 mesh = SubResource("BoxMesh_gqx7v")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building005" unique_id=1433421459]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building005" unique_id=1256486125]
 shape = SubResource("BoxShape3D_bfnos")
 
-[node name="Building006" type="StaticBody3D" parent="Static/Buildings" unique_id=1245764544]
+[node name="Building006" type="StaticBody3D" parent="Static/Buildings" unique_id=226216044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 7.812047, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building006" unique_id=1010196332]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building006" unique_id=1532344022]
 mesh = SubResource("BoxMesh_6d7nh")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building006" unique_id=1306553557]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building006" unique_id=1295256164]
 shape = SubResource("BoxShape3D_i0imu")
 
-[node name="Building007" type="StaticBody3D" parent="Static/Buildings" unique_id=1501116771]
+[node name="Building007" type="StaticBody3D" parent="Static/Buildings" unique_id=565613138]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 8.38299, -30)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building007" unique_id=1741600050]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building007" unique_id=1826333588]
 mesh = SubResource("BoxMesh_2slk4")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building007" unique_id=628463308]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building007" unique_id=1457171783]
 shape = SubResource("BoxShape3D_bar2d")
 
-[node name="Building008" type="StaticBody3D" parent="Static/Buildings" unique_id=865991664]
+[node name="Building008" type="StaticBody3D" parent="Static/Buildings" unique_id=1279175069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 3.356636, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building008" unique_id=873396950]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building008" unique_id=2030273995]
 mesh = SubResource("BoxMesh_p1neh")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building008" unique_id=1120918447]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building008" unique_id=2039993978]
 shape = SubResource("BoxShape3D_l13ml")
 
-[node name="Building009" type="StaticBody3D" parent="Static/Buildings" unique_id=456929898]
+[node name="Building009" type="StaticBody3D" parent="Static/Buildings" unique_id=1007119837]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 13.052263, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building009" unique_id=651149986]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building009" unique_id=1106981416]
 mesh = SubResource("BoxMesh_y5oct")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building009" unique_id=5062216]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building009" unique_id=697511364]
 shape = SubResource("BoxShape3D_5oj24")
 
-[node name="Building010" type="StaticBody3D" parent="Static/Buildings" unique_id=1801405257]
+[node name="Building010" type="StaticBody3D" parent="Static/Buildings" unique_id=2080378918]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 8.193441, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building010" unique_id=1552564037]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building010" unique_id=1850263421]
 mesh = SubResource("BoxMesh_c7e4i")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building010" unique_id=219425805]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building010" unique_id=533491957]
 shape = SubResource("BoxShape3D_vk3xv")
 
-[node name="Building011" type="StaticBody3D" parent="Static/Buildings" unique_id=440600502]
+[node name="Building011" type="StaticBody3D" parent="Static/Buildings" unique_id=936147346]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 5.7397995, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building011" unique_id=1662967441]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building011" unique_id=1576551396]
 mesh = SubResource("BoxMesh_7qk4q")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building011" unique_id=476190425]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building011" unique_id=631116171]
 shape = SubResource("BoxShape3D_wejrs")
 
-[node name="Building012" type="StaticBody3D" parent="Static/Buildings" unique_id=927753106]
+[node name="Building012" type="StaticBody3D" parent="Static/Buildings" unique_id=1259035561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 8.964934, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building012" unique_id=1122487619]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building012" unique_id=2124496385]
 mesh = SubResource("BoxMesh_exkyi")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building012" unique_id=643599820]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building012" unique_id=1434059098]
 shape = SubResource("BoxShape3D_dbs3p")
 
-[node name="Building013" type="StaticBody3D" parent="Static/Buildings" unique_id=279309940]
+[node name="Building013" type="StaticBody3D" parent="Static/Buildings" unique_id=1440074174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 6.478098, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building013" unique_id=317472874]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building013" unique_id=739252568]
 mesh = SubResource("BoxMesh_dbqgh")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building013" unique_id=853190924]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building013" unique_id=2126270407]
 shape = SubResource("BoxShape3D_6t1cw")
 
-[node name="Building014" type="StaticBody3D" parent="Static/Buildings" unique_id=1744539066]
+[node name="Building014" type="StaticBody3D" parent="Static/Buildings" unique_id=344534825]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 3.140845, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building014" unique_id=577140762]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building014" unique_id=1846118806]
 mesh = SubResource("BoxMesh_qrgxp")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building014" unique_id=142282613]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building014" unique_id=15650291]
 shape = SubResource("BoxShape3D_ygxrp")
 
-[node name="Building015" type="StaticBody3D" parent="Static/Buildings" unique_id=1294493514]
+[node name="Building015" type="StaticBody3D" parent="Static/Buildings" unique_id=1802832524]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 9.258311, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building015" unique_id=1470375828]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building015" unique_id=1842839104]
 mesh = SubResource("BoxMesh_gewhv")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building015" unique_id=1070261305]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building015" unique_id=828671020]
 shape = SubResource("BoxShape3D_0tomi")
 
-[node name="Building016" type="StaticBody3D" parent="Static/Buildings" unique_id=629196531]
+[node name="Building016" type="StaticBody3D" parent="Static/Buildings" unique_id=2090847279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -160, 7.544078, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building016" unique_id=1429544872]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building016" unique_id=79580728]
 mesh = SubResource("BoxMesh_io3ps")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building016" unique_id=550934317]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building016" unique_id=1981527318]
 shape = SubResource("BoxShape3D_3sgl1")
 
-[node name="Building017" type="StaticBody3D" parent="Static/Buildings" unique_id=161685968]
+[node name="Building017" type="StaticBody3D" parent="Static/Buildings" unique_id=1895155400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -160, 11.724415, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building017" unique_id=1344550818]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building017" unique_id=1834606071]
 mesh = SubResource("BoxMesh_kig12")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building017" unique_id=1748095161]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building017" unique_id=287026673]
 shape = SubResource("BoxShape3D_pf7jw")
 
-[node name="Building018" type="StaticBody3D" parent="Static/Buildings" unique_id=705149925]
+[node name="Building018" type="StaticBody3D" parent="Static/Buildings" unique_id=423598725]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -160, 6.9663687, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building018" unique_id=319041127]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building018" unique_id=1081819916]
 mesh = SubResource("BoxMesh_re0c2")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building018" unique_id=427813446]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building018" unique_id=119507485]
 shape = SubResource("BoxShape3D_duaw5")
 
-[node name="Building019" type="StaticBody3D" parent="Static/Buildings" unique_id=2090437895]
+[node name="Building019" type="StaticBody3D" parent="Static/Buildings" unique_id=1914296522]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -160, 4.776375, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building019" unique_id=1443256257]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building019" unique_id=1508932951]
 mesh = SubResource("BoxMesh_h6jvn")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building019" unique_id=21546885]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building019" unique_id=374926916]
 shape = SubResource("BoxShape3D_cg27d")
 
-[node name="Building020" type="StaticBody3D" parent="Static/Buildings" unique_id=1033965629]
+[node name="Building020" type="StaticBody3D" parent="Static/Buildings" unique_id=1208001865]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -160, 13.422617, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building020" unique_id=565802555]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building020" unique_id=1216932241]
 mesh = SubResource("BoxMesh_wrux4")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building020" unique_id=2122506245]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building020" unique_id=2018246405]
 shape = SubResource("BoxShape3D_hxhke")
 
-[node name="Building021" type="StaticBody3D" parent="Static/Buildings" unique_id=726876685]
+[node name="Building021" type="StaticBody3D" parent="Static/Buildings" unique_id=1882624163]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 12.230082, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building021" unique_id=857322952]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building021" unique_id=237380070]
 mesh = SubResource("BoxMesh_nw175")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building021" unique_id=191185756]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building021" unique_id=1996244430]
 shape = SubResource("BoxShape3D_fyhcm")
 
-[node name="Building022" type="StaticBody3D" parent="Static/Buildings" unique_id=2134453265]
+[node name="Building022" type="StaticBody3D" parent="Static/Buildings" unique_id=201673211]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 7.681969, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building022" unique_id=1678679263]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building022" unique_id=1083904452]
 mesh = SubResource("BoxMesh_oxnet")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building022" unique_id=1485968527]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building022" unique_id=333791059]
 shape = SubResource("BoxShape3D_5gy6w")
 
-[node name="Building023" type="StaticBody3D" parent="Static/Buildings" unique_id=1566867060]
+[node name="Building023" type="StaticBody3D" parent="Static/Buildings" unique_id=1990525941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 14.04454, -30)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building023" unique_id=442086329]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building023" unique_id=444611489]
 mesh = SubResource("BoxMesh_n121f")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building023" unique_id=1981669772]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building023" unique_id=1265594989]
 shape = SubResource("BoxShape3D_nqpsn")
 
-[node name="Building024" type="StaticBody3D" parent="Static/Buildings" unique_id=26214194]
+[node name="Building024" type="StaticBody3D" parent="Static/Buildings" unique_id=850715999]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 3.0812638, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building024" unique_id=519256603]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building024" unique_id=1984246955]
 mesh = SubResource("BoxMesh_unkbx")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building024" unique_id=909026154]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building024" unique_id=405111814]
 shape = SubResource("BoxShape3D_n0yrs")
 
-[node name="Building025" type="StaticBody3D" parent="Static/Buildings" unique_id=432779848]
+[node name="Building025" type="StaticBody3D" parent="Static/Buildings" unique_id=2072961135]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120, 7.3198524, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building025" unique_id=1719626410]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building025" unique_id=1826167403]
 mesh = SubResource("BoxMesh_dh4xo")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building025" unique_id=15453874]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building025" unique_id=816735736]
 shape = SubResource("BoxShape3D_do7f4")
 
-[node name="Building026" type="StaticBody3D" parent="Static/Buildings" unique_id=1938108517]
+[node name="Building026" type="StaticBody3D" parent="Static/Buildings" unique_id=179543142]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 3.2900531, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building026" unique_id=992499831]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building026" unique_id=808497479]
 mesh = SubResource("BoxMesh_wxqi7")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building026" unique_id=1897857019]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building026" unique_id=744439811]
 shape = SubResource("BoxShape3D_bwmi4")
 
-[node name="Building027" type="StaticBody3D" parent="Static/Buildings" unique_id=421980468]
+[node name="Building027" type="StaticBody3D" parent="Static/Buildings" unique_id=913820160]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 3.0339718, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building027" unique_id=1901387145]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building027" unique_id=1889730885]
 mesh = SubResource("BoxMesh_2qjid")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building027" unique_id=776923472]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building027" unique_id=1793988185]
 shape = SubResource("BoxShape3D_s2loc")
 
-[node name="Building028" type="StaticBody3D" parent="Static/Buildings" unique_id=1861190376]
+[node name="Building028" type="StaticBody3D" parent="Static/Buildings" unique_id=1276430446]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 11.783287, -30)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building028" unique_id=2044809096]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building028" unique_id=1796168742]
 mesh = SubResource("BoxMesh_fxj78")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building028" unique_id=1660554387]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building028" unique_id=16262382]
 shape = SubResource("BoxShape3D_86f68")
 
-[node name="Building029" type="StaticBody3D" parent="Static/Buildings" unique_id=1270408597]
+[node name="Building029" type="StaticBody3D" parent="Static/Buildings" unique_id=1943624499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 13.626572, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building029" unique_id=2049544740]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building029" unique_id=865186108]
 mesh = SubResource("BoxMesh_6pcuk")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building029" unique_id=1569822821]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building029" unique_id=170251346]
 shape = SubResource("BoxShape3D_uvb3b")
 
-[node name="Building030" type="StaticBody3D" parent="Static/Buildings" unique_id=1636996361]
+[node name="Building030" type="StaticBody3D" parent="Static/Buildings" unique_id=1726291533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 11.38392, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building030" unique_id=1481092991]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building030" unique_id=219979891]
 mesh = SubResource("BoxMesh_h3fjx")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building030" unique_id=400806825]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building030" unique_id=366558283]
 shape = SubResource("BoxShape3D_mbsv7")
 
-[node name="Building031" type="StaticBody3D" parent="Static/Buildings" unique_id=2072402121]
+[node name="Building031" type="StaticBody3D" parent="Static/Buildings" unique_id=1863657764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 3.231012, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building031" unique_id=1978153371]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building031" unique_id=1781756474]
 mesh = SubResource("BoxMesh_od00t")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building031" unique_id=471779706]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building031" unique_id=302048995]
 shape = SubResource("BoxShape3D_0eb1b")
 
-[node name="Building032" type="StaticBody3D" parent="Static/Buildings" unique_id=1066152426]
+[node name="Building032" type="StaticBody3D" parent="Static/Buildings" unique_id=644847042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 3.3535051, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building032" unique_id=1941285081]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building032" unique_id=738010347]
 mesh = SubResource("BoxMesh_itqfb")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building032" unique_id=1766618512]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building032" unique_id=1162376096]
 shape = SubResource("BoxShape3D_todq7")
 
-[node name="Building033" type="StaticBody3D" parent="Static/Buildings" unique_id=1501514267]
+[node name="Building033" type="StaticBody3D" parent="Static/Buildings" unique_id=1905836928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 9.579651, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building033" unique_id=218912398]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building033" unique_id=360943635]
 mesh = SubResource("BoxMesh_piylj")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building033" unique_id=1382042295]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building033" unique_id=1461710574]
 shape = SubResource("BoxShape3D_yx0wh")
 
-[node name="Building034" type="StaticBody3D" parent="Static/Buildings" unique_id=363401229]
+[node name="Building034" type="StaticBody3D" parent="Static/Buildings" unique_id=2077806890]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 8.756002, -30)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building034" unique_id=1185604093]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building034" unique_id=1658177963]
 mesh = SubResource("BoxMesh_jx1r5")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building034" unique_id=998526777]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building034" unique_id=1331862824]
 shape = SubResource("BoxShape3D_w3ue0")
 
-[node name="Building035" type="StaticBody3D" parent="Static/Buildings" unique_id=28989928]
+[node name="Building035" type="StaticBody3D" parent="Static/Buildings" unique_id=1959326889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 9.286873, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building035" unique_id=2060494082]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building035" unique_id=1137312503]
 mesh = SubResource("BoxMesh_jd8ht")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building035" unique_id=788418459]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building035" unique_id=209522040]
 shape = SubResource("BoxShape3D_nsjbb")
 
-[node name="Building036" type="StaticBody3D" parent="Static/Buildings" unique_id=1172751145]
+[node name="Building036" type="StaticBody3D" parent="Static/Buildings" unique_id=2064973847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 10.446239, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building036" unique_id=1292908254]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building036" unique_id=1323566730]
 mesh = SubResource("BoxMesh_dlwdg")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building036" unique_id=511794762]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building036" unique_id=1578274967]
 shape = SubResource("BoxShape3D_lyovu")
 
-[node name="Building037" type="StaticBody3D" parent="Static/Buildings" unique_id=1632583652]
+[node name="Building037" type="StaticBody3D" parent="Static/Buildings" unique_id=978212411]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2314024, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building037" unique_id=1032185578]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building037" unique_id=2048193929]
 mesh = SubResource("BoxMesh_2u16k")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building037" unique_id=264480821]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building037" unique_id=607089855]
 shape = SubResource("BoxShape3D_lhltq")
 
-[node name="Building038" type="StaticBody3D" parent="Static/Buildings" unique_id=2025762063]
+[node name="Building038" type="StaticBody3D" parent="Static/Buildings" unique_id=1748888334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6442785, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building038" unique_id=1895928790]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building038" unique_id=1773114666]
 mesh = SubResource("BoxMesh_hbpci")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building038" unique_id=955952913]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building038" unique_id=1501913438]
 shape = SubResource("BoxShape3D_hot8a")
 
-[node name="Building039" type="StaticBody3D" parent="Static/Buildings" unique_id=1933191294]
+[node name="Building039" type="StaticBody3D" parent="Static/Buildings" unique_id=477333838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.429945, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building039" unique_id=1614771510]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building039" unique_id=460261681]
 mesh = SubResource("BoxMesh_5mbl6")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building039" unique_id=1552036497]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building039" unique_id=697984648]
 shape = SubResource("BoxShape3D_xxdcf")
 
-[node name="Building040" type="StaticBody3D" parent="Static/Buildings" unique_id=1709266327]
+[node name="Building040" type="StaticBody3D" parent="Static/Buildings" unique_id=1200699678]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.549475, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building040" unique_id=1842847079]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building040" unique_id=2142797271]
 mesh = SubResource("BoxMesh_snr15")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building040" unique_id=620053969]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building040" unique_id=1712770531]
 shape = SubResource("BoxShape3D_mfbjs")
 
-[node name="Building041" type="StaticBody3D" parent="Static/Buildings" unique_id=412778362]
+[node name="Building041" type="StaticBody3D" parent="Static/Buildings" unique_id=1898214910]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 7.3891797, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building041" unique_id=1991563031]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building041" unique_id=1793429023]
 mesh = SubResource("BoxMesh_uyho6")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building041" unique_id=2087388239]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building041" unique_id=1087248807]
 shape = SubResource("BoxShape3D_pfmro")
 
-[node name="Building042" type="StaticBody3D" parent="Static/Buildings" unique_id=616857934]
+[node name="Building042" type="StaticBody3D" parent="Static/Buildings" unique_id=586587832]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 5.553836, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building042" unique_id=1137343570]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building042" unique_id=330387854]
 mesh = SubResource("BoxMesh_mm6su")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building042" unique_id=1970479266]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building042" unique_id=252258027]
 shape = SubResource("BoxShape3D_v6e5p")
 
-[node name="Building043" type="StaticBody3D" parent="Static/Buildings" unique_id=1933090835]
+[node name="Building043" type="StaticBody3D" parent="Static/Buildings" unique_id=368034603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 12.701696, -30)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building043" unique_id=1637874906]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building043" unique_id=1433825921]
 mesh = SubResource("BoxMesh_qkkd4")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building043" unique_id=830867858]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building043" unique_id=1876846761]
 shape = SubResource("BoxShape3D_18eoe")
 
-[node name="Building044" type="StaticBody3D" parent="Static/Buildings" unique_id=1557871091]
+[node name="Building044" type="StaticBody3D" parent="Static/Buildings" unique_id=1848413161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 13.234154, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building044" unique_id=124772830]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building044" unique_id=1605398077]
 mesh = SubResource("BoxMesh_e85l0")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building044" unique_id=1008235976]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building044" unique_id=724761415]
 shape = SubResource("BoxShape3D_ed2i8")
 
-[node name="Building045" type="StaticBody3D" parent="Static/Buildings" unique_id=322079909]
+[node name="Building045" type="StaticBody3D" parent="Static/Buildings" unique_id=1089332679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 8.667797, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building045" unique_id=620768447]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building045" unique_id=1371865548]
 mesh = SubResource("BoxMesh_o0jmd")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building045" unique_id=1573751335]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building045" unique_id=611183973]
 shape = SubResource("BoxShape3D_sy8cf")
 
-[node name="Building046" type="StaticBody3D" parent="Static/Buildings" unique_id=843041536]
+[node name="Building046" type="StaticBody3D" parent="Static/Buildings" unique_id=641416942]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 5.188631, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building046" unique_id=896447856]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building046" unique_id=149724943]
 mesh = SubResource("BoxMesh_3f6x3")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building046" unique_id=265772597]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building046" unique_id=623167750]
 shape = SubResource("BoxShape3D_7do62")
 
-[node name="Building047" type="StaticBody3D" parent="Static/Buildings" unique_id=1616442270]
+[node name="Building047" type="StaticBody3D" parent="Static/Buildings" unique_id=1908672221]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 5.428148, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building047" unique_id=1413909533]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building047" unique_id=1265270752]
 mesh = SubResource("BoxMesh_wner2")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building047" unique_id=653600247]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building047" unique_id=1635355189]
 shape = SubResource("BoxShape3D_s06i1")
 
-[node name="Building048" type="StaticBody3D" parent="Static/Buildings" unique_id=688698550]
+[node name="Building048" type="StaticBody3D" parent="Static/Buildings" unique_id=232109348]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 14.81295, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building048" unique_id=1681486884]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building048" unique_id=1620423735]
 mesh = SubResource("BoxMesh_aicak")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building048" unique_id=408797830]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building048" unique_id=1026567269]
 shape = SubResource("BoxShape3D_28ies")
 
-[node name="Building049" type="StaticBody3D" parent="Static/Buildings" unique_id=590871892]
+[node name="Building049" type="StaticBody3D" parent="Static/Buildings" unique_id=1167203833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 8.650164, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building049" unique_id=959641890]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building049" unique_id=1036457908]
 mesh = SubResource("BoxMesh_gbo6i")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building049" unique_id=392916285]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building049" unique_id=127473383]
 shape = SubResource("BoxShape3D_gt42h")
 
-[node name="Building050" type="StaticBody3D" parent="Static/Buildings" unique_id=1166631579]
+[node name="Building050" type="StaticBody3D" parent="Static/Buildings" unique_id=808437622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 7.52322, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building050" unique_id=1088657854]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building050" unique_id=1456443696]
 mesh = SubResource("BoxMesh_1i1gy")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building050" unique_id=197338927]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building050" unique_id=1740290599]
 shape = SubResource("BoxShape3D_k0e71")
 
-[node name="Building051" type="StaticBody3D" parent="Static/Buildings" unique_id=1592390467]
+[node name="Building051" type="StaticBody3D" parent="Static/Buildings" unique_id=1775697087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 13.239698, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building051" unique_id=2013096286]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building051" unique_id=1337784875]
 mesh = SubResource("BoxMesh_dm0re")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building051" unique_id=273537871]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building051" unique_id=640102336]
 shape = SubResource("BoxShape3D_n34y4")
 
-[node name="Building052" type="StaticBody3D" parent="Static/Buildings" unique_id=730035983]
+[node name="Building052" type="StaticBody3D" parent="Static/Buildings" unique_id=1192808550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 7.9264774, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building052" unique_id=1582940770]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building052" unique_id=1516828950]
 mesh = SubResource("BoxMesh_ugf4v")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building052" unique_id=1200936910]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building052" unique_id=47174143]
 shape = SubResource("BoxShape3D_i3pj4")
 
-[node name="Building053" type="StaticBody3D" parent="Static/Buildings" unique_id=373357731]
+[node name="Building053" type="StaticBody3D" parent="Static/Buildings" unique_id=1524183187]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 3.634602, -30)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building053" unique_id=155773138]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building053" unique_id=497858556]
 mesh = SubResource("BoxMesh_5se7r")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building053" unique_id=1509058962]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building053" unique_id=1362181105]
 shape = SubResource("BoxShape3D_l82nr")
 
-[node name="Building054" type="StaticBody3D" parent="Static/Buildings" unique_id=528325296]
+[node name="Building054" type="StaticBody3D" parent="Static/Buildings" unique_id=860038245]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 10.108319, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building054" unique_id=326789410]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building054" unique_id=1094683989]
 mesh = SubResource("BoxMesh_nqsmd")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building054" unique_id=1118428586]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building054" unique_id=1924684785]
 shape = SubResource("BoxShape3D_eb1s8")
 
-[node name="Building055" type="StaticBody3D" parent="Static/Buildings" unique_id=796498595]
+[node name="Building055" type="StaticBody3D" parent="Static/Buildings" unique_id=1013282622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 7.107486, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building055" unique_id=1911254214]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building055" unique_id=695693647]
 mesh = SubResource("BoxMesh_81wsx")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building055" unique_id=209406125]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building055" unique_id=982431442]
 shape = SubResource("BoxShape3D_ffvu5")
 
-[node name="Building056" type="StaticBody3D" parent="Static/Buildings" unique_id=1148157712]
+[node name="Building056" type="StaticBody3D" parent="Static/Buildings" unique_id=1620764779]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 3.9982479, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building056" unique_id=1826281425]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building056" unique_id=1551472125]
 mesh = SubResource("BoxMesh_4onve")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building056" unique_id=829804297]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building056" unique_id=1202343960]
 shape = SubResource("BoxShape3D_7m8vo")
 
-[node name="Building057" type="StaticBody3D" parent="Static/Buildings" unique_id=1424180687]
+[node name="Building057" type="StaticBody3D" parent="Static/Buildings" unique_id=1582563967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 9.321424, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building057" unique_id=520842467]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building057" unique_id=1462845301]
 mesh = SubResource("BoxMesh_hn2yr")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building057" unique_id=1517495444]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building057" unique_id=1826619420]
 shape = SubResource("BoxShape3D_js4fg")
 
-[node name="Building058" type="StaticBody3D" parent="Static/Buildings" unique_id=1947452144]
+[node name="Building058" type="StaticBody3D" parent="Static/Buildings" unique_id=1892859983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 4.449548, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building058" unique_id=410843859]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building058" unique_id=1564091858]
 mesh = SubResource("BoxMesh_dn854")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building058" unique_id=218545204]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building058" unique_id=828559318]
 shape = SubResource("BoxShape3D_0fhna")
 
-[node name="Building059" type="StaticBody3D" parent="Static/Buildings" unique_id=16335028]
+[node name="Building059" type="StaticBody3D" parent="Static/Buildings" unique_id=453210170]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 10.773569, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building059" unique_id=377276342]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building059" unique_id=105332129]
 mesh = SubResource("BoxMesh_fwis4")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building059" unique_id=1482184670]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building059" unique_id=863912013]
 shape = SubResource("BoxShape3D_xe05u")
 
-[node name="Building060" type="StaticBody3D" parent="Static/Buildings" unique_id=222993817]
+[node name="Building060" type="StaticBody3D" parent="Static/Buildings" unique_id=219208683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 5.7449102, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building060" unique_id=1482258046]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building060" unique_id=712542033]
 mesh = SubResource("BoxMesh_fv4el")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building060" unique_id=1539132656]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building060" unique_id=241575030]
 shape = SubResource("BoxShape3D_lt266")
 
-[node name="Building061" type="StaticBody3D" parent="Static/Buildings" unique_id=1811322773]
+[node name="Building061" type="StaticBody3D" parent="Static/Buildings" unique_id=906428519]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 6.740821, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building061" unique_id=215649001]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building061" unique_id=1811847795]
 mesh = SubResource("BoxMesh_33xen")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building061" unique_id=456302224]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building061" unique_id=1073158069]
 shape = SubResource("BoxShape3D_idyi6")
 
-[node name="Building062" type="StaticBody3D" parent="Static/Buildings" unique_id=67340735]
+[node name="Building062" type="StaticBody3D" parent="Static/Buildings" unique_id=928610334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 4.585371, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building062" unique_id=711024089]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building062" unique_id=14141075]
 mesh = SubResource("BoxMesh_8cl7i")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building062" unique_id=1672605536]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building062" unique_id=1986438481]
 shape = SubResource("BoxShape3D_q3r7e")
 
-[node name="Building063" type="StaticBody3D" parent="Static/Buildings" unique_id=246970172]
+[node name="Building063" type="StaticBody3D" parent="Static/Buildings" unique_id=883051733]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 4.5725536, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building063" unique_id=1527131341]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building063" unique_id=1660736659]
 mesh = SubResource("BoxMesh_6nbua")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building063" unique_id=856958756]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building063" unique_id=978432660]
 shape = SubResource("BoxShape3D_xliqb")
 
-[node name="Building064" type="StaticBody3D" parent="Static/Buildings" unique_id=90719699]
+[node name="Building064" type="StaticBody3D" parent="Static/Buildings" unique_id=630222803]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240, 12.760744, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building064" unique_id=148054114]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building064" unique_id=555165693]
 mesh = SubResource("BoxMesh_yosgf")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building064" unique_id=1901972013]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building064" unique_id=977964568]
 shape = SubResource("BoxShape3D_tctqn")
 
-[node name="Building065" type="StaticBody3D" parent="Static/Buildings" unique_id=959704880]
+[node name="Building065" type="StaticBody3D" parent="Static/Buildings" unique_id=1410474820]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240, 14.543093, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building065" unique_id=2093239425]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building065" unique_id=652537098]
 mesh = SubResource("BoxMesh_cctrl")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building065" unique_id=246435814]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building065" unique_id=2095795741]
 shape = SubResource("BoxShape3D_5ssui")
 
-[node name="Building066" type="StaticBody3D" parent="Static/Buildings" unique_id=246865868]
+[node name="Building066" type="StaticBody3D" parent="Static/Buildings" unique_id=1853614677]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240, 6.208847, -30)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building066" unique_id=2025851388]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building066" unique_id=2076557046]
 mesh = SubResource("BoxMesh_if6kb")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building066" unique_id=903360001]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building066" unique_id=534136011]
 shape = SubResource("BoxShape3D_rj4on")
 
-[node name="Building067" type="StaticBody3D" parent="Static/Buildings" unique_id=271724461]
+[node name="Building067" type="StaticBody3D" parent="Static/Buildings" unique_id=581178704]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240, 9.338152, 10)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building067" unique_id=607880585]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building067" unique_id=885236089]
 mesh = SubResource("BoxMesh_wo3ps")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building067" unique_id=2087526016]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building067" unique_id=1659120188]
 shape = SubResource("BoxShape3D_d6uoy")
 
-[node name="Building068" type="StaticBody3D" parent="Static/Buildings" unique_id=529288017]
+[node name="Building068" type="StaticBody3D" parent="Static/Buildings" unique_id=111388929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240, 4.7176404, 50)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building068" unique_id=1259869939]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building068" unique_id=559661244]
 mesh = SubResource("BoxMesh_ym80p")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building068" unique_id=1712813739]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building068" unique_id=1930831599]
 shape = SubResource("BoxShape3D_x2fxh")
 
-[node name="Building069" type="StaticBody3D" parent="Static/Buildings" unique_id=34296882]
+[node name="Building069" type="StaticBody3D" parent="Static/Buildings" unique_id=939033710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240, 3.0945385, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building069" unique_id=2056904541]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building069" unique_id=1999728358]
 mesh = SubResource("BoxMesh_sdtkx")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building069" unique_id=1390984247]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building069" unique_id=1610159455]
 shape = SubResource("BoxShape3D_2dbqi")
 
-[node name="Building070" type="StaticBody3D" parent="Static/Buildings" unique_id=1814356485]
+[node name="Building070" type="StaticBody3D" parent="Static/Buildings" unique_id=227255858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280, 14.449765, -110)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building070" unique_id=423545199]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building070" unique_id=256958229]
 mesh = SubResource("BoxMesh_7135n")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building070" unique_id=551828531]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building070" unique_id=993217896]
 shape = SubResource("BoxShape3D_5md7c")
 
-[node name="Building071" type="StaticBody3D" parent="Static/Buildings" unique_id=1437875397]
+[node name="Building071" type="StaticBody3D" parent="Static/Buildings" unique_id=2059140250]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280, 13.342602, -70)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building071" unique_id=308168928]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building071" unique_id=1241155790]
 mesh = SubResource("BoxMesh_0lenf")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building071" unique_id=1100993416]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building071" unique_id=843228543]
 shape = SubResource("BoxShape3D_vlnn2")
 
-[node name="Building072" type="StaticBody3D" parent="Static/Buildings" unique_id=1101633941]
+[node name="Building072" type="StaticBody3D" parent="Static/Buildings" unique_id=146378392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280, 6.956258, -30)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building072" unique_id=1021448723]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building072" unique_id=287431939]
 mesh = SubResource("BoxMesh_2fl7g")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building072" unique_id=1765520118]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building072" unique_id=2090823295]
 shape = SubResource("BoxShape3D_8os5u")
 
-[node name="Building073" type="StaticBody3D" parent="Static/Buildings" unique_id=1895634554]
+[node name="Building073" type="StaticBody3D" parent="Static/Buildings" unique_id=1297352287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280, 13.792652, 90)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building073" unique_id=522860404]
+[node name="Mesh" type="MeshInstance3D" parent="Static/Buildings/Building073" unique_id=763976074]
 mesh = SubResource("BoxMesh_0t5mp")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building073" unique_id=1207834582]
+[node name="Shape" type="CollisionShape3D" parent="Static/Buildings/Building073" unique_id=1991483796]
 shape = SubResource("BoxShape3D_siinu")
 
-[node name="TestCourse" type="Node3D" parent="Static" unique_id=576828722]
+[node name="TestCourse" type="Node3D" parent="Static" unique_id=629618496]
 
-[node name="Step_20cm" type="StaticBody3D" parent="Static/TestCourse" unique_id=147444859]
+[node name="Step_20cm" type="StaticBody3D" parent="Static/TestCourse" unique_id=1782714230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -360, 0.1, -60)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Step_20cm" unique_id=53167425]
+[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Step_20cm" unique_id=1959841418]
 mesh = SubResource("BoxMesh_w8mst")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Step_20cm" unique_id=1800919125]
+[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Step_20cm" unique_id=276734436]
 shape = SubResource("BoxShape3D_kifwa")
 
-[node name="Step_35cm" type="StaticBody3D" parent="Static/TestCourse" unique_id=16851487]
+[node name="Step_35cm" type="StaticBody3D" parent="Static/TestCourse" unique_id=1646958714]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -360, 0.175, -48)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Step_35cm" unique_id=537907787]
+[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Step_35cm" unique_id=1831494155]
 mesh = SubResource("BoxMesh_vmqi7")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Step_35cm" unique_id=2058722390]
+[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Step_35cm" unique_id=17664525]
 shape = SubResource("BoxShape3D_5a7vt")
 
-[node name="Step_50cm" type="StaticBody3D" parent="Static/TestCourse" unique_id=722267703]
+[node name="Step_50cm" type="StaticBody3D" parent="Static/TestCourse" unique_id=240043433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -360, 0.25, -36)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Step_50cm" unique_id=482963919]
+[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Step_50cm" unique_id=905671124]
 mesh = SubResource("BoxMesh_yxd6v")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Step_50cm" unique_id=1149785865]
+[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Step_50cm" unique_id=787118902]
 shape = SubResource("BoxShape3D_4sju4")
 
-[node name="Ramp_30deg" type="StaticBody3D" parent="Static/TestCourse" unique_id=322876811]
-transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, -340, 2.360844, -56.4109)
+[node name="Ramp_30deg" type="StaticBody3D" parent="Static/TestCourse" unique_id=1533334079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -340, 0, -60)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Ramp_30deg" unique_id=881066455]
-mesh = SubResource("BoxMesh_umdxj")
+[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Ramp_30deg" unique_id=184960131]
+mesh = SubResource("ArrayMesh_umdxj")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Ramp_30deg" unique_id=313264148]
-shape = SubResource("BoxShape3D_5jy3m")
+[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Ramp_30deg" unique_id=541897025]
+shape = SubResource("ConvexPolygonShape3D_5jy3m")
 
-[node name="Ramp_45deg" type="StaticBody3D" parent="Static/TestCourse" unique_id=785912993]
-transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, -340, 3.3587573, -42.994797)
+[node name="RampTop_30deg" type="StaticBody3D" parent="Static/TestCourse" unique_id=567893117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -340, 2, -51.071796)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Ramp_45deg" unique_id=1873119605]
+[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/RampTop_30deg" unique_id=863953795]
 mesh = SubResource("BoxMesh_72cps")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Ramp_45deg" unique_id=267720937]
+[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/RampTop_30deg" unique_id=81570034]
 shape = SubResource("BoxShape3D_5d6s3")
 
-[node name="Ramp_50deg" type="StaticBody3D" parent="Static/TestCourse" unique_id=1103524998]
-transform = Transform3D(1, 0, 0, 0, 0.64278764, 0.76604444, 0, -0.76604444, 0.64278764, -340, 3.6813426, -29.237339)
+[node name="Ramp_45deg" type="StaticBody3D" parent="Static/TestCourse" unique_id=1053648151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -340, 0, -46)
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Ramp_50deg" unique_id=1671820592]
-mesh = SubResource("BoxMesh_3uxuy")
+[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Ramp_45deg" unique_id=770530619]
+mesh = SubResource("ArrayMesh_3uxuy")
 
-[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Ramp_50deg" unique_id=1345079969]
-shape = SubResource("BoxShape3D_xshaa")
+[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Ramp_45deg" unique_id=435060568]
+shape = SubResource("ConvexPolygonShape3D_xshaa")
 
-[node name="Markers" type="Node3D" parent="." unique_id=308667525]
+[node name="RampTop_45deg" type="StaticBody3D" parent="Static/TestCourse" unique_id=872877303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -340, 2, -40)
+collision_mask = 0
 
-[node name="PlayerSpawn" type="Marker3D" parent="Markers" unique_id=1478550283]
+[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/RampTop_45deg" unique_id=1721032363]
+mesh = SubResource("BoxMesh_kne3t")
+
+[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/RampTop_45deg" unique_id=911687930]
+shape = SubResource("BoxShape3D_fim08")
+
+[node name="Ramp_50deg" type="StaticBody3D" parent="Static/TestCourse" unique_id=2036677188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -340, 0, -32)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/Ramp_50deg" unique_id=1373631877]
+mesh = SubResource("ArrayMesh_so648")
+
+[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/Ramp_50deg" unique_id=1806121902]
+shape = SubResource("ConvexPolygonShape3D_3aeg3")
+
+[node name="RampTop_50deg" type="StaticBody3D" parent="Static/TestCourse" unique_id=372019521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -340, 2, -26.6436)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Static/TestCourse/RampTop_50deg" unique_id=1475735564]
+mesh = SubResource("BoxMesh_h0i5e")
+
+[node name="Shape" type="CollisionShape3D" parent="Static/TestCourse/RampTop_50deg" unique_id=585197827]
+shape = SubResource("BoxShape3D_57srd")
+
+[node name="Markers" type="Node3D" parent="." unique_id=1809093248]
+
+[node name="PlayerSpawn" type="Marker3D" parent="Markers" unique_id=1232949984]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -380, 0.1, -110)
 
-[node name="CarSpawn" type="Marker3D" parent="Markers" unique_id=1228929526]
+[node name="CarSpawn" type="Marker3D" parent="Markers" unique_id=576925980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -400, 0.6, -95)
 
-[node name="Actors" type="Node3D" parent="." unique_id=1952799702]
+[node name="Actors" type="Node3D" parent="." unique_id=936325513]

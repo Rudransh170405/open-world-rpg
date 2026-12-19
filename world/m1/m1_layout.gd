@@ -26,6 +26,7 @@ const BLOCK_PITCH := 40.0
 const COURSE_ORIGIN := Vector3(-360, 0, -60)
 const STEP_HEIGHTS := [0.2, 0.35, 0.5]
 const RAMP_ANGLES := [30.0, 45.0, 50.0]
+const RAMP_HEIGHT := 4.0             # each ramp ends on a 4 m high platform
 
 ## Spawn and parked car (west straight, facing +z).
 const PLAYER_SPAWN := Vector3(-380, 0.1, -110)

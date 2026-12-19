@@ -27,7 +27,7 @@ func test_greybox_layout() -> bool:
 	assert_near(t.data.get_height(M1Layout.PLAYER_SPAWN), 0.0, 0.01, "spawn on flat ground")
 
 	assert_true(world.get_node("Static/Buildings").get_child_count() >= 50, "town has buildings")
-	assert_eq(world.get_node("Static/TestCourse").get_child_count(), 6, "3 steps + 3 ramps")
+	assert_eq(world.get_node("Static/TestCourse").get_child_count(), 9, "3 steps + 3 ramps + 3 ramp platforms")
 	assert_true(world.has_node("Markers/PlayerSpawn") and world.has_node("Markers/CarSpawn"), "spawn markers")
 	assert_true(world.has_node("Actors"), "Actors node")
 	var sun: DirectionalLight3D = world.get_node("Environment/Sun")

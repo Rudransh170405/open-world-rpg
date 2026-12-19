@@ -175,10 +175,31 @@ func _add_course(parent: Node) -> void:
 		_box(course, "Step_%dcm" % int(h * 100), Vector3(4, h, 6), Transform3D(Basis(), o + Vector3(0, h * 0.5, k * 12.0)), mat, true)
 	for k in M1Layout.RAMP_ANGLES.size():
 		var a: float = M1Layout.RAMP_ANGLES[k]
-		var length := 8.0
-		var thick := 0.5
-		var basis := Basis(Vector3.RIGHT, deg_to_rad(-a))
 		var start := o + Vector3(20, 0, k * 14.0)
-		# Lower front edge on the ground, slab rising along +z.
-		var centre := start + basis * Vector3(0, -thick * 0.5, length * 0.5) + Vector3(0, thick / cos(deg_to_rad(a)), 0)
-		_box(course, "Ramp_%ddeg" % int(a), Vector3(4, thick, length), Transform3D(basis, centre), mat, true)
+		var length := M1Layout.RAMP_HEIGHT / tan(deg_to_rad(a))
+		_wedge(course, "Ramp_%ddeg" % int(a), start, 4.0, length, M1Layout.RAMP_HEIGHT, mat)
+		var top_size := Vector3(4, M1Layout.RAMP_HEIGHT, 4)
+		_box(course, "RampTop_%ddeg" % int(a), top_size, Transform3D(Basis(), start + Vector3(0, top_size.y * 0.5, length + 2.0)), mat, true)
+
+## Solid wedge: starts at ground level at `start`, rises along +z to `height` over `length`.
+func _wedge(parent: Node, n_name: String, start: Vector3, width: float, length: float, height: float, mat: Material) -> void:
+	var hw := width * 0.5
+	var a := Vector3(-hw, 0, 0); var b := Vector3(hw, 0, 0)
+	var c := Vector3(-hw, 0, length); var d := Vector3(hw, 0, length)
+	var e := Vector3(-hw, height, length); var f := Vector3(hw, height, length)
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = PackedVector3Array([a, b, c, d, e, f])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for tri in [[a, e, b], [b, e, f], [a, c, e], [b, f, d], [c, d, e], [d, f, e], [a, b, c], [b, d, c]]:
+		for v in tri:
+			st.add_vertex(v)
+	st.generate_normals()
+	var mesh := st.commit()
+	mesh.surface_set_material(0, mat)
+	var body := _child(parent, StaticBody3D.new(), n_name) as StaticBody3D
+	body.position = start
+	body.collision_layer = LAYER_WORLD_STATIC
+	body.collision_mask = 0
+	(_child(body, MeshInstance3D.new(), "Mesh") as MeshInstance3D).mesh = mesh
+	(_child(body, CollisionShape3D.new(), "Shape") as CollisionShape3D).shape = shape
