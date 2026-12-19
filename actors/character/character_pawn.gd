@@ -21,7 +21,20 @@ func release() -> void:
 	intent = PawnIntent.new()
 
 func _physics_process(delta: float) -> void:
+	# A melee swing turns the body to its target and steps in. This overrides the controller for
+	# this tick only: the controller's own values are put back afterwards.
+	var saved_move := intent.move
+	var saved_face := intent.face_direction
+	var saved_sprint := intent.sprint
+	if weapons != null and weapons.is_swinging() and weapons.swing_dir != Vector3.ZERO:
+		intent.face_direction = weapons.swing_dir
+		if weapons.lunging():
+			intent.move = weapons.swing_dir * weapons.current().melee_lunge_speed
+			intent.sprint = false
 	motor.tick(delta, intent)
+	intent.move = saved_move
+	intent.face_direction = saved_face
+	intent.sprint = saved_sprint
 	if weapons != null and (health == null or not health.dead):
 		weapons.tick(delta, intent)
 	intent.clear_edges()

@@ -63,7 +63,13 @@ jobs:
         run: timeout 300 ~/godot/godot --headless --path . --script .agents/skills/godot-gdscript/assets/check_scripts_compile.gd
 
       - name: Tests
-        run: timeout 600 ~/godot/godot --headless --path . --script res://tests/runner.gd 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
+        # Also fails on any SCRIPT ERROR: an error inside an engine callback (e.g. _physics_process)
+        # doesn't fail the test method that triggered it.
+        run: |
+          timeout 600 ~/godot/godot --headless --path . --script res://tests/runner.gd 2>&1 | tee test.log
+          status=${PIPESTATUS[0]}
+          if grep -n "SCRIPT ERROR" test.log; then echo "script errors during tests"; exit 1; fi
+          exit $status
 
       - name: City builder is reproducible
         # Rebuild the city core from its seed; the committed files must come out byte-identical.

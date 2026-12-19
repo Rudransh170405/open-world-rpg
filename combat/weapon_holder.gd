@@ -7,8 +7,8 @@ extends Node
 ## Melee: a sphere query in front of the chest during the swing's hit window, once per target.
 
 signal fired(muzzle: Vector3, end: Vector3, hit: Dictionary)
-signal swung
-signal hit_landed(target: Node, dealt: float)
+signal swung(step: int, finisher: bool)
+signal hit_landed(target: Node, dealt: float, melee: bool, finisher: bool, killed: bool)
 signal reload_started(time: float)
 signal reload_finished
 signal switched(def: WeaponDef)
@@ -42,6 +42,11 @@ var _cooldown := 0.0
 var _reload_left := -1.0
 var _swing_t := -1.0
 var _swing_hits: Array[HealthComponent] = []
+var _combo := -1               ## step of the current/last swing (0-based)
+var _combo_left := 0.0         ## s left to continue the combo
+var swing_finisher := false
+var swing_dir := Vector3.ZERO  ## horizontal direction of the current swing
+var swing_target: Node3D = null ## the actor the swing locked on to (or null)
 var _bloom := 0.0
 var _pose_hold := 0.0
 var _exclude: Array[RID] = []
@@ -120,6 +125,7 @@ func tick(delta: float, intent: PawnIntent) -> void:
 	if intent.aim_direction.length_squared() > 0.0001:
 		_last_aim_dir = intent.aim_direction.normalized()
 	_cooldown = maxf(_cooldown - delta, 0.0)
+	_combo_left = maxf(_combo_left - delta, 0.0)
 	_pose_hold = maxf(_pose_hold - delta, 0.0)
 	_bloom = maxf(_bloom - w.bloom_decay_deg * delta, 0.0)
 
@@ -136,7 +142,7 @@ func tick(delta: float, intent: PawnIntent) -> void:
 	var wants := intent.fire_pressed or (w.automatic and intent.fire_held)
 	if wants and _cooldown <= COOLDOWN_EPS and not is_reloading() and not is_swinging():
 		if w.is_melee():
-			_start_swing()
+			_start_swing(intent)
 		elif mag[index] > 0:
 			_fire_hitscan(intent)
 		elif intent.fire_pressed:
@@ -213,7 +219,7 @@ func _apply_hit(hit: Dictionary, dir: Vector3, distance: float) -> void:
 	if c is Hurtbox:
 		var e := DamageEvent.make(w.damage_at(distance), DamageEvent.Type.BULLET, pawn(), pos, dir * w.impulse)
 		var dealt := (c as Hurtbox).receive(e)
-		hit_landed.emit(c, dealt)
+		hit_landed.emit(c, dealt, false, false, (c as Hurtbox).health != null and (c as Hurtbox).health.dead)
 	elif c is RigidBody3D:
 		var b := c as RigidBody3D
 		b.apply_impulse(dir * w.impulse, pos - b.global_position)
@@ -248,26 +254,105 @@ func refresh_exclusions() -> void:
 
 # --- melee ------------------------------------------------------------------------------------
 
-func _start_swing() -> void:
+func _start_swing(intent: PawnIntent) -> void:
+	var w := current()
+	_combo = (_combo + 1) % maxi(w.combo_length, 1) if _combo_left > 0.0 else 0
+	swing_finisher = w.combo_length > 1 and _combo == w.combo_length - 1
 	_swing_t = 0.0
 	_swing_hits.clear()
-	_cooldown = current().fire_interval
-	swung.emit()
+	_cooldown = w.finisher_interval if swing_finisher else w.fire_interval
+	_combo_left = _cooldown + w.combo_window
+	# Swing where the player is steering, else where the body already faces (aiming: the aim).
+	var p := pawn()
+	var want := Vector3(intent.move.x, 0, intent.move.z)
+	if aiming and intent.aim_direction.length_squared() > 0.0001:
+		want = Vector3(intent.aim_direction.x, 0, intent.aim_direction.z)
+	if want.length_squared() < 0.01:
+		want = -p.global_basis.z
+	want.y = 0.0
+	swing_dir = want.normalized()
+	swing_target = find_melee_target(swing_dir)
+	if swing_target != null:
+		swing_dir = _flat_dir_to(swing_target)
+	swung.emit(_combo, swing_finisher)
+
+## The nearest living actor with hurtboxes within lock range and angle of `dir`.
+func find_melee_target(dir: Vector3) -> Node3D:
+	var w := current()
+	var p := pawn()
+	var q := PhysicsShapeQueryParameters3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = w.melee_lock_range
+	q.shape = sphere
+	q.transform = Transform3D(Basis(), p.global_position + Vector3.UP)
+	q.collision_mask = Layers.HURTBOX
+	q.collide_with_areas = true
+	q.collide_with_bodies = false
+	q.exclude = _exclusions()
+	var best: Node3D = null
+	var best_score := INF
+	var cos_max := cos(deg_to_rad(w.melee_lock_angle_deg))
+	for r in p.get_world_3d().direct_space_state.intersect_shape(q, 32):
+		var hb := r.collider as Hurtbox
+		if hb == null or hb.health == null or hb.health.dead:
+			continue
+		var actor := hb.health.actor() as Node3D
+		if actor == null or actor == p:
+			continue
+		var to := actor.global_position - p.global_position
+		to.y = 0.0
+		var d := to.length()
+		if d < 0.01 or d > w.melee_lock_range:
+			continue
+		var c := to.normalized().dot(dir)
+		if c < cos_max:
+			continue
+		var score := d * (2.0 - c)   # near and straight ahead wins
+		if score < best_score:
+			best_score = score
+			best = actor
+	return best
+
+func _flat_dir_to(n: Node3D) -> Vector3:
+	var to := n.global_position - pawn().global_position
+	to.y = 0.0
+	return to.normalized() if to.length_squared() > 0.0001 else swing_dir
+
+## True while the swing should step toward its locked target (before the hit, out of reach).
+func lunging() -> bool:
+	if not is_swinging() or swing_target == null or not is_instance_valid(swing_target):
+		return false
+	var w := current()
+	var start := w.finisher_hit_start if swing_finisher else w.melee_hit_start
+	var d := (swing_target.global_position - pawn().global_position)
+	d.y = 0.0
+	return _swing_t < start and d.length() > w.melee_reach * 0.92   # stop ~1 m away: the big head clips closer
 
 func _tick_swing(delta: float) -> void:
 	var w := current()
 	_swing_t += delta
-	if _swing_t >= w.melee_hit_start and _swing_t <= w.melee_hit_end + delta:
+	if swing_target != null and is_instance_valid(swing_target):
+		swing_dir = _flat_dir_to(swing_target)
+	var start := w.finisher_hit_start if swing_finisher else w.melee_hit_start
+	var end := w.finisher_hit_end if swing_finisher else w.melee_hit_end
+	if _swing_t >= start and _swing_t <= end + delta:
 		_melee_query()
-	if _swing_t > w.melee_hit_end + delta:
+	if _swing_t > end + delta:
 		_swing_t = -1.0
+		swing_target = null
 
 func melee_centre() -> Vector3:
 	var p := pawn()
-	var fwd := Vector3(_last_aim_dir.x, 0, _last_aim_dir.z)
-	if not aiming or fwd.length_squared() < 0.0001:
+	var fwd := swing_dir
+	if fwd.length_squared() < 0.0001:
 		fwd = -p.global_basis.z
-	return p.global_position + Vector3.UP * chest_height + fwd.normalized() * current().melee_reach
+	var reach := current().melee_reach
+	if swing_target != null and is_instance_valid(swing_target):
+		# locked: hit where the target is, even point-blank
+		var d := swing_target.global_position - p.global_position
+		d.y = 0.0
+		reach = clampf(d.length(), 0.3, reach)
+	return p.global_position + Vector3.UP * chest_height + fwd.normalized() * reach
 
 func _melee_query() -> void:
 	var w := current()
@@ -293,8 +378,11 @@ func _melee_query() -> void:
 		_swing_hits.append(h)
 		var dir := (hb.global_position - p.global_position)
 		dir.y = 0.0
-		var e := DamageEvent.make(w.damage, DamageEvent.Type.MELEE, p, hb.global_position, dir.normalized() * w.impulse)
-		hit_landed.emit(hb, hb.receive(e))
+		var mult := w.finisher_damage_mult if swing_finisher else 1.0
+		var push := w.finisher_impulse_mult if swing_finisher else 1.0
+		var e := DamageEvent.make(w.damage * mult, DamageEvent.Type.MELEE, p, hb.global_position, dir.normalized() * w.impulse * push)
+		var dealt := hb.receive(e)
+		hit_landed.emit(hb, dealt, true, swing_finisher, h.dead)
 
 # --- model ------------------------------------------------------------------------------------
 

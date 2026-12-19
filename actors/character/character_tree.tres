@@ -10,13 +10,44 @@ filters = ["CharacterArmature/Skeleton3D:Abdomen", "CharacterArmature/Skeleton3D
 animation = &"combat/AimOneHand"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_fimb4"]
-filter_enabled = true
-filters = ["CharacterArmature/Skeleton3D:Abdomen", "CharacterArmature/Skeleton3D:Fist.L", "CharacterArmature/Skeleton3D:Fist.R", "CharacterArmature/Skeleton3D:Head", "CharacterArmature/Skeleton3D:LowerArm.L", "CharacterArmature/Skeleton3D:LowerArm.R", "CharacterArmature/Skeleton3D:Neck", "CharacterArmature/Skeleton3D:Shoulder.L", "CharacterArmature/Skeleton3D:Shoulder.R", "CharacterArmature/Skeleton3D:Torso", "CharacterArmature/Skeleton3D:UpperArm.L", "CharacterArmature/Skeleton3D:UpperArm.R"]
-fadein_time = 0.08
+fadein_time = 0.06
 fadeout_time = 0.15
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hu12v"]
+animation = &"SwordSlash"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_rxl7h"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_s54uc"]
+filter_enabled = true
+filters = ["CharacterArmature/Skeleton3D:Abdomen", "CharacterArmature/Skeleton3D:Fist.L", "CharacterArmature/Skeleton3D:Fist.R", "CharacterArmature/Skeleton3D:Head", "CharacterArmature/Skeleton3D:LowerArm.L", "CharacterArmature/Skeleton3D:LowerArm.R", "CharacterArmature/Skeleton3D:Neck", "CharacterArmature/Skeleton3D:Shoulder.L", "CharacterArmature/Skeleton3D:Shoulder.R", "CharacterArmature/Skeleton3D:Torso", "CharacterArmature/Skeleton3D:UpperArm.L", "CharacterArmature/Skeleton3D:UpperArm.R"]
+fadein_time = 0.06
+fadeout_time = 0.15
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_o02tr"]
+animation = &"SwordSlash"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_pveln"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_avit0"]
+fadein_time = 0.06
+fadeout_time = 0.15
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_v2su5"]
 animation = &"Punch"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_7qawm"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_kmvb8"]
+filter_enabled = true
+filters = ["CharacterArmature/Skeleton3D:Abdomen", "CharacterArmature/Skeleton3D:Fist.L", "CharacterArmature/Skeleton3D:Fist.R", "CharacterArmature/Skeleton3D:Head", "CharacterArmature/Skeleton3D:LowerArm.L", "CharacterArmature/Skeleton3D:LowerArm.R", "CharacterArmature/Skeleton3D:Neck", "CharacterArmature/Skeleton3D:Shoulder.L", "CharacterArmature/Skeleton3D:Shoulder.R", "CharacterArmature/Skeleton3D:Torso", "CharacterArmature/Skeleton3D:UpperArm.L", "CharacterArmature/Skeleton3D:UpperArm.R"]
+fadein_time = 0.06
+fadeout_time = 0.15
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dhmo2"]
+animation = &"Punch"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_43q6g"]
 
 [resource]
 nodes/base/node = ExtResource("1_kisgn")
@@ -25,8 +56,28 @@ nodes/aim_pose/node = SubResource("AnimationNodeAnimation_sambd")
 nodes/aim_pose/position = Vector2(0, 200)
 nodes/aim/node = SubResource("AnimationNodeBlend2_348rq")
 nodes/aim/position = Vector2(300, 0)
-nodes/punch_clip/node = SubResource("AnimationNodeAnimation_hu12v")
-nodes/punch_clip/position = Vector2(300, 200)
-nodes/punch/node = SubResource("AnimationNodeOneShot_fimb4")
-nodes/punch/position = Vector2(550, 0)
-node_connections = [&"output", 0, &"punch", &"aim", 0, &"base", &"aim", 1, &"aim_pose", &"punch", 0, &"aim", &"punch", 1, &"punch_clip"]
+nodes/punch_up_clip/node = SubResource("AnimationNodeAnimation_dhmo2")
+nodes/punch_up_clip/position = Vector2(300, 250)
+nodes/punch_up_speed/node = SubResource("AnimationNodeTimeScale_43q6g")
+nodes/punch_up_speed/position = Vector2(450, 250)
+nodes/punch_up/node = SubResource("AnimationNodeOneShot_kmvb8")
+nodes/punch_up/position = Vector2(550, 0)
+nodes/punch_full_clip/node = SubResource("AnimationNodeAnimation_v2su5")
+nodes/punch_full_clip/position = Vector2(550, 250)
+nodes/punch_full_speed/node = SubResource("AnimationNodeTimeScale_7qawm")
+nodes/punch_full_speed/position = Vector2(700, 250)
+nodes/punch_full/node = SubResource("AnimationNodeOneShot_avit0")
+nodes/punch_full/position = Vector2(800, 0)
+nodes/hook_up_clip/node = SubResource("AnimationNodeAnimation_o02tr")
+nodes/hook_up_clip/position = Vector2(800, 250)
+nodes/hook_up_speed/node = SubResource("AnimationNodeTimeScale_pveln")
+nodes/hook_up_speed/position = Vector2(950, 250)
+nodes/hook_up/node = SubResource("AnimationNodeOneShot_s54uc")
+nodes/hook_up/position = Vector2(1050, 0)
+nodes/hook_full_clip/node = SubResource("AnimationNodeAnimation_hu12v")
+nodes/hook_full_clip/position = Vector2(1050, 250)
+nodes/hook_full_speed/node = SubResource("AnimationNodeTimeScale_rxl7h")
+nodes/hook_full_speed/position = Vector2(1200, 250)
+nodes/hook_full/node = SubResource("AnimationNodeOneShot_fimb4")
+nodes/hook_full/position = Vector2(1300, 0)
+node_connections = [&"output", 0, &"hook_full", &"aim", 0, &"base", &"aim", 1, &"aim_pose", &"punch_up_speed", 0, &"punch_up_clip", &"punch_up", 0, &"aim", &"punch_up", 1, &"punch_up_speed", &"punch_full_speed", 0, &"punch_full_clip", &"punch_full", 0, &"punch_up", &"punch_full", 1, &"punch_full_speed", &"hook_up_speed", 0, &"hook_up_clip", &"hook_up", 0, &"punch_full", &"hook_up", 1, &"hook_up_speed", &"hook_full_speed", 0, &"hook_full_clip", &"hook_full", 0, &"hook_up", &"hook_full", 1, &"hook_full_speed"]

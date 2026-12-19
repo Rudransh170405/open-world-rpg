@@ -59,7 +59,9 @@ func test_no_clip_and_teleport_cut() -> bool:
 	pawn.teleport(p + Vector3(150, 0.1, 0))
 	await tree.process_frame
 	await tree.process_frame
-	var d := rig.pivot.global_position.distance_to(pawn.global_position + Vector3.UP * 1.6)
+	var orbit := rig.behaviour_named("OrbitFollow") as OrbitFollow
+	var want := pawn.global_position + Vector3.UP * orbit.pivot_height + Basis(Vector3.UP, rig.yaw) * Vector3.RIGHT * orbit.shoulder_offset
+	var d := rig.pivot.global_position.distance_to(want)
 	assert_true(d < 0.2, "teleport cuts: pivot on the player next frame (%.2f m off)" % d)
 	print("METRIC camera worst_z=%.2f near_face=%.2f min_arm=%.2f teleport_pivot_error=%.2f" % [worst_z, near_face, min_arm, d])
 	rig.free()

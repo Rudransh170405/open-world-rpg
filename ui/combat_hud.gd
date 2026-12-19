@@ -6,6 +6,15 @@ extends CanvasLayer
 
 var controller: PlayerController
 var wanted_level := 0   ## 0..3, set by the wanted system
+var _marker_left := 0.0
+var _marker_kill := false
+
+const MARKER_TIME := 0.18
+
+## Flash the hit marker (white X; red for a kill).
+func hit_marker(kill: bool) -> void:
+	_marker_left = MARKER_TIME
+	_marker_kill = kill
 
 var _canvas: Control
 
@@ -17,7 +26,8 @@ func _ready() -> void:
 	_canvas.draw.connect(_draw_hud)
 	add_child(_canvas)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_marker_left = maxf(_marker_left - delta / maxf(Engine.time_scale, 0.01), 0.0)
 	_canvas.queue_redraw()
 
 func _character() -> CharacterPawn:
@@ -37,21 +47,24 @@ func _draw_hud() -> void:
 	var size := _canvas.size
 	var font := ThemeDB.fallback_font
 	var w := c.weapons
-	# crosshair
-	if on_foot() and w != null and w.current() != null:
-		var centre := size * 0.5
+	# crosshair: only while aiming a gun (otherwise the screen centre is just the view)
+	var centre := size * 0.5
+	if on_foot() and w != null and w.current() != null and w.aiming and not w.current().is_melee():
 		var white := Color(1, 1, 1, 0.9)
-		if w.current().is_melee():
-			_canvas.draw_circle(centre, 2.5, white)
-		else:
-			var fov := 70.0
-			if controller.rig != null:
-				fov = controller.rig.camera.fov
-			var g := gap_px(w.spread_deg(), fov, size.y)
-			for d: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
-				_canvas.draw_line(centre + d * g, centre + d * (g + 8.0), Color.BLACK, 4.0)
-				_canvas.draw_line(centre + d * g, centre + d * (g + 8.0), white, 2.0)
-			_canvas.draw_circle(centre, 1.5, white)
+		var fov := 70.0
+		if controller.rig != null:
+			fov = controller.rig.camera.fov
+		var g := gap_px(w.spread_deg(), fov, size.y)
+		for d: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+			_canvas.draw_line(centre + d * g, centre + d * (g + 8.0), Color.BLACK, 4.0)
+			_canvas.draw_line(centre + d * g, centre + d * (g + 8.0), white, 2.0)
+		_canvas.draw_circle(centre, 1.5, white)
+	# hit marker
+	if _marker_left > 0.0:
+		var col := Color(1.0, 0.25, 0.2) if _marker_kill else Color(1, 1, 1)
+		col.a = _marker_left / MARKER_TIME
+		for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			_canvas.draw_line(centre + d * 7.0, centre + d * 15.0, col, 3.0)
 	# weapon + ammo, bottom right
 	if w != null and w.current() != null:
 		var text := w.current().display_name
@@ -71,8 +84,8 @@ func _draw_hud() -> void:
 			_canvas.draw_rect(Rect2(r.position + Vector2(0, -8), Vector2(r.size.x * minf(c.health.armour / 100.0, 1.0), 4)), Color(0.4, 0.6, 1.0))
 	# wanted stars, top right
 	for i in 3:
-		var centre := Vector2(size.x - 40.0 - i * 34.0, 120.0)   # below the three hint lines
-		var pts := _star(centre, 13.0, 5.5)
+		var star_c := Vector2(size.x - 40.0 - i * 34.0, 120.0)   # below the three hint lines
+		var pts := _star(star_c, 13.0, 5.5)
 		if i < wanted_level:
 			_canvas.draw_colored_polygon(pts, Color(1.0, 0.85, 0.2))
 		var outline := pts.duplicate()

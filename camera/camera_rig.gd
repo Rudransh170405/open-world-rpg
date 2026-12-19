@@ -6,6 +6,9 @@ extends Node3D
 
 const TELEPORT_DISTANCE := 10.0   # target jumped further than this in one frame -> cut
 const ARM_RATE := 10.0            # 1/s, arm length and FOV smoothing
+const TRAUMA_DECAY := 1.8         # 1/s
+const SHAKE_OFFSET := 0.12        # m at full trauma
+const SHAKE_ROLL := deg_to_rad(2.5)
 
 @export var target: Node3D
 @onready var pivot: Node3D = $Pivot
@@ -15,6 +18,9 @@ const ARM_RATE := 10.0            # 1/s, arm length and FOV smoothing
 var yaw := 0.0
 var pitch := deg_to_rad(-15.0)
 var behaviour: CameraBehaviour
+var trauma := 0.0   ## 0..1, shake = trauma² (`game-feel` skill)
+var _noise := FastNoiseLite.new()
+var _shake_t := 0.0
 var _last_target := Vector3.INF
 var _cut := true
 
@@ -29,6 +35,7 @@ func _ready() -> void:
 	arm.shape = sphere
 	arm.margin = 0.05
 	behaviour = get_node_or_null("OrbitFollow") as CameraBehaviour
+	_noise.frequency = 0.25
 
 func set_target(t: Node3D) -> void:
 	target = t
@@ -44,6 +51,25 @@ func set_behaviour(b: CameraBehaviour) -> void:
 
 func behaviour_named(n: String) -> CameraBehaviour:
 	return get_node_or_null(n) as CameraBehaviour
+
+## Shake the camera; hits add more than shots. Decays by itself.
+func add_trauma(amount: float) -> void:
+	trauma = clampf(trauma + amount, 0.0, 1.0)
+
+func _apply_shake(delta: float) -> void:
+	if trauma <= 0.0:
+		if camera.h_offset != 0.0 or camera.v_offset != 0.0:
+			camera.h_offset = 0.0
+			camera.v_offset = 0.0
+			camera.rotation.z = 0.0
+		return
+	# real time, so hit-stop (time scale near 0) still shakes
+	_shake_t += delta / maxf(Engine.time_scale, 0.01) * 60.0
+	var s := trauma * trauma
+	camera.h_offset = SHAKE_OFFSET * s * _noise.get_noise_2d(_shake_t, 0.0)
+	camera.v_offset = SHAKE_OFFSET * s * _noise.get_noise_2d(0.0, _shake_t)
+	camera.rotation.z = SHAKE_ROLL * s * _noise.get_noise_2d(_shake_t, _shake_t)
+	trauma = maxf(trauma - TRAUMA_DECAY * delta / maxf(Engine.time_scale, 0.01), 0.0)
 
 ## Next frame snaps instead of smoothing (teleport, respawn, cutscene end).
 func cut() -> void:
@@ -75,6 +101,7 @@ func _process(delta: float) -> void:
 	if InputContexts.current() != InputContexts.Context.MENU:
 		look = InputContexts.take_look(delta)
 	behaviour.update_rig(self, delta, look)
+	_apply_shake(delta)
 	if _cut:
 		arm.force_update_transform()
 	_cut = false

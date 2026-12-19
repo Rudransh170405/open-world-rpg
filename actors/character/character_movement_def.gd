@@ -7,6 +7,7 @@ extends Resource
 @export var run_speed := 5.0
 @export var sprint_speed := 7.5
 @export var walk_threshold := 0.5   # stick length below this walks
+@export var aim_speed := 2.6        # top speed while aiming (no sprint)
 @export_group("Acceleration (m/s²)")
 @export var ground_accel := 30.0
 @export var ground_decel := 40.0

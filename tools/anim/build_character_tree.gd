@@ -3,7 +3,8 @@ extends SceneTree
 ##   actors/character/anims/combat_anims.tres  AnimationLibrary "combat": AimOneHand (one-frame
 ##       hold pose = frame 0 of Shoot_OneHanded, arm straight out)
 ##   actors/character/character_tree.tres      BlendTree: base (locomotion state machine)
-##       -> aim (Blend2, upper body) -> punch (OneShot, upper body) -> output
+##       -> aim (Blend2, upper body) -> punch_up -> punch_full -> hook_up -> hook_full -> output
+##       (OneShots; *_up are filtered to the upper body for punching on the move)
 ## Run after build_locomotion_tree.gd:  godot --headless --path . -s tools/anim/build_character_tree.gd
 
 const MODEL := "res://assets/characters/quaternius/casual_male.gltf"
@@ -61,15 +62,27 @@ func _init() -> void:
 	bt.add_node("aim", aim, Vector2(300, 0))
 	bt.connect_node("aim", 0, "base")
 	bt.connect_node("aim", 1, "aim_pose")
-	var punch := AnimationNodeOneShot.new()
-	upper_filter(punch)
-	punch.fadein_time = 0.08
-	punch.fadeout_time = 0.15
-	bt.add_node("punch_clip", _clip("Punch"), Vector2(300, 200))
-	bt.add_node("punch", punch, Vector2(550, 0))
-	bt.connect_node("punch", 0, "aim")
-	bt.connect_node("punch", 1, "punch_clip")
-	bt.connect_node("output", 0, "punch")
+	# Melee one-shots, each fed through a TimeScale (set by CharacterAnimator.MELEE_SPEED):
+	# full body when standing, upper body only when moving; Punch for jabs, SwordSlash as the hook.
+	var prev := "aim"
+	var x := 550
+	for spec: Array in [["punch_up", "Punch", true], ["punch_full", "Punch", false],
+			["hook_up", "SwordSlash", true], ["hook_full", "SwordSlash", false]]:
+		var shot := AnimationNodeOneShot.new()
+		if spec[2]:
+			upper_filter(shot)
+		shot.fadein_time = 0.06
+		shot.fadeout_time = 0.15
+		var n: String = spec[0]
+		bt.add_node(n + "_clip", _clip(spec[1]), Vector2(x - 250, 250))
+		bt.add_node(n + "_speed", AnimationNodeTimeScale.new(), Vector2(x - 100, 250))
+		bt.connect_node(n + "_speed", 0, n + "_clip")
+		bt.add_node(n, shot, Vector2(x, 0))
+		bt.connect_node(n, 0, prev)
+		bt.connect_node(n, 1, n + "_speed")
+		prev = n
+		x += 250
+	bt.connect_node("output", 0, prev)
 	var err2 := ResourceSaver.save(bt, TREE_OUT)
 	print("character tree: ", error_string(err2))
 	quit(0 if err == OK and err2 == OK else 1)

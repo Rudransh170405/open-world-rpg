@@ -170,8 +170,8 @@ func test_punch_hit_window() -> bool:
 	assert_true((pawn.get_node("AnimationTree") as CharacterAnimator).punching(), "punch layer playing")
 	await _ticks(30)
 	assert_near(d.health.health, 88.0, 0.01, "one punch lands once (12)")
-	await _ticks(10)
-	d.global_position = Vector3(0, 0, -3.5)
+	await _ticks(60)   # let the combo window close
+	d.global_position = pawn.global_position + Vector3(0, 0, -4.5)
 	await _ticks(3)
 	pawn.intent.fire_pressed = true
 	await _ticks(45)
@@ -225,4 +225,91 @@ func test_aim_pose_and_gun_model() -> bool:
 	await _equip(pawn, &"fists")
 	assert_true(pawn.find_child("Weapon", true, false) == null, "no model for fists")
 	scene.free()
+	return true
+
+func test_combo_and_target_lock() -> bool:
+	var pawn := _setup()
+	var w := pawn.weapons
+	await _equip(pawn, &"fists")
+	# a dummy 2 m away, 40° to the right of where the pawn faces: the swing locks on and steps in
+	var d := _dummy(Vector3(2.0 * sin(deg_to_rad(40.0)), 0, -2.0 * cos(deg_to_rad(40.0))))
+	await _ticks(3)
+	var hooks := {"n": 0}
+	w.swung.connect(func(_s: int, fin: bool) -> void: if fin: hooks.n += 1)
+	var dealt := []
+	w.hit_landed.connect(func(_t: Node, amount: float, melee: bool, fin: bool, _k: bool) -> void:
+		if melee: dealt.append([amount, fin]))
+	for i in 3:
+		pawn.intent.fire_pressed = true
+		await _ticks(30 if i < 2 else 50)   # each press inside the combo window
+	assert_eq(w.swing_target, null, "lock released after the swing")
+	assert_eq(dealt.size(), 3, "three hits landed (locked on, stepped in)")
+	assert_eq(hooks.n, 1, "the third swing is the hook")
+	if dealt.size() == 3:
+		assert_near(dealt[0][0], 12.0, 0.01, "jab 12")
+		assert_near(dealt[2][0], 21.6, 0.01, "hook ×1.8")
+		assert_true(dealt[2][1], "hook reported as finisher")
+	var to := d.global_position - pawn.global_position
+	var facing := -pawn.global_basis.z
+	assert_true(Vector2(facing.x, facing.z).normalized().dot(Vector2(to.x, to.z).normalized()) > 0.95, "turned to face the target")
+	# after a pause the combo starts again from a jab
+	await _ticks(60)
+	var n := dealt.size()
+	pawn.intent.fire_pressed = true
+	await _ticks(30)
+	print("    combo hits: %s; dummy at %.2f m" % [str(dealt), (d.global_position - pawn.global_position).length()])
+	assert_eq(dealt.size(), n + 1, "fourth swing lands")
+	assert_near(dealt[dealt.size() - 1][0], 12.0, 0.01, "combo reset after the window")
+	scene.free()
+	return true
+
+func test_strafe_leg_offset() -> bool:
+	var r := CharacterAnimator.leg_offset(deg_to_rad(90.0))
+	assert_near(r[0], deg_to_rad(75.0), 0.001, "strafe left: legs turn 75°")
+	assert_true(not r[1], "strafe runs forward")
+	r = CharacterAnimator.leg_offset(deg_to_rad(-30.0))
+	assert_near(r[0], deg_to_rad(-30.0), 0.001, "diagonal: legs follow exactly")
+	r = CharacterAnimator.leg_offset(deg_to_rad(180.0))
+	assert_true(r[1] and absf(r[0]) < 0.001, "straight back: backpedal, legs straight")
+	r = CharacterAnimator.leg_offset(deg_to_rad(-150.0))
+	assert_true(r[1], "back-diagonal: backpedal")
+	assert_near(r[0], deg_to_rad(30.0), 0.001, "back-diagonal legs 30°")
+	# in motion: aiming forward while walking right turns the model, not the body
+	var pawn := _setup()
+	await _equip(pawn, &"pistol")
+	var anim := pawn.get_node("AnimationTree") as CharacterAnimator
+	for i in 40:
+		pawn.intent.aim = true
+		pawn.intent.aim_direction = Vector3.FORWARD
+		pawn.intent.face_direction = Vector3.FORWARD
+		pawn.intent.move = Vector3.RIGHT
+		await tree.physics_frame
+	assert_near(pawn.rotation.y, 0.0, 0.05, "body keeps facing the aim")
+	assert_true(anim.leg_yaw < deg_to_rad(-60.0), "legs turned to the right (%.0f°)" % rad_to_deg(anim.leg_yaw))
+	assert_near(anim.twist.twist, -anim.leg_yaw, 0.001, "upper body twisted back")
+	for i in 40:
+		pawn.intent.aim = true
+		pawn.intent.aim_direction = Vector3.FORWARD
+		pawn.intent.face_direction = Vector3.FORWARD
+		pawn.intent.move = Vector3.BACK
+		await tree.physics_frame
+	assert_true(anim.backpedal, "walking backwards backpedals")
+	assert_true(anim.get("parameters/base/Locomotion/rate/scale") < 0.0, "run clip plays in reverse")
+	scene.free()
+	return true
+
+func test_hit_stop_always_ends() -> bool:
+	var feel := HitFeel.new()
+	tree.root.add_child(feel)
+	feel.hit_stop(0.05)
+	feel.hit_stop(0.02)   # overlapping, shorter: must not cut the first short
+	assert_near(Engine.time_scale, HitFeel.STOP_SCALE, 0.001, "time frozen during the stop")
+	var start := Time.get_ticks_msec()
+	while Engine.time_scale != 1.0 and Time.get_ticks_msec() - start < 1000:
+		await tree.process_frame
+	var took := Time.get_ticks_msec() - start
+	assert_eq(Engine.time_scale, 1.0, "time back to normal")
+	assert_true(took >= 40 and took < 300, "stop lasted ~50 ms real time (%d ms)" % took)
+	feel.free()
+	Engine.time_scale = 1.0
 	return true

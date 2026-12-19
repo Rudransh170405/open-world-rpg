@@ -84,7 +84,8 @@ func update_aim(intent: PawnIntent) -> void:
 		var want := rig.behaviour_named("AimShoulder" if gun_aim else "OrbitFollow")
 		if want != null and rig.behaviour != want and rig.target == character:
 			rig.set_behaviour(want)
-	var face := intent.aim or (w != null and (w.gun_raised() or w.is_swinging()))
+	# Turn to the camera only with a gun up; punches pick their own direction (WeaponHolder).
+	var face := w != null and w.current() != null and not w.current().is_melee() and (intent.aim or w.gun_raised())
 	intent.face_direction = intent.aim_direction if face else Vector3.ZERO
 
 func _on_recoil(pitch_deg: float, yaw_deg: float) -> void:

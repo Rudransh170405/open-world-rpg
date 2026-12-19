@@ -35,6 +35,7 @@ var player: CharacterPawn
 var car: VehiclePawn
 var rig: CameraRig
 var hud: CombatHud
+var hit_feel: HitFeel
 var targets: Array[TargetDummy] = []
 
 ## The world named on the command line (`--world=NAME`), else m1 for the M1 route, else city.
@@ -92,6 +93,12 @@ func _ready() -> void:
 	hud.name = "CombatHud"
 	hud.controller = controller
 	add_child(hud)
+	hit_feel = HitFeel.new()
+	hit_feel.name = "HitFeel"
+	hit_feel.rig = rig
+	hit_feel.hud = hud
+	add_child(hit_feel)
+	hit_feel.bind(player.weapons)
 	if world_name == "city":
 		_place_targets(actors, spawn)
 

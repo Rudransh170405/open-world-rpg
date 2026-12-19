@@ -3,9 +3,9 @@ extends CameraBehaviour
 ## Aiming on foot: a close over-the-right-shoulder view with a narrower FOV and slower look,
 ## so the crosshair (screen centre) is where shots go (Architecture §3.3, `camera-systems` skill).
 
-@export var pivot_height := 1.7
-@export var shoulder_offset := 0.8    # m to the right: clear of the big Quaternius head
-@export var distance := 2.2
+@export var pivot_height := 1.95    # eye line above the head top (1.73 m)
+@export var shoulder_offset := 0.75   # m to the right: clear of the big Quaternius head
+@export var distance := 2.4
 @export var fov := 55.0
 @export var look_scale := 0.65        # look sensitivity while aiming
 @export var min_pitch_deg := -70.0
