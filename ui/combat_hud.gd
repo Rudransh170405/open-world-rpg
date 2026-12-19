@@ -71,7 +71,7 @@ func _draw_hud() -> void:
 			_canvas.draw_rect(Rect2(r.position + Vector2(0, -8), Vector2(r.size.x * minf(c.health.armour / 100.0, 1.0), 4)), Color(0.4, 0.6, 1.0))
 	# wanted stars, top right
 	for i in 3:
-		var centre := Vector2(size.x - 40.0 - i * 34.0, 80.0)   # below the hint line
+		var centre := Vector2(size.x - 40.0 - i * 34.0, 120.0)   # below the three hint lines
 		var pts := _star(centre, 13.0, 5.5)
 		if i < wanted_level:
 			_canvas.draw_colored_polygon(pts, Color(1.0, 0.85, 0.2))
