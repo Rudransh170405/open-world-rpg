@@ -61,7 +61,9 @@ func _build_city_scene() -> bool:
 	var terrain := await BuildKit.add_terrain(self, world, TERRAIN_DIR, CityLayout.TERRAIN_PIXELS,
 			CityLayout.VERTEX_SPACING, CityLayout.TERRAIN_ORIGIN,
 			func(x: float, z: float) -> float: return CityLayout.height_at(x, z, noise))
-	BuildKit.child(world, Node3D.new(), "Cells")   # the WorldStreamer fills this (M2 step 3)
+	# Streams world/cells around the possessed pawn (game.gd sets the focus). The script goes on
+	# after the node is in the tree, so its _ready (which adds the HLODs) never runs at build time.
+	BuildKit.child(world, Node3D.new(), "WorldStreamer").set_script(WorldStreamer)
 	var markers := BuildKit.child(world, Node3D.new(), "Markers")
 	var spawn := BuildKit.child(markers, Marker3D.new(), "PlayerSpawn") as Marker3D
 	spawn.position = CityLayout.PLAYER_SPAWN
