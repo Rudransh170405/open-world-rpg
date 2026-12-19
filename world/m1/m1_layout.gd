@@ -30,6 +30,7 @@ const RAMP_HEIGHT := 4.0             # each ramp ends on a 4 m high platform
 
 ## Spawn and parked car (west straight, facing +z).
 const PLAYER_SPAWN := Vector3(-380, 0.1, -110)
+const PLAYER_SPAWN_YAW_DEG := 180.0   # facing +z: the test course and the town
 const CAR_SPAWN := Vector3(-400, 0.6, -95)
 
 static func height_at(x: float, z: float, noise: FastNoiseLite) -> float:

@@ -1,13 +1,15 @@
 extends Node
 ## Boot/game root (main.tscn). Spawns the player character at the world's PlayerSpawn and a
-## PlayerController that possesses it. CameraRig arrives in M1 step 4.
+## PlayerController that possesses it, and the CameraRig that follows it.
 
 const CHARACTER := preload("res://actors/character/character.tscn")
+const CAMERA_RIG := preload("res://camera/camera_rig.tscn")
 
 @onready var world: Node3D = $World
 
 var controller: PlayerController
 var player: CharacterPawn
+var rig: CameraRig
 
 func _ready() -> void:
 	player = CHARACTER.instantiate()
@@ -19,7 +21,12 @@ func _ready() -> void:
 	controller = PlayerController.new()
 	controller.name = "PlayerController"
 	add_child(controller)
-	controller.view = get_viewport().get_camera_3d()
+	rig = CAMERA_RIG.instantiate()
+	world.add_child(rig)
+	rig.set_target(player)
+	rig.yaw = spawn.global_rotation.y
+	player.rotation.y = spawn.global_rotation.y
+	controller.view = rig.pivot
 	controller.possess(player)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

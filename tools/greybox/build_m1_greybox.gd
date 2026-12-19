@@ -28,6 +28,7 @@ func _build() -> void:
 	var markers := _child(_root, Node3D.new(), "Markers")
 	var spawn := _child(markers, Marker3D.new(), "PlayerSpawn") as Marker3D
 	spawn.position = M1Layout.PLAYER_SPAWN
+	spawn.rotation_degrees.y = M1Layout.PLAYER_SPAWN_YAW_DEG
 	var car := _child(markers, Marker3D.new(), "CarSpawn") as Marker3D
 	car.position = M1Layout.CAR_SPAWN
 	_child(_root, Node3D.new(), "Actors")

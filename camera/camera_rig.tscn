@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://camera/camera_rig.gd" id="1_rig"]
+[ext_resource type="Script" path="res://camera/orbit_follow.gd" id="2_orbit"]
+
+[node name="CameraRig" type="Node3D"]
+top_level = true
+script = ExtResource("1_rig")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Pivot"]
+spring_length = 4.0
+
+[node name="Camera3D" type="Camera3D" parent="Pivot/SpringArm3D"]
+current = true
+fov = 70.0
+far = 1500.0
+
+[node name="OrbitFollow" type="Node" parent="."]
+script = ExtResource("2_orbit")
