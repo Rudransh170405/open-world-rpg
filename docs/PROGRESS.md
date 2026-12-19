@@ -52,3 +52,18 @@ Plan: walk + drive in a 1 × 1 km greybox (DEVELOPMENT_ROADMAP M1, DECISIONS §5
 | 8 | Metrics, playtest, sign-off | ✅ done 2026-12-19 | `docs/M1_METRICS.md` complete. **Laptop perf (720p, route completed both times):** Mobile p50/p95/p99/max 16.67/16.67/16.99/33.33 ms, 0 frames > 33 ms; Forward+ 16.67/24.10/38.49/54.69 ms, 50 frames > 33 ms → **Mobile kept (D-13)**. Handling signed off by the owner, no tuning changes. **Learned:** after `git pull`, run `--import` (or open the editor) before command-line runs so `.godot/`'s class list is current | done |
 
 **M1 complete 2026-12-19.** Exit criteria: spawn → car → 1 km → exit with a clean log (CI route check + laptop); movement metrics measured (docs/M1_METRICS.md); p95 16.67 ms ≤ 33.3 ms on the dev laptop under Mobile; handling signed off. Next: M2 (plan first, with approval).
+
+## M2 steps
+
+Plan: streaming + 1.5 × 1.5 km greybox city core on the 6 × 6 km grid (DEVELOPMENT_ROADMAP M2, DECISIONS §4–5). Same workflow as M1. After every `git pull`, run `--import` once (or open the editor) before command-line runs.
+
+| # | Step | Status | Evidence | Laptop check |
+|---|---|---|---|---|
+| 1 | World grid | ✅ done 2026-12-19 | `world/world_grid.gd` (`WorldGrid`): 256 m cells, −12…11 on both axes (±3 km), floor-based lookup (negatives correct), Chebyshev rings, cell folder and file paths. `test_world_grid.gd` 17 checks pass | none |
+| 2 | City core generator + cell bakers | ⏳ | | |
+| 3 | WorldStreamer | ⏳ | | |
+| 4 | WorldState (cell deltas) | ⏳ | | |
+| 5 | Leak test + memory budget | ⏳ | | |
+| 6 | Game integration | ⏳ | | |
+| 7 | M2 perf harness | ⏳ | | |
+| 8 | Laptop runs + sign-off | ⏳ | | |
