@@ -56,6 +56,7 @@ const REACTIONS := [&"Sword And Shield Impact", &"Sword And Shield Impact 2", &"
 const HEAD_REACTION := &"Reaction"
 const BIG_REACTION := &"Shoved Reaction With Spin"    ## a hit taking BIG_HIT of his health
 const BIG_HIT := 0.15
+const BODY_BLOW := &"Big Body Blow"     ## a big hit to the body from the front: doubled over, knocked back
 const BLOCK_REACTIONS := [&"Sword And Shield Block", &"Sword And Shield Block 2", &"Sword And Shield Block Pack"]
 const THROWN := &"Getting Thrown"
 const THROWN_LOCK := 3.6
@@ -70,8 +71,8 @@ const JUMP_SPRINT := &"Jumping"
 const JUMPS := [JUMP_STAND, JUMP_RUN, JUMP_SPRINT]
 const LAND_HARD := &"Jumping Down"
 const HARD_LANDING := 11.0          ## m/s falling: a hard landing
-const TURN_RUN := &"Running To Turn"
-const TURN_WALK := &"Change Direction"
+const TURN_RUN := &"Run Turn"          ## Running To Turn with its turn moved out of the hips (loco)
+const TURN_WALK := &"Walk Turn"        ## Change Direction, the same way
 const TURN_GUARD_180 := [&"Sword And Shield 180 Turn", &"Sword And Shield 180 Turn 2"]
 const TURN_GUARD_LEFT := &"Sword And Shield Turn 2"
 const TURN_GUARD_RIGHT := &"Sword And Shield Turn"
@@ -115,12 +116,16 @@ var _action_hold := false   ## freeze the action on its last frame (deaths)
 var _action_cancel := false ## moving ends the action once the lock is over
 var _action_speed := 1.0
 var _iframes := 0.0         ## s of a dodge during which hits do nothing
-var _turn_offset := 0.0     ## model yaw offset while a turn clip plays (the clip does the turning)
+var _turn_offset := 0.0
+var _turn_curve := PackedFloat32Array()   ## the playing turn's yaw over time (30 Hz), or empty
+var _turn_from := 0.0       ## model offset when the turn started (old facing - new)
+var _turn_t := 0.0          ## s into the turn clip     ## model yaw offset while a turn clip plays (the clip does the turning)
 var _air_dodged := false    ## one aerial evade per jump
 var _guard_on := false
 var _guard_arms := &""
 var _guard_t := 0.0
 var _pending_hit: Array = []   ## [event, dealt] waiting a frame (FightState may knock him down)
+var _pending_front := true  ## the pending hit came from in front
 var _blocked := false       ## the last hit was blocked
 var _dead := false
 
@@ -147,7 +152,7 @@ func _ready() -> void:
 		motor.jumped.connect(_on_jumped)
 		motor.landed.connect(_on_landed)
 	if health != null:
-		health.damaged.connect(func(e: DamageEvent, dealt: float) -> void: _pending_hit = [e, dealt])
+		health.damaged.connect(func(e: DamageEvent, dealt: float) -> void: _pending_hit = [e, dealt, _from_front(e)])
 		health.died.connect(_on_died)
 	fight = get_node_or_null(^"../FightState") as FightState
 	if fight != null:
@@ -171,6 +176,8 @@ static func clip_library(clip: StringName) -> AnimationLibrary:
 		return MOCAP_LIB
 	if AVATAR_LIB.has_animation(clip):
 		return AVATAR_LIB
+	if clip in [TURN_RUN, TURN_WALK] and LOCO_LIB.has_animation(clip):
+		return LOCO_LIB
 	return null
 
 static func has_clip(clip: StringName) -> bool:
@@ -200,7 +207,14 @@ func _process(delta: float) -> void:
 		want_leg = r[0]
 		backpedal = r[1]
 	leg_yaw = lerp_angle(leg_yaw, want_leg, 1.0 - exp(-LEG_RATE * delta))
-	if action == &"" or _action_left <= 0.0:
+	if not _turn_curve.is_empty() and action in [TURN_RUN, TURN_WALK]:
+		_turn_t += delta * _action_speed
+		var f := _turn_t * 30.0
+		var k := mini(int(f), _turn_curve.size() - 1)
+		var y := lerpf(_turn_curve[k], _turn_curve[mini(k + 1, _turn_curve.size() - 1)], f - k)
+		_turn_offset = _turn_from * (1.0 - clampf(y / _turn_curve[-1], 0.0, 1.0))
+	elif action == &"" or _action_left <= 0.0:
+		_turn_curve = PackedFloat32Array()
 		_turn_offset = wrapf(lerp_angle(_turn_offset, 0.0, 1.0 - exp(-12.0 * delta)), -PI, PI)
 	if model != null:
 		model.rotation.y = _model_yaw + leg_yaw + _turn_offset
@@ -499,10 +513,23 @@ func try_turn(want: Vector3) -> bool:
 	if c == &"":
 		return false
 	var a := clip(c)
-	var at: float = a.get_meta("turned_at", a.length)
-	play_action(c, rate, at / rate * 0.8, 0.0, at, false, false)
 	body.rotation.y = new_yaw
 	_turn_offset = wrapf(old - new_yaw, -PI, PI)
+	if a.has_meta("yaw_curve"):
+		# run / walk turns: he keeps moving (no lock); the model turns with the clip's own turn
+		# curve, and the clip plays on a little past the turn into the run, then blends out
+		_turn_curve = a.get_meta("yaw_curve")
+		_turn_from = _turn_offset
+		_turn_t = 0.0
+		var done := 0
+		while done < _turn_curve.size() - 1 and absf(_turn_curve[done]) < absf(_turn_curve[-1]) * 0.97:
+			done += 1
+		var length := minf(done / 30.0 + 0.3, a.length)
+		play_action(c, rate, 0.0, 0.0, length, false, false)
+		return true
+	_turn_curve = PackedFloat32Array()
+	var at: float = a.get_meta("turned_at", a.length)
+	play_action(c, rate, at / rate * 0.8, 0.0, at, false, false)
 	return true
 
 ## Crouch / stand up (the motor already changed the capsule).
@@ -553,6 +580,7 @@ func _tick_hit() -> void:
 		return
 	var e: DamageEvent = _pending_hit[0]
 	var dealt: float = _pending_hit[1]
+	_pending_front = _pending_hit[2]
 	_pending_hit = []
 	var was_blocked := _blocked
 	_blocked = false
@@ -569,7 +597,10 @@ func _tick_hit() -> void:
 	if weapons != null and weapons.is_swinging():
 		return   # he is mid-strike: no flinch (the hit still counts)
 	if health != null and dealt >= health.max_health * BIG_HIT:
-		play_action(BIG_REACTION, 1.4, 0.7, 0.0, 1.6, false, true)
+		if e.part == Hurtbox.Part.TORSO and _pending_front:
+			play_action(BODY_BLOW, 1.2, 0.9, 0.0, -1.0, false, true)
+		else:
+			play_action(BIG_REACTION, 1.4, 0.7, 0.0, 1.6, false, true)
 	elif e.part == Hurtbox.Part.HEAD:
 		play_action(HEAD_REACTION, 1.3, 0.3, 0.0, 1.0, false, true)
 	else:
@@ -667,3 +698,10 @@ func punching() -> bool:
 func _sfx(sound: StringName) -> void:
 	if motor != null and motor.body.is_inside_tree() and (weapons == null or weapons.effects):
 		Sfx.play(motor.body, sound, motor.body.global_position + Vector3.UP * 0.3)
+
+## True when the hit came from in front of him.
+func _from_front(e: DamageEvent) -> bool:
+	if e == null or not is_instance_valid(e.source) or not (e.source is Node3D) or motor == null:
+		return true
+	var to := (e.source as Node3D).global_position - motor.body.global_position
+	return to.dot(-motor.body.global_basis.z) >= 0.0

@@ -78,7 +78,7 @@ func _init() -> void:
 	_shot(bt, "melee_up", [["melee", melee]], true, "guard_up", 1250, 0.05, 0.12)
 	_shot(bt, "melee_full", [["melee", melee], ["avatar", own]], false, "melee_up", 1950, 0.05, 0.15)
 	_shot(bt, "emote", [["mocap", mocap], ["avatar", own]], false, "melee_full", 2650, 0.25, 0.35)
-	_shot(bt, "action", [["mocap", mocap], ["avatar", own]], false, "emote", 3350, 0.08, 0.2, true)
+	_shot(bt, "action", [["mocap", mocap], ["avatar", own], ["loco", ["Run Turn", "Walk Turn"]]], false, "emote", 3350, 0.08, 0.2, true)
 	bt.connect_node("output", 0, "action")
 	var err := ResourceSaver.save(bt, TREE_OUT)
 	print("character tree: ", error_string(err))

@@ -48,12 +48,61 @@ const SEGMENTS := {
 const AVATAR_LIB := "res://actors/character/anims/avatar_anims.res"
 
 const LOCO_CYCLES := [
-	["Run", "avatar/Sword And Shield Run", -1.0, 0.0, 0.0, 5.0, true],
-	["Sprint", "runToSprint_swordCarry_tk01", 4.0, 95.0, 1.3, 7.5, false],
+	["Run", "avatar/Sword And Shield Run", -1.0, 80.0, 1.0, 5.0, false],
+	["Sprint", "avatar/Sword And Shield Run", -1.0, 85.0, 1.25, 7.5, false],
 ]
 const LEG_BONES := ["LeftUpLeg", "LeftLeg", "RightUpLeg", "RightLeg"]
 const ARM_BONES := ["LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
 	"RightShoulder", "RightArm", "RightForeArm", "RightHand"]
+
+## Turn clips with their turn moved out of the hips: [loco name, owner clip].
+const TURNS := [["Run Turn", "Running To Turn"], ["Walk Turn", "Change Direction"]]
+
+## A copy of a turning clip with the turn taken out of the hips: the body stays facing one way
+## and the clip's turn (the hips yaw from the first frame, sampled at 30 Hz) is saved as the
+## "yaw_curve" meta (+ = left), with "turn" its last value. The game turns the model by that curve
+## (root motion for yaw), so the clip blends in and out with straight hips.
+static func facing_turn(src: Animation) -> Animation:
+	var a := src.duplicate(true) as Animation
+	var rot := -1
+	var pos := -1
+	for i in a.get_track_count():
+		if String(a.track_get_path(i).get_concatenated_subnames()) == "Hips":
+			if a.track_get_type(i) == Animation.TYPE_ROTATION_3D:
+				rot = i
+			elif a.track_get_type(i) == Animation.TYPE_POSITION_3D:
+				pos = i
+	var curve := PackedFloat32Array()
+	var t := 0.0
+	var first := 0.0
+	var prev := 0.0
+	var acc := 0.0
+	while t <= a.length + 0.0001:
+		var q := src.rotation_track_interpolate(rot, t)
+		var tw := 2.0 * atan2(q.y, q.w)
+		if t == 0.0:
+			first = tw
+			prev = tw
+		acc += wrapf(tw - prev, -PI, PI)
+		prev = tw
+		curve.append(acc)
+		t += 1.0 / 30.0
+	var yaw_at := func(time: float) -> float:
+		var f := time * 30.0
+		var k := mini(int(f), curve.size() - 1)
+		var k2 := mini(k + 1, curve.size() - 1)
+		return lerpf(curve[k], curve[k2], f - k)
+	for k in a.track_get_key_count(rot):
+		var q := Quaternion(Vector3.UP, -float(yaw_at.call(a.track_get_key_time(rot, k))))
+		a.track_set_key_value(rot, k, q * (a.track_get_key_value(rot, k) as Quaternion))
+	if pos >= 0:
+		for k in a.track_get_key_count(pos):
+			var q := Quaternion(Vector3.UP, -float(yaw_at.call(a.track_get_key_time(pos, k))))
+			a.track_set_key_value(pos, k, q * (a.track_get_key_value(pos, k) as Vector3))
+	a.set_meta("yaw_curve", curve)
+	a.set_meta("turn", curve[curve.size() - 1])
+	a.loop_mode = Animation.LOOP_NONE
+	return a
 
 ## A looping in-place locomotion cycle from a travelling take on the mannequin: the gait cycle
 ## whose end pose best matches its start, travel removed, heading turned to +Z, and the arms
@@ -177,6 +226,12 @@ static func make_cycle(take: Animation, dst: Retarget.Rig, from: float, bend_deg
 	var h1 := dst.global_origin(dst.map["Hips"])
 	var travel := Vector3(h1.x - h0.x, 0, h1.z - h0.z)
 	var turn := Basis(Vector3.UP, -atan2(travel.x, travel.z))
+	if whole and travel.length() < 0.05 and take.has_meta("travel"):
+		# an in-place clip (the owner's library): its travel was saved when it was made in place,
+		# in the clip's frame (+Z forward), so the heading is already straight
+		var tv: Vector3 = take.get_meta("travel")
+		travel = Vector3(tv.x, 0, tv.z)
+		turn = Basis(Vector3.UP, -atan2(travel.x, travel.z))
 	var out := Animation.new()
 	var natural := travel.length() / period
 	var length := period * natural / game_speed    # retimed to the game speed
@@ -366,6 +421,9 @@ func _init() -> void:
 		var a := loco.get_animation(clip)
 		a.resource_name = clip
 		straighten(a, dst)
+	# direction changes: the turn moved out of the hips into a yaw curve
+	for pair: Array in TURNS:
+		loco.add_animation(pair[0], facing_turn(own.get_animation(pair[1])))
 	e1 = ResourceSaver.save(loco, LOCO_OUT, ResourceSaver.FLAG_COMPRESS)
 	ok = ok and e1 == OK
 	var e2 := ResourceSaver.save(lib, MOCAP_OUT, ResourceSaver.FLAG_COMPRESS)

@@ -55,9 +55,10 @@ func test_library_has_every_clip() -> bool:
 	assert_true(clips.size() >= 117, "all the owner's clips (%d)" % clips.size())
 	var named: Array = []
 	var A := CharacterAnimator
+	assert_true(A.has_clip(A.TURN_RUN) and A.has_clip(A.TURN_WALK), "the turn clips")
 	for list in [A.REACTIONS, A.BLOCK_REACTIONS, A.DEATHS_FRONT, A.DEATHS_BACK, A.JUMPS, A.TURN_GUARD_180,
-			A.IDLE_FLOURISHES, [A.HEAD_REACTION, A.BIG_REACTION, A.THROWN, A.DODGE_ROLL, A.DODGE_BACK,
-			A.DODGE_AIR, A.LAND_HARD, A.TURN_RUN, A.TURN_WALK, A.TURN_GUARD_LEFT, A.TURN_GUARD_RIGHT,
+			A.IDLE_FLOURISHES, [A.HEAD_REACTION, A.BIG_REACTION, A.BODY_BLOW, A.THROWN, A.DODGE_ROLL, A.DODGE_BACK,
+			A.DODGE_AIR, A.LAND_HARD, A.TURN_GUARD_LEFT, A.TURN_GUARD_RIGHT,
 			A.CROUCH_DOWN, A.CROUCH_UP, A.GUARD_ARMS, A.GUARD_ARMS_CROUCHED, A.HURT_IDLE, A.DEFEATED]]:
 		named.append_array(list)
 	for c: StringName in named:
@@ -185,8 +186,11 @@ func test_running_turn_and_jumps() -> bool:
 	await _hold(pawn, 2, Vector3(0, 0, 1))
 	assert_eq(anim.action, CharacterAnimator.TURN_RUN, "reversing at a run: the running turn")
 	assert_near(absf(wrapf(pawn.rotation.y - yaw, -PI, PI)), PI, 0.05, "the body faces the new way")
-	assert_true(anim.input_locked(), "committed to the turn")
-	await _hold(pawn, 90, Vector3(0, 0, 1))
+	assert_true(not anim.input_locked(), "he keeps moving through the turn")
+	assert_near(absf(anim._turn_offset), PI, 0.3, "the model still faces the old way as the turn starts")
+	await _hold(pawn, 20, Vector3(0, 0, 1))
+	assert_true(absf(anim._turn_offset) < PI - 0.3, "the model turns with the clip (%.2f)" % anim._turn_offset)
+	await _hold(pawn, 70, Vector3(0, 0, 1))
 	assert_true(pawn.velocity.z > 3.0, "running the new way (%.1f)" % pawn.velocity.z)
 	assert_near(anim._turn_offset, 0.0, 0.1, "the model is square with the body again")
 	# jumps: a take-off clip for the speed, ended by the landing
@@ -221,7 +225,11 @@ func test_reactions_throws_and_death() -> bool:
 	await _hold(pawn, 60)
 	_hit(pawn, 18.0, front)
 	await _ticks(2)
-	assert_eq(anim.action, CharacterAnimator.BIG_REACTION, "a big hit: the spin")
+	assert_eq(anim.action, CharacterAnimator.BODY_BLOW, "a big body hit from the front: Big Body Blow")
+	await _hold(pawn, 150)
+	_hit(pawn, 18.0, pawn.global_position + pawn.global_basis.z * 2.0)
+	await _ticks(2)
+	assert_eq(anim.action, CharacterAnimator.BIG_REACTION, "a big hit from behind: the spin")
 	await _hold(pawn, 90)
 	_hit(pawn, 5.0, front, Hurtbox.Part.TORSO, true)
 	await _ticks(2)

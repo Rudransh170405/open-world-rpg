@@ -61,7 +61,7 @@ func _ids(moves: Array) -> Array:
 
 func test_moves_have_clips() -> bool:
 	var moves := STYLE.all_moves()
-	assert_eq(moves.size(), 24, "24 moves in the style (15 made here, 9 from the owner's clips)")
+	assert_eq(moves.size(), 23, "23 moves in the style (15 made here, 8 from the owner's clips)")
 	for m in moves:
 		var lib: AnimationLibrary = LIB if LIB.has_animation(m.anim) else AVATAR
 		assert_true(lib.has_animation(m.anim), "%s has clip %s" % [m.id, m.anim])
@@ -83,7 +83,7 @@ func test_strings() -> bool:
 			[&"question_mark", &"spinning_back_kick", &"axe_kick", &"martelo", &"butterfly_twirl",
 			&"inverted_double_kick", &"push_kick", &"question_mark"], "kick finishers take turns")
 	assert_eq(_ids(range(4).map(func(turn: int) -> MeleeMove: return STYLE.pick(P, 3, false, false, turn))),
-			[&"uppercut", &"big_body_blow", &"boxing_combo", &"uppercut"], "punch finishers take turns")
+			[&"uppercut", &"boxing_combo", &"uppercut", &"boxing_combo"], "punch finishers take turns")
 	assert_eq(_ids(range(3).map(func(turn: int) -> MeleeMove: return STYLE.pick(P, 2, true, false, turn))),
 			[&"headbutt", &"grab_and_slam", &"flying_shoulder_throw"], "clinch finishers: headbutt, then the throws")
 	assert_eq(_ids(range(2).map(func(turn: int) -> MeleeMove: return STYLE.pick(P, 0, false, true, turn))),
