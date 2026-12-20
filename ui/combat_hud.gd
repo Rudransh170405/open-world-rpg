@@ -140,7 +140,7 @@ func _draw_hud() -> void:
 		var rf := c.rift.fraction()
 		_canvas.draw_rect(rr2.grow(2), Color(0, 0, 0, 0.6))
 		_canvas.draw_rect(Rect2(rr2.position, Vector2(rr2.size.x * rf, rr2.size.y)), Color(0.7, 0.3, 1.0) if not c.rift.slowing else Color(0.9, 0.55, 1.0))
-		var rtxt := "RIFT  (V blink, B swap, N slow)"
+		var rtxt := "RIFT  (V blink, B swap, hold Caps Lock slow)"
 		_canvas.draw_string_outline(font, rr2.position + Vector2(rr2.size.x + 10, 10), rtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		_canvas.draw_string(font, rr2.position + Vector2(rr2.size.x + 10, 10), rtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.65, 1.0))
 		if c.rift.slowing:
