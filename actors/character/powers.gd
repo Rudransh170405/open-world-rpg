@@ -64,6 +64,8 @@ func _ready() -> void:
 		w.aim_gate = can_fire
 		w.power_fired.connect(_on_fired)
 		w.swung.connect(_on_swung)
+	if pawn.motor != null:
+		pawn.motor.landed.connect(_on_landed)
 
 func current() -> StringName:
 	return ORDER[index]
@@ -485,6 +487,27 @@ func _shockwave(m: MeleeMove) -> void:
 		RingFx.spawn(_world(), centre, SHOCK_RADIUS, BLAST)
 		Burst.spawn(_world(), centre + Vector3.UP * 0.3, 1.2, BLAST)
 	_sound(&"explosion", centre, 2.0)
+
+## Slamming into the ground out of flight: a small shockwave (no energy).
+const HERO_LAND_SPEED := 12.0   ## m/s down at least
+const HERO_LAND_RADIUS := 4.5
+const HERO_LAND_DAMAGE := 12.0
+
+func _on_landed(fall_speed: float) -> void:
+	if not pawn.motor.from_flight or fall_speed < HERO_LAND_SPEED:
+		return
+	var centre := pawn.global_position
+	var m: MeleeMove = moves[&"shockwave"]
+	for hb in pawn.weapons.hurtboxes_near(centre + Vector3.UP, HERO_LAND_RADIUS):
+		var away := hb.global_position - centre
+		away.y = 0.0
+		var dir := away.normalized() if away.length_squared() > 0.0001 else -pawn.global_basis.z
+		_hit(hb, HERO_LAND_DAMAGE, dir * 6.0, m)
+		_shove_actor(hb, dir * 8.0 + Vector3.UP * 3.0)
+	if _fx():
+		RingFx.spawn(_world(), centre, HERO_LAND_RADIUS, Color(0.85, 0.8, 0.7))
+		Burst.spawn(_world(), centre + Vector3.UP * 0.2, 0.9, Color(0.85, 0.8, 0.7))
+	_sound(&"explosion", centre, 1.0)
 
 func _raise_shield() -> void:
 	_shield_left = SHIELD_TIME

@@ -39,8 +39,8 @@ func _initialize() -> void:
 	_action("interact", [_key(KEY_E), _button(JOY_BUTTON_X)])
 	_action("enter_exit_vehicle", [_key(KEY_F), _button(JOY_BUTTON_Y)])
 	# mouse and keys: The Witcher 3 layout (owner, 2026-12-20): left click fast attack, Shift + left
-	# click strong attack (in code), right click block, Alt dodge, Q cast the power, middle click
-	# hold to aim, Tab hold for the quick menu (radial), wheel switches weapons
+	# click strong attack (in code), Alt dodge, Q cast the power, Tab hold for the quick menu
+	# (radial), wheel switches weapons; right click holds aim and middle click blocks (owner)
 	_action("aim", [_key(KEY_R), _mouse(MOUSE_BUTTON_RIGHT), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])   # hold: aim every ranged and supernatural attack
 	_action("fire", [_key(KEY_CTRL), _mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
 	_action("pause", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
@@ -54,6 +54,7 @@ func _initialize() -> void:
 	_action("cast_power", [_key(KEY_Q)])
 	_action("quick_menu", [_key(KEY_TAB)])
 	_action("taunt", [_key(KEY_T), _button(JOY_BUTTON_DPAD_UP)])
+	_action("fly", [_key(KEY_H)])   # take off / drop (jump again in the air also takes off)
 	# --- Vehicle context ---
 	_action("accelerate", [_key(KEY_W), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
 	_action("brake_reverse", [_key(KEY_S), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])

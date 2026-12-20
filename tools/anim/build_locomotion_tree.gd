@@ -16,6 +16,7 @@ const AVATAR := "res://actors/character/anims/avatar_anims.res"
 const GUARD := ["Sword And Shield Block Idle", "Sword And Shield Walk", "Sword And Shield Walk 2",
 	"Sword And Shield Run", "Sword And Shield Run 2", "Sword And Shield Strafe", "Sword And Shield Strafe 2",
 	"Sword And Shield Strafe 3", "Sword And Shield Strafe 4"]
+const FLY_CRUISE_AT := 9.0   ## m/s flying: fully in the superman pose
 const CROUCH := ["Sword And Shield Crouch Idle", "Sword And Shield Crouching"]
 
 func _clip(name: String) -> AnimationNodeAnimation:
@@ -76,6 +77,13 @@ func _init() -> void:
 	sm.add_node("Guard", _with_rate(guard), Vector2(200, 300))
 	sm.add_node("Crouch", _with_rate(crouch), Vector2(450, 300))
 	sm.add_node("Air", _clip("avatar/Falling"), Vector2(450, 100))
+	# Fly: hovering upright, blending into the superman pose with speed (step 2e-3)
+	var fly := AnimationNodeBlendSpace1D.new()
+	fly.min_space = 0.0
+	fly.max_space = FLY_CRUISE_AT
+	fly.add_blend_point(_clip("mocap/FlyHover"), 0.0, -1, &"hover")
+	fly.add_blend_point(_clip("mocap/FlyCruise"), FLY_CRUISE_AT, -1, &"cruise")
+	sm.add_node("Fly", _with_rate(fly), Vector2(700, 100))
 	var start := AnimationNodeStateMachineTransition.new()
 	start.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_AUTO
 	sm.add_transition("Start", "Locomotion", start)
@@ -85,7 +93,11 @@ func _init() -> void:
 			if a != b:
 				_cond(sm, a, b, ground[b], 0.18)
 		_cond(sm, a, "Air", &"airborne", 0.15)
+		_cond(sm, a, "Fly", &"flying", 0.25)
 	_cond(sm, "Air", "Locomotion", &"grounded", 0.12)
+	_cond(sm, "Air", "Fly", &"flying", 0.25)
+	_cond(sm, "Fly", "Air", &"airborne", 0.3)
+	_cond(sm, "Fly", "Locomotion", &"grounded", 0.2)
 
 	var err := ResourceSaver.save(sm, OUT)
 	print("locomotion tree: ", error_string(err))

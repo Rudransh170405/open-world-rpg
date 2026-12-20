@@ -26,6 +26,8 @@ var crouch_pressed := false # edge: crouch on / off
 var power_next := false     # edge: select the next power
 var power_prev := false     # edge: select the previous power
 var cast_pressed := false   # edge: cast the selected power now (Q, The Witcher 3's sign key)
+var fly_pressed := false    # edge: take off / stop flying (H)
+var fly_down := false       # held: sink while flying (Z)
 var taunt_pressed := false  # edge: a taunt that fits the moment
 var browse_clip_pressed := false  # edge (debug F7): next clip of the mocap library
 var aim_origin := Vector3.ZERO
@@ -53,6 +55,7 @@ func clear_edges() -> void:
 	dodge_pressed = false
 	crouch_pressed = false
 	taunt_pressed = false
+	fly_pressed = false
 	power_next = false
 	power_prev = false
 	cast_pressed = false

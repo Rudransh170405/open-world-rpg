@@ -147,7 +147,16 @@ func _physics_process(delta: float) -> void:
 
 ## Dodge, crouch, guard and turns, before the motor moves (not while locked).
 func _actions(swinging: bool) -> void:
-	var airborne := motor.state == CharacterMotor.State.AIRBORNE
+	var airborne := motor.state != CharacterMotor.State.GROUNDED
+	# flight (step 2e-3): H takes off or drops; jumping again in the air takes off too
+	if (intent.fly_pressed or (intent.jump_pressed and motor.state == CharacterMotor.State.AIRBORNE \
+			and not motor.coyote())) and not carry.holding():
+		if motor.flying():
+			motor.stop_flight()
+		else:
+			motor.start_flight()
+		intent.jump_pressed = false
+		return
 	if intent.jump_pressed and not airborne and not swinging and not motor.crouched and not carry.holding():
 		var dir := intent.move if intent.move.length_squared() > 0.04 else -global_basis.z
 		if parkour.start(parkour.probe(dir)):

@@ -1,13 +1,24 @@
 class_name CharacterMotor
 extends Node
 ## Turns a PawnIntent into CharacterBody3D motion (Architecture §3.2).
-## States: GROUNDED and AIRBORNE (landing is an event, not a state). Handles slopes, step-up,
+## States: GROUNDED, AIRBORNE and FLYING (landing is an event, not a state). Handles slopes, step-up,
 ## coyote time, jump buffer and variable jump height. Never reads input, never touches animation.
 
 signal jumped
 signal landed(fall_speed: float)
+signal took_off                    ## flight started
+signal flight_ended(touched_down: bool)
 
-enum State { GROUNDED, AIRBORNE }
+enum State { GROUNDED, AIRBORNE, FLYING }
+
+const FLY_SPEED := 14.0         ## m/s cruising
+const FLY_BOOST := 36.0         ## m/s with sprint held
+const FLY_CLIMB := 9.0          ## m/s up (jump held) or down (crouch held)
+const FLY_ACCEL := 28.0         ## m/s²
+const FLY_BOOST_ACCEL := 45.0
+const FLY_LAUNCH := 12.0        ## m/s up at take-off
+const FLY_LAUNCH_TIME := 0.6    ## s rising before the controls take over (and before a touch-down counts)
+const FLY_CEILING := 400.0      ## m above the ground he took off from
 
 @export var def: CharacterMovementDef
 
@@ -25,6 +36,9 @@ var _burst_left := 0.0
 var _shape: CollisionShape3D
 var _stand_height := 1.9
 var _stand_y := 0.95
+var _launch_left := 0.0
+var _fly_floor := 0.0
+var from_flight := false        ## dropped out of flight and not landed yet (a hero landing)
 
 func _ready() -> void:
 	body = get_parent() as CharacterBody3D
@@ -77,7 +91,76 @@ func bursting() -> bool:
 func horizontal_speed() -> float:
 	return Vector2(body.velocity.x, body.velocity.z).length()
 
+## Still inside coyote time (just walked off a ledge: a jump now is a normal jump).
+func coyote() -> bool:
+	return _coyote > 0.0
+
+func flying() -> bool:
+	return state == State.FLYING
+
+## Takes off (from the ground or in the air).
+func start_flight() -> void:
+	if state == State.FLYING:
+		return
+	if crouched:
+		set_crouched(false)
+	state = State.FLYING
+	_launch_left = FLY_LAUNCH_TIME
+	_fly_floor = body.global_position.y
+	_burst_left = 0.0
+	from_flight = false
+	body.velocity.y = maxf(body.velocity.y, FLY_LAUNCH)
+	took_off.emit()
+
+## Stops flying: he drops (and lands like a superhero, see from_flight).
+func stop_flight() -> void:
+	if state != State.FLYING:
+		return
+	state = State.AIRBORNE
+	from_flight = true
+	flight_ended.emit(false)
+
+func _tick_flight(delta: float, intent: PawnIntent) -> void:
+	_launch_left = maxf(_launch_left - delta, 0.0)
+	var move := intent.move
+	var amount := minf(move.length(), 1.0)
+	var speed := FLY_BOOST if intent.sprint else FLY_SPEED
+	var wanted := move.normalized() * speed * amount if amount > 0.001 else Vector3.ZERO
+	if intent.jump_held:
+		wanted.y = maxf(wanted.y, FLY_CLIMB)
+	elif intent.fly_down:
+		wanted.y = minf(wanted.y, -FLY_CLIMB)
+	if body.global_position.y > _fly_floor + FLY_CEILING:
+		wanted.y = minf(wanted.y, 0.0)
+	var v := body.velocity
+	if _launch_left > 0.0:
+		wanted.y = maxf(wanted.y, FLY_LAUNCH * _launch_left / FLY_LAUNCH_TIME)
+	v = v.move_toward(wanted, (FLY_BOOST_ACCEL if intent.sprint else FLY_ACCEL) * delta)
+	if _burst_left > 0.0:   # a shove still throws him about
+		_burst_left -= delta
+		v.x = _burst.x
+		v.z = _burst.z
+	body.velocity = v
+	body.move_and_slide()
+	var face := Vector3(intent.face_direction.x, 0.0, intent.face_direction.z)
+	var flat := Vector3(v.x, 0, v.z)
+	if face.length_squared() > 0.0001:
+		body.rotation.y = lerp_angle(body.rotation.y, atan2(-face.x, -face.z), 1.0 - exp(-def.aim_turn_rate * delta))
+	elif flat.length() > 1.0:
+		body.rotation.y = lerp_angle(body.rotation.y, atan2(-flat.x, -flat.z), 1.0 - exp(-def.turn_rate * delta))
+	# flying down into the ground: touch down
+	if _launch_left <= 0.0 and body.is_on_floor() and v.y <= 0.5:
+		state = State.GROUNDED
+		body.velocity = Vector3(v.x * 0.3, 0, v.z * 0.3)
+		from_flight = true
+		flight_ended.emit(true)
+		landed.emit(-v.y)
+		from_flight = false
+
 func tick(delta: float, intent: PawnIntent) -> void:
+	if state == State.FLYING:
+		_tick_flight(delta, intent)
+		return
 	var on_floor := body.is_on_floor()
 	_coyote = def.coyote_time if on_floor else maxf(_coyote - delta, 0.0)
 	_buffer = def.jump_buffer if intent.jump_pressed else maxf(_buffer - delta, 0.0)
@@ -145,6 +228,7 @@ func tick(delta: float, intent: PawnIntent) -> void:
 	state = State.GROUNDED if body.is_on_floor() else State.AIRBORNE
 	if was == State.AIRBORNE and state == State.GROUNDED:
 		landed.emit(fall_speed)
+		from_flight = false
 
 ## Climb a ledge up to step_height: blocked ahead by something steep -> probe the top one capsule
 ## radius ahead with a ray -> lift the body by exactly the ledge height. move_and_slide then

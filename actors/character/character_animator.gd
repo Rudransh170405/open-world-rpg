@@ -157,6 +157,7 @@ func _ready() -> void:
 		weapons.switched.connect(_on_switched)
 	if motor != null:
 		motor.jumped.connect(_on_jumped)
+		motor.took_off.connect(_on_took_off)
 		motor.landed.connect(_on_landed)
 	if health != null:
 		health.damaged.connect(func(e: DamageEvent, dealt: float) -> void: _pending_hit = [e, dealt, _from_front(e)])
@@ -201,6 +202,7 @@ func _process(delta: float) -> void:
 		revive()
 	var speed := motor.horizontal_speed()
 	var airborne := motor.state == CharacterMotor.State.AIRBORNE
+	var flying := motor.state == CharacterMotor.State.FLYING
 	var raised := weapons != null and weapons.gun_raised()
 	var want_leg := 0.0
 	backpedal = false
@@ -233,7 +235,11 @@ func _process(delta: float) -> void:
 	for m: StringName in [&"plain", &"guard", &"crouch"]:
 		set("parameters/base/conditions/" + m, m == mode and not airborne)
 	set("parameters/base/conditions/airborne", airborne)
-	set("parameters/base/conditions/grounded", not airborne)
+	set("parameters/base/conditions/grounded", not airborne and not flying)
+	set("parameters/base/conditions/flying", flying)
+	if flying:
+		set("parameters/base/Fly/speed/blend_position", speed)
+		set("parameters/base/Fly/rate/scale", 1.0)
 	set("parameters/base/Locomotion/speed/blend_position", speed)
 	var rate := maxf(speed / RUN_SPEED_REF, 1.0)
 	set("parameters/base/Locomotion/rate/scale", -rate if backpedal else rate)
@@ -244,7 +250,7 @@ func _process(delta: float) -> void:
 	_tick_guard()
 	_tick_hit()
 	_tick_action(delta, speed)
-	_tick_emote(delta, speed, airborne)
+	_tick_emote(delta, speed, airborne or flying)
 
 ## Velocity in the body's frame for the guard blend space: x = to his left, y = forward (m/s).
 func local_velocity() -> Vector2:
@@ -467,7 +473,7 @@ func dodge(move: Vector3, face := Vector3.ZERO) -> bool:
 		return false
 	var body := motor.body
 	move.y = 0.0
-	if motor.state == CharacterMotor.State.AIRBORNE:
+	if motor.state != CharacterMotor.State.GROUNDED:
 		if _air_dodged:
 			return false
 		_air_dodged = true
@@ -706,9 +712,28 @@ static func hard_landing_from() -> float:
 		t += 1.0 / 30.0
 	return a.length * 0.65
 
+## Flight (step 2e-3): the take-off spring from the ground; the hero landing (one knee down)
+## when he flies into the ground or drops out of flight.
+const FLY_TAKE_OFF := &"FlyTakeOff"
+const FLY_LAND := &"FlyLand"
+const FLY_LAND_LOCK := 0.5
+
+func _on_took_off() -> void:
+	_air_dodged = false
+	if _dead:
+		return
+	stop_emote()
+	if motor.body.is_on_floor():
+		play_action(FLY_TAKE_OFF, 1.3, 0.0, 0.9, -1.0, false, false)
+	_sfx(&"dodge")
+
 func _on_landed(fall_speed: float) -> void:
-	if action in JUMPS or action == DODGE_AIR:
+	if action in JUMPS or action == DODGE_AIR or action == FLY_TAKE_OFF:
 		stop_action()
+	if motor.from_flight and not _dead:
+		play_action(FLY_LAND, 1.5, FLY_LAND_LOCK, 0.15, -1.0, false, true)
+		_sfx(&"land_hard")
+		return
 	if fall_speed >= HARD_LANDING and not _dead:
 		play_action(LAND_HARD, 1.2, 0.35, hard_landing_from(), -1.0, false, true)
 		_sfx(&"land_hard")

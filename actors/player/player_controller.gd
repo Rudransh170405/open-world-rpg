@@ -41,6 +41,12 @@ func _physics_process(delta: float) -> void:
 			var stick := InputContexts.move_vector()          # x = right, y = back
 			var yaw := view.global_rotation.y if view != null else 0.0
 			intent.move = Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, yaw)
+			if character != null and character.motor.flying() and view != null:
+				# flying: forward is where the camera looks, up or down included
+				var b := view.global_basis
+				intent.move = (b.x * stick.x + b.z * stick.y).limit_length(1.0)
+			intent.fly_pressed = intent.fly_pressed or Input.is_action_just_pressed("fly")
+			intent.fly_down = Input.is_action_pressed("crouch")
 			intent.sprint = Input.is_action_pressed("sprint")
 			intent.jump_pressed = intent.jump_pressed or Input.is_action_just_pressed("jump")
 			intent.jump_held = Input.is_action_pressed("jump")

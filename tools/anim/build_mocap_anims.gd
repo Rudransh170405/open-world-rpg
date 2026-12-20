@@ -17,7 +17,12 @@ const MOCAP_OUT := "res://actors/character/anims/mocap_anims.res"
 
 ## Segment clips cut out of whole takes: name -> [take, start s, end s, loop]
 const SEGMENTS := {
-	"KnockedDown": ["GetUp_WipeBloodfromMouth", 1.5, 17.6, false],   # fall, lie, get up, wipe: one piece
+	"KnockedDown": ["GetUp_WipeBloodfromMouth", 1.5, 17.6, false],
+	# flight (step 2e-3), from the superhero takes
+	"FlyTakeOff": ["SuperHeroLanding_Takeoff", 15.75, 17.4, false],   # crouch, spring up, arms out
+	"FlyLand": ["SuperHeroLanding_Takeoff", 3.0, 6.6, false],         # hero landing on one knee, then up
+	"FlyHover": ["SuperHeroLanding_Takeoff", 7.0, 14.5, true],        # upright, swaying
+	"FlyCruise": ["SuperHeroFlying", 8.0, 16.0, true],                # the superman pose   # fall, lie, get up, wipe: one piece
 	"KnockDown": ["GetUp_WipeBloodfromMouth", 1.5, 5.7, false],
 	"GetUp": ["GetUp_WipeBloodfromMouth", 9.5, 13.6, false],
 	"WipeBlood": ["GetUp_WipeBloodfromMouth", 13.2, 17.6, false],
@@ -126,6 +131,19 @@ static func facing_turn(src: Animation) -> Animation:
 ## fingers a little bent, head level, with slow breathing and a slight weight sway. 4 s loop.
 ## The knockdown without the long lie on the ground (owner: the get-up took too long while the
 ## archers kept shooting): the fall, then straight into the get-up and blood wipe.
+## The cruise take lies on the floor (it was grounded frame by frame): its hips are raised to
+## the middle of the capsule, so he flies inside it.
+const FLY_CRUISE_LIFT := 0.55   ## m
+
+## `anim` with the hips moved up by `dy` (metres, in the skeleton's parent space).
+static func raise_hips(anim: Animation, dy: float) -> Animation:
+	for i in anim.get_track_count():
+		if anim.track_get_type(i) == Animation.TYPE_POSITION_3D \
+				and String(anim.track_get_path(i).get_concatenated_subnames()).ends_with("Hips"):
+			for k in anim.track_get_key_count(i):
+				anim.track_set_key_value(i, k, (anim.track_get_key_value(i, k) as Vector3) + Vector3(0, dy, 0))
+	return anim
+
 const KNOCK_QUICK := "KnockedDownQuick"
 const KNOCK_QUICK_RANGES := [[0.6, 3.9], [8.4, 16.1]]
 const SPLICE_BLEND := 0.3   ## s crossfade at each join
@@ -550,6 +568,7 @@ func _init() -> void:
 	for seg: String in SEGMENTS:
 		var s: Array = SEGMENTS[seg]
 		lib.add_animation(seg, cut(lib.get_animation(s[0]), s[1], s[2], s[3]))
+	raise_hips(lib.get_animation("FlyCruise"), FLY_CRUISE_LIFT)
 	lib.add_animation(KNOCK_QUICK, splice(lib.get_animation("KnockedDown"), KNOCK_QUICK_RANGES))
 	# real locomotion from the Eric Jacobus takes replaces the chibi Walk/Run, adds Sprint
 	var own: AnimationLibrary = load(AVATAR_LIB)
