@@ -18,22 +18,29 @@ var intent := PawnIntent.new()
 var controller: Node = null
 @onready var fight: FightState = get_node_or_null("FightState")
 var parkour: Parkour   ## climb, vault, jump down (on the jump key)
+var cover: Cover       ## taking cover at a wall (on the crouch key)
 
 func _ready() -> void:
 	parkour = Parkour.new()
 	parkour.name = "Parkour"
 	add_child(parkour)
+	cover = Cover.new()
+	cover.name = "Cover"
+	add_child(cover)
 	if health != null:
 		health.damage_filter = _guard_filter
 
 ## The guard: hits from the front do the weapon's block_factor of their damage while blocking
 ## (a shield stops nearly all of it), with its block sound.
 func _guard_filter(e: DamageEvent) -> float:
-	if motor == null or not motor.guarding or e.type == DamageEvent.Type.FALL:
+	if motor == null or e.type == DamageEvent.Type.FALL:
 		return 1.0
 	var from := e.hit_point
-	if e.source is Node3D:
+	if is_instance_valid(e.source) and e.source is Node3D:
 		from = (e.source as Node3D).global_position
+	var shelter := cover.damage_scale(from) if cover != null else 1.0
+	if not motor.guarding:
+		return shelter
 	var to := from - global_position
 	to.y = 0.0
 	if to.length_squared() < 0.0001 or to.normalized().dot(-global_basis.z) < BLOCK_ARC:
@@ -44,7 +51,7 @@ func _guard_filter(e: DamageEvent) -> float:
 	if weapons != null and weapons.effects and is_inside_tree():
 		Sfx.play(self, w.block_sound if w != null and w.block_sound != null else &"shield_block",
 				e.hit_point, -2.0 if w == null or w.block_sound == null else 0.0)
-	return w.block_factor if w != null else BLOCK_FACTOR
+	return (w.block_factor if w != null else BLOCK_FACTOR) * shelter
 
 ## The nearest living target within `radius`, or null.
 func nearest_target(radius: float) -> Node3D:
@@ -81,6 +88,7 @@ func _physics_process(delta: float) -> void:
 	if animator != null and not down:
 		_actions(swinging)
 		down = animator.input_locked()
+	cover.steer(intent)
 	if down:   # knocked down, dead or committed to an action: no moving or fighting
 		intent.move = Vector3.ZERO
 		intent.sprint = false
@@ -116,6 +124,13 @@ func _actions(swinging: bool) -> void:
 		if parkour.start(parkour.probe(dir)):
 			intent.jump_pressed = false
 			return
+	if intent.crouch_pressed and not airborne and cover.active:
+		cover.leave()
+		intent.crouch_pressed = false
+	elif intent.crouch_pressed and not airborne and not motor.crouched and not swinging:
+		var at := intent.move if intent.move.length_squared() > 0.04 else -global_basis.z
+		if cover.enter(at):
+			intent.crouch_pressed = false
 	if intent.crouch_pressed and not airborne:
 		var want := not motor.crouched
 		if motor.set_crouched(want):
@@ -138,7 +153,7 @@ func _actions(swinging: bool) -> void:
 			return
 	# turn clips: reversing the move direction, or the guard turning to a target (not while
 	# aiming a gun: then he strafes and backpedals facing the aim)
-	if not swinging and (target != null or intent.face_direction == Vector3.ZERO):
+	if not swinging and not cover.active and (target != null or intent.face_direction == Vector3.ZERO):
 		var want_dir := intent.face_direction if target != null else intent.move
 		animator.try_turn(want_dir)
 
