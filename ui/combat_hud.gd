@@ -134,6 +134,17 @@ func _draw_hud() -> void:
 		var rt := "ONE PUNCH  (U)" if full else "RAGE"
 		_canvas.draw_string_outline(font, rr.position + Vector2(rr.size.x + 10, 10), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		_canvas.draw_string(font, rr.position + Vector2(rr.size.x + 10, 10), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.6, 0.35) if not full else Color(1, 0.85, 0.5))
+	# rift (the Rift Eye): blink V, swap B, hold N to slow time
+	if c.rift != null:
+		var rr2 := Rect2(24, size.y - 110, 220, 10)
+		var rf := c.rift.fraction()
+		_canvas.draw_rect(rr2.grow(2), Color(0, 0, 0, 0.6))
+		_canvas.draw_rect(Rect2(rr2.position, Vector2(rr2.size.x * rf, rr2.size.y)), Color(0.7, 0.3, 1.0) if not c.rift.slowing else Color(0.9, 0.55, 1.0))
+		var rtxt := "RIFT  (V blink, B swap, N slow)"
+		_canvas.draw_string_outline(font, rr2.position + Vector2(rr2.size.x + 10, 10), rtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
+		_canvas.draw_string(font, rr2.position + Vector2(rr2.size.x + 10, 10), rtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.65, 1.0))
+		if c.rift.slowing:
+			_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(0.6, 0.2, 0.9, 0.07))
 	# focus, between rage and energy: fills from hits and last-moment dodges; Y when full
 	if c.focus != null:
 		var fr := Rect2(24, size.y - 44, 220, 10)

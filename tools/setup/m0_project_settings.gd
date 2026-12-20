@@ -54,6 +54,9 @@ func _initialize() -> void:
 	_action("cast_power", [_key(KEY_Q)])
 	_action("quick_menu", [_key(KEY_TAB)])
 	_action("taunt", [_key(KEY_T), _button(JOY_BUTTON_DPAD_UP)])
+	_action("rift_blink", [_key(KEY_V)])   # Rift Eye: blink
+	_action("rift_swap", [_key(KEY_B)])    # Rift Eye: swap places with the enemy or prop ahead
+	_action("rift_slow", [_key(KEY_N)])    # Rift Eye: hold to slow time
 	_action("ultimate", [_key(KEY_U)])   # the one-punch ultimate, when rage is full
 	_action("focus", [_key(KEY_Y)])   # Ultra Instinct, when the focus meter is full
 	_action("fly", [_key(KEY_H)])   # take off / drop (jump again in the air also takes off)

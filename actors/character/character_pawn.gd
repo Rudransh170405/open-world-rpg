@@ -22,6 +22,7 @@ var parkour: Parkour   ## climb, vault, jump down (on the jump key)
 var cover: Cover       ## taking cover at a wall (on the crouch key)
 var rage: RageMeter    ## fills from hits dealt and taken
 var carry: Carry       ## picking up and throwing props (E, then attack)
+var rift: Rift          ## Rift Eye: blink, swap places, slow time (on its own meter)
 var ultimate: Ultimate  ## the one-punch ultimate on a full rage meter
 var focus: Focus       ## the Focus affinity: meter, Ultra Instinct auto-dodge and counter
 var powers: Powers     ## supernatural powers on an energy meter (hold R, attack; G picks)
@@ -46,6 +47,10 @@ func _ready() -> void:
 	powers.name = "Powers"
 	powers.pawn = self
 	add_child(powers)
+	rift = Rift.new()
+	rift.name = "Rift"
+	rift.pawn = self
+	add_child(rift)
 	ultimate = Ultimate.new()
 	ultimate.name = "Ultimate"
 	ultimate.pawn = self
@@ -145,6 +150,7 @@ func _physics_process(delta: float) -> void:
 	powers.tick_input(intent)
 	focus.tick_input(intent)
 	ultimate.tick_input(intent)
+	rift.tick_input(intent)
 	if weapons != null and (health == null or not health.dead) and not down:
 		var aim := intent.aim
 		if carry.holding() or carry.throwing():

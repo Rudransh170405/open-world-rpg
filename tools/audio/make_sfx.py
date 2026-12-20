@@ -205,6 +205,26 @@ def main():
     tail = lowpass(rng.standard_normal(n), 120) * env(n, 0.1, 1.2) * 6
     save("ultimate_punch", crack + boom + sub + tail)
 
+    # Rift Eye (step 2e-6): a pitch-dropping warp zap, a two-tone swap, a drone that falls / rises
+    sec = 0.6
+    n = int(SR * sec)
+    tt = t(sec)
+    drop = np.sin(2 * np.pi * np.cumsum(2400 * np.exp(-tt / 0.07) + 90) / SR) * env(n, 0.002, 0.18)
+    save("rift_blink", drop + 0.8 * whoosh(sec, 300, 5000, 0.2) + 0.4 * np.sin(2 * np.pi * np.cumsum(40 + 60 * np.exp(-tt / 0.2)) / SR) * env(n, 0.005, 0.3))
+    sec = 0.8
+    n = int(SR * sec)
+    tt = t(sec)
+    a = np.sin(2 * np.pi * np.cumsum(900 - 600 * (tt / sec)) / SR) * bell(n, 0.25, 0.12)
+    b = np.sin(2 * np.pi * np.cumsum(300 + 600 * (tt / sec)) / SR) * bell(n, 0.45, 0.12)
+    save("rift_swap", a + b + 0.6 * whoosh(sec, 400, 4000, 0.4) + 0.3 * ring(sec, [(1500, 1), (2250, 0.6)], 0.2) * (tt > 0.5))
+    sec = 0.7
+    n = int(SR * sec)
+    tt = t(sec)
+    down = np.sin(2 * np.pi * np.cumsum(700 * np.exp(-tt / 0.25) + 55) / SR) * env(n, 0.01, 0.4)
+    save("rift_slow_on", down + 0.5 * lowpass(rng.standard_normal(n), 400 * np.exp(-tt / 0.3) + 80) * env(n, 0.01, 0.3) * 3)
+    up = np.sin(2 * np.pi * np.cumsum(55 + 800 * (tt / sec) ** 2) / SR) * bell(n, 0.45, 0.25)
+    save("rift_slow_off", up + 0.4 * whoosh(sec, 200, 3500, 0.55))
+
 
 if __name__ == "__main__":
     main()
