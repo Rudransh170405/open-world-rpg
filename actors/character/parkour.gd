@@ -75,8 +75,12 @@ func probe(dir: Vector3) -> Dictionary:
 			return {}   # a slope, not a wall
 		var into := -Vector3(n.x, 0, n.z).normalized()
 		var near: Vector3 = wall.position
-		# the top just past the face
-		var top := _ray(space, near + into * 0.06 + Vector3.UP * 3.6, near + into * 0.06 + Vector3.UP * 0.05, mask, ex)
+		# the top just past the face (closer in for thin rails and planks)
+		var top := {}
+		for inset: float in [0.06, 0.02]:
+			top = _ray(space, near + into * inset + Vector3.UP * 3.6, near + into * inset + Vector3.UP * 0.05, mask, ex)
+			if not top.is_empty() and (top.position as Vector3).y - base.y >= VAULT.min and absf((top.normal as Vector3).y) >= 0.7:
+				break
 		if top.is_empty():
 			return {}
 		var h: float = (top.position as Vector3).y - base.y
