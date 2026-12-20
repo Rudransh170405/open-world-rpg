@@ -54,7 +54,7 @@ func _physics_process(delta: float) -> void:
 			intent.block = Input.is_action_pressed("block")
 			intent.dodge_pressed = intent.dodge_pressed or Input.is_action_just_pressed("dodge")
 			intent.crouch_pressed = intent.crouch_pressed or Input.is_action_just_pressed("crouch")
-			for i in 8:
+			for i in 5:
 				if Input.is_action_just_pressed("weapon_%d" % (i + 1)):
 					intent.select_weapon = i
 			if Input.is_action_just_pressed("weapon_next"):

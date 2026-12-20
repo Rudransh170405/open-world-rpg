@@ -1,5 +1,6 @@
 extends TestCase
-## M3 arsenal: fists, sword and shield, great sword, katana, knife, thunder hammer, bow and bombs.
+## M3 arsenal: fists, sword and shield, thunder hammer, bow and bombs (owner: no great sword,
+## katana or knife).
 ## Each weapon's style comes from the owner's clips, its models sit in the hands, blocks use its
 ## guard. Lightning lives on the hammer only: its slam calls a strike from the sky on everyone
 ## near, its heavy cast strikes a target far away.
@@ -60,9 +61,9 @@ func _press(pawn: CharacterPawn, heavy := false) -> void:
 func test_defs_and_clips() -> bool:
 	var pawn := await _setup()
 	var ws := pawn.weapons.weapons
-	assert_eq(ws.size(), 8, "fists, sword and shield, great sword, katana, knife, hammer, bow, bombs")
+	assert_eq(ws.size(), 5, "fists, sword and shield, hammer, bow, bombs")
 	assert_eq(ws.map(func(w: WeaponDef) -> StringName: return w.id),
-			[&"fists", &"sword_shield", &"great_sword", &"katana", &"knife", &"hammer", &"bow", &"bombs"], "slots 1-8")
+			[&"fists", &"sword_shield", &"hammer", &"bow", &"bombs"], "slots 1-5")
 	for w in ws.slice(1):
 		assert_true(w.moves != null and w.moves.all_moves().size() >= 3, "%s has its style" % w.id)
 		for m in w.moves.all_moves():
@@ -94,8 +95,6 @@ func test_models_in_hands() -> bool:
 	assert_near(held[0].global_basis.get_scale().x, 1.0, 0.02, "the sword is real size")
 	assert_true(held[0].global_position.distance_to(hand.global_position) < 0.15, "the grip is in the fist")
 	await _equip(pawn, 2)
-	assert_eq(w.held_models().size(), 1, "the great sword alone")
-	await _equip(pawn, 5)
 	assert_eq(w.held_models().size(), 1, "the hammer")
 	assert_true(hand.find_child("Glow", true, false) != null, "the hammer glows")
 	assert_true(w.weapon_tip().distance_to(hand.global_position) > 0.4, "at its head, away from the fist")
@@ -123,21 +122,6 @@ func test_sword_string_hits() -> bool:
 	scene.free()
 	return true
 
-func test_great_sword_spin_finisher() -> bool:
-	var pawn := await _setup()
-	pawn.weapons.effects = false
-	await _equip(pawn, 2)
-	var played := []
-	pawn.weapons.swung.connect(func(m: MeleeMove, _s: int) -> void: played.append(m.id))
-	var a := _dummy(Vector3(0, 0, -1.4))
-	await _press(pawn)
-	await _press(pawn)
-	await _press(pawn)
-	assert_eq(played, [&"gs_slash", &"gs_slash_2", &"gs_high_spin"], "slash, slash, the spin")
-	assert_true(a.health.health < 100.0 - 18.0 * 2.6 * 2.0, "the great sword hits hard")
-	scene.free()
-	return true
-
 func test_shield_block() -> bool:
 	var pawn := await _setup()
 	pawn.weapons.effects = false
@@ -158,7 +142,7 @@ func test_shield_block() -> bool:
 
 func test_thunder_hammer_slam_and_cast() -> bool:
 	var pawn := await _setup()
-	await _equip(pawn, 5)
+	await _equip(pawn, 2)
 	var a := _dummy(Vector3(0, 0, -1.6))
 	var b := _dummy(Vector3(2.0, 0, -2.0))
 	await _ticks(3)
@@ -201,36 +185,34 @@ func test_switch_draws_and_names() -> bool:
 	pawn.animator.action_started.connect(func(c: StringName) -> void: started.append(c))
 	pawn.intent.select_weapon = 2
 	await _ticks(3)
-	assert_true(&"Draw A Great Sword 1" in started, "drawing the great sword plays its draw")
+	assert_true(&"Draw A Great Sword 1" in started, "drawing the hammer plays its draw")
 	pawn.intent.select_weapon = 1
 	await _ticks(3)
 	assert_eq(pawn.weapons.current().display_name, "Sword and Shield", "slot 2")
 	scene.free()
 	return true
 
-func test_katana_knife_hammer_hit() -> bool:
+func test_hammer_string_and_swing_sounds() -> bool:
 	var pawn := await _setup()
 	pawn.weapons.effects = false
 	var played := []
 	pawn.weapons.swung.connect(func(m: MeleeMove, _s: int) -> void: played.append(m.id))
-	for spec: Array in [[3, &"katana_slash", 1.3], [4, &"knife_stab", 0.8], [5, &"hammer_smash", 1.5]]:
-		await _equip(pawn, spec[0])
-		var d := _dummy(pawn.global_position - pawn.global_basis.z * float(spec[2]))
-		await _ticks(3)
-		played.clear()
-		await _press(pawn)
-		assert_eq(played, [spec[1]], "slot %d opens with %s" % [spec[0] + 1, spec[1]])
-		assert_true(d.health.health < 100.0, "%s lands (%.1f)" % [spec[1], d.health.health])
-		assert_eq(pawn.weapons.held_models().size(), 1, "%s in hand" % pawn.weapons.current().id)
-		d.free()
-		await _ticks(40)
+	await _equip(pawn, 2)
+	var d := _dummy(pawn.global_position - pawn.global_basis.z * 1.5)
+	await _ticks(3)
+	await _press(pawn)
+	assert_eq(played, [&"hammer_smash"], "the hammer opens with a smash")
+	assert_true(d.health.health < 100.0, "it lands (%.1f)" % d.health.health)
+	var ws := pawn.weapons.weapons
+	assert_true(ws[1].swing_sound != null and ws[2].swing_sound != null, "sword and hammer have swing sounds")
+	assert_true(ws[1].swing_sound != ws[2].swing_sound, "the hammer sounds different from the sword")
 	scene.free()
 	return true
 
 func test_bow_arrow_flies_and_hits() -> bool:
 	var pawn := await _setup()
 	pawn.weapons.effects = false
-	await _equip(pawn, 6)
+	await _equip(pawn, 3)
 	assert_eq(pawn.weapons.held_models().size(), 1, "the bow in the left hand")
 	var d := _dummy(Vector3(0, 0, -20))
 	await _ticks(3)
@@ -248,7 +230,7 @@ func test_bow_arrow_flies_and_hits() -> bool:
 func test_bomb_blast_hits_a_group() -> bool:
 	var pawn := await _setup()
 	pawn.weapons.effects = false
-	await _equip(pawn, 7)
+	await _equip(pawn, 4)
 	var a := _dummy(Vector3(0, 0, -9))
 	var b := _dummy(Vector3(1.5, 0, -9.5))
 	await _ticks(3)

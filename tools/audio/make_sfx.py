@@ -99,7 +99,18 @@ def thud(sec, f0, f1, noise_cut):
 
 def main():
     # swings
-    # (no swing whooshes: the owner wants only real sounds on swings)
+    # swings: each weapon its own (owner): fists light, sword a sharp thin swish, hammer deep and heavy
+    save("whoosh", whoosh(0.28, 300, 2200))
+    save("kick_whoosh", whoosh(0.38, 200, 1500))
+    n = int(SR * 0.32)
+    tt = t(0.32)
+    swish = band(rng.standard_normal(n), 2500, 9000) * bell(n, 0.15, 0.06)
+    save("sword_swing", swish + 0.04 * ring(0.32, [(3150, 1), (4720, 0.6)], 0.12) * bell(n, 0.16, 0.08))
+    n = int(SR * 0.75)
+    tt = t(0.75)
+    air = lowpass(rng.standard_normal(n), 500) * bell(n, 0.38, 0.14) * 3.0
+    hum = np.sin(2 * np.pi * np.cumsum(70 + 50 * bell(n, 0.38, 0.14)) / SR) * bell(n, 0.38, 0.13) * 0.5
+    save("hammer_swing", air + hum + 0.3 * band(rng.standard_normal(n), 300, 1200) * bell(n, 0.4, 0.1))
     # hits
     save("punch_hit", thud(0.35, 180, 60, 1800))
     save("kick_hit", thud(0.45, 140, 45, 1400))
@@ -143,7 +154,7 @@ def main():
     save("bow_release", twang + 0.4 * whoosh(0.5, 800, 3500, 0.15))
     n = int(SR * 0.4)
     save("arrow_hit", thud(0.4, 260, 90, 2500) + 0.3 * highpass(rng.standard_normal(n), 3000) * env(n, 0.001, 0.01))
-    # blades: a fast thin slice (katana, knife), a heavy crunch (hammer), the throw
+    # the hammer's heavy crunch, the throw
     save("hammer_hit", thud(0.7, 90, 30, 900) * 1.2)
     save("throw", whoosh(0.4, 250, 1600, 0.4))
     # explosion: a low boom, debris crackle and a long rumble

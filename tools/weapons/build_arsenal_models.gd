@@ -1,8 +1,8 @@
 extends SceneTree
 ## Builds the arsenal's weapon models as generated meshes (no downloads, no licence needed):
-##   assets/weapons/arsenal/sword.tscn, great_sword.tscn, shield.tscn, katana.tscn, knife.tscn,
+##   assets/weapons/arsenal/sword.tscn, shield.tscn,
 ##   hammer.tscn, bow.tscn, arrow.tscn, bomb.tscn
-## Katana, knife, hammer: like the swords (grip at the origin, along +X). Bow: grip at the origin,
+## Hammer: like the sword (grip at the origin, along +X). Bow: grip at the origin,
 ## limbs along ±X, string on the -Y side. Arrow: along +X, tip at +X. Bomb: a ball at the origin.
 ## Swords: origin at the middle of the grip, blade along +X, edge up/down (+Y), flat faces ±Z.
 ## Shield: origin at the arm strap, face toward +Z (away from the arm), up +Y.
@@ -61,22 +61,6 @@ func _tube(st: SurfaceTool, pts: Array, r: float, sides := 8) -> void:
 			for m: int in [0, 1, 2, 0, 2, 3]:
 				st.set_normal(ns[m])
 				st.add_vertex(q[m])
-
-func _katana() -> void:
-	var root := Node3D.new()
-	root.name = "Katana"
-	_part(root, "Grip", BLACK, func(st: SurfaceTool) -> void: _cyl(st, -0.13, 0.13, 0.016, 0.015))
-	_part(root, "Tsuba", GOLD, func(st: SurfaceTool) -> void: _cyl(st, 0.13, 0.14, 0.045, 0.045, 20))
-	_part(root, "Blade", STEEL, func(st: SurfaceTool) -> void: _blade(st, 0.14, 0.14 + 0.72, 0.032, 0.008))
-	_save(root, "katana.tscn")
-
-func _knife() -> void:
-	var root := Node3D.new()
-	root.name = "Knife"
-	_part(root, "Grip", BLACK, func(st: SurfaceTool) -> void: _cyl(st, -0.055, 0.055, 0.015, 0.014))
-	_part(root, "Guard", DARK_STEEL, func(st: SurfaceTool) -> void: _box(st, Vector3(0.06, 0, 0), Vector3(0.01, 0.05, 0.02)))
-	_part(root, "Blade", STEEL, func(st: SurfaceTool) -> void: _blade(st, 0.065, 0.065 + 0.19, 0.03, 0.006))
-	_save(root, "knife.tscn")
 
 func _hammer() -> void:
 	var root := Node3D.new()
@@ -283,10 +267,7 @@ func _shield() -> void:
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT)
 	_sword("sword.tscn", 0.17, 0.78, 0.048, 0.2, false)
-	_sword("great_sword.tscn", 0.3, 1.15, 0.062, 0.3, true)
 	_shield()
-	_katana()
-	_knife()
 	_hammer()
 	_bow()
 	_arrow()

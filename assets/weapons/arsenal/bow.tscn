@@ -42,16 +42,16 @@ _surfaces = [{
 "vertex_data": PackedByteArray("exQuv7bzfT0AAAAAexQuP7bzfT0AAAAAexQuP4/CdT1vEgM7exQuv7bzfT0AAAAAexQuP4/CdT1vEgM7exQuv4/CdT1vEgM7exQuv4/CdT1vEgM7exQuP4/CdT1vEgM7exQuP2iRbT2vlJAgexQuv4/CdT1vEgM7exQuP2iRbT2vlJAgexQuv2iRbT2vlJAgexQuv2iRbT2vlJAgexQuP2iRbT2vlJAgexQuP4/CdT1vEgO7exQuv2iRbT2vlJAgexQuP4/CdT1vEgO7exQuv4/CdT1vEgO7exQuv4/CdT1vEgO7exQuP4/CdT1vEgO7exQuP7bzfT2vlBChexQuv4/CdT1vEgO7exQuP7bzfT2vlBChexQuv7bzfT2vlBCh/3///wAA/7//f///AAD/v/9//3//fwCA/3///wAA/7//f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9/AAAAAP+//3//f/9/AID/fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v///AAD/fwCA/38AAAAA/7///wAA/38AgP//AAD/fwCA//8AAP9/AID//wAA/38AgP9///8AAP+///8AAP9/AID/f///AAD/v/9///8AAP+/")
 }]
 
-[node name="Bow" type="Node3D" unique_id=969922056]
+[node name="Bow" type="Node3D" unique_id=1494559233]
 
-[node name="Limbs" type="MeshInstance3D" parent="." unique_id=1813532766]
+[node name="Limbs" type="MeshInstance3D" parent="." unique_id=288904218]
 material_override = SubResource("StandardMaterial3D_1jheb")
 mesh = SubResource("ArrayMesh_2838e")
 
-[node name="Grip" type="MeshInstance3D" parent="." unique_id=1440824088]
+[node name="Grip" type="MeshInstance3D" parent="." unique_id=9040469]
 material_override = SubResource("StandardMaterial3D_mspyl")
 mesh = SubResource("ArrayMesh_tqjjb")
 
-[node name="String" type="MeshInstance3D" parent="." unique_id=58220468]
+[node name="String" type="MeshInstance3D" parent="." unique_id=147348539]
 material_override = SubResource("StandardMaterial3D_uwevg")
 mesh = SubResource("ArrayMesh_625e7")

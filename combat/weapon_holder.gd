@@ -335,10 +335,13 @@ func _begin_move() -> void:
 	_charged = false
 	swung.emit(swing_move, _combo)
 	var w := current()
-	# No generic whoosh (owner: only the real hit, lightning and weapon sounds): a weapon plays a
-	# swing sound only if it has a real one.
-	if w != null and w.swing_sound != null:
-		_sound(w.swing_sound, pawn().global_position + Vector3.UP * chest_height)
+	# Each weapon its own swing sound (sword swish, hammer whoosh; fists a light whoosh); none for
+	# a lightning cast or a shot/throw (those have their own sounds).
+	var cast_or_shot := swing_move.ranged > 0.0
+	var s: AudioStream = w.swing_sound if w != null else null
+	if not cast_or_shot and (s != null or w == null or w.id == &"fists"):
+		_sound(s if s != null else (&"kick_whoosh" if swing_move.kind == MeleeMove.Kind.KICK else &"whoosh"),
+				pawn().global_position + Vector3.UP * chest_height)
 
 ## The nearest living actor with hurtboxes within lock range (or `range`) and angle of `dir`.
 func find_melee_target(dir: Vector3, range := -1.0) -> Node3D:
