@@ -121,6 +121,87 @@ static func facing_turn(src: Animation) -> Animation:
 ## Cancels a clip's average body turn so the character faces and moves straight: the mean hips
 ## yaw, the mean chest twist over the hips and the mean head turn over the chest (the rifle takes
 ## run turned sideways looking down the sight). The sway around the mean stays.
+## A relaxed standing idle built on the avatar's own rest pose (owner: stand like the avatar's
+## picture, not the hunched placeholder idle): arms down by the sides, palms in, elbows and
+## fingers a little bent, head level, with slow breathing and a slight weight sway. 4 s loop.
+static func make_idle(dst: Retarget.Rig) -> Animation:
+	var sk := dst.sk
+	var fps := 30.0
+	var length := 4.0
+	var path := "AvatarRoot/Skeleton3D:"
+	var toe := sk.get_bone_global_rest(sk.find_bone("LeftToeBase")).origin - sk.get_bone_global_rest(sk.find_bone("LeftFoot")).origin
+	var fwd := Vector3(toe.x, 0, toe.z).normalized()
+	var up := Vector3.UP
+	var left_dir := (sk.get_bone_global_rest(sk.find_bone("LeftHand")).origin - sk.get_bone_global_rest(sk.find_bone("LeftArm")).origin)
+	left_dir.y = 0.0
+	left_dir = left_dir.normalized()   # the left arm's T-pose direction (the character's left)
+	var side_axis := fwd                # arms swing down about the forward axis
+	# bone -> [axis, degrees, breathing degrees] deltas in skeleton space, applied root to tip
+	var deltas := {}
+	# each arm from its own T-pose direction to hanging down (a little out from the hips)
+	for side: String in ["Left", "Right"]:
+		var arm := sk.get_bone_global_rest(sk.find_bone(side + "Arm")).origin
+		var dir := sk.get_bone_global_rest(sk.find_bone(side + "ForeArm")).origin - arm
+		var out := left_dir if side == "Left" else -left_dir
+		var hang := (-up * 0.985 + out * 0.17).normalized()
+		var axis := dir.normalized().cross(hang).normalized()
+		deltas[side + "Arm"] = [axis, rad_to_deg(dir.normalized().angle_to(hang)), 0.6 * (1.0 if side == "Left" else -1.0)]
+	var bend_axis := up.cross(fwd).normalized()   # turns a hanging forearm forward
+	deltas["LeftForeArm"] = [bend_axis, -12.0, 0.8]
+	deltas["RightForeArm"] = [bend_axis, -12.0, 0.8]
+	deltas["LeftArm_fwd"] = [bend_axis, -5.0, 0.0]
+	deltas["RightArm_fwd"] = [bend_axis, -5.0, 0.0]
+	for side: String in ["Left", "Right"]:
+		var inward := -left_dir if side == "Left" else left_dir
+		var curl := (-up).cross(inward).normalized()   # turns a hanging finger toward the thigh
+		for f: String in ["Index", "Middle", "Ring", "Pinky"]:
+			for j in [1, 2, 3]:
+				deltas["%sHand%s%d" % [side, f, j]] = [curl, 10.0 + 6.0 * j, 0.0]
+	deltas["Spine1"] = [bend_axis, 0.0, -1.2]
+	deltas["Spine2"] = [bend_axis, 0.0, -1.0]
+	var a := Animation.new()
+	a.length = length
+	a.loop_mode = Animation.LOOP_LINEAR
+	var bones: Array[int] = []
+	for b in sk.get_bone_count():
+		if sk.get_bone_name(b) in deltas or sk.get_bone_name(b) + "_fwd" in deltas or sk.get_bone_name(b) == "Hips":
+			bones.append(b)
+	var tracks := {}
+	for b in bones:
+		var tr := a.add_track(Animation.TYPE_ROTATION_3D)
+		a.track_set_path(tr, NodePath(path + sk.get_bone_name(b)))
+		tracks[b] = tr
+	var hips := sk.find_bone("Hips")
+	var hp := a.add_track(Animation.TYPE_POSITION_3D)
+	a.track_set_path(hp, NodePath(path + "Hips"))
+	var n := int(length * fps)
+	for k in n + 1:
+		var t := k / fps
+		var breath := sin(TAU * t / length * 1.0)          # one slow breath per 4 s… twice below
+		breath = sin(TAU * t / (length * 0.5))
+		var sway := sin(TAU * t / length)
+		# globals in hierarchy order (parents first)
+		var g := {}
+		for b in sk.get_bone_count():
+			var parent := sk.get_bone_parent(b)
+			var pg: Transform3D = g[parent] if parent >= 0 else Transform3D()
+			var gb := pg * sk.get_bone_rest(b)
+			var nm := sk.get_bone_name(b)
+			if b == hips:
+				gb.basis = Basis(up, deg_to_rad(1.2 * sway)) * Basis(fwd, deg_to_rad(0.8 * sway)) * gb.basis
+			for key: String in [nm + "_fwd", nm]:
+				if deltas.has(key):
+					var d: Array = deltas[key]
+					gb.basis = Basis(d[0], deg_to_rad(d[1] + d[2] * breath)) * gb.basis
+			g[b] = gb
+		for b in bones:
+			var parent := sk.get_bone_parent(b)
+			var pg: Transform3D = g[parent] if parent >= 0 else Transform3D()
+			a.rotation_track_insert_key(tracks[b], t, (pg.affine_inverse() * g[b]).basis.orthonormalized().get_rotation_quaternion())
+		var rest_h := sk.get_bone_rest(hips).origin
+		a.position_track_insert_key(hp, t, rest_h + Vector3(0, -0.004 * (1.0 + breath), 0) + (Vector3(fwd.z, 0, -fwd.x) * 0.006 * sway))
+	return a
+
 static func straighten(anim: Animation, dst: Retarget.Rig) -> void:
 	var sk := dst.sk
 	var pfx := ""
@@ -427,8 +508,9 @@ func _init() -> void:
 		var made := make_cycle(take, dst, spec[2], spec[3], spec[4], spec[5], spec[6])
 		loco.add_animation(spec[0], made)
 		print("loco %s from %s: cycle %.2fs (mocap stride %.2f m/s, played at %.1f)" % [spec[0], spec[1], made.length, made.get_meta("speed"), spec[5]])
+	loco.add_animation("Idle", make_idle(dst))
 	# every locomotion clip faces straight ahead (the run/sprint takes carried a rifle sideways)
-	for clip: String in ["Idle", "Walk", "Run", "Sprint"]:
+	for clip: String in ["Walk", "Run", "Sprint"]:
 		var a := loco.get_animation(clip)
 		a.resource_name = clip
 		straighten(a, dst)

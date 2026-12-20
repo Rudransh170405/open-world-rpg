@@ -2,10 +2,10 @@ class_name OrbitFollow
 extends CameraBehaviour
 ## On-foot third-person orbit: free yaw/pitch around a shoulder-height pivot.
 
-@export var pivot_height := 2.05     # above the head (avatar 1.91 m), so it never fills the screen centre
-@export var shoulder_offset := 0.55  # m to the right: the character sits left of centre
-@export var distance := 4.2
-@export var fov := 70.0
+@export var pivot_height := 1.6      # chest-to-eye level (avatar 1.91 m): head to feet in view, face readable
+@export var shoulder_offset := 0.5   # m to the right: the character sits left of centre
+@export var distance := 3.2       # owner: closer, so the character and face read clearly
+@export var fov := 60.0
 @export var min_pitch_deg := -80.0
 @export var max_pitch_deg := 45.0
 @export var follow_rate := 20.0   # 1/s, pivot smoothing
