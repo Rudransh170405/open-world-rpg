@@ -461,6 +461,10 @@ func _tick_action(delta: float, speed: float) -> void:
 	if _action_left <= 0.0 or (_action_cancel and _action_lock <= 0.0 and speed > 0.8):
 		stop_action()
 
+## Invulnerable frames from outside (Focus's auto-dodge).
+func grant_iframes(t: float) -> void:
+	_iframes = maxf(_iframes, t)
+
 ## True during a dodge's invulnerable frames.
 func dodging() -> bool:
 	return _iframes > 0.0

@@ -46,6 +46,7 @@ func _physics_process(delta: float) -> void:
 				var b := view.global_basis
 				intent.move = (b.x * stick.x + b.z * stick.y).limit_length(1.0)
 			intent.fly_pressed = intent.fly_pressed or Input.is_action_just_pressed("fly")
+			intent.focus_pressed = intent.focus_pressed or Input.is_action_just_pressed("focus")
 			intent.fly_down = Input.is_action_pressed("crouch")
 			intent.sprint = Input.is_action_pressed("sprint")
 			intent.jump_pressed = intent.jump_pressed or Input.is_action_just_pressed("jump")

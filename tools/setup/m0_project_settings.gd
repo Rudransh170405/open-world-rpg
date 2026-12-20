@@ -54,6 +54,7 @@ func _initialize() -> void:
 	_action("cast_power", [_key(KEY_Q)])
 	_action("quick_menu", [_key(KEY_TAB)])
 	_action("taunt", [_key(KEY_T), _button(JOY_BUTTON_DPAD_UP)])
+	_action("focus", [_key(KEY_Y)])   # Ultra Instinct, when the focus meter is full
 	_action("fly", [_key(KEY_H)])   # take off / drop (jump again in the air also takes off)
 	# --- Vehicle context ---
 	_action("accelerate", [_key(KEY_W), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])

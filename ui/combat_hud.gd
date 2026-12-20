@@ -133,6 +133,20 @@ func _draw_hud() -> void:
 		_canvas.draw_rect(Rect2(rr.position, Vector2(rr.size.x * f, rr.size.y)), Color(0.95, 0.3, 0.1) * pulse)
 		_canvas.draw_string_outline(font, rr.position + Vector2(rr.size.x + 10, 10), "RAGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		_canvas.draw_string(font, rr.position + Vector2(rr.size.x + 10, 10), "RAGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.6, 0.35))
+	# focus, between rage and energy: fills from hits and last-moment dodges; Y when full
+	if c.focus != null:
+		var fr := Rect2(24, size.y - 44, 220, 10)
+		var ff := c.focus.fraction()
+		var on := c.focus.active or c.focus.cinematic
+		var ready := ff >= 1.0 and not on
+		var fp := 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.014) if (ready or on) else 1.0
+		_canvas.draw_rect(fr.grow(2), Color(0, 0, 0, 0.6))
+		_canvas.draw_rect(Rect2(fr.position, Vector2(fr.size.x * ff, fr.size.y)), Color(0.82, 0.9, 1.0) * fp if (ready or on) else Color(0.55, 0.65, 0.85))
+		var ft := "ULTRA INSTINCT" if on else ("FOCUS  (Y)" if ready else "FOCUS")
+		_canvas.draw_string_outline(font, fr.position + Vector2(fr.size.x + 10, 10), ft, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
+		_canvas.draw_string(font, fr.position + Vector2(fr.size.x + 10, 10), ft, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.92, 1.0))
+		if on:   # a faint silver wash over the whole screen
+			_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(0.8, 0.9, 1.0, 0.05 + 0.03 * sin(Time.get_ticks_msec() * 0.009)))
 	# energy (the powers) and the selected power, while the powers are what aiming fires
 	if c.powers != null:
 		var er := Rect2(24, size.y - 66, 220, 10)

@@ -165,6 +165,29 @@ def main():
     debris = band(rng.standard_normal(n), 1200, 6000) * (rng.random(n) < 0.03) * env(n, 0.05, 0.5) * 4
     save("explosion", boom + debris + 0.8 * np.pad(thud(0.8, 70, 25, 400), (0, n - int(SR * 0.8))))
 
+    # Focus / Ultra Instinct (original shimmer, step 2e-4)
+    def shimmer(sec, f0, f1, swell, partials=(1, 1.5, 2.0, 3.0, 4.01), trem=7.0):
+        n = int(SR * sec)
+        tt = t(sec)
+        f = f0 + (f1 - f0) * (tt / sec) ** 1.3
+        y = sum(np.sin(2 * np.pi * np.cumsum(f * k) / SR + k) / k for k in partials)
+        y *= 0.7 + 0.3 * np.sin(2 * np.pi * trem * tt)
+        return y * bell(n, sec * swell, sec * 0.3)
+    n = int(SR * 1.6)
+    tt = t(1.6)
+    sub = np.sin(2 * np.pi * np.cumsum(55 + 25 * (tt / 1.6)) / SR) * bell(n, 0.9, 0.5) * 0.8
+    airy = highpass(rng.standard_normal(n), 4000) * bell(n, 0.9, 0.4) * 0.25
+    save("focus_on", shimmer(1.6, 520, 1560, 0.6) + sub + airy + 0.5 * ring(1.6, [(1760, 1), (2637, 0.6), (3520, 0.4)], 0.5) * (tt > 0.9))
+    save("focus_ready", ring(0.9, [(1318, 1), (1976, 0.7), (2637, 0.5), (3951, 0.3)], 0.35) * 0.9)
+    n = int(SR * 0.55)
+    tt = t(0.55)
+    glass = ring(0.55, [(2093, 1), (3136, 0.8), (4186, 0.6), (5274, 0.3)], 0.12) * env(n, 0.002, 0.2)
+    save("focus_evade", whoosh(0.55, 500, 6000, 0.3) * 1.2 + 0.5 * glass + 0.3 * shimmer(0.55, 900, 2400, 0.4))
+    n = int(SR * 0.9)
+    save("focus_counter", np.pad(thud(0.5, 200, 55, 2200), (0, n - int(SR * 0.5))) * 1.1 +
+         0.6 * ring(0.9, [(1568, 1), (2349, 0.7), (3136, 0.5)], 0.3) * env(n, 0.001, 0.4) + 0.3 * highpass(rng.standard_normal(n), 5000) * env(n, 0.001, 0.05))
+    save("focus_off", shimmer(1.0, 1500, 420, 0.15, trem=5.0) * 0.8)
+
 
 if __name__ == "__main__":
     main()

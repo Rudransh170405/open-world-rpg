@@ -7,6 +7,7 @@ extends Node
 
 signal damaged(event: DamageEvent, dealt: float)
 signal died(event: DamageEvent)
+signal evaded(event: DamageEvent)   ## a hit that did nothing because of invulnerable frames (a dodge)
 
 const ARMOUR_K := 50.0
 
@@ -41,7 +42,10 @@ func fraction() -> float:
 
 ## Returns the health lost. Fall damage ignores armour.
 func apply_damage(event: DamageEvent) -> float:
-	if dead or invulnerable:
+	if dead:
+		return 0.0
+	if invulnerable:
+		evaded.emit(event)
 		return 0.0
 	var raw := event.scaled_amount()
 	if damage_filter.is_valid():

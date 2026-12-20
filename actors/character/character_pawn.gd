@@ -22,6 +22,7 @@ var parkour: Parkour   ## climb, vault, jump down (on the jump key)
 var cover: Cover       ## taking cover at a wall (on the crouch key)
 var rage: RageMeter    ## fills from hits dealt and taken
 var carry: Carry       ## picking up and throwing props (E, then attack)
+var focus: Focus       ## the Focus affinity: meter, Ultra Instinct auto-dodge and counter
 var powers: Powers     ## supernatural powers on an energy meter (hold R, attack; G picks)
 var suspended := false ## held in the air by a power (telekinesis): no motor, no fighting
 
@@ -44,12 +45,18 @@ func _ready() -> void:
 	powers.name = "Powers"
 	powers.pawn = self
 	add_child(powers)
+	focus = Focus.new()
+	focus.name = "Focus"
+	focus.pawn = self
+	add_child(focus)
 	if health != null:
 		health.damage_filter = _guard_filter
 
 ## The guard: hits from the front do the weapon's block_factor of their damage while blocking
 ## (a shield stops nearly all of it), with its block sound.
 func _guard_filter(e: DamageEvent) -> float:
+	if focus != null and focus.try_evade(e):
+		return 0.0
 	if powers != null and powers.shielded() and e.type != DamageEvent.Type.FALL:
 		powers.shield_hit(e)
 		return 0.0
@@ -131,6 +138,7 @@ func _physics_process(delta: float) -> void:
 	intent.sprint = saved_sprint
 	carry.tick(delta, intent, down)
 	powers.tick_input(intent)
+	focus.tick_input(intent)
 	if weapons != null and (health == null or not health.dead) and not down:
 		var aim := intent.aim
 		if carry.holding() or carry.throwing():
