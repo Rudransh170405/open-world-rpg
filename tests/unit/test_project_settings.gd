@@ -7,7 +7,9 @@ const LOOK := ["look_left", "look_right", "look_up", "look_down"]   # arrow keys
 const REQUIRED_ACTIONS := ["move_forward", "move_back", "move_left", "move_right", "sprint",
 		"jump", "crouch", "interact", "enter_exit_vehicle", "aim", "fire", "reload", "pause",
 		"accelerate", "brake_reverse", "steer_left", "steer_right", "handbrake", "horn",
-		"camera_reset", "kick", "taunt"] + LOOK
+		"camera_reset", "kick", "taunt", "dodge", "block"] + LOOK
+## Kept for the hitscan code (guns scrapped for the player, 2026-12-20): one binding each.
+const ONE_BINDING := ["aim", "reload"]
 
 func test_renderer_and_physics() -> bool:
 	assert_eq(ProjectSettings.get_setting("rendering/renderer/rendering_method"), "mobile", "renderer (D-13)")
@@ -30,7 +32,7 @@ func test_input_actions() -> bool:
 		if not InputMap.has_action(a):
 			continue
 		var events := InputMap.action_get_events(a)
-		var need := 2
+		var need := 1 if a in ONE_BINDING else 2
 		assert_true(events.size() >= need, "%s has >= %d events" % [a, need])
 		for e in events:
 			if e is InputEventKey:

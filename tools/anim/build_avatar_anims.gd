@@ -2,8 +2,10 @@ extends SceneTree
 ## Builds the owner's avatar animation library (M3 step 2f) from the raw Mixamo FBX files, which
 ## stay in the owner's Google Drive (see assets/characters/avatar/SOURCE.md). Every file is on the
 ## avatar's own skeleton, so the tracks are copied as they are: no retarget. Each clip is named
-## from its file name; the hips travel is kept and stored as the "travel" meta (gameplay decides
-## per clip whether it is removed); the hips end height and lowest foot are checked.
+## from its file name. Every clip is made in place: the hips' straight-line travel from the first to
+## the last frame is removed (the capsule does the moving) and kept as metas, in the clip's own
+## frame (+Z forward, +X the character's left): "travel" (m), "turn" (rad, + = to the left: the
+## facing change over the clip) and "turned_at" (s when 90 % of that turn is done). Feet are checked.
 ##
 ## godot --headless --path . -s tools/anim/build_avatar_anims.gd -- <raw dir> [<raw dir> ...]
 
@@ -63,7 +65,10 @@ func _initialize() -> void:
 		a.loop_mode = Animation.LOOP_LINEAR if name in LOOPS else Animation.LOOP_NONE
 		var check := check_clip(a, dst, feet)
 		a.set_meta("travel", check["travel"])
-		print("%-44s %5.2fs travel (%5.2f %5.2f) feet %5.2f %s" % [name, a.length, check.travel.x, check.travel.z, check.low, check.note])
+		a.set_meta("turn", check["turn"])
+		a.set_meta("turned_at", check["turned_at"])
+		in_place(a, check["travel"])
+		print("%-44s %5.2fs travel (%5.2f %5.2f) turn %4d deg at %.2fs feet %5.2f %s" % [name, a.length, check.travel.x, check.travel.z, roundi(rad_to_deg(check.turn)), check.turned_at, check.low, check.note])
 		if check.note != "":
 			bad += 1
 		lib.add_animation(name, a)
@@ -97,15 +102,34 @@ static func copy_tracks(src: Animation) -> Animation:
 			a.track_insert_key(j, src.track_get_key_time(i, k), src.track_get_key_value(i, k))
 	return a
 
+## Removes the hips' straight-line horizontal travel (sway and bounce kept).
+static func in_place(a: Animation, travel: Vector3) -> void:
+	var hp := a.find_track(NodePath("AvatarRoot/Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
+	if hp < 0 or a.length <= 0.0:
+		return
+	for k in a.track_get_key_count(hp):
+		var t := a.track_get_key_time(hp, k)
+		var v: Vector3 = a.track_get_key_value(hp, k)
+		a.track_set_key_value(hp, k, v - travel * (t / a.length))
+
+static func _facing(dst: Retarget.Rig, hips: int) -> float:
+	var f := dst.global_basis(hips) * (dst.rest_g[hips] as Basis).inverse() * Vector3(0, 0, 1)
+	return atan2(f.x, f.z)
+
 static func check_clip(a: Animation, dst: Retarget.Rig, feet: Array[int]) -> Dictionary:
 	var low := INF
 	var note := ""
 	var hips := dst.map["Hips"] as int
 	dst.pose(a, 0.0)
 	var h0 := dst.global_origin(hips)
+	var yaw0 := _facing(dst, hips)
+	var yaws: Array = []     # [t, unwrapped yaw change]
+	var turn := 0.0
 	var t := 0.0
 	while t <= a.length + 0.001:
 		dst.pose(a, minf(t, a.length))
+		turn += wrapf(_facing(dst, hips) - yaw0 - turn, -PI, PI)
+		yaws.append([t, turn])
 		for b in feet:
 			var p := dst.global_origin(b)
 			if not p.is_finite():
@@ -115,4 +139,10 @@ static func check_clip(a: Animation, dst: Retarget.Rig, feet: Array[int]) -> Dic
 	var h1 := dst.global_origin(hips)
 	if low < -0.12:
 		note += " FEET UNDER FLOOR"
-	return {"travel": Vector3(h1.x - h0.x, 0, h1.z - h0.z), "low": low, "note": note.strip_edges()}
+	var turned_at := a.length
+	for y: Array in yaws:
+		if absf(turn) > 0.5 and absf(y[1]) >= absf(turn) * 0.9:
+			turned_at = y[0]
+			break
+	return {"travel": Vector3(h1.x - h0.x, 0, h1.z - h0.z), "turn": turn, "turned_at": turned_at,
+		"low": low, "note": note.strip_edges()}

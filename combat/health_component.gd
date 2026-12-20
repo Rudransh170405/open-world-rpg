@@ -18,6 +18,10 @@ const ARMOUR_K := 50.0
 var health := 100.0
 var dead := false
 var last_event: DamageEvent = null
+## While true, hits do nothing (a dodge's invulnerable frames).
+var invulnerable := false
+## Optional: called with each DamageEvent before armour, returns a damage multiplier (a block).
+var damage_filter: Callable
 
 func _ready() -> void:
 	health = max_health
@@ -37,9 +41,11 @@ func fraction() -> float:
 
 ## Returns the health lost. Fall damage ignores armour.
 func apply_damage(event: DamageEvent) -> float:
-	if dead:
+	if dead or invulnerable:
 		return 0.0
 	var raw := event.scaled_amount()
+	if damage_filter.is_valid():
+		raw *= float(damage_filter.call(event))
 	var dealt := raw if event.type == DamageEvent.Type.FALL else mitigate(raw, armour)
 	dealt = minf(dealt, health)
 	if dealt <= 0.0:

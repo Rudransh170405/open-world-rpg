@@ -12,6 +12,8 @@ var hit_point := Vector3.ZERO    ## world position of the hit
 var impulse := Vector3.ZERO      ## push given to a ragdoll on death (N·s)
 var part := Hurtbox.Part.TORSO   ## set by the hurtbox that received the hit
 var multiplier := 1.0            ## set by the hurtbox that received the hit
+var move: StringName = &""       ## the melee move that dealt it (MeleeMove.id), &"" otherwise
+var throw := false               ## a throw: the victim is thrown down (Getting Thrown)
 
 static func make(p_amount: float, p_type: Type, p_source: Node = null,
 		p_hit_point := Vector3.ZERO, p_impulse := Vector3.ZERO) -> DamageEvent:

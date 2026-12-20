@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MeleeSet" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="MeleeSet" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://combat/melee_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://combat/melee_move.gd" id="2_mv"]
@@ -17,13 +17,25 @@
 [ext_resource type="Resource" path="res://combat/moves/headbutt.tres" id="m_headbutt"]
 [ext_resource type="Resource" path="res://combat/moves/superman_punch.tres" id="m_superman_punch"]
 [ext_resource type="Resource" path="res://combat/moves/flying_knee.tres" id="m_flying_knee"]
+[ext_resource type="Resource" path="res://combat/moves/big_body_blow.tres" id="m_big_body_blow"]
+[ext_resource type="Resource" path="res://combat/moves/boxing_combo.tres" id="m_boxing_combo"]
+[ext_resource type="Resource" path="res://combat/moves/flying_knee_combo.tres" id="m_flying_knee_combo"]
+[ext_resource type="Resource" path="res://combat/moves/martelo.tres" id="m_martelo"]
+[ext_resource type="Resource" path="res://combat/moves/butterfly_twirl.tres" id="m_butterfly_twirl"]
+[ext_resource type="Resource" path="res://combat/moves/inverted_double_kick.tres" id="m_inverted_double_kick"]
+[ext_resource type="Resource" path="res://combat/moves/push_kick.tres" id="m_push_kick"]
+[ext_resource type="Resource" path="res://combat/moves/grab_and_slam.tres" id="m_grab_and_slam"]
+[ext_resource type="Resource" path="res://combat/moves/flying_shoulder_throw.tres" id="m_flying_shoulder_throw"]
 
 [resource]
 script = ExtResource("1_set")
 punches = Array[ExtResource("2_mv")]([ExtResource("m_jab"), ExtResource("m_cross"), ExtResource("m_hook"), ExtResource("m_uppercut")])
 kicks = Array[ExtResource("2_mv")]([ExtResource("m_front_kick"), ExtResource("m_side_kick"), ExtResource("m_roundhouse")])
-kick_finishers = Array[ExtResource("2_mv")]([ExtResource("m_question_mark"), ExtResource("m_spinning_back_kick"), ExtResource("m_axe_kick")])
+kick_finishers = Array[ExtResource("2_mv")]([ExtResource("m_question_mark"), ExtResource("m_spinning_back_kick"), ExtResource("m_axe_kick"), ExtResource("m_martelo"), ExtResource("m_butterfly_twirl"), ExtResource("m_inverted_double_kick"), ExtResource("m_push_kick")])
 clinch_punches = Array[ExtResource("2_mv")]([ExtResource("m_elbow"), ExtResource("m_knee"), ExtResource("m_headbutt")])
 clinch_kick = ExtResource("m_knee")
 sprint_punch = ExtResource("m_superman_punch")
 sprint_kick = ExtResource("m_flying_knee")
+punch_finishers = Array[ExtResource("2_mv")]([ExtResource("m_uppercut"), ExtResource("m_big_body_blow"), ExtResource("m_boxing_combo")])
+clinch_finishers = Array[ExtResource("2_mv")]([ExtResource("m_headbutt"), ExtResource("m_grab_and_slam"), ExtResource("m_flying_shoulder_throw")])
+sprint_punches = Array[ExtResource("2_mv")]([ExtResource("m_superman_punch"), ExtResource("m_flying_knee_combo")])

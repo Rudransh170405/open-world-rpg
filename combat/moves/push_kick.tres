@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_mv"]
+
+[resource]
+script = ExtResource("1_mv")
+id = &"push_kick"
+display_name = "Push Kick"
+kind = 1
+anim = &"Sword And Shield Kick"
+speed = 1.1
+hit_start = 0.48
+hit_end = 0.62
+recover = 0.85
+reach = 1.35
+radius = 0.5
+contact = 1.0
+height = 1.1
+aim_head = false
+damage_mult = 1.8
+impulse_mult = 6.0
+hit_stop = 0.1
+shake = 0.5
+lunge = 0.6
+finisher = true
+full_body = true
+throw = false

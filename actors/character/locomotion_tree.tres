@@ -1,55 +1,189 @@
 [gd_resource type="AnimationNodeStateMachine" format=3]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6uroi"]
-animation = &"loco/Jump"
+animation = &"avatar/Falling"
 
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_ohdli"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tyk4x"]
-animation = &"loco/Idle"
+animation = &"avatar/Sword And Shield Crouch Idle"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6s4tf"]
-animation = &"loco/Walk"
+animation = &"avatar/Sword And Shield Crouching"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kaabj"]
-animation = &"loco/Run"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_x01oi"]
-animation = &"loco/Sprint"
-
-[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_x4sqt"]
+[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_kaabj"]
 min_space = 0.0
-max_space = 8.0
+max_space = 2.0
 sync_mode = 1
 blend_point_0/node = SubResource("AnimationNodeAnimation_tyk4x")
 blend_point_0/pos = 0.0
-blend_point_0/name = &"idle"
+blend_point_0/name = &"crouch_idle"
 blend_point_1/node = SubResource("AnimationNodeAnimation_6s4tf")
-blend_point_1/pos = 1.8
-blend_point_1/name = &"walk"
-blend_point_2/node = SubResource("AnimationNodeAnimation_kaabj")
-blend_point_2/pos = 5.0
-blend_point_2/name = &"run"
-blend_point_3/node = SubResource("AnimationNodeAnimation_x01oi")
-blend_point_3/pos = 7.5
-blend_point_3/name = &"sprint"
+blend_point_1/pos = 0.57169926
+blend_point_1/name = &"crouch_walk"
 
-[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_qkt3n"]
-nodes/speed/node = SubResource("AnimationNodeBlendSpace1D_x4sqt")
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_x01oi"]
+nodes/speed/node = SubResource("AnimationNodeBlendSpace1D_kaabj")
 nodes/speed/position = Vector2(0, 0)
 nodes/rate/node = SubResource("AnimationNodeTimeScale_ohdli")
 nodes/rate/position = Vector2(250, 0)
 node_connections = [&"output", 0, &"rate", &"rate", 0, &"speed"]
 
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7d6uo"]
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_x4sqt"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qkt3n"]
+animation = &"avatar/Sword And Shield Block Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7d6uo"]
+animation = &"avatar/Sword And Shield Walk"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rbxpg"]
+animation = &"avatar/Sword And Shield Walk 2"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tx7dh"]
+animation = &"avatar/Sword And Shield Run"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rhyiw"]
+animation = &"avatar/Sword And Shield Run 2"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kwtp5"]
+animation = &"avatar/Sword And Shield Strafe"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ivx8o"]
+animation = &"avatar/Sword And Shield Strafe 2"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_g6rdk"]
+animation = &"avatar/Sword And Shield Strafe 3"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_y51eq"]
+animation = &"avatar/Sword And Shield Strafe 4"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_e2b4a"]
+min_space = Vector2(-4, -4.5)
+max_space = Vector2(4, 4.5)
+sync_mode = 1
+blend_point_0/node = SubResource("AnimationNodeAnimation_qkt3n")
+blend_point_0/pos = Vector2(0, 0)
+blend_point_0/name = &"sword_and_shield_block_idle"
+blend_point_1/node = SubResource("AnimationNodeAnimation_7d6uo")
+blend_point_1/pos = Vector2(2.633124e-05, 1.5151672)
+blend_point_1/name = &"sword_and_shield_walk"
+blend_point_2/node = SubResource("AnimationNodeAnimation_rbxpg")
+blend_point_2/pos = Vector2(0.00037387508, -1.1345123)
+blend_point_2/name = &"sword_and_shield_walk_2"
+blend_point_3/node = SubResource("AnimationNodeAnimation_tx7dh")
+blend_point_3/pos = Vector2(7.624206e-05, 4.183137)
+blend_point_3/name = &"sword_and_shield_run"
+blend_point_4/node = SubResource("AnimationNodeAnimation_rhyiw")
+blend_point_4/pos = Vector2(0.007871352, -4.161874)
+blend_point_4/name = &"sword_and_shield_run_2"
+blend_point_5/node = SubResource("AnimationNodeAnimation_kwtp5")
+blend_point_5/pos = Vector2(-1.1937869, 0.014964813)
+blend_point_5/name = &"sword_and_shield_strafe"
+blend_point_6/node = SubResource("AnimationNodeAnimation_ivx8o")
+blend_point_6/pos = Vector2(1.0977899, -1.0220908e-05)
+blend_point_6/name = &"sword_and_shield_strafe_2"
+blend_point_7/node = SubResource("AnimationNodeAnimation_g6rdk")
+blend_point_7/pos = Vector2(3.4215555, -0.00037922943)
+blend_point_7/name = &"sword_and_shield_strafe_3"
+blend_point_8/node = SubResource("AnimationNodeAnimation_y51eq")
+blend_point_8/pos = Vector2(-3.4297004, 4.0788604e-05)
+blend_point_8/name = &"sword_and_shield_strafe_4"
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_jxb7t"]
+nodes/speed/node = SubResource("AnimationNodeBlendSpace2D_e2b4a")
+nodes/speed/position = Vector2(0, 0)
+nodes/rate/node = SubResource("AnimationNodeTimeScale_x4sqt")
+nodes/rate/position = Vector2(250, 0)
+node_connections = [&"output", 0, &"rate", &"rate", 0, &"speed"]
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_sv418"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uuruh"]
+animation = &"loco/Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6mvps"]
+animation = &"loco/Walk"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mf4rm"]
+animation = &"loco/Run"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8muai"]
+animation = &"loco/Sprint"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_f5dw6"]
+min_space = 0.0
+max_space = 8.0
+sync_mode = 1
+blend_point_0/node = SubResource("AnimationNodeAnimation_uuruh")
+blend_point_0/pos = 0.0
+blend_point_0/name = &"idle"
+blend_point_1/node = SubResource("AnimationNodeAnimation_6mvps")
+blend_point_1/pos = 1.8
+blend_point_1/name = &"walk"
+blend_point_2/node = SubResource("AnimationNodeAnimation_mf4rm")
+blend_point_2/pos = 5.0
+blend_point_2/name = &"run"
+blend_point_3/node = SubResource("AnimationNodeAnimation_8muai")
+blend_point_3/pos = 7.5
+blend_point_3/name = &"sprint"
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_ocfj3"]
+nodes/speed/node = SubResource("AnimationNodeBlendSpace1D_f5dw6")
+nodes/speed/position = Vector2(0, 0)
+nodes/rate/node = SubResource("AnimationNodeTimeScale_sv418")
+nodes/rate/position = Vector2(250, 0)
+node_connections = [&"output", 0, &"rate", &"rate", 0, &"speed"]
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_asj8n"]
 advance_mode = 2
 
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_rbxpg"]
-xfade_time = 0.1
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_oi2kj"]
+xfade_time = 0.18
+advance_mode = 2
+advance_condition = &"guard"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_a33k7"]
+xfade_time = 0.18
+advance_mode = 2
+advance_condition = &"crouch"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_fer1c"]
+xfade_time = 0.15
 advance_mode = 2
 advance_condition = &"airborne"
 
-[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_tx7dh"]
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_owopb"]
+xfade_time = 0.18
+advance_mode = 2
+advance_condition = &"plain"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7oo3u"]
+xfade_time = 0.18
+advance_mode = 2
+advance_condition = &"crouch"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_xvvof"]
+xfade_time = 0.15
+advance_mode = 2
+advance_condition = &"airborne"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_pk31s"]
+xfade_time = 0.18
+advance_mode = 2
+advance_condition = &"plain"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ifwq7"]
+xfade_time = 0.18
+advance_mode = 2
+advance_condition = &"guard"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_lx70x"]
+xfade_time = 0.15
+advance_mode = 2
+advance_condition = &"airborne"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_j0cde"]
 xfade_time = 0.12
 advance_mode = 2
 advance_condition = &"grounded"
@@ -57,6 +191,10 @@ advance_condition = &"grounded"
 [resource]
 states/Air/node = SubResource("AnimationNodeAnimation_6uroi")
 states/Air/position = Vector2(450, 100)
-states/Locomotion/node = SubResource("AnimationNodeBlendTree_qkt3n")
+states/Crouch/node = SubResource("AnimationNodeBlendTree_x01oi")
+states/Crouch/position = Vector2(450, 300)
+states/Guard/node = SubResource("AnimationNodeBlendTree_jxb7t")
+states/Guard/position = Vector2(200, 300)
+states/Locomotion/node = SubResource("AnimationNodeBlendTree_ocfj3")
 states/Locomotion/position = Vector2(200, 100)
-transitions = ["Start", "Locomotion", SubResource("AnimationNodeStateMachineTransition_7d6uo"), "Locomotion", "Air", SubResource("AnimationNodeStateMachineTransition_rbxpg"), "Air", "Locomotion", SubResource("AnimationNodeStateMachineTransition_tx7dh")]
+transitions = ["Start", "Locomotion", SubResource("AnimationNodeStateMachineTransition_asj8n"), "Locomotion", "Guard", SubResource("AnimationNodeStateMachineTransition_oi2kj"), "Locomotion", "Crouch", SubResource("AnimationNodeStateMachineTransition_a33k7"), "Locomotion", "Air", SubResource("AnimationNodeStateMachineTransition_fer1c"), "Guard", "Locomotion", SubResource("AnimationNodeStateMachineTransition_owopb"), "Guard", "Crouch", SubResource("AnimationNodeStateMachineTransition_7oo3u"), "Guard", "Air", SubResource("AnimationNodeStateMachineTransition_xvvof"), "Crouch", "Locomotion", SubResource("AnimationNodeStateMachineTransition_pk31s"), "Crouch", "Guard", SubResource("AnimationNodeStateMachineTransition_ifwq7"), "Crouch", "Air", SubResource("AnimationNodeStateMachineTransition_lx70x"), "Air", "Locomotion", SubResource("AnimationNodeStateMachineTransition_j0cde")]

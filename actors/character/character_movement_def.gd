@@ -8,6 +8,11 @@ extends Resource
 @export var sprint_speed := 7.5
 @export var walk_threshold := 0.5   # stick length below this walks
 @export var aim_speed := 2.6        # top speed while aiming (no sprint)
+@export var guard_speed := 1.5      # blocking: walking in guard (the owner's guard walk stride)
+@export var guard_run_speed := 3.4  # blocking + sprint: the guard run / strafe run
+@export var crouch_speed := 1.2
+@export_group("Crouch")
+@export var crouch_height := 1.2    # capsule height while crouched (standing: the scene's)
 @export_group("Acceleration (m/s²)")
 @export var ground_accel := 30.0
 @export var ground_decel := 40.0

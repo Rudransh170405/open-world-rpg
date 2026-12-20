@@ -18,6 +18,13 @@ var _buffer := 0.0
 var _rising_from_jump := false
 var _radius := 0.35
 var stepped_up := false   # true on the tick a step-up happened (debug/tests)
+var crouched := false     ## capsule lowered, slow (set_crouched)
+var guarding := false     ## set by the pawn each tick while the guard is up: guard speeds
+var _burst := Vector3.ZERO     ## forced horizontal velocity (a dodge), for _burst_left s
+var _burst_left := 0.0
+var _shape: CollisionShape3D
+var _stand_height := 1.9
+var _stand_y := 0.95
 
 func _ready() -> void:
 	body = get_parent() as CharacterBody3D
@@ -26,12 +33,39 @@ func _ready() -> void:
 		def = CharacterMovementDef.new()
 	for c in body.get_children():
 		if c is CollisionShape3D and (c as CollisionShape3D).shape is CapsuleShape3D:
-			_radius = ((c as CollisionShape3D).shape as CapsuleShape3D).radius
+			_shape = c
+			_shape.shape = _shape.shape.duplicate()   # crouching changes it: not shared with others
+			var cap := _shape.shape as CapsuleShape3D
+			_radius = cap.radius
+			_stand_height = cap.height
+			_stand_y = _shape.position.y
 	body.floor_max_angle = deg_to_rad(def.max_slope_deg)
 	body.floor_snap_length = def.floor_snap
 	body.floor_stop_on_slope = true
 	body.floor_block_on_wall = true
 	body.floor_constant_speed = true
+
+## Crouch or stand up. Standing up fails (returns false) under something low.
+func set_crouched(on: bool) -> bool:
+	if on == crouched or _shape == null:
+		return true
+	var cap := _shape.shape as CapsuleShape3D
+	if not on:
+		var lift := Vector3.UP * (_stand_height - def.crouch_height)
+		if body.test_move(body.global_transform, lift):
+			return false
+	crouched = on
+	cap.height = def.crouch_height if on else _stand_height
+	_shape.position.y = cap.height * 0.5
+	return true
+
+## Moves the body at `velocity` (horizontal) for `time` s whatever the intent says (a dodge).
+func burst(velocity: Vector3, time: float) -> void:
+	_burst = Vector3(velocity.x, 0, velocity.z)
+	_burst_left = time
+
+func bursting() -> bool:
+	return _burst_left > 0.0
 
 ## Horizontal speed in m/s (for animation and the HUD).
 func horizontal_speed() -> float:
@@ -56,12 +90,19 @@ func tick(delta: float, intent: PawnIntent) -> void:
 			target_speed = def.run_speed
 		if intent.aim:
 			target_speed = minf(target_speed, def.aim_speed)
+		if guarding:
+			target_speed = def.guard_run_speed if intent.sprint else def.guard_speed
+		if crouched:
+			target_speed = def.crouch_speed
 	var wanted := move.normalized() * target_speed if amount > 0.001 else Vector3.ZERO
 	var horizontal := Vector3(body.velocity.x, 0, body.velocity.z)
 	var rate := def.ground_accel if amount > 0.001 else def.ground_decel
 	if not on_floor:
 		rate = def.air_accel
 	horizontal = horizontal.move_toward(wanted, rate * delta)
+	if _burst_left > 0.0:
+		_burst_left -= delta
+		horizontal = _burst
 
 	# Vertical: gravity, jump (buffer + coyote), variable height.
 	var vy := body.velocity.y

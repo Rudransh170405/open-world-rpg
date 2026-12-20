@@ -25,3 +25,4 @@ enum Kind { PUNCH, KICK }
 @export var lunge := 0.5                ## move amount (0..1) while stepping into a locked target
 @export var finisher := false           ## ends a string: bigger feel, string restarts after it
 @export var full_body := false          ## always plays on the whole body (kicks, knees)
+@export var throw := false              ## a clinch throw: the victim is thrown to the ground

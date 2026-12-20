@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_mv"]
+
+[resource]
+script = ExtResource("1_mv")
+id = &"butterfly_twirl"
+display_name = "Butterfly Twirl"
+kind = 1
+anim = &"Butterfly Twirl"
+speed = 1.5
+hit_start = 1.15
+hit_end = 1.32
+recover = 1.7
+reach = 1.25
+radius = 0.55
+contact = 0.95
+height = 1.2
+aim_head = false
+damage_mult = 2.6
+impulse_mult = 4.5
+hit_stop = 0.12
+shake = 0.6
+lunge = 0.9
+finisher = true
+full_body = true
+throw = false

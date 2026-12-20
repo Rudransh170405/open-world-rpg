@@ -434,6 +434,8 @@ func _melee_query() -> void:
 		var dmg := melee.base_damage * m.damage_mult
 		var e := DamageEvent.make(dmg, DamageEvent.Type.MELEE, p, hb.global_position,
 				dir.normalized() * melee.base_impulse * m.impulse_mult)
+		e.move = m.id
+		e.throw = m.throw
 		var dealt := hb.receive(e)
 		hit_landed.emit(hb, dealt, true, m.finisher, h.dead)
 

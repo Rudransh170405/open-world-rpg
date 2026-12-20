@@ -10,9 +10,45 @@ extends CharacterBody3D
 @onready var animator: CharacterAnimator = get_node_or_null("AnimationTree")
 
 const EYE_HEIGHT := 1.78   ## m, eye level of the avatar (1.91 m)
+const BLOCK_FACTOR := 0.2  ## damage let through by the guard from the front
+const BLOCK_ARC := 0.25    ## cos of the half-angle the guard covers (about 75 degrees either side)
+const GUARD_FACE_RANGE := 6.0   ## m: with the guard up he turns to the nearest target this close
 
 var intent := PawnIntent.new()
 var controller: Node = null
+@onready var fight: FightState = get_node_or_null("FightState")
+
+func _ready() -> void:
+	if health != null:
+		health.damage_filter = _guard_filter
+
+## The guard: hits from the front do BLOCK_FACTOR of their damage while blocking.
+func _guard_filter(e: DamageEvent) -> float:
+	if motor == null or not motor.guarding or e.type == DamageEvent.Type.FALL:
+		return 1.0
+	var from := e.hit_point
+	if e.source is Node3D:
+		from = (e.source as Node3D).global_position
+	var to := from - global_position
+	to.y = 0.0
+	if to.length_squared() < 0.0001 or to.normalized().dot(-global_basis.z) < BLOCK_ARC:
+		return 1.0
+	if animator != null:
+		animator.blocked_hit()
+	return BLOCK_FACTOR
+
+## The nearest living target within `radius`, or null.
+func nearest_target(radius: float) -> Node3D:
+	if fight == null:
+		return null
+	var best: Node3D = null
+	var best_d := INF
+	for t in fight.living_targets(radius):
+		var d := t.global_position.distance_squared_to(global_position)
+		if d < best_d:
+			best_d = d
+			best = t
+	return best
 
 func possess(by: Node) -> void:
 	controller = by
@@ -27,8 +63,12 @@ func _physics_process(delta: float) -> void:
 	var saved_move := intent.move
 	var saved_face := intent.face_direction
 	var saved_sprint := intent.sprint
-	var down := animator != null and animator.knocked_down()
-	if down:   # knocked down: no moving or fighting until he is standing
+	var down := animator != null and animator.input_locked()
+	var swinging := weapons != null and weapons.is_swinging()
+	if animator != null and not down:
+		_actions(swinging)
+		down = animator.input_locked()
+	if down:   # knocked down, dead or committed to an action: no moving or fighting
 		intent.move = Vector3.ZERO
 		intent.sprint = false
 		intent.jump_pressed = false
@@ -47,12 +87,42 @@ func _physics_process(delta: float) -> void:
 	intent.sprint = saved_sprint
 	if weapons != null and (health == null or not health.dead) and not down:
 		weapons.tick(delta, intent)
-	var free := animator != null and not down and (weapons == null or not weapons.is_swinging())
+	var free := animator != null and not down and (weapons == null or not weapons.is_swinging()) \
+			and not motor.guarding and not motor.crouched
 	if intent.taunt_pressed and free:
 		animator.context_taunt()
 	if intent.browse_clip_pressed and free:
 		animator.next_emote()
 	intent.clear_edges()
+
+## Dodge, crouch, guard and turns, before the motor moves (not while locked).
+func _actions(swinging: bool) -> void:
+	var airborne := motor.state == CharacterMotor.State.AIRBORNE
+	if intent.crouch_pressed and not airborne:
+		var want := not motor.crouched
+		if motor.set_crouched(want):
+			animator.on_crouch(want)
+	if intent.sprint and motor.crouched and intent.move.length() > 0.2 and motor.set_crouched(false):
+		animator.on_crouch(false)
+	motor.guarding = intent.block and not airborne and not swinging
+	var target: Node3D = nearest_target(GUARD_FACE_RANGE) if motor.guarding else null
+	if target != null:
+		var to := target.global_position - global_position
+		to.y = 0.0
+		if to.length_squared() > 0.01:
+			intent.face_direction = to.normalized()
+	if intent.dodge_pressed and not swinging:
+		var face := Vector3.ZERO
+		var t := nearest_target(GUARD_FACE_RANGE)
+		if t != null:
+			face = t.global_position - global_position
+		if animator.dodge(intent.move, face):
+			return
+	# turn clips: reversing the move direction, or the guard turning to a target (not while
+	# aiming a gun: then he strafes and backpedals facing the aim)
+	if not swinging and (target != null or intent.face_direction == Vector3.ZERO):
+		var want_dir := intent.face_direction if target != null else intent.move
+		animator.try_turn(want_dir)
 
 ## During a move, don't slide into the target closer than the move's contact distance: the
 ## speed toward it is capped so this tick ends exactly at contact.

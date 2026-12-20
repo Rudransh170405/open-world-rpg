@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless test runner. Exits 1 if any check fails or a test errors out, else 0.
 ## Run: godot --headless --path . --script res://tests/runner.gd
-## Optional filter: ... --script res://tests/runner.gd -- unit
+## Optional filter: ... --script res://tests/runner.gd -- unit (a folder) or -- test_weapons (a file)
 
 const ROOTS := ["res://tests/unit", "res://tests/integration"]
 
@@ -18,6 +18,11 @@ func _initialize() -> void:
 	for dir_path: String in ROOTS:
 		if filter == "" or dir_path.ends_with(filter):
 			_collect(dir_path, files)
+	if files.is_empty() and filter != "":   # a file name (or part of one)
+		var all: Array[String] = []
+		for dir_path: String in ROOTS:
+			_collect(dir_path, all)
+		files.assign(all.filter(func(f: String) -> bool: return f.get_file().contains(filter)))
 	files.sort()
 	_baseline.assign(root.get_children())
 	for path in files:

@@ -10,6 +10,7 @@ const LIB := preload("res://actors/character/anims/melee_anims.res")
 const MOCAP := preload("res://actors/character/anims/mocap_anims.res")
 const LOCO := preload("res://actors/character/anims/loco_anims.res")
 const MODEL := preload("res://assets/characters/avatar/avatar.fbx")
+const AVATAR := preload("res://actors/character/anims/avatar_anims.res")
 
 var scene: Node3D
 
@@ -60,11 +61,12 @@ func _ids(moves: Array) -> Array:
 
 func test_moves_have_clips() -> bool:
 	var moves := STYLE.all_moves()
-	assert_eq(moves.size(), 15, "15 moves in the style")
+	assert_eq(moves.size(), 24, "24 moves in the style (15 made here, 9 from the owner's clips)")
 	for m in moves:
-		assert_true(LIB.has_animation(m.anim), "%s has clip %s" % [m.id, m.anim])
-		if LIB.has_animation(m.anim):
-			var length := LIB.get_animation(m.anim).length / m.speed
+		var lib: AnimationLibrary = LIB if LIB.has_animation(m.anim) else AVATAR
+		assert_true(lib.has_animation(m.anim), "%s has clip %s" % [m.id, m.anim])
+		if lib.has_animation(m.anim):
+			var length := lib.get_animation(m.anim).length / m.speed
 			assert_true(m.hit_start < m.hit_end and m.hit_end < length, "%s hit window inside its clip" % m.id)
 			assert_true(m.recover >= m.hit_end, "%s recovers after its hit" % m.id)
 		assert_true(m.contact <= m.reach, "%s steps in no further than it reaches" % m.id)
@@ -77,8 +79,18 @@ func test_strings() -> bool:
 			[&"jab", &"cross", &"hook", &"uppercut", &"uppercut"], "punch string ends in the uppercut")
 	assert_eq(_ids(range(4).map(func(i: int) -> MeleeMove: return STYLE.pick(K, i, false, false))),
 			[&"front_kick", &"side_kick", &"roundhouse", &"question_mark"], "kick string ends in a finisher")
-	assert_eq(_ids(range(4).map(func(turn: int) -> MeleeMove: return STYLE.pick(K, 3, false, false, turn))),
-			[&"question_mark", &"spinning_back_kick", &"axe_kick", &"question_mark"], "kick finishers take turns")
+	assert_eq(_ids(range(8).map(func(turn: int) -> MeleeMove: return STYLE.pick(K, 3, false, false, turn))),
+			[&"question_mark", &"spinning_back_kick", &"axe_kick", &"martelo", &"butterfly_twirl",
+			&"inverted_double_kick", &"push_kick", &"question_mark"], "kick finishers take turns")
+	assert_eq(_ids(range(4).map(func(turn: int) -> MeleeMove: return STYLE.pick(P, 3, false, false, turn))),
+			[&"uppercut", &"big_body_blow", &"boxing_combo", &"uppercut"], "punch finishers take turns")
+	assert_eq(_ids(range(3).map(func(turn: int) -> MeleeMove: return STYLE.pick(P, 2, true, false, turn))),
+			[&"headbutt", &"grab_and_slam", &"flying_shoulder_throw"], "clinch finishers: headbutt, then the throws")
+	assert_eq(_ids(range(2).map(func(turn: int) -> MeleeMove: return STYLE.pick(P, 0, false, true, turn))),
+			[&"superman_punch", &"flying_knee_combo"], "sprint punches take turns")
+	for id in [&"grab_and_slam", &"flying_shoulder_throw"]:
+		var t := STYLE.all_moves().filter(func(m: MeleeMove) -> bool: return m.id == id)
+		assert_true(t[0].throw, "%s is a throw" % id)
 	assert_eq(STYLE.pick(K, 3, false, false).id, &"question_mark", "jab, cross, hook, kick: a kick finisher")
 	assert_eq(_ids(range(3).map(func(i: int) -> MeleeMove: return STYLE.pick(P, i, true, false))),
 			[&"elbow", &"knee", &"headbutt"], "clinch string: elbow, knee, headbutt")
@@ -173,7 +185,9 @@ func test_head_kick_and_clinch_knee() -> bool:
 	await _press(pawn)
 	await _press(pawn)
 	print("    clinch: %s %s" % [played, parts])
-	assert_eq(played, [&"knee", &"knee", &"headbutt", &"elbow"], "close in: knee, the clinch string to the headbutt, then a new string")
+	assert_eq(played.slice(0, 2), [&"knee", &"knee"], "close in: knee, then the clinch string")
+	assert_true(played.size() >= 3 and played[2] in [&"headbutt", &"grab_and_slam", &"flying_shoulder_throw"],
+			"the clinch string ends in a headbutt or a throw (%s)" % [played])
 	assert_eq(parts[0], Hurtbox.Part.TORSO, "the knee hits the body")
 	scene.free()
 	return true
@@ -226,7 +240,7 @@ func test_mocap_clips_play_by_moment() -> bool:
 		assert_true(take in clips, "%s is in" % take)
 	for list in [anim.OPENERS, anim.WIN_TAUNTS, anim.FIGHT_FLOURISHES, anim.CROWD_TALK, anim.CALM_SEQUENCE]:
 		for c: StringName in list:
-			assert_true(MOCAP.has_animation(c), "context clip %s exists" % c)
+			assert_true(CharacterAnimator.has_clip(c), "context clip %s exists" % c)
 	# out of a fight, T does nothing
 	await _ticks(5)
 	assert_true(not (fight.in_fight), "no fight alone")

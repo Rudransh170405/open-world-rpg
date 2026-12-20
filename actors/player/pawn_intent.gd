@@ -20,6 +20,9 @@ var reload_pressed := false # edge
 var switch_weapon := 0      # edge: +1 next, -1 previous
 var select_weapon := -1     # edge: weapon slot to equip, -1 = none
 var kick_pressed := false   # edge
+var block := false          # held: guard up (frontal hits do much less), slow guard walk
+var dodge_pressed := false  # edge: roll / back-step / aerial evade
+var crouch_pressed := false # edge: crouch on / off
 var taunt_pressed := false  # edge: a taunt that fits the moment
 var browse_clip_pressed := false  # edge (debug F7): next clip of the mocap library
 var aim_origin := Vector3.ZERO
@@ -44,6 +47,8 @@ func clear_edges() -> void:
 	switch_weapon = 0
 	select_weapon = -1
 	kick_pressed = false
+	dodge_pressed = false
+	crouch_pressed = false
 	taunt_pressed = false
 	browse_clip_pressed = false
 	horn_pressed = false
