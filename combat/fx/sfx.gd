@@ -6,11 +6,19 @@ extends RefCounted
 const DIR := "res://assets/audio/sfx/"
 static var _cache := {}
 
+## The sound `name`; when variants exist (name_2.wav, name_3.wav…) one of them at random.
 static func stream(name: String) -> AudioStream:
 	if not _cache.has(name):
+		var all: Array[AudioStream] = []
 		var path := DIR + name + ".wav"
-		_cache[name] = load(path) if ResourceLoader.exists(path) else null
-	return _cache[name]
+		var i := 1
+		while ResourceLoader.exists(path):
+			all.append(load(path))
+			i += 1
+			path = DIR + "%s_%d.wav" % [name, i]
+		_cache[name] = all
+	var list: Array[AudioStream] = _cache[name]
+	return null if list.is_empty() else list.pick_random()
 
 ## Plays `s` (an AudioStream or a sound name) at `pos` under `parent`. Pitch varies a little.
 static func play(parent: Node, s: Variant, pos: Vector3, volume_db := 0.0, pitch_jitter := 0.08) -> AudioStreamPlayer3D:

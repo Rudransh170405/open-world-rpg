@@ -59,7 +59,14 @@ def ring(sec, partials, decay):
     return y
 
 
+# The owner's real sounds replace these (assets/audio/SOURCE.md): never overwritten here.
+OWNER = {"punch_hit", "kick_hit", "lightning", "thunder_strike"}
+
+
 def save(name, y, gain=0.9):
+    if name in OWNER:
+        print(f"{name}.wav kept (owner's sound)")
+        return
     y = y - np.mean(y)
     peak = np.max(np.abs(y)) or 1.0
     y = np.clip(y / peak * gain, -1, 1)
