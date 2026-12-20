@@ -83,8 +83,9 @@ func _draw_hud() -> void:
 	# crosshair while aiming (every ranged and supernatural attack); a ring fills with the charge,
 	# red when the crosshair is on a body
 	var w := c.weapons
-	if w != null and w.aiming:
-		var on := w.aim_hit != null
+	var carry_aim := c.carry != null and c.carry.holding() and c.intent.aim
+	if w != null and (w.aiming or carry_aim):
+		var on := w.aim_hit != null and not carry_aim
 		var col2 := Color(1.0, 0.35, 0.3) if on else Color(1, 1, 1, 0.9)
 		_canvas.draw_circle(centre, 2.5, col2)
 		for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:

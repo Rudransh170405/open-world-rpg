@@ -21,6 +21,7 @@ var faction := &""   ## same non-empty faction = allies: their attacks don't hur
 var parkour: Parkour   ## climb, vault, jump down (on the jump key)
 var cover: Cover       ## taking cover at a wall (on the crouch key)
 var rage: RageMeter    ## fills from hits dealt and taken
+var carry: Carry       ## picking up and throwing props (E, then attack)
 
 func _ready() -> void:
 	parkour = Parkour.new()
@@ -33,6 +34,10 @@ func _ready() -> void:
 	rage.name = "Rage"
 	add_child(rage)
 	rage.bind(health, weapons)
+	carry = Carry.new()
+	carry.name = "Carry"
+	carry.pawn = self
+	add_child(carry)
 	if health != null:
 		health.damage_filter = _guard_filter
 
@@ -112,8 +117,13 @@ func _physics_process(delta: float) -> void:
 	intent.move = saved_move
 	intent.face_direction = saved_face
 	intent.sprint = saved_sprint
+	carry.tick(delta, intent, down)
 	if weapons != null and (health == null or not health.dead) and not down:
+		var aim := intent.aim
+		if carry.holding() or carry.throwing():
+			intent.aim = false   # the aim is the throw's, not the weapon's
 		weapons.tick(delta, intent)
+		intent.aim = aim
 	var free := animator != null and not down and (weapons == null or not weapons.is_swinging()) \
 			and not motor.guarding and not motor.crouched
 	if intent.taunt_pressed and free:
@@ -125,7 +135,7 @@ func _physics_process(delta: float) -> void:
 ## Dodge, crouch, guard and turns, before the motor moves (not while locked).
 func _actions(swinging: bool) -> void:
 	var airborne := motor.state == CharacterMotor.State.AIRBORNE
-	if intent.jump_pressed and not airborne and not swinging and not motor.crouched:
+	if intent.jump_pressed and not airborne and not swinging and not motor.crouched and not carry.holding():
 		var dir := intent.move if intent.move.length_squared() > 0.04 else -global_basis.z
 		if parkour.start(parkour.probe(dir)):
 			intent.jump_pressed = false

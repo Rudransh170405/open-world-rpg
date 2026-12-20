@@ -13,13 +13,17 @@ const CAMERA_RIG := preload("res://camera/camera_rig.tscn")
 const DEBUG_OVERLAY := preload("res://ui/debug_overlay.gd")
 const COMBAT_HUD := preload("res://ui/combat_hud.gd")
 ## Practice targets beside the city spawn: offsets from the spawn (x along the street, z across).
+## The parkour course behind the city spawn: its origin in the spawn's frame (x across, z behind).
+const COURSE_AT := Vector3(-23, 0, 26)
+## Props to pick up and throw near the spawn (along, side, kind) in the spawn's frame, like the targets.
+const PROPS := [[6, -3, 0], [6.8, -3.4, 0], [7.4, -2.6, 1], [8.4, -3.2, 1], [9.2, -2.8, 2], [6.4, -2.2, 2]]
 const RANGE_TARGETS := [Vector3(14, 0, 6), Vector3(20, 0, 7), Vector3(28, 0, 5)]
 const WORLDS := {
 	"city": "res://world/city/city_core.tscn",
 	"m1": "res://world/m1/m1_greybox.tscn",
 }
 const HINTS := {
-	"city": "City: WASD move, Shift sprint, Space jump, arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight: Ctrl (or left click) punch, X kick, Q (or right click) block, C dodge, Z crouch, T taunt, R hold to aim, J spawn enemies\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs (Tab next): punch = attack, X = heavy\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
+	"city": "City: WASD move, Shift sprint, Space jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight: Ctrl (or left click) punch, X kick, Q (or right click) block, C dodge, Z crouch, T taunt, R hold to aim, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs (Tab next): punch = attack, X = heavy\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
 	"m1": "M1: WASD move, Shift sprint, Space jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse",
 }
 
@@ -37,6 +41,7 @@ var rig: CameraRig
 var hud: CombatHud
 var hit_feel: HitFeel
 var targets: Array[TargetDummy] = []
+var course: ParkourCourse
 var enemies: Array[CharacterPawn] = []
 var _spawn: Marker3D
 var _respawn_left := -1.0
@@ -114,6 +119,12 @@ func _ready() -> void:
 	hit_feel.bind(player.weapons)
 	if world_name == "city":
 		_place_targets(actors, spawn)
+		_place_props(actors, spawn)
+		course = ParkourCourse.new()
+		course.name = "ParkourCourse"
+		world.add_child(course)
+		var b := Basis(Vector3.UP, spawn.global_rotation.y)
+		course.global_transform = Transform3D(b, Vector3(spawn.global_position.x, 0.0, spawn.global_position.z) + b * COURSE_AT)
 
 	var overlay: DebugOverlay = DEBUG_OVERLAY.new()
 	overlay.name = "DebugOverlay"
@@ -212,6 +223,16 @@ func respawn_player() -> void:
 	if player.rage != null:
 		player.rage.reset()
 	player.teleport(_spawn.global_position, _spawn.global_rotation.y)
+
+## Crates, barrels and tyres beside the spawn to pick up (E) and throw.
+func _place_props(actors: Node, spawn: Marker3D) -> void:
+	var basis := Basis(Vector3.UP, spawn.global_rotation.y)
+	for row: Array in PROPS:
+		var p := ThrowableProp.new()
+		p.kind = row[2]
+		var at := spawn.global_position + basis * Vector3(row[1], 0, -row[0])
+		p.position = Vector3(at.x, 0.6, at.z)
+		actors.add_child(p)
 
 ## Three practice dummies on the pavement ahead of the spawn, facing it.
 func _place_targets(actors: Node, spawn: Marker3D) -> void:

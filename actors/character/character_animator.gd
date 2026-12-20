@@ -572,6 +572,10 @@ func guard_arms() -> StringName:
 
 ## The upper-body pose while aiming (raising the hammer, drawing the bow), or none.
 func aim_pose() -> StringName:
+	var owner_pawn := get_parent() as CharacterPawn
+	var cr: Carry = owner_pawn.carry if owner_pawn != null else null
+	if cr != null and cr.holding() and not _dead:
+		return Carry.POSE if has_clip(Carry.POSE) else &""
 	if weapons == null or not weapons.aiming or weapons.aim_move() == null or weapons.is_swinging() or _dead:
 		return &""
 	var w := weapon()
@@ -583,7 +587,8 @@ func _tick_guard() -> void:
 	var want := (motor.guarding or aim != &"") and not _dead
 	var arms := aim if aim != &"" else guard_arms()
 	var w := weapon()
-	var rate := (w.aim_pose_rate if w != null else 1.5) if aim != &"" else 1.0
+	var carrying := aim == Carry.POSE
+	var rate := (Carry.POSE_RATE if carrying else (w.aim_pose_rate if w != null else 1.5)) if aim != &"" else 1.0
 	if want and (not _guard_on or arms != _guard_arms):
 		set("parameters/guard_up_pick/transition_request", String(arms))
 		set("parameters/guard_up_speed/scale", rate)
@@ -597,7 +602,7 @@ func _tick_guard() -> void:
 		var a := clip(arms)
 		var hold_at := a.length - 0.05 if a != null else 0.0
 		if aim != &"":
-			hold_at = (w.aim_pose_time if w != null and w.aim_pose_time > 0.0 else AIM_POSE_BARE_T) / rate
+			hold_at = (Carry.POSE_TIME if carrying else (w.aim_pose_time if w != null and w.aim_pose_time > 0.0 else AIM_POSE_BARE_T)) / rate
 		elif a != null:
 			hold_at = (a.length - 0.05)
 		if a != null and (aim != &"" or a.loop_mode == Animation.LOOP_NONE) and _guard_t >= hold_at:

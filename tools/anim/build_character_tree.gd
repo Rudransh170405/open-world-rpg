@@ -18,7 +18,9 @@ const AVATAR_LIB := "res://actors/character/anims/avatar_anims.res"
 const GUARD_ARMS := ["Standing Block Idle", "Sword And Shield Crouch Block Idle", "Sword And Shield Block Idle",
 		"Great Sword Blocking",
 		# aim poses (upper body while aiming): hammer raised to gather, a hand reaching out
-		"Sword And Shield Casting", "Standing 1H Magic Attack 02"]
+		"Sword And Shield Casting", "Standing 1H Magic Attack 02",
+		# carrying a prop over his head (Carry)
+		"Standing 2H Magic Attack 03"]
 ## Aim poses from the owner's takes: the bow drawn, a bomb ready to throw.
 const AIM_TAKES := ["Bow_Shot", "Grenade_Throw"]
 const SKELETON := "AvatarRoot/Skeleton3D"
