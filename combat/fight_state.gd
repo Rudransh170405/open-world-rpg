@@ -88,6 +88,9 @@ func living_targets(radius: float) -> Array[Node3D]:
 		var actor := hb.health.actor() as Node3D
 		if actor == null or actor == pawn or actor in out:
 			continue
+		var mine: Variant = pawn.get(&"faction")
+		if mine != null and mine != &"" and actor.get(&"faction") == mine:
+			continue   # an ally
 		out.append(actor)
 	return out
 

@@ -114,3 +114,42 @@ func _draw_hud() -> void:
 		_canvas.draw_rect(Rect2(r.position, Vector2(r.size.x * c.health.fraction(), r.size.y)), Color(0.35, 0.85, 0.35))
 		if c.health.armour > 0.0:
 			_canvas.draw_rect(Rect2(r.position + Vector2(0, -8), Vector2(r.size.x * minf(c.health.armour / 100.0, 1.0), 4)), Color(0.4, 0.6, 1.0))
+		_canvas.draw_string_outline(font, r.position + Vector2(r.size.x + 10, 12), "HEALTH", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
+		_canvas.draw_string(font, r.position + Vector2(r.size.x + 10, 12), "HEALTH", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.8, 1, 0.8))
+		if c.health.dead:
+			var t := "YOU ARE DOWN"
+			var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+			var pd := Vector2(centre.x - tw * 0.5, centre.y - 60.0)
+			_canvas.draw_string_outline(font, pd, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, 10, Color(0, 0, 0, 0.9))
+			_canvas.draw_string(font, pd, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color(0.9, 0.15, 0.12))
+	# rage, under health (fills from hits dealt and taken; glows when full)
+	if c.rage != null:
+		var rr := Rect2(24, size.y - 22, 220, 10)
+		var f := c.rage.fraction()
+		var full := f >= 1.0
+		var pulse := 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.012) if full else 1.0
+		_canvas.draw_rect(rr.grow(2), Color(0, 0, 0, 0.6))
+		_canvas.draw_rect(Rect2(rr.position, Vector2(rr.size.x * f, rr.size.y)), Color(0.95, 0.3, 0.1) * pulse)
+		_canvas.draw_string_outline(font, rr.position + Vector2(rr.size.x + 10, 10), "RAGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
+		_canvas.draw_string(font, rr.position + Vector2(rr.size.x + 10, 10), "RAGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.6, 0.35))
+	_draw_enemy_bars(c)
+
+const ENEMY_BAR_RANGE := 40.0   ## m: enemy health bars show this close
+
+## A small health bar over each living enemy in view.
+func _draw_enemy_bars(c: CharacterPawn) -> void:
+	var cam := _canvas.get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	for n in get_tree().get_nodes_in_group(&"enemies"):
+		var e := n as CharacterPawn
+		if e == null or e.health == null or e.health.dead:
+			continue
+		var head := e.global_position + Vector3.UP * 2.15
+		if cam.is_position_behind(head) or head.distance_to(c.global_position) > ENEMY_BAR_RANGE:
+			continue
+		var p := cam.unproject_position(head)
+		var w := 60.0
+		var r := Rect2(p - Vector2(w * 0.5, 0), Vector2(w, 6))
+		_canvas.draw_rect(r.grow(1.5), Color(0, 0, 0, 0.65))
+		_canvas.draw_rect(Rect2(r.position, Vector2(w * e.health.fraction(), r.size.y)), Color(0.9, 0.15, 0.2))

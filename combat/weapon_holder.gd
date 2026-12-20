@@ -269,6 +269,8 @@ func _apply_hit(hit: Dictionary, dir: Vector3, distance: float) -> void:
 	var w := current()
 	var c: Object = hit.collider
 	var pos: Vector3 = hit.position
+	if c is Hurtbox and is_ally(c as Hurtbox):
+		return
 	if c is Hurtbox:
 		var e := DamageEvent.make(w.damage_at(distance), DamageEvent.Type.BULLET, pawn(), pos, dir * w.impulse)
 		var dealt := (c as Hurtbox).receive(e)
@@ -469,7 +471,7 @@ func find_melee_target(dir: Vector3, range := -1.0) -> Node3D:
 		if hb == null or hb.health == null or hb.health.dead:
 			continue
 		var actor := hb.health.actor() as Node3D
-		if actor == null or actor == p:
+		if actor == null or actor == p or is_ally(hb):
 			continue
 		var to := actor.global_position - p.global_position
 		to.y = 0.0
@@ -484,6 +486,16 @@ func find_melee_target(dir: Vector3, range := -1.0) -> Node3D:
 			best_score = score
 			best = actor
 	return best
+
+## True when `hb` belongs to an ally of this holder's pawn (same non-empty faction).
+func is_ally(hb: Hurtbox) -> bool:
+	if hb == null or hb.health == null:
+		return false
+	var mine: Variant = pawn().get(&"faction")
+	if mine == null or mine == &"":
+		return false
+	var a := hb.health.actor()
+	return a != null and a != pawn() and a.get(&"faction") == mine
 
 func _flat_dir_to(n: Node3D) -> Vector3:
 	var to := n.global_position - pawn().global_position
@@ -582,7 +594,7 @@ func _strike(hb: Hurtbox, scale: float) -> void:
 	var m := swing_move
 	var p := pawn()
 	var h := hb.health
-	if h == null or h in _swing_hits:
+	if h == null or h in _swing_hits or is_ally(hb):
 		return
 	_swing_hits.append(h)
 	var dir := (hb.global_position - p.global_position)
@@ -743,7 +755,7 @@ func _launch() -> void:
 
 ## Damage from this holder's arrow or bomb (it lands after the move may be over).
 func projectile_hit(hb: Hurtbox, amount: float, push: Vector3, m: MeleeMove) -> void:
-	if hb.health == null or hb.health.dead:
+	if hb.health == null or hb.health.dead or is_ally(hb):
 		return
 	var kind := DamageEvent.Type.EXPLOSION if m != null and m.projectile == &"bomb" else DamageEvent.Type.MELEE
 	var e := DamageEvent.make(amount, kind, pawn(), hb.global_position, push)
@@ -781,7 +793,7 @@ func hurtboxes_near(point: Vector3, radius: float) -> Array[Hurtbox]:
 	var by: Dictionary = {}
 	for r in p.get_world_3d().direct_space_state.intersect_shape(q, 32):
 		var hb := r.collider as Hurtbox
-		if hb == null or hb.health == null or hb.health.dead:
+		if hb == null or hb.health == null or hb.health.dead or is_ally(hb):
 			continue
 		if not by.has(hb.health) or hb.part == Hurtbox.Part.TORSO:
 			by[hb.health] = hb

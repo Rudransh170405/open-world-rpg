@@ -69,3 +69,28 @@ func test_m1_boot_still_works() -> bool:
 	assert_near(main.player.global_position.y, 0.0, 0.1, "player on the M1 ground")
 	_done(main)
 	return true
+
+func test_city_enemy_wave_and_respawn() -> bool:
+	var main := _boot("city")
+	for i in 30:
+		await tree.physics_frame
+	var wave: Array[CharacterPawn] = main.spawn_enemies()
+	assert_eq(wave.size(), 3, "J spawns two brawlers and an archer")
+	for e in wave:
+		var d: float = e.global_position.distance_to(main.player.global_position)
+		assert_true(d > 4.0 and d < 17.0, "%s spawned %.1f m away" % [e.name, d])
+		assert_true(e.is_in_group(&"enemies"), "%s is an enemy" % e.name)
+	main.spawn_enemies()
+	main.spawn_enemies()
+	var alive := (main.enemies as Array).filter(func(e: Node) -> bool: return is_instance_valid(e)).size()
+	assert_true(alive <= 6, "at most 6 alive (%d)" % alive)
+	var p: CharacterPawn = main.player
+	p.global_position += Vector3(5, 0, 0)
+	p.health.apply_damage(DamageEvent.make(1000.0, DamageEvent.Type.MELEE, wave[0], p.global_position, Vector3.ZERO))
+	assert_true(p.health.dead, "player down")
+	for i in int((main.RESPAWN_DELAY + 0.5) * 60.0):
+		await tree.physics_frame
+	assert_true(not p.health.dead and p.health.fraction() > 0.99, "back up with full health")
+	assert_true(p.global_position.distance_to(main._spawn.global_position) < 1.0, "at the spawn")
+	_done(main)
+	return true

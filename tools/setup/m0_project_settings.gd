@@ -29,17 +29,17 @@ func _initialize() -> void:
 	_action("move_left", [_key(KEY_A), _axis(JOY_AXIS_LEFT_X, -1.0)])
 	_action("move_right", [_key(KEY_D), _axis(JOY_AXIS_LEFT_X, 1.0)])
 	# Gamepad only: mouse look is handled in code (M1).
-	_action("look_left", [_axis(JOY_AXIS_RIGHT_X, -1.0)])
-	_action("look_right", [_axis(JOY_AXIS_RIGHT_X, 1.0)])
-	_action("look_up", [_axis(JOY_AXIS_RIGHT_Y, -1.0)])
-	_action("look_down", [_axis(JOY_AXIS_RIGHT_Y, 1.0)])
+	_action("look_left", [_key(KEY_LEFT), _axis(JOY_AXIS_RIGHT_X, -1.0)])
+	_action("look_right", [_key(KEY_RIGHT), _axis(JOY_AXIS_RIGHT_X, 1.0)])
+	_action("look_up", [_key(KEY_UP), _axis(JOY_AXIS_RIGHT_Y, -1.0)])
+	_action("look_down", [_key(KEY_DOWN), _axis(JOY_AXIS_RIGHT_Y, 1.0)])
 	_action("sprint", [_key(KEY_SHIFT), _button(JOY_BUTTON_LEFT_STICK)])
 	_action("jump", [_key(KEY_SPACE), _button(JOY_BUTTON_A)])
 	_action("crouch", [_key(KEY_Z), _button(JOY_BUTTON_RIGHT_STICK)])
 	_action("interact", [_key(KEY_E), _button(JOY_BUTTON_X)])
 	_action("enter_exit_vehicle", [_key(KEY_F), _button(JOY_BUTTON_Y)])
 	_action("aim", [_key(KEY_R), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])   # hold: aim every ranged and supernatural attack
-	_action("fire", [_mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
+	_action("fire", [_key(KEY_CTRL), _mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
 	_action("pause", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
 	for i in 5:   # the arsenal: fists, sword and shield, thunder hammer, bow, bombs
 		_action("weapon_%d" % (i + 1), [_key(KEY_1 + i)])
@@ -53,6 +53,7 @@ func _initialize() -> void:
 	_action("handbrake", [_key(KEY_SPACE), _button(JOY_BUTTON_RIGHT_SHOULDER)])
 	_action("horn", [_key(KEY_H), _button(JOY_BUTTON_LEFT_STICK)])
 	_action("camera_reset", [_key(KEY_V), _button(JOY_BUTTON_RIGHT_STICK)])
+	_action("spawn_enemies", [_key(KEY_J), _button(JOY_BUTTON_BACK)])
 
 	var err := ProjectSettings.save()
 	print("ProjectSettings.save(): ", error_string(err))

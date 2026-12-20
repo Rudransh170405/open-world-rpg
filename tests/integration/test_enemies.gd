@@ -1,0 +1,139 @@
+extends TestCase
+## AI enemies (the Shades): brawlers close in and hit the player with the player's own moves,
+## only two attack at once, archers shoot him from range; allies don't hurt each other; rage fills
+## from hits; the enemies' decisions don't flicker.
+
+const CHARACTER := preload("res://actors/character/character.tscn")
+
+var scene: Node3D
+
+func _setup() -> CharacterPawn:
+	await _ticks(1)
+	scene = Node3D.new()
+	tree.root.add_child(scene)
+	var floor_body := StaticBody3D.new()
+	floor_body.collision_layer = Layers.WORLD_STATIC
+	var fs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(200, 1, 200)
+	fs.shape = box
+	fs.position = Vector3(0, -0.5, 0)
+	floor_body.add_child(fs)
+	scene.add_child(floor_body)
+	var player: CharacterPawn = CHARACTER.instantiate()
+	player.add_to_group(&"player")
+	scene.add_child(player)
+	player.faction = &"player"
+	player.teleport(Vector3.ZERO, 0.0)
+	await _ticks(10)
+	return player
+
+func _enemy(at: Vector3, kind: EnemyController.Kind) -> EnemyController:
+	var e: CharacterPawn = CHARACTER.instantiate()
+	scene.add_child(e)
+	e.teleport(at, 0.0)
+	var c := EnemyController.new()
+	c.kind = kind
+	e.add_child(c)
+	c.possess(e)
+	ShadeLook.apply(e)
+	return c
+
+func _ticks(n: int) -> void:
+	for i in n:
+		await tree.physics_frame
+
+func _done() -> void:
+	scene.free()
+	scene = null
+
+func test_brawler_chases_and_hits() -> bool:
+	var player := await _setup()
+	var c := _enemy(Vector3(0, 0, -10), EnemyController.Kind.BRAWLER)
+	var start := player.health.health
+	var closest := INF
+	for i in 600:   # 10 s
+		await tree.physics_frame
+		closest = minf(closest, c.pawn.global_position.distance_to(player.global_position))
+		if player.health.health < start:
+			break
+	assert_true(closest < 2.0, "brawler closed in (%.2f m)" % closest)
+	assert_true(player.health.health < start, "brawler hurt the player (%.1f)" % player.health.health)
+	assert_true(player.rage.value > 0.0, "getting hurt fills rage (%.1f)" % player.rage.value)
+	assert_true(c.pawn.is_in_group(&"enemies"), "in the enemies group")
+	_done()
+	return true
+
+func test_attack_tokens_and_no_flicker() -> bool:
+	var player := await _setup()
+	var cs: Array[EnemyController] = []
+	for i in 4:
+		cs.append(_enemy(Vector3(-6 + i * 4, 0, -8), EnemyController.Kind.BRAWLER))
+	var most := 0
+	for i in 480:   # 8 s
+		await tree.physics_frame
+		most = maxi(most, EnemyController.attackers())
+		player.health.health = player.health.max_health   # keep him alive
+	assert_true(most <= EnemyController.MAX_ATTACKERS, "at most %d attack at once (%d)" % [EnemyController.MAX_ATTACKERS, most])
+	assert_true(most >= 1, "someone attacks")
+	for c in cs:
+		var per_s := c.transitions / 8.0
+		assert_true(per_s < 2.0, "%s: %.2f state changes/s (< 2)" % [c.pawn.name, per_s])
+	_done()
+	return true
+
+func test_archer_shoots_the_player() -> bool:
+	var player := await _setup()
+	var c := _enemy(Vector3(0, 0, -14), EnemyController.Kind.ARCHER)
+	await _ticks(30)
+	assert_true(c.pawn.weapons.current() != null and c.pawn.weapons.current().aim_move != null, "archer holds the bow")
+	var start := player.health.health
+	for i in 900:   # 15 s
+		await tree.physics_frame
+		if player.health.health < start:
+			break
+	assert_true(player.health.health < start, "an arrow hit the player (%.1f)" % player.health.health)
+	var d := c.pawn.global_position.distance_to(player.global_position)
+	assert_true(d > 7.0, "archer keeps its distance (%.1f m)" % d)
+	_done()
+	return true
+
+func test_allies_dont_hurt_each_other() -> bool:
+	var player := await _setup()
+	player.teleport(Vector3(0, 0, 50), 0.0)   # far away: they stay idle
+	var a := _enemy(Vector3(0, 0, 0), EnemyController.Kind.BRAWLER)
+	var b := _enemy(Vector3(0, 0, -1.0), EnemyController.Kind.BRAWLER)
+	await _ticks(5)
+	var hb := b.pawn.find_children("*", "Hurtbox", true, false)[0] as Hurtbox
+	assert_true(a.pawn.weapons.is_ally(hb), "same faction is an ally")
+	assert_true(a.pawn.weapons.find_melee_target(Vector3(0, 0, -1)) == null, "no lock on an ally")
+	assert_true(a.pawn.weapons.hurtboxes_near(b.pawn.global_position + Vector3.UP, 1.0).is_empty(), "area hits skip allies")
+	var phb := player.find_children("*", "Hurtbox", true, false)[0] as Hurtbox
+	assert_true(not a.pawn.weapons.is_ally(phb), "the player is not an ally")
+	_done()
+	return true
+
+func test_rage_fills_from_hits_and_drains() -> bool:
+	var player := await _setup()
+	var r := player.rage
+	r.add(30.0)
+	assert_near(r.value, 30.0, 0.01, "rage added")
+	r.add(200.0)
+	assert_near(r.value, RageMeter.MAX, 0.01, "capped")
+	for i in int((RageMeter.CALM_DELAY + 1.0) * 60.0):
+		await tree.physics_frame
+	assert_true(r.value < RageMeter.MAX, "drains when calm (%.1f)" % r.value)
+	assert_true(r.spend(10.0), "spend")
+	_done()
+	return true
+
+func test_dead_enemy_stops() -> bool:
+	var player := await _setup()
+	var c := _enemy(Vector3(0, 0, -4), EnemyController.Kind.BRAWLER)
+	await _ticks(10)
+	c.pawn.health.apply_damage(DamageEvent.make(1000.0, DamageEvent.Type.MELEE, player, c.pawn.global_position, Vector3.ZERO))
+	await _ticks(5)
+	assert_eq(c.state, EnemyController.State.DEAD, "dead state")
+	assert_eq(EnemyController.attackers(), 0, "gives up its attack turn")
+	_done()
+	return true

@@ -19,7 +19,7 @@ const WORLDS := {
 	"m1": "res://world/m1/m1_greybox.tscn",
 }
 const HINTS := {
-	"city": "City: WASD move, Shift sprint, Space jump, arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight: Ctrl (or left click) punch, X kick, Q (or right click) block, C dodge, Z crouch, T taunt\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs (Tab next): punch = attack, X = heavy\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
+	"city": "City: WASD move, Shift sprint, Space jump, arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight: Ctrl (or left click) punch, X kick, Q (or right click) block, C dodge, Z crouch, T taunt, R hold to aim, J spawn enemies\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs (Tab next): punch = attack, X = heavy\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
 	"m1": "M1: WASD move, Shift sprint, Space jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse",
 }
 
@@ -37,6 +37,14 @@ var rig: CameraRig
 var hud: CombatHud
 var hit_feel: HitFeel
 var targets: Array[TargetDummy] = []
+var enemies: Array[CharacterPawn] = []
+var _spawn: Marker3D
+var _respawn_left := -1.0
+
+const ENEMY_WAVE := [EnemyController.Kind.BRAWLER, EnemyController.Kind.BRAWLER, EnemyController.Kind.ARCHER]
+const MAX_ENEMIES := 6
+const RESPAWN_DELAY := 4.0   ## s after he dies before he gets up at the spawn
+const BODY_TIME := 8.0       ## s a dead enemy's body stays
 
 ## The world named on the command line (`--world=NAME`), else m1 for the M1 route, else city.
 static func world_from_args(args: PackedStringArray) -> String:
@@ -68,9 +76,14 @@ func _ready() -> void:
 		streamer.focus = spawn
 		var primed := streamer.prime()
 		print("world=%s cells=%d primed=%d hlods=%d" % [world_name, streamer.available_cells().size(), primed, streamer.get_node("HLOD").get_child_count()])
+	_spawn = spawn
 	player = CHARACTER.instantiate()
+	player.add_to_group(&"player")
 	actors.add_child(player)
+	player.faction = &"player"
 	player.teleport(spawn.global_position, spawn.global_rotation.y)
+	if player.health != null:
+		player.health.died.connect(func(_e: DamageEvent) -> void: _respawn_left = RESPAWN_DELAY)
 
 	var car_spawn: Marker3D = world.get_node("Markers/CarSpawn")
 	car = SEDAN.instantiate()
@@ -132,6 +145,73 @@ func _ready() -> void:
 		overlay.visible = true
 	elif DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("spawn_enemies"):
+		spawn_enemies()
+	if _respawn_left >= 0.0:
+		_respawn_left -= delta
+		if _respawn_left < 0.0:
+			respawn_player()
+
+## A wave of Shades (two brawlers and an archer) 12-16 m from the player, out in the open where
+## possible; at most MAX_ENEMIES alive. Returns the new ones.
+func spawn_enemies() -> Array[CharacterPawn]:
+	enemies = enemies.filter(func(e: CharacterPawn) -> bool: return is_instance_valid(e))
+	var alive := enemies.filter(func(e: CharacterPawn) -> bool: return e.health != null and not e.health.dead).size()
+	var out: Array[CharacterPawn] = []
+	var actors := world.get_node("Actors")
+	var centre := player.global_position
+	var base := rig.yaw if rig != null else 0.0
+	for i in ENEMY_WAVE.size():
+		if alive + out.size() >= MAX_ENEMIES:
+			break
+		var ang := base + PI + (float(i) - 1.0) * 0.7   # in front of the camera
+		var at := _open_spot(centre, ang)
+		var e: CharacterPawn = CHARACTER.instantiate()
+		e.name = "Shade%d" % (enemies.size() + out.size())
+		actors.add_child(e)
+		e.teleport(at, ang)
+		var c := EnemyController.new()
+		c.name = "Brain"
+		c.kind = ENEMY_WAVE[i]
+		e.add_child(c)
+		c.possess(e)
+		ShadeLook.apply(e)
+		if e.health != null:
+			e.health.died.connect(func(_ev: DamageEvent) -> void:
+				get_tree().create_timer(BODY_TIME).timeout.connect(func() -> void:
+					if is_instance_valid(e):
+						e.queue_free()))
+		out.append(e)
+	enemies.append_array(out)
+	return out
+
+## A floor point 12-16 m from `centre` along `ang` (the first one with nothing in the way), on
+## the ground.
+func _open_spot(centre: Vector3, ang: float) -> Vector3:
+	var space := player.get_world_3d().direct_space_state
+	var dir := Vector3(-sin(ang), 0, -cos(ang))
+	for tries in 6:
+		var a := ang + (tries % 2 * 2 - 1) * tries * 0.35
+		dir = Vector3(-sin(a), 0, -cos(a))
+		var dist := 14.0 - tries * 0.6
+		var eye := centre + Vector3.UP * 1.2
+		var q := PhysicsRayQueryParameters3D.create(eye, eye + dir * dist, Layers.WORLD_STATIC | Layers.VEHICLE)
+		if space.intersect_ray(q).is_empty():
+			var top := centre + dir * dist + Vector3.UP * 4.0
+			var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 10.0, Layers.WORLD_STATIC | Layers.TERRAIN))
+			return (down.position as Vector3) + Vector3.UP * 0.05 if not down.is_empty() else centre + dir * dist
+	return centre + dir * 6.0
+
+## He gets up at the spawn with full health and empty rage.
+func respawn_player() -> void:
+	_respawn_left = -1.0
+	if player.health != null:
+		player.health.reset()
+	if player.rage != null:
+		player.rage.reset()
+	player.teleport(_spawn.global_position, _spawn.global_rotation.y)
 
 ## Three practice dummies on the pavement ahead of the spawn, facing it.
 func _place_targets(actors: Node, spawn: Marker3D) -> void:

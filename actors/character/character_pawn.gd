@@ -16,9 +16,11 @@ const GUARD_FACE_RANGE := 6.0   ## m: with the guard up he turns to the nearest 
 
 var intent := PawnIntent.new()
 var controller: Node = null
+var faction := &""   ## same non-empty faction = allies: their attacks don't hurt each other
 @onready var fight: FightState = get_node_or_null("FightState")
 var parkour: Parkour   ## climb, vault, jump down (on the jump key)
 var cover: Cover       ## taking cover at a wall (on the crouch key)
+var rage: RageMeter    ## fills from hits dealt and taken
 
 func _ready() -> void:
 	parkour = Parkour.new()
@@ -27,6 +29,10 @@ func _ready() -> void:
 	cover = Cover.new()
 	cover.name = "Cover"
 	add_child(cover)
+	rage = RageMeter.new()
+	rage.name = "Rage"
+	add_child(rage)
+	rage.bind(health, weapons)
 	if health != null:
 		health.damage_filter = _guard_filter
 
