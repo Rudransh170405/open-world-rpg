@@ -61,10 +61,10 @@ func _key(k: Key) -> InputEventKey:
 	e.physical_keycode = k
 	return e
 
-## The Witcher 3 PC layout.
+## The Witcher 3 PC layout, with right click aiming (owner) and block on middle click.
 func test_mouse_bindings() -> bool:
 	var want := {
-		"fire": _mb(MOUSE_BUTTON_LEFT), "block": _mb(MOUSE_BUTTON_RIGHT), "aim": _mb(MOUSE_BUTTON_MIDDLE),
+		"fire": _mb(MOUSE_BUTTON_LEFT), "block": _mb(MOUSE_BUTTON_MIDDLE), "aim": _mb(MOUSE_BUTTON_RIGHT),
 		"weapon_next": _mb(MOUSE_BUTTON_WHEEL_DOWN), "weapon_prev": _mb(MOUSE_BUTTON_WHEEL_UP),
 		"dodge": _mb(MOUSE_BUTTON_XBUTTON1), "kick": _mb(MOUSE_BUTTON_XBUTTON2),
 	}
