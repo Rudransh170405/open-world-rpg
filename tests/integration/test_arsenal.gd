@@ -97,7 +97,8 @@ func test_models_in_hands() -> bool:
 	assert_eq(w.held_models().size(), 1, "the great sword alone")
 	await _equip(pawn, 5)
 	assert_eq(w.held_models().size(), 1, "the hammer")
-	assert_true(hand.get_node_or_null("Glow") != null, "the hammer hand glows")
+	assert_true(hand.find_child("Glow", true, false) != null, "the hammer glows")
+	assert_true(w.weapon_tip().distance_to(hand.global_position) > 0.4, "at its head, away from the fist")
 	await _equip(pawn, 0)
 	assert_eq(w.held_models().size(), 0, "bare fists")
 	scene.free()
@@ -179,6 +180,18 @@ func test_thunder_hammer_slam_and_cast() -> bool:
 	assert_eq(played.back(), &"hammer_call", "then he throws lightning")
 	assert_true(far.health.health < 100.0, "a target 15 m away is struck (%.1f)" % far.health.health)
 	assert_true(pawn.global_position.distance_to(p0) < 0.5, "he casts on the spot, no rush in")
+	far.free()
+	# the finisher: hammer up to the sky, lightning into it, smashed into the ground
+	var c := _dummy(pawn.global_position - pawn.global_basis.z * 1.5)
+	var d := _dummy(pawn.global_position - pawn.global_basis.z * 1.5 + pawn.global_basis.x * 3.0)
+	await _ticks(3)
+	var tips := []
+	pawn.weapons.charged.connect(func(t: Vector3) -> void: tips.append(t))
+	await _press(pawn, true)
+	assert_eq(played.back(), &"hammer_thunder", "then the thunder smash")
+	assert_eq(tips.size(), 1, "lightning comes down into the hammer")
+	assert_true(tips.size() == 1 and (tips[0] as Vector3).y > pawn.global_position.y + 1.8, "held up high")
+	assert_true(c.health.health < 100.0 and d.health.health < 100.0, "the smash hits everyone near (%.0f, %.0f)" % [c.health.health, d.health.health])
 	scene.free()
 	return true
 

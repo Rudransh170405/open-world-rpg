@@ -60,7 +60,7 @@ def ring(sec, partials, decay):
 
 
 # The owner's real sounds replace these (assets/audio/SOURCE.md): never overwritten here.
-OWNER = {"punch_hit", "kick_hit", "lightning", "thunder_strike"}
+OWNER = {"punch_hit", "kick_hit", "lightning", "thunder_strike", "explosion"}
 
 
 def save(name, y, gain=0.9):
@@ -99,11 +99,7 @@ def thud(sec, f0, f1, noise_cut):
 
 def main():
     # swings
-    save("whoosh", whoosh(0.28, 300, 2200))
-    save("kick_whoosh", whoosh(0.38, 200, 1500))
-    sw = whoosh(0.42, 500, 5500, 0.45)
-    save("sword_swing", sw + 0.05 * ring(0.42, [(3150, 1), (4720, 0.6)], 0.15))
-    save("heavy_swing", whoosh(0.7, 150, 1800, 0.5))
+    # (no swing whooshes: the owner wants only real sounds on swings)
     # hits
     save("punch_hit", thud(0.35, 180, 60, 1800))
     save("kick_hit", thud(0.45, 140, 45, 1400))
@@ -148,7 +144,6 @@ def main():
     n = int(SR * 0.4)
     save("arrow_hit", thud(0.4, 260, 90, 2500) + 0.3 * highpass(rng.standard_normal(n), 3000) * env(n, 0.001, 0.01))
     # blades: a fast thin slice (katana, knife), a heavy crunch (hammer), the throw
-    save("blade_swing", whoosh(0.3, 900, 7000, 0.4))
     save("hammer_hit", thud(0.7, 90, 30, 900) * 1.2)
     save("throw", whoosh(0.4, 250, 1600, 0.4))
     # explosion: a low boom, debris crackle and a long rumble

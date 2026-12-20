@@ -17,6 +17,8 @@ signal recoil(pitch_deg: float, yaw_deg: float)
 signal dry_fired
 ## A lightning cast struck `to` (from the hand at `from`); `area` > 0: a strike from the sky.
 signal cast(from: Vector3, to: Vector3, area: float)
+## Lightning came down into the raised weapon at `tip` (a charged move, before its smash).
+signal charged(tip: Vector3)
 
 ## What a shot can stop on. Hurtboxes are areas; props, cars and the world are bodies.
 const SHOT_MASK := Layers.WORLD_STATIC | Layers.TERRAIN | Layers.WORLD_DYNAMIC | Layers.VEHICLE | Layers.HURTBOX
@@ -65,6 +67,8 @@ var _last_aim_dir := Vector3.FORWARD
 var _offhand: Node3D
 var _glow: OmniLight3D
 var _cast_done := false
+var _charged := false
+var _crackle_t := 0.0
 ## Plays sounds and lightning (off in tests that count nodes).
 var effects := true
 
@@ -328,11 +332,13 @@ func _begin_move() -> void:
 	_cooldown = swing_move.recover
 	_combo_left = _cooldown + style().combo_window
 	_cast_done = false
+	_charged = false
 	swung.emit(swing_move, _combo)
 	var w := current()
-	var s: AudioStream = w.swing_sound if w != null else null
-	_sound(s if s != null else (&"kick_whoosh" if swing_move.kind == MeleeMove.Kind.KICK else &"whoosh"),
-			pawn().global_position + Vector3.UP * chest_height)
+	# No generic whoosh (owner: only the real hit, lightning and weapon sounds): a weapon plays a
+	# swing sound only if it has a real one.
+	if w != null and w.swing_sound != null:
+		_sound(w.swing_sound, pawn().global_position + Vector3.UP * chest_height)
 
 ## The nearest living actor with hurtboxes within lock range (or `range`) and angle of `dir`.
 func find_melee_target(dir: Vector3, range := -1.0) -> Node3D:
@@ -419,6 +425,8 @@ func _tick_swing(delta: float) -> void:
 				_launch()
 			else:
 				_cast()
+	elif swing_move.charge > 0.0 and _swing_t < swing_move.hit_start:
+		_tick_charge(delta)
 	elif _swing_t >= swing_move.hit_start and _swing_t <= swing_move.hit_end + delta:
 		_melee_query()
 		if swing_move.element == &"lightning" and swing_move.area > 0.0 and not _cast_done:
@@ -494,7 +502,7 @@ func _strike(hb: Hurtbox, scale: float) -> void:
 func _cast() -> void:
 	var m := swing_move
 	var p := pawn()
-	var from := hand_position()
+	var from := weapon_tip()
 	var target: Node3D = swing_target if swing_target != null and is_instance_valid(swing_target) else null
 	var to: Vector3
 	var main: Hurtbox = null
@@ -530,6 +538,39 @@ func _cast() -> void:
 			LightningFx.strike(world, from, to, col)
 			_sound(&"lightning", to)
 
+## A charged move: at `charge` lightning from the sky strikes the raised weapon's head, which then
+## crackles and glows bright until the smash.
+func _tick_charge(delta: float) -> void:
+	if _swing_t < swing_move.charge:
+		return
+	var tip := weapon_tip()
+	if not _charged:
+		_charged = true
+		_crackle_t = 0.0
+		charged.emit(tip)
+		if effects and pawn().is_inside_tree():
+			LightningFx.from_sky(pawn().get_parent(), tip, _glow_color())
+			_sound(&"lightning", tip, 2.0)
+	if _glow != null:
+		_glow.light_energy = 6.0
+		_glow.omni_range = 4.0
+	_crackle_t -= delta
+	if _crackle_t <= 0.0 and effects and pawn().is_inside_tree():
+		_crackle_t = 0.07
+		var jitter := Vector3(randf_range(-1, 1), randf_range(-0.6, 1), randf_range(-1, 1)).normalized() * randf_range(0.25, 0.6)
+		LightningFx.strike(pawn().get_parent(), tip, tip + jitter, _glow_color(), 0.025, 0.12, 1)
+
+func _glow_color() -> Color:
+	var w := current()
+	return w.glow if w != null else Color(0.6, 0.8, 1.0)
+
+## The head of the weapon in hand (the far end of its model), else the hand. Bolts leave from here.
+func weapon_tip() -> Vector3:
+	if _model != null and _model.is_inside_tree() and _model.get_child_count() > 0:
+		var box := _model_aabb(_model.get_child(0) as Node3D)
+		return _model.global_transform * Vector3(box.end.x - minf(box.size.x * 0.12, 0.1), 0, 0)
+	return hand_position()
+
 ## The thunder hammer's spin or slam: lightning from the sky where it lands, hitting everyone
 ## within the move's `area` (less with distance); the one the hammer hit is not hit twice.
 func _thunder(at: Vector3) -> void:
@@ -541,9 +582,13 @@ func _thunder(at: Vector3) -> void:
 		var d := hb.global_position.distance_to(ground)
 		_strike(hb, lerpf(0.8, 0.3, clampf(d / m.area, 0.0, 1.0)))
 	cast.emit(at + Vector3.UP * 12.0, ground, m.area)
+	if _glow != null:
+		_glow.light_energy = 1.2
+		_glow.omni_range = 1.4
 	if effects and p.is_inside_tree():
-		var w := current()
-		LightningFx.from_sky(p.get_parent(), ground, w.glow if w != null else Color(0.6, 0.8, 1.0))
+		LightningFx.from_sky(p.get_parent(), ground, _glow_color())
+		if _charged:   # the gathered charge bursts out of the head into the ground
+			LightningFx.strike(p.get_parent(), weapon_tip(), ground, _glow_color(), 0.1, 0.4, 4)
 		_sound(&"thunder_strike", ground, 4.0)
 
 ## An arrow or bomb (the move's projectile) from the launching hand: an arrow straight at the
@@ -703,12 +748,16 @@ func _show_model() -> void:
 		_glow.light_color = w.glow
 		_glow.light_energy = 1.2
 		_glow.omni_range = 1.4
-		_hand.add_child(_glow)
+		_hand.add_child(_glow)   # moved onto the weapon's head below when it has a model
 	if w.model == null:
 		return
 	if w.real_size:
 		_model = _real_size(w.model, _hand, w.hand_rotation_deg, w.hand_offset)
 		_model.name = "Weapon"
+		if _glow != null:   # a magic weapon glows at its head (the thunder hammer)
+			var box := _model_aabb(_model.get_child(0) as Node3D)
+			_glow.reparent(_model, false)
+			_glow.position = Vector3(box.end.x - minf(box.size.x * 0.12, 0.1), 0, 0)
 		return
 	var holder := Node3D.new()
 	holder.name = "Weapon"

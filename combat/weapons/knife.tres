@@ -1,14 +1,13 @@
 [gd_resource type="Resource" script_class="WeaponDef" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_draw.wav" id="1_q3ok7"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_hit.wav" id="2_4wkrr"]
-[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/knife.tscn" id="3_8c3fa"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/knife_style.tres" id="4_xisa8"]
-[ext_resource type="Script" path="res://combat/weapon_def.gd" id="5_joumv"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/blade_swing.wav" id="6_psxcp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_draw.wav" id="1_njkot"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_hit.wav" id="2_q3ok7"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/knife.tscn" id="3_4wkrr"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/knife_style.tres" id="4_8c3fa"]
+[ext_resource type="Script" path="res://combat/weapon_def.gd" id="5_xisa8"]
 
 [resource]
-script = ExtResource("5_joumv")
+script = ExtResource("5_xisa8")
 id = &"knife"
 display_name = "Knife"
 kind = 0
@@ -19,11 +18,10 @@ recoil_pitch_deg = 0.0
 recoil_yaw_deg = 0.0
 magazine = 0
 reserve_start = 0
-model = ExtResource("3_8c3fa")
+model = ExtResource("3_4wkrr")
 loudness = 0.0
 real_size = true
-moves = ExtResource("4_xisa8")
+moves = ExtResource("4_8c3fa")
 block_factor = 0.25
-swing_sound = ExtResource("6_psxcp")
-hit_sound = ExtResource("2_4wkrr")
-draw_sound = ExtResource("1_q3ok7")
+hit_sound = ExtResource("2_q3ok7")
+draw_sound = ExtResource("1_njkot")

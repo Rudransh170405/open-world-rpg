@@ -1,16 +1,15 @@
 [gd_resource type="Resource" script_class="WeaponDef" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/shield_block.wav" id="1_hf01a"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_draw.wav" id="2_4pugy"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_hit.wav" id="3_iua54"]
-[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/sword.tscn" id="4_a62fv"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/sword_shield_style.tres" id="5_orpyh"]
-[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/shield.tscn" id="6_1wxce"]
-[ext_resource type="Script" path="res://combat/weapon_def.gd" id="7_4qke3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_swing.wav" id="8_axudd"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shield_block.wav" id="1_eifgx"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_draw.wav" id="2_hf01a"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_hit.wav" id="3_4pugy"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/sword.tscn" id="4_iua54"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/sword_shield_style.tres" id="5_a62fv"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/shield.tscn" id="6_orpyh"]
+[ext_resource type="Script" path="res://combat/weapon_def.gd" id="7_1wxce"]
 
 [resource]
-script = ExtResource("7_4qke3")
+script = ExtResource("7_1wxce")
 id = &"sword_shield"
 display_name = "Sword and Shield"
 kind = 0
@@ -21,17 +20,16 @@ recoil_pitch_deg = 0.0
 recoil_yaw_deg = 0.0
 magazine = 0
 reserve_start = 0
-model = ExtResource("4_a62fv")
+model = ExtResource("4_iua54")
 loudness = 0.0
 real_size = true
-offhand_model = ExtResource("6_1wxce")
-moves = ExtResource("5_orpyh")
+offhand_model = ExtResource("6_orpyh")
+moves = ExtResource("5_a62fv")
 block_factor = 0.05
 guard_arms = &"Sword And Shield Block Idle"
 block_reactions = Array[StringName]([&"Sword And Shield Block", &"Sword And Shield Block 2", &"Sword And Shield Impact"])
 deaths = Array[StringName]([&"Sword And Shield Death", &"Sword And Shield Death 2"])
 draw_clip = &"Draw A Great Sword 2"
-swing_sound = ExtResource("8_axudd")
-hit_sound = ExtResource("3_iua54")
-block_sound = ExtResource("1_hf01a")
-draw_sound = ExtResource("2_4pugy")
+hit_sound = ExtResource("3_4pugy")
+block_sound = ExtResource("1_eifgx")
+draw_sound = ExtResource("2_hf01a")

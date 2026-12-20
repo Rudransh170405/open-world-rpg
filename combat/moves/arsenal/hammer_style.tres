@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="MeleeSet" format=3]
 
 [ext_resource type="Script" path="res://combat/melee_move.gd" id="1_rvdgq"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_storm.tres" id="2_t2t4b"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_thunder.tres" id="2_t2t4b"]
 [ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_slam.tres" id="3_kvnck"]
 [ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_call.tres" id="4_o8iuy"]
 [ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_spin.tres" id="5_st2ha"]

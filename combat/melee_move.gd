@@ -30,4 +30,5 @@ enum Kind { PUNCH, KICK }
 @export var area := 0.0                 ## m: radius around the strike point that is hit too (lightning from the sky)
 @export var projectile := &""           ## launched at the hit time instead: arrow or bomb (ranged = its range)
 @export var projectile_speed := 40.0    ## m/s (a bomb: its flight is aimed to land on the target)
-@export var element := &"fire"          ## a bomb's burst: fire or lightning
+@export var element := &"fire"          ## a bomb's burst: fire or lightning; a melee move with lightning calls a sky strike where it lands
+@export var charge := 0.0               ## s (at speed): lightning comes down into the raised weapon here, before the smash

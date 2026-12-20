@@ -129,6 +129,8 @@ var _pending_front := true  ## the pending hit came from in front
 var _blocked := false       ## the last hit was blocked
 var _dead := false
 
+var _win_pending := false   ## won during a move: taunt once it ends
+
 func _ready() -> void:
 	motor = get_node(motor_path) as CharacterMotor
 	weapons = get_node_or_null(weapons_path) as WeaponHolder
@@ -157,7 +159,7 @@ func _ready() -> void:
 	fight = get_node_or_null(^"../FightState") as FightState
 	if fight != null:
 		fight.fight_started.connect(_on_fight_started)
-		fight.fight_won.connect(func() -> void: play_emote(pick(WIN_TAUNTS)))
+		fight.fight_won.connect(_on_fight_won)
 		fight.knocked_down.connect(knock_down)
 		fight.fight_over.connect(_on_fight_over)
 	active = true
@@ -343,6 +345,13 @@ func _on_fight_started() -> void:
 	if motor != null and motor.horizontal_speed() < 0.6 and emote == &"" and action == &"" and not input_locked():
 		play_emote(pick(OPENERS))
 
+## The win taunt waits until the finishing move has played out (the hammer reaches the ground).
+func _on_fight_won() -> void:
+	if weapons != null and weapons.is_swinging():
+		_win_pending = true
+	else:
+		play_emote(pick(WIN_TAUNTS))
+
 func _on_fight_over() -> void:
 	if health != null and not _dead and health.fraction() < HURT_BELOW and emote == &"" and action == &"":
 		play_emote(DEFEATED)
@@ -364,6 +373,11 @@ func _tick_emote(delta: float, speed: float, airborne: bool) -> void:
 			stop_emote()
 		_still = 0.0
 		return
+	if _win_pending and not (weapons != null and weapons.is_swinging()):
+		_win_pending = false
+		if not _dead:
+			play_emote(pick(WIN_TAUNTS))
+			return
 	_still = 0.0 if busy else _still + delta
 	_crowd_wait = maxf(_crowd_wait - delta, 0.0)
 	_idle_wait = maxf(_idle_wait - delta, 0.0)

@@ -60,7 +60,8 @@ const HAMMER := [   # the thunder hammer: lightning lives on this weapon only (o
 	["hammer_spin", "Great Sword High Spin Attack", 0.55, 1.0, 1.2, 1.6, 1.1, 3.8, 6.0, 0.16, 0.9, true, 0.0, 3.0, &"", 0.0, &"lightning"],
 	["hammer_slam", "Great Sword Slide Attack", 0.93, 1.1, 1.9, 1.0, 0.8, 4.0, 7.0, 0.18, 1.0, false, 0.0, 3.5, &"", 0.0, &"lightning"],
 	["hammer_call", "Standing 2H Magic Attack 05", 0.87, 1.3, 0.0, 0.5, 1.3, 2.8, 3.0, 0.1, 0.6, false, 26.0, 1.5],
-	["hammer_storm", "Standing 2H Magic Area Attack 01", 1.73, 1.4, 0.0, 0.5, 1.0, 3.6, 5.0, 0.15, 0.9, true, 20.0, 4.5],
+	# raise the hammer to the sky, lightning comes down into it (charge, clip 0.75 s), smash it down
+	["hammer_thunder", "Sword And Shield Casting", 1.88, 1.2, 1.6, 1.0, 0.5, 4.4, 7.0, 0.2, 1.2, true, 0.0, 5.0, &"", 0.0, &"lightning", 0.75],
 ]
 const BOW := [
 	["bow_quick", "Bow_Rapid", 1.63, 1.6, 0.0, 0.3, 1.45, 2.0, 2.0, 0.04, 0.2, false, 40.0, 0.0, &"arrow", 55.0],
@@ -109,6 +110,8 @@ func _move(row: Array, kind: MeleeMove.Kind) -> MeleeMove:
 		m.projectile_speed = row[15]
 	if row.size() > 16:
 		m.element = row[16]
+	if row.size() > 17:
+		m.charge = row[17] / m.speed
 	m.full_body = true
 	ResourceSaver.save(m, MOVES + row[0] + ".tres")
 	made[row[0]] = load(MOVES + row[0] + ".tres")
@@ -182,7 +185,6 @@ func _init() -> void:
 	w.block_reactions = [&"Sword And Shield Block", &"Sword And Shield Block 2", &"Sword And Shield Impact"]
 	w.deaths = [&"Sword And Shield Death", &"Sword And Shield Death 2"]
 	w.draw_clip = &"Draw A Great Sword 2"
-	w.swing_sound = _sfx("sword_swing")
 	w.hit_sound = _sfx("sword_hit")
 	w.block_sound = _sfx("shield_block")
 	ResourceSaver.save(w, WEAPONS + "sword_shield.tres")
@@ -195,7 +197,6 @@ func _init() -> void:
 	w.block_reactions = [&"Great Sword Blocking"]
 	w.deaths = [&"Two Handed Sword Death"]
 	w.draw_clip = &"Draw A Great Sword 1"
-	w.swing_sound = _sfx("heavy_swing")
 	w.hit_sound = _sfx("sword_hit")
 	w.block_sound = _sfx("sword_hit")
 	ResourceSaver.save(w, WEAPONS + "great_sword.tres")
@@ -208,7 +209,7 @@ func _init() -> void:
 			["knife_slash"], ["knife_twist"], ["knife_stab"], 13.0, 2.5)
 	var hm := _style(MOVES + "hammer_style.tres", HAMMER,
 			["hammer_smash", "hammer_smash_2", "hammer_smash_2"], ["hammer_spin"], ["hammer_slam", "hammer_call"],
-			["hammer_storm"], ["hammer_slam"], 20.0, 3.8)
+			["hammer_thunder"], ["hammer_slam"], 20.0, 3.8)
 	var bw := _style(MOVES + "bow_style.tres", BOW, ["bow_quick", "bow_quick", "bow_quick"], ["bow_shot"],
 			["bow_power"], ["bow_power"], ["bow_quick"], 12.0, 45.0)
 	var bb := _style(MOVES + "bomb_style.tres", BOMBS, ["fire_bomb", "fire_bomb_2"], [], ["big_fire_bomb"], ["big_fire_bomb"],
@@ -222,7 +223,6 @@ func _init() -> void:
 	w.deaths = [&"Two Handed Sword Death"]
 	w.draw_clip = &"Samurai_Draw"
 	w.draw_speed = 2.2
-	w.swing_sound = _sfx("blade_swing")
 	w.hit_sound = _sfx("sword_hit")
 	w.block_sound = _sfx("sword_hit")
 	ResourceSaver.save(w, WEAPONS + "katana.tres")
@@ -230,7 +230,6 @@ func _init() -> void:
 	w = _weapon("knife", "knife", "Knife", kn)
 	w.model = load("res://assets/weapons/arsenal/knife.tscn")
 	w.block_factor = 0.25
-	w.swing_sound = _sfx("blade_swing")
 	w.hit_sound = _sfx("sword_hit")
 	ResourceSaver.save(w, WEAPONS + "knife.tres")
 
@@ -242,7 +241,6 @@ func _init() -> void:
 	w.block_reactions = [&"Great Sword Blocking"]
 	w.deaths = [&"Two Handed Sword Death"]
 	w.draw_clip = &"Draw A Great Sword 1"
-	w.swing_sound = _sfx("heavy_swing")
 	w.hit_sound = _sfx("hammer_hit")
 	w.block_sound = _sfx("hammer_hit")
 	w.magic = true   # glows; its spin and slam call lightning down, its heavy casts throw it
