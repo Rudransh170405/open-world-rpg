@@ -56,15 +56,22 @@ func _physics_process(delta: float) -> void:
 			intent.jump_pressed = intent.jump_pressed or Input.is_action_just_pressed("jump")
 			intent.jump_held = Input.is_action_pressed("jump")
 			intent.interact_pressed = intent.interact_pressed or Input.is_action_just_pressed("interact")
-			intent.aim = Input.is_action_pressed("aim")
+			# Rift mode (hold Caps Lock): left click blinks, right click swaps, no attack or aim
+			var rift_mode := Input.is_action_pressed("rift_slow")
+			intent.aim = Input.is_action_pressed("aim") and not rift_mode
 			# The Witcher 3: Shift + left click is the strong attack (our heavy string)
 			var strong := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_physical_key_pressed(KEY_SHIFT) \
 					and Input.is_action_just_pressed("fire")
-			if strong:
+			if rift_mode:
+				if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_action_just_pressed("fire"):
+					intent.rift_blink = true
+				if Input.is_action_just_pressed("aim") and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+					intent.rift_swap = true
+			elif strong:
 				intent.kick_pressed = true
 			else:
 				intent.fire_pressed = intent.fire_pressed or Input.is_action_just_pressed("fire")
-			intent.fire_held = Input.is_action_pressed("fire")
+			intent.fire_held = Input.is_action_pressed("fire") and not rift_mode
 			intent.cast_pressed = intent.cast_pressed or Input.is_action_just_pressed("cast_power")
 			intent.taunt_pressed = intent.taunt_pressed or Input.is_action_just_pressed("taunt")
 			intent.power_next = intent.power_next or Input.is_action_just_pressed("power_next")
