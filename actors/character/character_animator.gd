@@ -131,6 +131,10 @@ var _dead := false
 
 var _win_pending := false   ## won during a move: taunt once it ends
 
+## Bare hands aiming a power: one hand reaching out (the powers' own poses come with them).
+const AIM_POSE_BARE := &"Standing 1H Magic Attack 02"
+const AIM_POSE_BARE_T := 0.3
+
 func _ready() -> void:
 	motor = get_node(motor_path) as CharacterMotor
 	weapons = get_node_or_null(weapons_path) as WeaponHolder
@@ -566,20 +570,37 @@ func guard_arms() -> StringName:
 	var w := weapon()
 	return w.guard_arms if w != null and w.guard_arms != &"" and has_clip(w.guard_arms) else GUARD_ARMS
 
+## The upper-body pose while aiming (raising the hammer, drawing the bow), or none.
+func aim_pose() -> StringName:
+	if weapons == null or not weapons.aiming or weapons.aim_move() == null or weapons.is_swinging() or _dead:
+		return &""
+	var w := weapon()
+	var pose: StringName = w.aim_pose if w != null and w.aim_pose != &"" else AIM_POSE_BARE
+	return pose if has_clip(pose) else &""
+
 func _tick_guard() -> void:
-	var want := motor.guarding and not _dead
-	var arms := guard_arms()
+	var aim := aim_pose()
+	var want := (motor.guarding or aim != &"") and not _dead
+	var arms := aim if aim != &"" else guard_arms()
+	var w := weapon()
+	var rate := (w.aim_pose_rate if w != null else 1.5) if aim != &"" else 1.0
 	if want and (not _guard_on or arms != _guard_arms):
 		set("parameters/guard_up_pick/transition_request", String(arms))
-		set("parameters/guard_up_speed/scale", 1.0)
+		set("parameters/guard_up_speed/scale", rate)
 		set("parameters/guard_up/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 		_guard_arms = arms
 		_guard_t = 0.0
 	if want:
-		# a guard that is a motion (the great sword's) holds its last pose
+		# a guard that is a motion (the great sword's) holds its last pose; an aim pose holds at
+		# its aim point (hammer raised, bow drawn)
 		_guard_t += get_process_delta_time()
 		var a := clip(arms)
-		if a != null and a.loop_mode == Animation.LOOP_NONE and _guard_t >= a.length - 0.05:
+		var hold_at := a.length - 0.05 if a != null else 0.0
+		if aim != &"":
+			hold_at = (w.aim_pose_time if w != null and w.aim_pose_time > 0.0 else AIM_POSE_BARE_T) / rate
+		elif a != null:
+			hold_at = (a.length - 0.05)
+		if a != null and (aim != &"" or a.loop_mode == Animation.LOOP_NONE) and _guard_t >= hold_at:
 			set("parameters/guard_up_speed/scale", 0.0)
 	elif not want and _guard_on:
 		set("parameters/guard_up/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)

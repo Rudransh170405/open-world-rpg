@@ -38,9 +38,8 @@ func _initialize() -> void:
 	_action("crouch", [_key(KEY_Z), _button(JOY_BUTTON_RIGHT_STICK)])
 	_action("interact", [_key(KEY_E), _button(JOY_BUTTON_X)])
 	_action("enter_exit_vehicle", [_key(KEY_F), _button(JOY_BUTTON_Y)])
-	_action("aim", [_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])
+	_action("aim", [_key(KEY_R), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])   # hold: aim every ranged and supernatural attack
 	_action("fire", [_mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
-	_action("reload", [_key(KEY_R)])
 	_action("pause", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
 	for i in 5:   # the arsenal: fists, sword and shield, thunder hammer, bow, bombs
 		_action("weapon_%d" % (i + 1), [_key(KEY_1 + i)])

@@ -2,7 +2,7 @@ class_name CombatHud
 extends CanvasLayer
 ## Minimal combat HUD (M3; styled in M6): hit marker, health bar, a finisher's name called out,
 ## and the clip name while browsing the mocap with the debug F7 key. The player fights
-## with fists and powers only (guns scrapped), so there is no crosshair, ammo or weapon strip.
+## with fists, weapons and powers (guns scrapped): no ammo or weapon strip; a crosshair while aiming.
 ## Reads state; never changes it (`game-ui-ux` skill: event-free polling is fine at this size).
 
 var controller: PlayerController
@@ -80,6 +80,19 @@ func _draw_hud() -> void:
 		col.a = _marker_left / MARKER_TIME
 		for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			_canvas.draw_line(centre + d * 7.0, centre + d * 15.0, col, 3.0)
+	# crosshair while aiming (every ranged and supernatural attack); a ring fills with the charge,
+	# red when the crosshair is on a body
+	var w := c.weapons
+	if w != null and w.aiming:
+		var on := w.aim_hit != null
+		var col2 := Color(1.0, 0.35, 0.3) if on else Color(1, 1, 1, 0.9)
+		_canvas.draw_circle(centre, 2.5, col2)
+		for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+			_canvas.draw_line(centre + d * 8.0, centre + d * 16.0, col2, 2.0)
+		if w.gather > 0.0:
+			var full := w.gather >= 1.0
+			_canvas.draw_arc(centre, 24.0, -PI * 0.5, -PI * 0.5 + TAU * w.gather, 48,
+					Color(0.5, 0.85, 1.0) if not full else Color(0.85, 0.95, 1.0), 3.0 if not full else 5.0)
 	# emote name, bottom centre
 	if emote_left > 0.0:
 		var a3 := clampf(emote_left / 0.4, 0.0, 1.0)

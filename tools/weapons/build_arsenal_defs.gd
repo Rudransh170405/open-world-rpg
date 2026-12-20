@@ -38,11 +38,14 @@ const HAMMER := [   # the thunder hammer: lightning lives on this weapon only (o
 	["hammer_slam", "Great Sword Slide Attack", 0.93, 1.1, 1.9, 1.0, 0.8, 4.0, 7.0, 0.18, 1.0, false, 0.0, 3.5, &"", 0.0, &"lightning"],
 	["hammer_call", "Standing 2H Magic Attack 05", 0.87, 1.3, 0.0, 0.5, 1.3, 2.8, 3.0, 0.1, 0.6, false, 26.0, 1.5],
 	# raise the hammer to the sky, lightning comes down into it (charge, clip 0.75 s), smash it down
+	# aimed (hold R / LT, attack): the gathered lightning thrown at the crosshair
+	["hammer_bolt", "Standing 2H Magic Attack 05", 0.87, 2.2, 0.0, 0.5, 1.3, 2.4, 3.0, 0.1, 0.6, false, 45.0, 0.0],
 	["hammer_thunder", "Sword And Shield Casting", 1.88, 1.2, 1.6, 1.0, 0.5, 4.4, 7.0, 0.2, 1.2, true, 0.0, 5.0, &"", 0.0, &"lightning", 0.75],
 ]
 const BOW := [
 	["bow_quick", "Bow_Rapid", 1.63, 1.6, 0.0, 0.3, 1.45, 2.0, 2.0, 0.04, 0.2, false, 40.0, 0.0, &"arrow", 55.0],
 	["bow_shot", "Bow_Shot", 2.63, 2.0, 0.0, 0.3, 1.45, 3.2, 3.0, 0.08, 0.35, true, 50.0, 0.0, &"arrow", 70.0],
+	["bow_aimed", "Bow_Rapid", 1.63, 2.2, 0.0, 0.3, 1.45, 3.0, 3.0, 0.08, 0.35, false, 60.0, 0.0, &"arrow", 75.0],
 	["bow_power", "Bow_Shot2", 2.93, 1.8, 0.0, 0.3, 1.45, 4.0, 5.0, 0.1, 0.5, true, 55.0, 0.0, &"arrow", 80.0],
 ]
 const BOMBS := [
@@ -93,6 +96,13 @@ func _move(row: Array, kind: MeleeMove.Kind) -> MeleeMove:
 	ResourceSaver.save(m, MOVES + row[0] + ".tres")
 	made[row[0]] = load(MOVES + row[0] + ".tres")
 	return made[row[0]]
+
+func _row(rows: Array, id: String) -> Array:
+	for r: Array in rows:
+		if r[0] == id:
+			return r
+	assert(false, "no row " + id)
+	return []
 
 func _list(rows: Array, ids: Array, kind := MeleeMove.Kind.PUNCH) -> Array[MeleeMove]:
 	var out: Array[MeleeMove] = []   # a punch list's last entry is replaced by the finishers
@@ -184,6 +194,11 @@ func _init() -> void:
 	w.block_sound = _sfx("hammer_hit")
 	w.magic = true   # glows; its spin and slam call lightning down, its heavy casts throw it
 	w.max_range = 26.0
+	w.aim_move = _move(_row(HAMMER, "hammer_bolt"), MeleeMove.Kind.PUNCH)
+	w.aim_pose = &"Sword And Shield Casting"   # the hammer raised to the sky, gathering
+	w.aim_pose_time = 1.25
+	w.aim_pose_rate = 1.8
+	w.gather_time = 1.2
 	ResourceSaver.save(w, WEAPONS + "hammer.tres")
 
 	w = _weapon("bow", "bow", "Bow", bw)
@@ -198,6 +213,10 @@ func _init() -> void:
 	w.block_factor = 0.3
 	w.draw_sound = null
 	w.hit_sound = _sfx("arrow_hit")
+	w.aim_move = _move(_row(BOW, "bow_aimed"), MeleeMove.Kind.PUNCH)
+	w.aim_pose = &"Bow_Shot"          # the bow drawn
+	w.aim_pose_time = 2.4
+	w.aim_pose_rate = 2.5
 	ResourceSaver.save(w, WEAPONS + "bow.tres")
 
 	w = _weapon("bombs", "bombs", "Bombs", bb)
@@ -212,6 +231,10 @@ func _init() -> void:
 	w.block_factor = 0.3
 	w.draw_sound = null
 	w.hit_sound = _sfx("explosion")
+	w.aim_move = _move(_row(BOMBS, "fire_bomb"), MeleeMove.Kind.PUNCH)
+	w.aim_pose = &"Grenade_Throw"     # the bomb held back, ready to throw
+	w.aim_pose_time = 0.75
+	w.aim_pose_rate = 1.5
 	ResourceSaver.save(w, WEAPONS + "bombs.tres")
 	print("arsenal: %d moves" % made.size())
 	quit()

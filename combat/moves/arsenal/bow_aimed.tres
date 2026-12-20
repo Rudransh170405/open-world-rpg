@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_etiq3"]
+
+[resource]
+script = ExtResource("1_etiq3")
+id = &"bow_aimed"
+display_name = "Bow_Rapid"
+anim = &"Bow_Rapid"
+speed = 2.2
+hit_start = 0.6609090909090909
+hit_end = 0.8809090909090909
+recover = 1.3363636363636364
+reach = 0.0
+radius = 0.3
+contact = 0.0
+height = 1.45
+damage_mult = 3.0
+impulse_mult = 3.0
+hit_stop = 0.08
+shake = 0.35
+lunge = 0.0
+full_body = true
+ranged = 60.0
+projectile = &"arrow"
+projectile_speed = 75.0

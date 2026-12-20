@@ -1,12 +1,13 @@
 [gd_resource type="Resource" script_class="WeaponDef" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/explosion.wav" id="1_rl7mw"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/bomb_style.tres" id="2_uho7c"]
-[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/bomb.tscn" id="3_wdw4d"]
-[ext_resource type="Script" path="res://combat/weapon_def.gd" id="4_yji6d"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/fire_bomb.tres" id="1_uho7c"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/explosion.wav" id="2_wdw4d"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/bomb_style.tres" id="3_yji6d"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/bomb.tscn" id="4_4d7wl"]
+[ext_resource type="Script" path="res://combat/weapon_def.gd" id="5_ihats"]
 
 [resource]
-script = ExtResource("4_yji6d")
+script = ExtResource("5_ihats")
 id = &"bombs"
 display_name = "Bombs"
 kind = 0
@@ -18,12 +19,15 @@ recoil_yaw_deg = 0.0
 magazine = 0
 reserve_start = 0
 loudness = 0.0
-offhand_model = ExtResource("3_wdw4d")
+offhand_model = ExtResource("4_4d7wl")
 offhand_bone = "LeftHand"
 offhand_rotation_deg = Vector3(0, 0, 0)
 offhand_offset = Vector3(0, 0.09, 0.04)
-moves = ExtResource("2_uho7c")
+moves = ExtResource("3_yji6d")
 block_factor = 0.3
-projectile_model = ExtResource("3_wdw4d")
+projectile_model = ExtResource("4_4d7wl")
 launch_bone = "LeftHand"
-hit_sound = ExtResource("1_rl7mw")
+aim_move = ExtResource("1_uho7c")
+aim_pose = &"Grenade_Throw"
+aim_pose_time = 0.75
+hit_sound = ExtResource("2_wdw4d")

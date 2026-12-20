@@ -16,7 +16,11 @@ const MELEE_LIB := "res://actors/character/anims/melee_anims.res"
 const MOCAP_LIB := "res://actors/character/anims/mocap_anims.res"
 const AVATAR_LIB := "res://actors/character/anims/avatar_anims.res"
 const GUARD_ARMS := ["Standing Block Idle", "Sword And Shield Crouch Block Idle", "Sword And Shield Block Idle",
-		"Great Sword Blocking"]
+		"Great Sword Blocking",
+		# aim poses (upper body while aiming): hammer raised to gather, a hand reaching out
+		"Sword And Shield Casting", "Standing 1H Magic Attack 02"]
+## Aim poses from the owner's takes: the bow drawn, a bomb ready to throw.
+const AIM_TAKES := ["Bow_Shot", "Grenade_Throw"]
 const SKELETON := "AvatarRoot/Skeleton3D"
 ## The owner's take segments that are weapon moves (melee_full plays them too).
 const WEAPON_TAKES := ["Samurai_Slash", "Samurai_Draw", "Kata_Strikes", "Knife_Stab", "Knife_Stab2", "Knife_Stab3",
@@ -77,7 +81,7 @@ func _init() -> void:
 	var melee: AnimationLibrary = load(MELEE_LIB)
 	var mocap: AnimationLibrary = load(MOCAP_LIB)
 	var own: AnimationLibrary = load(AVATAR_LIB)
-	_shot(bt, "guard_up", [["avatar", GUARD_ARMS]], true, "base", 550, 0.15, 0.2)
+	_shot(bt, "guard_up", [["avatar", GUARD_ARMS], ["mocap", AIM_TAKES]], true, "base", 550, 0.15, 0.2)
 	_shot(bt, "melee_up", [["melee", melee]], true, "guard_up", 1250, 0.05, 0.12)
 	_shot(bt, "melee_full", [["melee", melee], ["avatar", own], ["mocap", WEAPON_TAKES]], false, "melee_up", 1950, 0.05, 0.15)
 	_shot(bt, "emote", [["mocap", mocap], ["avatar", own]], false, "melee_full", 2650, 0.25, 0.35)

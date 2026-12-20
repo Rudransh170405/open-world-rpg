@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_sfntv"]
+
+[resource]
+script = ExtResource("1_sfntv")
+id = &"hammer_bolt"
+display_name = "Standing 2H Magic Attack 05"
+anim = &"Standing 2H Magic Attack 05"
+speed = 2.2
+hit_start = 0.31545454545454543
+hit_end = 0.5354545454545454
+recover = 1.124242424242424
+reach = 0.0
+radius = 0.5
+contact = 0.0
+height = 1.3
+damage_mult = 2.4
+impulse_mult = 3.0
+hit_stop = 0.1
+shake = 0.6
+lunge = 0.0
+full_body = true
+ranged = 45.0

@@ -5,11 +5,11 @@ const LAYERS := ["world_static", "terrain", "world_dynamic", "player", "npc", "v
 		"hitbox", "hurtbox", "interactable", "trigger", "projectile", "camera_block"]
 const LOOK := ["look_left", "look_right", "look_up", "look_down"]   # arrow keys + right stick
 const REQUIRED_ACTIONS := ["move_forward", "move_back", "move_left", "move_right", "sprint",
-		"jump", "crouch", "interact", "enter_exit_vehicle", "aim", "fire", "reload", "pause",
+		"jump", "crouch", "interact", "enter_exit_vehicle", "aim", "fire", "pause",
 		"accelerate", "brake_reverse", "steer_left", "steer_right", "handbrake", "horn",
 		"camera_reset", "kick", "taunt", "dodge", "block"] + LOOK
-## Kept for the hitscan code (guns scrapped for the player, 2026-12-20): one binding each.
-const ONE_BINDING := ["aim", "reload"]
+## Actions allowed a single binding (none now: aim is R and LT).
+const ONE_BINDING := []
 
 func test_renderer_and_physics() -> bool:
 	assert_eq(ProjectSettings.get_setting("rendering/renderer/rendering_method"), "mobile", "renderer (D-13)")

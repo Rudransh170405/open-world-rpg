@@ -1,14 +1,15 @@
 [gd_resource type="Resource" script_class="WeaponDef" format=3]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/hammer_hit.wav" id="1_7r0g1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_draw.wav" id="2_sx307"]
-[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/hammer.tscn" id="3_rxgan"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_style.tres" id="4_kl2xo"]
-[ext_resource type="Script" path="res://combat/weapon_def.gd" id="5_e0u4g"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/hammer_swing.wav" id="6_dl0ot"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_bolt.tres" id="1_sx307"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hammer_hit.wav" id="2_rxgan"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_draw.wav" id="3_kl2xo"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/hammer.tscn" id="4_e0u4g"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_style.tres" id="5_dl0ot"]
+[ext_resource type="Script" path="res://combat/weapon_def.gd" id="6_g17vc"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hammer_swing.wav" id="7_a5yyr"]
 
 [resource]
-script = ExtResource("5_e0u4g")
+script = ExtResource("6_g17vc")
 id = &"hammer"
 display_name = "War Hammer"
 kind = 0
@@ -19,18 +20,23 @@ recoil_pitch_deg = 0.0
 recoil_yaw_deg = 0.0
 magazine = 0
 reserve_start = 0
-model = ExtResource("3_rxgan")
+model = ExtResource("4_e0u4g")
 two_handed = true
 loudness = 0.0
 real_size = true
-moves = ExtResource("4_kl2xo")
+moves = ExtResource("5_dl0ot")
 block_factor = 0.15
 guard_arms = &"Great Sword Blocking"
 block_reactions = Array[StringName]([&"Great Sword Blocking"])
 deaths = Array[StringName]([&"Two Handed Sword Death"])
 draw_clip = &"Draw A Great Sword 1"
 magic = true
-swing_sound = ExtResource("6_dl0ot")
-hit_sound = ExtResource("1_7r0g1")
-block_sound = ExtResource("1_7r0g1")
-draw_sound = ExtResource("2_sx307")
+aim_move = ExtResource("1_sx307")
+aim_pose = &"Sword And Shield Casting"
+aim_pose_time = 1.25
+aim_pose_rate = 1.8
+gather_time = 1.2
+swing_sound = ExtResource("7_a5yyr")
+hit_sound = ExtResource("2_rxgan")
+block_sound = ExtResource("2_rxgan")
+draw_sound = ExtResource("3_kl2xo")

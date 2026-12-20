@@ -41,7 +41,15 @@ const HAND_BONE := "RightHand"
 var index := -1
 var mag := PackedInt32Array()
 var reserve := PackedInt32Array()
-var aiming := false
+var aiming := false             ## aim held with a weapon (or power) that fires at the crosshair
+var aim_point := Vector3.ZERO    ## where the crosshair ray lands (world, a wall or a body)
+var aim_hit: Hurtbox = null      ## the hurtbox under the crosshair, if any
+var gather := 0.0                ## 0..1 charge built while aiming (the hammer's lightning)
+## Supplies the aim move for weapons without their own (the powers, with bare hands).
+var aim_provider: Callable
+var _aim_shot := false           ## the current move was fired at the crosshair
+var _shot_charge := 0.0
+const AIM_MASK := Layers.WORLD_STATIC | Layers.TERRAIN | Layers.WORLD_DYNAMIC | Layers.VEHICLE | Layers.HURTBOX
 var rng := RandomNumberGenerator.new()
 var shots := 0                 ## total shots fired (tests, perf)
 
@@ -151,9 +159,16 @@ func tick(delta: float, intent: PawnIntent) -> void:
 	if intent.select_weapon >= 0:
 		equip(intent.select_weapon)
 		w = current()
-	aiming = intent.aim
 	if intent.aim_direction.length_squared() > 0.0001:
 		_last_aim_dir = intent.aim_direction.normalized()
+	var am := aim_move()
+	# aiming: a gun (the old hitscan, kept for powers later) or anything with an aimed attack
+	aiming = intent.aim and (am != null or not w.is_melee())
+	if aiming and am != null:
+		_update_aim_point(intent, am)
+		_tick_gather(delta)
+	elif (gather > 0.0 or _charged) and not is_swinging():
+		_end_gather()
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_combo_left = maxf(_combo_left - delta, 0.0)
 	_pose_hold = maxf(_pose_hold - delta, 0.0)
@@ -174,6 +189,9 @@ func tick(delta: float, intent: PawnIntent) -> void:
 		_start_swing(intent, MeleeMove.Kind.KICK)
 		return
 	var wants := intent.fire_pressed or (w.automatic and intent.fire_held)
+	if wants and ready and aiming and am != null:
+		_fire_aimed(intent, am)
+		return
 	if wants and ready:
 		if w.is_melee():
 			if style() != null:
@@ -306,6 +324,7 @@ func _start_swing(intent: PawnIntent, kind: MeleeMove.Kind) -> void:
 		swing_dir = _flat_dir_to(swing_target)
 		clinch = _flat_distance(swing_target) <= style().clinch_range
 	var sprinting := intent.sprint and Vector2(intent.move.x, intent.move.z).length() > 0.5
+	_aim_shot = false
 	swing_move = style().pick(kind, _combo, clinch, sprinting, finishers_done)
 	if swing_move == null:
 		return
@@ -325,6 +344,89 @@ func _start_swing(intent: PawnIntent, kind: MeleeMove.Kind) -> void:
 		_combo_left = _approach_left + swing_move.recover + style().combo_window
 	else:
 		_begin_move()
+
+## The move aimed fire uses now: the weapon's own, else the provider's (the selected power).
+func aim_move() -> MeleeMove:
+	var w := current()
+	if w != null and w.aim_move != null:
+		return w.aim_move
+	if aim_provider.is_valid():
+		return aim_provider.call() as MeleeMove
+	return null
+
+## How full the charge is (0..1) when the weapon charges, else 0.
+func gather_fraction() -> float:
+	return gather
+
+func _update_aim_point(intent: PawnIntent, m: MeleeMove) -> void:
+	var p := pawn()
+	var dir := intent.aim_direction.normalized() if intent.aim_direction.length_squared() > 0.0001 else -p.global_basis.z
+	var origin := intent.aim_origin if intent.aim_origin != Vector3.ZERO else p.global_position + Vector3.UP * chest_height
+	var reach := maxf(m.ranged, 8.0)
+	var q := PhysicsRayQueryParameters3D.create(origin, origin + dir * reach, AIM_MASK, _exclusions())
+	q.collide_with_areas = true
+	var hit := p.get_world_3d().direct_space_state.intersect_ray(q)
+	aim_hit = null
+	if hit.is_empty():
+		aim_point = origin + dir * reach
+	else:
+		aim_point = hit.position
+		var hb := hit.collider as Hurtbox
+		if hb != null and hb.health != null and not hb.health.dead:
+			aim_hit = hb
+
+## Aiming with a charging weapon: the charge builds, the weapon glows brighter and crackles; full
+## charge brings lightning down into it once.
+func _tick_gather(delta: float) -> void:
+	var w := current()
+	if w == null or w.gather_time <= 0.0 or is_swinging():
+		return
+	var was := gather
+	gather = minf(gather + delta / w.gather_time, 1.0)
+	var tip := weapon_tip()
+	if _glow != null:
+		_glow.light_energy = lerpf(1.2, 6.0, gather)
+		_glow.omni_range = lerpf(1.4, 4.0, gather)
+	if was < 1.0 and gather >= 1.0:
+		_charged = true
+		charged.emit(tip)
+		if effects and pawn().is_inside_tree():
+			LightningFx.from_sky(pawn().get_parent(), tip, _glow_color())
+			_sound(&"lightning", tip, 2.0)
+	_crackle_t -= delta
+	if gather > 0.15 and _crackle_t <= 0.0 and effects and pawn().is_inside_tree():
+		_crackle_t = lerpf(0.2, 0.06, gather)
+		var jitter := Vector3(randf_range(-1, 1), randf_range(-0.6, 1), randf_range(-1, 1)).normalized() * randf_range(0.2, 0.3 + 0.4 * gather)
+		LightningFx.strike(pawn().get_parent(), tip, tip + jitter, _glow_color(), 0.02 + 0.02 * gather, 0.12, 1)
+
+func _end_gather() -> void:
+	gather = 0.0
+	_charged = false
+	if _glow != null:
+		_glow.light_energy = 1.2
+		_glow.omni_range = 1.4
+
+## Fires the aim move at the crosshair: the body turns to it, the move plays, and its cast, shot
+## or throw goes to the aim point (charged moves hit harder and, at full charge, call a strike).
+func _fire_aimed(intent: PawnIntent, m: MeleeMove) -> void:
+	var p := pawn()
+	var flat := Vector3(aim_point.x - p.global_position.x, 0, aim_point.z - p.global_position.z)
+	swing_dir = flat.normalized() if flat.length_squared() > 0.0001 else -p.global_basis.z
+	swing_target = aim_hit.health.actor() as Node3D if aim_hit != null else null
+	swing_move = m
+	swing_finisher = false
+	_combo = 0
+	_swing_hits.clear()
+	_aim_shot = true
+	_shot_charge = gather
+	_begin_move()
+	_end_gather_keep_shot()
+
+func _end_gather_keep_shot() -> void:
+	gather = 0.0
+	if _glow != null:
+		_glow.light_energy = 1.2
+		_glow.omni_range = 1.4
 
 func _begin_move() -> void:
 	_approach_left = -1.0
@@ -509,7 +611,12 @@ func _cast() -> void:
 	var target: Node3D = swing_target if swing_target != null and is_instance_valid(swing_target) else null
 	var to: Vector3
 	var main: Hurtbox = null
-	if target != null and _flat_distance(target) <= m.ranged + 0.5:
+	var scale := 1.0 + 1.5 * _shot_charge if _aim_shot else 1.0
+	var area := m.area + (4.0 if _aim_shot and _shot_charge >= 1.0 else 0.0)
+	if _aim_shot:
+		to = aim_point
+		main = aim_hit if aim_hit != null and is_instance_valid(aim_hit) else null
+	elif target != null and _flat_distance(target) <= m.ranged + 0.5:
 		main = _torso_of(target)
 		to = main.global_position if main != null else target.global_position + Vector3.UP
 	else:
@@ -519,23 +626,26 @@ func _cast() -> void:
 	var wall := space.intersect_ray(q)
 	if not wall.is_empty() and target != null and (wall.collider == target or target.is_ancestor_of(wall.collider as Node)):
 		wall = {}   # the target's own body
-	if not wall.is_empty():
+	if not wall.is_empty() and not _aim_shot:
 		to = wall.position
 		main = null
+	elif not wall.is_empty() and from.distance_to(wall.position) + 0.3 < from.distance_to(to):
+		to = wall.position   # aimed past a wall: the bolt stops on it
+		main = null
 	if main != null:
-		_strike(main, 1.0)
-	if m.area > 0.0:
-		for hb in hurtboxes_near(to, m.area):
+		_strike(main, scale)
+	if area > 0.0:
+		for hb in hurtboxes_near(to, area):
 			var d := hb.global_position.distance_to(to)
-			_strike(hb, lerpf(1.0, 0.4, clampf(d / m.area, 0.0, 1.0)))
-	cast.emit(from, to, m.area)
+			_strike(hb, scale * lerpf(1.0, 0.4, clampf(d / area, 0.0, 1.0)))
+	cast.emit(from, to, area)
 	if effects and p.is_inside_tree():
 		var world := p.get_parent()
 		var w := current()
 		var col := w.glow if w != null else Color(0.6, 0.8, 1.0)
-		if m.area > 0.0:
+		if area > 0.0:
 			LightningFx.from_sky(world, to, col)
-			LightningFx.strike(world, from, to, col, 0.07, 0.3, 2)
+			LightningFx.strike(world, from, to, col, 0.07 + 0.05 * _shot_charge, 0.3, 2)
 			_sound(&"thunder_strike", to, 4.0)
 		else:
 			LightningFx.strike(world, from, to, col)
@@ -603,7 +713,9 @@ func _launch() -> void:
 	var from := _bone_position(w.launch_bone if w != null else HAND_BONE)
 	var target: Node3D = swing_target if swing_target != null and is_instance_valid(swing_target) else null
 	var to := p.global_position + Vector3.UP * m.height + swing_dir * minf(m.ranged, 12.0)
-	if target != null and _flat_distance(target) <= m.ranged + 0.5:
+	if _aim_shot:
+		to = aim_point
+	elif target != null and _flat_distance(target) <= m.ranged + 0.5:
 		var torso := _torso_of(target)
 		to = torso.global_position if torso != null else target.global_position + Vector3.UP
 	var vel: Vector3

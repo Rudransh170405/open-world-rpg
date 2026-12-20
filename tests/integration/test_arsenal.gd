@@ -243,3 +243,82 @@ func test_bomb_blast_hits_a_group() -> bool:
 	assert_true(a.health.health < 100.0 and b.health.health < 100.0, "the blast hits both (%.0f, %.0f)" % [a.health.health, b.health.health])
 	scene.free()
 	return true
+
+## Holds aim at `at` (as the camera would: from above the shoulder through the point).
+func _aim_at(pawn: CharacterPawn, at: Vector3) -> void:
+	var from := pawn.global_position + Vector3(0.4, 1.9, 0.6)
+	pawn.intent.aim = true
+	pawn.intent.aim_origin = from
+	pawn.intent.aim_direction = (at - from).normalized()
+
+func test_aim_hammer_gathers_and_redirects() -> bool:
+	var pawn := await _setup()
+	await _equip(pawn, 2)
+	var a := _dummy(Vector3(9, 0, -18))   # off to the side: only the aim reaches it
+	var b := _dummy(Vector3(10.5, 0, -18.5))
+	await _ticks(3)
+	var tips := []
+	pawn.weapons.charged.connect(func(t: Vector3) -> void: tips.append(t))
+	for i in 90:
+		_aim_at(pawn, a.global_position + Vector3.UP * 1.2)
+		await tree.physics_frame
+	assert_true(pawn.weapons.aiming, "aiming with the hammer")
+	assert_true(pawn.weapons.aim_hit != null, "the crosshair is on the target")
+	assert_near(pawn.weapons.gather, 1.0, 0.001, "the hammer gathered a full charge")
+	assert_eq(tips.size(), 1, "lightning came down into the hammer")
+	assert_eq(pawn.animator.aim_pose(), &"Sword And Shield Casting", "hammer raised while aiming")
+	var casts := []
+	pawn.weapons.cast.connect(func(_f: Vector3, t: Vector3, area: float) -> void: casts.append([t, area]))
+	pawn.intent.fire_pressed = true
+	for i in 60:
+		_aim_at(pawn, a.global_position + Vector3.UP * 1.2)
+		await tree.physics_frame
+	assert_eq(casts.size(), 1, "one bolt")
+	assert_true(casts.size() == 1 and (casts[0][0] as Vector3).distance_to(a.global_position) < 2.0, "sent where he aimed")
+	assert_true(a.health.health < 100.0 - 20.0 * 2.4, "a full charge hits hard (%.0f)" % a.health.health)
+	assert_true(b.health.health < 100.0, "and strikes around it")
+	scene.free()
+	return true
+
+func test_aim_bow_and_bombs() -> bool:
+	var pawn := await _setup()
+	pawn.weapons.effects = false
+	await _equip(pawn, 3)
+	var d := _dummy(Vector3(-12, 0, -16))
+	await _ticks(3)
+	for i in 30:
+		_aim_at(pawn, d.global_position + Vector3.UP * 1.2)
+		await tree.physics_frame
+	assert_eq(pawn.animator.aim_pose(), &"Bow_Shot", "bow drawn while aiming")
+	pawn.intent.fire_pressed = true
+	var guard := 0
+	while d.health.health >= 100.0 and guard < 200:
+		_aim_at(pawn, d.global_position + Vector3.UP * 1.2)
+		await tree.physics_frame
+		guard += 1
+	assert_true(d.health.health < 100.0, "the arrow goes where he aimed")
+	d.free()
+	await _equip(pawn, 4)
+	var e := _dummy(Vector3(7, 0, -10))
+	await _ticks(3)
+	for i in 20:
+		_aim_at(pawn, e.global_position + Vector3.UP * 0.2)
+		await tree.physics_frame
+	pawn.intent.fire_pressed = true
+	guard = 0
+	while e.health.health >= 100.0 and guard < 200:
+		_aim_at(pawn, e.global_position + Vector3.UP * 0.2)
+		await tree.physics_frame
+		guard += 1
+	assert_true(e.health.health < 100.0, "the bomb lands where he aimed")
+	scene.free()
+	return true
+
+func test_no_aim_for_melee() -> bool:
+	var pawn := await _setup()
+	await _equip(pawn, 1)
+	_aim_at(pawn, Vector3(0, 1, -10))
+	await _ticks(3)
+	assert_true(not pawn.weapons.aiming, "the sword and shield has no aimed attack")
+	scene.free()
+	return true

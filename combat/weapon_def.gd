@@ -63,6 +63,14 @@ enum Kind { MELEE, HITSCAN }
 @export var glow := Color(0.45, 0.7, 1.0)   ## hand glow while carried (magic)
 @export var projectile_model: PackedScene   ## what its projectile moves launch (arrow, bomb)
 @export var launch_bone := "RightHand"     ## the hand projectiles leave from
+@export_group("Aim and fire")
+## Hold aim (R / LT): the over-shoulder camera and crosshair; attack then fires this at the
+## crosshair (owner: every ranged and supernatural attack is aimed). Null: the weapon can't aim.
+@export var aim_move: MeleeMove
+@export var aim_pose := &""            ## upper-body clip played while aiming (gathering, drawing)
+@export var aim_pose_time := 0.0       ## s into aim_pose where it holds
+@export var aim_pose_rate := 1.5       ## how fast the pose plays up to its hold
+@export var gather_time := 0.0         ## s of aiming to a full charge (0: no charge, e.g. the bow)
 @export_group("Sound")
 @export var swing_sound: AudioStream    ## each move
 @export var hit_sound: AudioStream      ## a hit lands
