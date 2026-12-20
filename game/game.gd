@@ -23,7 +23,7 @@ const WORLDS := {
 	"m1": "res://world/m1/m1_greybox.tscn",
 }
 const HINTS := {
-	"city": "City: WASD move, Shift sprint, Space jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight: Ctrl (or left click) punch, X kick, Q (or right click) block, C dodge, Z crouch, T taunt, R hold to aim, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs (Tab next): punch = attack, X = heavy\nPowers (bare hands): hold R and attack to fire the power, G next power: fireball, laser eyes, energy blast (hold R to charge), telekinesis, shockwave, magic shield\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
+	"city": "City: WASD move, Shift sprint, Space jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight (The Witcher 3 layout): left click (or Ctrl) fast attack, Shift + left click (or X, mouse thumb 2) strong attack, right click block, Alt (or C, mouse thumb 1) dodge, Z crouch, T taunt, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs, mouse wheel to switch, hold middle click (or R) to aim\nPowers: Q casts the selected power at the nearest enemy ahead (any weapon); with bare hands, hold middle click to aim and left click fires; hold Tab for the radial menu (time slows, point and let go) or G / wheel while aiming to pick: fireball, laser eyes, energy blast, telekinesis, shockwave, magic shield\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
 	"m1": "M1: WASD move, Shift sprint, Space jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse",
 }
 
@@ -39,6 +39,7 @@ var player: CharacterPawn
 var car: VehiclePawn
 var rig: CameraRig
 var hud: CombatHud
+var quick_menu: QuickMenu
 var hit_feel: HitFeel
 var targets: Array[TargetDummy] = []
 var course: ParkourCourse
@@ -111,6 +112,10 @@ func _ready() -> void:
 	hud.name = "CombatHud"
 	hud.controller = controller
 	add_child(hud)
+	quick_menu = QuickMenu.new()
+	quick_menu.name = "QuickMenu"
+	quick_menu.controller = controller
+	add_child(quick_menu)
 	hit_feel = HitFeel.new()
 	hit_feel.name = "HitFeel"
 	hit_feel.rig = rig

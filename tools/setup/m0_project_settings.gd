@@ -38,13 +38,22 @@ func _initialize() -> void:
 	_action("crouch", [_key(KEY_Z), _button(JOY_BUTTON_RIGHT_STICK)])
 	_action("interact", [_key(KEY_E), _button(JOY_BUTTON_X)])
 	_action("enter_exit_vehicle", [_key(KEY_F), _button(JOY_BUTTON_Y)])
-	_action("aim", [_key(KEY_R), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])   # hold: aim every ranged and supernatural attack
+	# mouse and keys: The Witcher 3 layout (owner, 2026-12-20): left click fast attack, Shift + left
+	# click strong attack (in code), right click block, Alt dodge, Q cast the power, middle click
+	# hold to aim, Tab hold for the quick menu (radial), wheel switches weapons
+	_action("aim", [_key(KEY_R), _mouse(MOUSE_BUTTON_MIDDLE), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])   # hold: aim every ranged and supernatural attack
 	_action("fire", [_key(KEY_CTRL), _mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
 	_action("pause", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
 	for i in 5:   # the arsenal: fists, sword and shield, thunder hammer, bow, bombs
 		_action("weapon_%d" % (i + 1), [_key(KEY_1 + i)])
-	_action("weapon_next", [_key(KEY_TAB), _button(JOY_BUTTON_DPAD_RIGHT)])
-	_action("weapon_prev", [_button(JOY_BUTTON_DPAD_LEFT)])
+	_action("weapon_next", [_mouse(MOUSE_BUTTON_WHEEL_DOWN), _button(JOY_BUTTON_DPAD_RIGHT)])
+	_action("weapon_prev", [_mouse(MOUSE_BUTTON_WHEEL_UP), _button(JOY_BUTTON_DPAD_LEFT)])
+	_action("kick", [_key(KEY_X), _mouse(MOUSE_BUTTON_XBUTTON2), _button(JOY_BUTTON_RIGHT_SHOULDER)])
+	_action("block", [_mouse(MOUSE_BUTTON_RIGHT), _button(JOY_BUTTON_LEFT_SHOULDER)])
+	_action("dodge", [_key(KEY_ALT), _key(KEY_C), _mouse(MOUSE_BUTTON_XBUTTON1), _button(JOY_BUTTON_B)])
+	_action("cast_power", [_key(KEY_Q)])
+	_action("quick_menu", [_key(KEY_TAB)])
+	_action("taunt", [_key(KEY_T), _button(JOY_BUTTON_DPAD_UP)])
 	# --- Vehicle context ---
 	_action("accelerate", [_key(KEY_W), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
 	_action("brake_reverse", [_key(KEY_S), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])

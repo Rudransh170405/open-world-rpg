@@ -200,3 +200,46 @@ func test_weapons_keep_their_own_aim() -> bool:
 	assert_eq(p.weapons.aim_move().power, &"fireball", "bare hands aim the selected power")
 	scene.free()
 	return true
+
+func test_q_casts_without_aiming_with_any_weapon() -> bool:
+	var p := await _setup()
+	p.intent.select_weapon = 1   # sword and shield in hand
+	await _ticks(30)
+	var e := _shade(Vector3(3, 0, -11))   # off to one side of where he looks
+	await _ticks(5)
+	var h := e.health.health
+	p.intent.cast_pressed = true
+	await _ticks(100)
+	assert_true(e.health.health < h, "Q fireball found the enemy ahead (%.1f)" % e.health.health)
+	assert_true(p.powers.energy < Powers.MAX_ENERGY, "cost energy")
+	assert_true(p.weapons.current().id != &"fists", "still holding the sword")
+	assert_true(p.weapons.forced_aim_move == null, "the cast lasts one tick")
+	scene.free()
+	return true
+
+func test_quick_menu_picks() -> bool:
+	var p := await _setup()
+	p.intent.select_weapon = 2
+	await _ticks(10)
+	var menu := QuickMenu.new()
+	menu.target = p
+	scene.add_child(menu)
+	menu.show_menu()
+	assert_eq(menu.slices.size(), Powers.ORDER.size() + p.weapons.weapons.size(), "a slice per power and weapon")
+	assert_near(Engine.time_scale, QuickMenu.SLOW, 0.001, "time slows")
+	assert_true(InputContexts.is_active(InputContexts.Context.MENU), "menu context")
+	# slice 3 (telekinesis): clockwise from the top, so a little right of straight down-right
+	var a := -PI * 0.5 + TAU * 3 / menu.slices.size()
+	menu.point(Vector2.from_angle(a) * 100.0)
+	assert_eq(menu.hover, 3, "pointing picks the slice")
+	menu.close_menu(true)
+	assert_eq(p.powers.current(), &"telekinesis", "power picked")
+	assert_eq(p.weapons.current().id, &"fists", "fists in hand for the power")
+	assert_near(Engine.time_scale, 1.0, 0.001, "time back to normal")
+	assert_true(InputContexts.is_active(InputContexts.Context.ON_FOOT), "back on foot")
+	menu.show_menu()
+	menu.point(Vector2.from_angle(-PI * 0.5 + TAU * (Powers.ORDER.size() + 3) / menu.slices.size()) * 100.0)
+	menu.close_menu(true)
+	assert_eq(p.weapons.index, 3, "weapon slice draws that weapon")
+	scene.free()
+	return true

@@ -24,6 +24,8 @@ var block := false          # held: guard up (frontal hits do much less), slow g
 var dodge_pressed := false  # edge: roll / back-step / aerial evade
 var crouch_pressed := false # edge: crouch on / off
 var power_next := false     # edge: select the next power
+var power_prev := false     # edge: select the previous power
+var cast_pressed := false   # edge: cast the selected power now (Q, The Witcher 3's sign key)
 var taunt_pressed := false  # edge: a taunt that fits the moment
 var browse_clip_pressed := false  # edge (debug F7): next clip of the mocap library
 var aim_origin := Vector3.ZERO
@@ -52,6 +54,8 @@ func clear_edges() -> void:
 	crouch_pressed = false
 	taunt_pressed = false
 	power_next = false
+	power_prev = false
+	cast_pressed = false
 	browse_clip_pressed = false
 	horn_pressed = false
 	camera_reset_pressed = false

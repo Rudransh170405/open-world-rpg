@@ -87,6 +87,10 @@ func select_next() -> void:
 	index = (index + 1) % ORDER.size()
 	selected.emit(current())
 
+func select_prev() -> void:
+	index = (index + ORDER.size() - 1) % ORDER.size()
+	selected.emit(current())
+
 func select(id: StringName) -> void:
 	var i := ORDER.find(id)
 	if i >= 0:
@@ -112,6 +116,43 @@ func shield_hit(e: DamageEvent) -> void:
 func tick_input(intent: PawnIntent) -> void:
 	if intent.power_next:
 		select_next()
+	elif intent.power_prev:
+		select_prev()
+	if intent.cast_pressed:
+		cast(intent)
+
+const CAST_CONE := 50.0        ## degrees: Q casts at the nearest enemy this close to where he looks
+
+## Q (The Witcher 3's sign key): casts the selected power now, with any weapon. Aiming, it goes to
+## the crosshair; else at the nearest enemy ahead (where the camera looks), else straight ahead.
+func cast(intent: PawnIntent) -> void:
+	var w := pawn.weapons
+	if w == null or w.is_swinging():
+		return
+	var m := moves.get(current()) as MeleeMove
+	w.forced_aim_move = m
+	intent.fire_pressed = true
+	if intent.aim:
+		return   # aiming: it goes to the crosshair
+	var eye := pawn.eye_position()
+	var look := intent.aim_direction if intent.aim_direction.length_squared() > 0.0001 else -pawn.global_basis.z
+	var flat := Vector3(look.x, 0, look.z).normalized()
+	var at := eye + flat * minf(m.ranged, 30.0)
+	var best := INF
+	if pawn.fight != null:
+		for t in pawn.fight.living_targets(minf(m.ranged, 40.0)):
+			var to := t.global_position - pawn.global_position
+			to.y = 0.0
+			var d := to.length()
+			if d < 0.3 or to.normalized().dot(flat) < cos(deg_to_rad(CAST_CONE)):
+				continue
+			var score := d * (2.0 - to.normalized().dot(flat))
+			if score < best:
+				best = score
+				at = t.global_position + Vector3.UP * 1.2
+	intent.aim = true
+	intent.aim_origin = eye
+	intent.aim_direction = (at - eye).normalized()
 
 func _on_swung(m: MeleeMove, _step: int) -> void:
 	if m.power == &"":
@@ -121,6 +162,8 @@ func _on_swung(m: MeleeMove, _step: int) -> void:
 	used.emit(m.power)
 
 func _physics_process(delta: float) -> void:
+	if pawn.weapons != null:
+		pawn.weapons.forced_aim_move = null   # a Q cast lasts one tick (the pawn ran before this)
 	_regen_wait = maxf(_regen_wait - delta, 0.0)
 	if _regen_wait <= 0.0:
 		energy = minf(energy + REGEN * delta, MAX_ENERGY)

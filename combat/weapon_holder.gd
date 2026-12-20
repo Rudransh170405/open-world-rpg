@@ -49,6 +49,8 @@ var aim_hit: Hurtbox = null      ## the hurtbox under the crosshair, if any
 var gather := 0.0                ## 0..1 charge built while aiming (the hammer's lightning)
 ## Supplies the aim move for weapons without their own (the powers, with bare hands).
 var aim_provider: Callable
+## A move to fire as the aimed attack this tick whatever is held (a power cast with Q).
+var forced_aim_move: MeleeMove
 ## Allows aimed fire of a move (the powers' energy), or not; fires freely when unset.
 var aim_gate: Callable
 var _aim_shot := false           ## the current move was fired at the crosshair
@@ -354,6 +356,8 @@ func _start_swing(intent: PawnIntent, kind: MeleeMove.Kind) -> void:
 
 ## The move aimed fire uses now: the weapon's own, else the provider's (the selected power).
 func aim_move() -> MeleeMove:
+	if forced_aim_move != null:
+		return forced_aim_move
 	var w := current()
 	if w != null and w.aim_move != null:
 		return w.aim_move

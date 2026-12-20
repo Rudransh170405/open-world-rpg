@@ -38,3 +38,41 @@ func test_input_actions() -> bool:
 			if e is InputEventKey:
 				assert_true(e.physical_keycode != 0 and e.keycode == 0, a + " uses a physical keycode")
 	return true
+
+## Standard mouse layout (owner, 2026-12-20): left click attack, right click aim, wheel switches,
+## middle click next power, thumb buttons dodge and kick; block stays on the keyboard and pad.
+func _has(action: String, ev: InputEvent) -> bool:
+	for e in InputMap.action_get_events(action):
+		if ev is InputEventMouseButton and e is InputEventMouseButton \
+				and (e as InputEventMouseButton).button_index == (ev as InputEventMouseButton).button_index:
+			return true
+		if ev is InputEventKey and e is InputEventKey \
+				and (e as InputEventKey).physical_keycode == (ev as InputEventKey).physical_keycode:
+			return true
+	return false
+
+func _mb(b: MouseButton) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = b
+	return e
+
+func _key(k: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = k
+	return e
+
+## The Witcher 3 PC layout.
+func test_mouse_bindings() -> bool:
+	var want := {
+		"fire": _mb(MOUSE_BUTTON_LEFT), "block": _mb(MOUSE_BUTTON_RIGHT), "aim": _mb(MOUSE_BUTTON_MIDDLE),
+		"weapon_next": _mb(MOUSE_BUTTON_WHEEL_DOWN), "weapon_prev": _mb(MOUSE_BUTTON_WHEEL_UP),
+		"dodge": _mb(MOUSE_BUTTON_XBUTTON1), "kick": _mb(MOUSE_BUTTON_XBUTTON2),
+	}
+	for a: String in want:
+		assert_true(_has(a, want[a]), "%s has mouse button %d" % [a, want[a].button_index])
+	assert_true(_has("dodge", _key(KEY_ALT)), "Alt dodges")
+	assert_true(_has("cast_power", _key(KEY_Q)), "Q casts the power")
+	assert_true(_has("quick_menu", _key(KEY_TAB)), "Tab opens the radial menu")
+	assert_true(not _has("block", _key(KEY_Q)), "Q no longer blocks")
+	assert_true(not _has("weapon_next", _key(KEY_TAB)), "Tab no longer switches weapons")
+	return true

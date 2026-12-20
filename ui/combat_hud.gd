@@ -145,7 +145,7 @@ func _draw_hud() -> void:
 		_canvas.draw_string(font, er.position + Vector2(er.size.x + 10, 10), "ENERGY", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.6, 0.8, 1.0))
 		var powered := c.powers.bare_hands()
 		if powered:
-			var label := "POWER: %s  (G next, hold R + attack)" % c.powers.display_name().to_upper()
+			var label := "POWER: %s  (Q cast, hold Tab to change, middle click aim + left click fire)" % c.powers.display_name().to_upper()
 			var lp := er.position + Vector2(0, -12)
 			_canvas.draw_string_outline(font, lp, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.85))
 			_canvas.draw_string(font, lp, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.75, 0.88, 1.0) if not low else Color(0.6, 0.6, 0.7))

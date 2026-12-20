@@ -46,8 +46,15 @@ func _physics_process(delta: float) -> void:
 			intent.jump_held = Input.is_action_pressed("jump")
 			intent.interact_pressed = intent.interact_pressed or Input.is_action_just_pressed("interact")
 			intent.aim = Input.is_action_pressed("aim")
-			intent.fire_pressed = intent.fire_pressed or Input.is_action_just_pressed("fire")
+			# The Witcher 3: Shift + left click is the strong attack (our heavy string)
+			var strong := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_physical_key_pressed(KEY_SHIFT) \
+					and Input.is_action_just_pressed("fire")
+			if strong:
+				intent.kick_pressed = true
+			else:
+				intent.fire_pressed = intent.fire_pressed or Input.is_action_just_pressed("fire")
 			intent.fire_held = Input.is_action_pressed("fire")
+			intent.cast_pressed = intent.cast_pressed or Input.is_action_just_pressed("cast_power")
 			intent.taunt_pressed = intent.taunt_pressed or Input.is_action_just_pressed("taunt")
 			intent.power_next = intent.power_next or Input.is_action_just_pressed("power_next")
 			intent.kick_pressed = intent.kick_pressed or Input.is_action_just_pressed("kick")
@@ -57,10 +64,18 @@ func _physics_process(delta: float) -> void:
 			for i in 5:
 				if Input.is_action_just_pressed("weapon_%d" % (i + 1)):
 					intent.select_weapon = i
+			# the wheel (and D-pad) switch weapons; while aiming bare-handed they pick the power
+			var picks_power := intent.aim and character != null and character.powers != null and character.powers.bare_hands()
 			if Input.is_action_just_pressed("weapon_next"):
-				intent.switch_weapon = 1
+				if picks_power:
+					intent.power_next = true
+				else:
+					intent.switch_weapon = 1
 			elif Input.is_action_just_pressed("weapon_prev"):
-				intent.switch_weapon = -1
+				if picks_power:
+					intent.power_prev = true
+				else:
+					intent.switch_weapon = -1
 			# debug clip browser, read directly like the F3 overlay (not a player control)
 			var f7 := Input.is_physical_key_pressed(KEY_F7)
 			intent.browse_clip_pressed = intent.browse_clip_pressed or (f7 and not _f7_was)
