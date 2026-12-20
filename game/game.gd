@@ -41,6 +41,7 @@ var rig: CameraRig
 var hud: CombatHud
 var quick_menu: QuickMenu
 var hit_feel: HitFeel
+var music: MusicPlayer
 var targets: Array[TargetDummy] = []
 var course: ParkourCourse
 var enemies: Array[CharacterPawn] = []
@@ -116,6 +117,10 @@ func _ready() -> void:
 	quick_menu.name = "QuickMenu"
 	quick_menu.controller = controller
 	add_child(quick_menu)
+	music = MusicPlayer.new()
+	music.name = "Music"
+	music.target = player
+	add_child(music)
 	hit_feel = HitFeel.new()
 	hit_feel.name = "HitFeel"
 	hit_feel.rig = rig

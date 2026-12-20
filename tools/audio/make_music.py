@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Generates the background music (original, synthesised, nothing to license).
+
+city_calm.wav  : a mellow A-minor groove for exploring (80 BPM, 16 bars, ~48 s, loops)
+city_tense.wav : a driving A-minor fight track (132 BPM, 16 bars, ~29 s, loops)
+Mono 32 kHz WAVs in assets/audio/music/. Run: python3 tools/audio/make_music.py
+"""
+import os
+import wave
+
+import numpy as np
+
+SR = 32000
+OUT = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "audio", "music")
+rng = np.random.default_rng(11)
+
+
+def midi(n):
+    return 440.0 * 2 ** ((n - 69) / 12)
+
+
+def lowpass(x, cutoff):
+    a = 1.0 - np.exp(-2.0 * np.pi * cutoff / SR)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i in range(len(x)):
+        acc += a * (x[i] - acc)
+        y[i] = acc
+    return y
+
+
+def adsr(n, a, d, s, r):
+    e = np.ones(n) * s
+    na, nd, nr = int(a * SR), int(d * SR), int(r * SR)
+    na = min(na, n)
+    e[:na] = np.linspace(0, 1, na, endpoint=False) if na else 1
+    nd = min(nd, n - na)
+    e[na:na + nd] = np.linspace(1, s, nd, endpoint=False) if nd else s
+    nr = min(nr, n)
+    if nr:
+        e[-nr:] *= np.linspace(1, 0, nr)
+    return e
+
+
+def tone(f, dur, harm=((1, 1.0),), detune=0.0, vib=0.0):
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    y = np.zeros(n)
+    for dt in ((-detune, detune) if detune else (0.0,)):
+        ph = 2 * np.pi * f * (1 + dt) * tt + (vib * np.sin(2 * np.pi * 5 * tt) if vib else 0)
+        for k, a in harm:
+            y += a * np.sin(ph * k + k)
+    return y
+
+
+def add(buf, start, sig):
+    i = int(start * SR)
+    if i < 0:
+        sig = sig[-i:]
+        i = 0
+    if i >= len(buf):
+        return
+    j = min(len(buf), i + len(sig))
+    buf[i:j] += sig[:j - i]
+
+
+def kick(vol=1.0):
+    n = int(0.28 * SR)
+    tt = np.arange(n) / SR
+    f = 45 + 110 * np.exp(-tt / 0.03)
+    return vol * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.09)
+
+
+def snare(vol=0.6):
+    n = int(0.22 * SR)
+    tt = np.arange(n) / SR
+    noise = rng.standard_normal(n)
+    noise = noise - lowpass(noise, 1500)
+    return vol * (noise * np.exp(-tt / 0.05) + 0.5 * np.sin(2 * np.pi * 190 * tt) * np.exp(-tt / 0.04))
+
+
+def hat(vol=0.2, open_=False):
+    n = int((0.18 if open_ else 0.05) * SR)
+    tt = np.arange(n) / SR
+    noise = rng.standard_normal(n)
+    noise = noise - lowpass(noise, 6000)
+    return vol * noise * np.exp(-tt / (0.07 if open_ else 0.015))
+
+
+def reverb(x, sec=1.6, wet=0.25):
+    n = int(sec * SR)
+    tt = np.arange(n) / SR
+    ir = rng.standard_normal(n) * np.exp(-tt / (sec / 4.5))
+    ir = lowpass(ir, 4500)
+    ir /= np.sqrt(np.sum(ir ** 2))
+    m = len(x) + n
+    wetsig = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(ir, m), m)
+    out = np.zeros(m)
+    out[:len(x)] += x * (1 - wet)
+    out += wetsig * wet * 1.5
+    return out
+
+
+def delay(x, secs, fb=0.35, mix=0.35):
+    d = int(secs * SR)
+    y = x.copy()
+    for k in range(1, 5):
+        y[d * k:] += x[:len(x) - d * k] * (fb ** k) * mix
+    return y
+
+
+def finish(name, x, bar_len, bars):
+    """Wraps the tail round to the start (a seamless loop), normalises and writes the WAV."""
+    loop_n = int(bar_len * bars * SR)
+    y = x[:loop_n].copy()
+    tail = x[loop_n:]
+    y[:len(tail)] += tail[:loop_n]
+    y -= np.mean(y)
+    y = np.tanh(y / (np.max(np.abs(y)) + 1e-9) * 1.6) * 0.8
+    os.makedirs(OUT, exist_ok=True)
+    with wave.open(os.path.join(OUT, name + ".wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((y * 32767).astype(np.int16).tobytes())
+    print(f"{name}.wav {len(y) / SR:.1f}s seam {abs(y[0] - y[-1]):.4f}")
+
+
+PAD = ((1, 1.0), (2, 0.5), (3, 0.28), (4, 0.15), (5, 0.08))
+PLUCK = ((1, 1.0), (2, 0.55), (3, 0.3), (4, 0.18), (6, 0.08))
+BASS = ((1, 1.0), (2, 0.35), (3, 0.12))
+
+# chords (midi notes): Am9, Fmaj7, Cmaj7(add9), G6
+CALM = [
+    ([57, 60, 64, 67, 71], 45),   # Am9, bass A
+    ([53, 57, 60, 64, 67], 41),   # Fmaj7
+    ([55, 59, 62, 64, 67], 48),   # C add9 (bass C)
+    ([55, 59, 62, 64, 66], 43),   # G6
+]
+
+
+def calm():
+    bpm = 80
+    beat = 60 / bpm
+    bar = beat * 4
+    bars = 16
+    total = bar * bars + 3.0
+    x = np.zeros(int(total * SR))
+    for b in range(bars):
+        notes, root = CALM[(b // 2) % 4]
+        t0 = b * bar
+        # pad: the chord, soft attack, detuned, lowpassed by the harmonic weights
+        for i, m in enumerate(notes):
+            sig = tone(midi(m), bar * 1.25, PAD, detune=0.003) * adsr(int(bar * 1.25 * SR), 0.9, 0.5, 0.8, 1.4) * 0.11
+            add(x, t0 - 0.1, sig)
+        # bass on 1 and the "and" of 2, 4
+        for off, dur, vol in ((0, 1.4, 0.5), (1.5, 0.8, 0.35), (3.0, 0.9, 0.3)):
+            sig = tone(midi(root - 12 if root > 40 else root), dur * beat, BASS) * adsr(int(dur * beat * SR), 0.01, 0.2, 0.6, 0.15) * vol
+            add(x, t0 + off * beat, sig)
+        # arpeggio: eighth notes through the chord, a gentle pluck with echo
+        order = [0, 2, 4, 3, 2, 3, 1, 2]
+        for k, idx in enumerate(order):
+            m = notes[idx % len(notes)] + 12
+            sig = tone(midi(m), 0.6, PLUCK) * adsr(int(0.6 * SR), 0.004, 0.25, 0.0, 0.2) * (0.09 if k % 2 == 0 else 0.065)
+            add(x, t0 + k * beat / 2, sig)
+        # drums: soft kick on 1 and 3, a brushed snare on 2 and 4, light hats
+        for off in (0, 2):
+            add(x, t0 + off * beat, kick(0.5))
+        for off in (1, 3):
+            add(x, t0 + off * beat, snare(0.22))
+        for k in range(8):
+            add(x, t0 + k * beat / 2 + (0.02 if k % 2 else 0), hat(0.06 if k % 2 else 0.09))
+        # a sparse melody (A minor pentatonic) in the second half of each 8 bars
+        if b % 8 >= 4:
+            mel = [(0.0, 76, 1.5), (1.5, 74, 0.5), (2.0, 72, 1.0), (3.0, 69, 1.0)] if b % 2 == 0 else [(0.0, 71, 1.0), (1.0, 72, 0.5), (1.5, 74, 1.0), (2.5, 76, 1.5)]
+            for off, m, dur in mel:
+                sig = tone(midi(m), dur * beat * 1.3, ((1, 1.0), (2, 0.3), (3, 0.12)), vib=0.6) * adsr(int(dur * beat * 1.3 * SR), 0.03, 0.2, 0.6, 0.4) * 0.12
+                add(x, t0 + off * beat, sig)
+    x = delay(x, beat * 0.75, 0.4, 0.25)
+    x = reverb(x, 1.8, 0.3)
+    # vinyl hiss, very low
+    x[:len(x)] += rng.standard_normal(len(x)) * 0.002
+    finish("city_calm", x, bar, bars)
+
+
+def tense():
+    bpm = 132
+    beat = 60 / bpm
+    bar = beat * 4
+    bars = 16
+    total = bar * bars + 2.0
+    x = np.zeros(int(total * SR))
+    roots = [45, 45, 41, 43]   # A A F G, one chord per bar
+    stabs = {45: [57, 60, 64, 58], 41: [53, 57, 60, 52], 43: [55, 59, 62, 54]}   # minor chords with a b9 colour
+    for b in range(bars):
+        root = roots[b % 4]
+        t0 = b * bar
+        # pulsing eighth-note bass
+        for k in range(8):
+            sig = tone(midi(root), beat * 0.5, BASS) * adsr(int(beat * 0.5 * SR), 0.004, 0.1, 0.5, 0.05) * (0.5 if k % 2 == 0 else 0.35)
+            add(x, t0 + k * beat / 2, sig)
+        # dark pad
+        for m in stabs[root]:
+            sig = tone(midi(m), bar * 1.1, PAD, detune=0.004) * adsr(int(bar * 1.1 * SR), 0.15, 0.3, 0.7, 0.5) * 0.06
+            add(x, t0, sig)
+        # sixteenth-note staccato arp
+        order = [0, 1, 2, 3, 2, 1, 2, 3]
+        for k in range(16):
+            m = stabs[root][order[k % 8] % 4] + (12 if k % 4 else 24)
+            sig = tone(midi(m), 0.12, PLUCK) * adsr(int(0.12 * SR), 0.002, 0.08, 0.0, 0.04) * (0.07 if k % 4 else 0.1)
+            add(x, t0 + k * beat / 4, sig)
+        # drums: kick on every beat, snare on 2 and 4, driving hats, a fill every 4th bar
+        for k in range(4):
+            add(x, t0 + k * beat, kick(0.7))
+        for off in (1, 3):
+            add(x, t0 + off * beat, snare(0.4))
+        for k in range(16):
+            add(x, t0 + k * beat / 4, hat(0.08 if k % 2 else 0.12, open_=(k % 8 == 6)))
+        if b % 4 == 3:
+            for k in range(4):
+                add(x, t0 + (3 + k / 4) * beat, snare(0.25 + 0.08 * k))
+        # a low sustained drone note for dread
+        add(x, t0, tone(midi(33), bar, ((1, 1.0), (2, 0.4))) * adsr(int(bar * SR), 0.5, 0.2, 0.8, 0.5) * 0.12)
+    x = reverb(x, 1.2, 0.18)
+    finish("city_tense", x, bar, bars)
+
+
+if __name__ == "__main__":
+    calm()
+    tense()

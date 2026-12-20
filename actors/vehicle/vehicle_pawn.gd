@@ -14,6 +14,7 @@ var controller: Node = null
 var driver: Node3D = null
 var _steer := 0.0
 var _wheels: Array[VehicleWheel3D] = []
+var audio: VehicleAudio
 
 func _ready() -> void:
 	if def == null:
@@ -23,6 +24,9 @@ func _ready() -> void:
 	center_of_mass = def.centre_of_mass
 	collision_layer = Layers.VEHICLE
 	collision_mask = Layers.SOLID | Layers.PLAYER
+	audio = VehicleAudio.new()
+	audio.name = "Audio"
+	add_child(audio)
 	for c in get_children():
 		if c is VehicleWheel3D:
 			var w := c as VehicleWheel3D
@@ -83,7 +87,7 @@ func _physics_process(delta: float) -> void:
 			w.wheel_friction_slip = def.handbrake_rear_slip if intent.handbrake else def.friction_slip
 
 	if intent.horn_pressed:
-		horn.emit()   # no audio until M5; the signal is the hook
+		horn.emit()   # VehicleAudio plays it
 	if intent.camera_reset_pressed:
 		camera_reset_requested.emit()
 	intent.clear_edges()

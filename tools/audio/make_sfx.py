@@ -63,15 +63,16 @@ def ring(sec, partials, decay):
 OWNER = {"punch_hit", "kick_hit", "lightning", "thunder_strike", "explosion"}
 
 
-def save(name, y, gain=0.9):
+def save(name, y, gain=0.9, loop=False):
     if name in OWNER:
         print(f"{name}.wav kept (owner's sound)")
         return
     y = y - np.mean(y)
     peak = np.max(np.abs(y)) or 1.0
     y = np.clip(y / peak * gain, -1, 1)
-    fade = min(len(y), int(SR * 0.01))
-    y[-fade:] *= np.linspace(1, 0, fade)
+    if not loop:   # loops must wrap without a click: no fade
+        fade = min(len(y), int(SR * 0.01))
+        y[-fade:] *= np.linspace(1, 0, fade)
     os.makedirs(OUT, exist_ok=True)
     with wave.open(os.path.join(OUT, name + ".wav"), "wb") as w:
         w.setnchannels(1)
@@ -224,6 +225,74 @@ def main():
     save("rift_slow_on", down + 0.5 * lowpass(rng.standard_normal(n), 400 * np.exp(-tt / 0.3) + 80) * env(n, 0.01, 0.3) * 3)
     up = np.sin(2 * np.pi * np.cumsum(55 + 800 * (tt / sec) ** 2) / SR) * bell(n, 0.45, 0.25)
     save("rift_slow_off", up + 0.4 * whoosh(sec, 200, 3500, 0.55))
+
+    # --- cars (step 7a): seamless loops use periodic noise (random phases on an exact FFT grid) ---
+    def periodic_noise(sec, lo, hi, slope=0.0):
+        n = int(SR * sec)
+        spec = np.zeros(n // 2 + 1, dtype=complex)
+        fr = np.fft.rfftfreq(n, 1 / SR)
+        sel = (fr >= lo) & (fr <= hi)
+        spec[sel] = np.exp(1j * rng.uniform(0, 2 * np.pi, sel.sum())) * (np.maximum(fr[sel], 1.0) ** slope)
+        return np.fft.irfft(spec, n)
+
+    # engine: harmonics of 46 Hz (a 2 s loop is a whole number of cycles) and a warm rumble
+    sec = 2.0
+    tt = t(sec)
+    eng = sum(a * np.sin(2 * np.pi * 46 * k * tt + k) for k, a in [(1, 1.0), (2, 0.8), (3, 0.55), (4, 0.4), (5, 0.3), (6, 0.2), (8, 0.12)])
+    eng *= 1 + 0.25 * np.sin(2 * np.pi * 23 * tt)   # the firing pulses
+    eng += 1.6 * periodic_noise(sec, 40, 400, -0.3) / np.max(np.abs(periodic_noise(sec, 40, 400, -0.3)) + 1e-9)
+    save("engine_loop", eng, gain=0.8, loop=True)
+    # tyre squeal: a loud band of noise around 1.6 kHz with a slow wobble
+    sec = 1.6
+    tt = t(sec)
+    sq = periodic_noise(sec, 1100, 2600)
+    sq = sq / np.max(np.abs(sq)) * (0.7 + 0.3 * np.sin(2 * np.pi * 5 * tt))
+    save("tyre_skid_loop", sq, gain=0.8, loop=True)
+    # horn: two notes (a minor third apart) with edge, a short honk
+    sec = 0.55
+    n = int(SR * sec)
+    tt = t(sec)
+    horn = sum(a * np.sin(2 * np.pi * f * k * tt) for f in (415, 523) for k, a in [(1, 1.0), (2, 0.5), (3, 0.35), (4, 0.2)])
+    save("car_horn", np.tanh(1.8 * horn) * np.minimum(tt / 0.012, 1.0) * np.where(tt > sec - 0.06, (sec - tt) / 0.06, 1.0))
+    # crash: a crunch of metal and glass on a low thud
+    sec = 1.3
+    n = int(SR * sec)
+    tt = t(sec)
+    crunch = band(rng.standard_normal(n), 300, 5000) * env(n, 0.001, 0.12) * 2.5
+    glass = ring(sec, [(2200, 1), (3100, 0.7), (4300, 0.5), (5900, 0.3)], 0.25) * env(n, 0.001, 0.4) * 0.5
+    save("car_crash", crunch + glass + 1.2 * np.pad(thud(0.6, 120, 40, 800), (0, n - int(SR * 0.6))))
+    save("car_door", np.pad(thud(0.35, 200, 70, 1800), (0, int(SR * 0.4) - int(SR * 0.35))) + 0.3 * highpass(rng.standard_normal(int(SR * 0.4)), 2500) * env(int(SR * 0.4), 0.001, 0.03))
+
+    # --- the city and its people (step 6a): seamless loops ---
+    sec = 12.0
+    n = int(SR * sec)
+    tt = t(sec)
+    # city: a deep traffic hum, distant engines, now and then a far siren-like swell
+    hum = periodic_noise(sec, 30, 220, -0.6)
+    wash = periodic_noise(sec, 220, 1800, -1.0)
+    swell = 0.5 + 0.5 * np.sin(2 * np.pi * (1 / sec) * 2 * tt)
+    city = hum / np.max(np.abs(hum)) + 0.6 * wash / np.max(np.abs(wash)) * swell
+    save("city_loop", city, gain=0.7, loop=True)
+    # crowd: murmur, many voices as noise shaped around vowel formants, with a slow chatter wobble
+    sec = 12.0
+    n = int(SR * sec)
+    tt = t(sec)
+    crowd = np.zeros(n)
+    for centre, w in [(500, 160), (1500, 300), (2500, 400)]:
+        b = periodic_noise(sec, centre - w, centre + w)
+        crowd += b / np.max(np.abs(b)) * (0.6 + 0.4 * np.sin(2 * np.pi * int(rng.integers(4, 8)) * tt + rng.uniform(0, 6)))   # whole cycles: the loop wraps cleanly
+    crowd *= 0.7 + 0.3 * np.sin(2 * np.pi * (2 / sec) * tt)
+    save("crowd_loop", crowd, gain=0.7, loop=True)
+    # a person yelling (hit / alarmed): a short voiced burst gliding in pitch, three variants
+    for i, f0 in enumerate([150, 190, 230]):
+        sec = 0.55
+        n = int(SR * sec)
+        tt = t(sec)
+        f = f0 * (1.0 + 0.35 * np.sin(np.pi * tt / sec)) * (1 + 0.02 * np.sin(2 * np.pi * 6 * tt))
+        ph = np.cumsum(f) / SR
+        voice = sum(a * np.sin(2 * np.pi * ph * k) for k, a in [(1, 1.0), (2, 0.7), (3, 0.6), (4, 0.5), (5, 0.35), (6, 0.3), (7, 0.2)])
+        form = band(voice, 700, 1300) + 0.5 * band(voice, 2000, 3000) + 0.3 * voice
+        save("ped_yell" if i == 0 else f"ped_yell_{i + 1}", form * env(n, 0.04, 0.35, 0.3) * np.where(tt > sec - 0.1, (sec - tt) / 0.1, 1.0))
 
 
 if __name__ == "__main__":
