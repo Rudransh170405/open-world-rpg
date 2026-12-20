@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MeleeSet" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_lmyvp"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/magic_area_2h.tres" id="2_yksdj"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/magic_attack_2h_03.tres" id="3_n54l4"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/cast_spell_1h.tres" id="4_3na1w"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/cast_spell_2h.tres" id="5_ygllu"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/magic_attack_2h_05.tres" id="6_tb6dk"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/magic_attack_2h_01.tres" id="7_1xa3u"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/magic_attack_2h_02.tres" id="8_amooj"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/magic_attack_2h_04.tres" id="9_ishb1"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/spell_cast.tres" id="10_0t15d"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/magic_attack_1h_02.tres" id="11_1yoyv"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/magic_attack_1h_03.tres" id="12_2w4px"]
+[ext_resource type="Script" path="res://combat/melee_set.gd" id="13_ii3pu"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_casting_2.tres" id="14_ucoa7"]
+
+[resource]
+script = ExtResource("13_ii3pu")
+punches = Array[ExtResource("1_lmyvp")]([ExtResource("10_0t15d"), ExtResource("11_1yoyv"), ExtResource("12_2w4px"), ExtResource("12_2w4px")])
+kicks = Array[ExtResource("1_lmyvp")]([ExtResource("4_3na1w"), ExtResource("5_ygllu")])
+kick_finishers = Array[ExtResource("1_lmyvp")]([ExtResource("2_yksdj"), ExtResource("3_n54l4")])
+sprint_kick = ExtResource("14_ucoa7")
+punch_finishers = Array[ExtResource("1_lmyvp")]([ExtResource("6_tb6dk"), ExtResource("7_1xa3u"), ExtResource("8_amooj"), ExtResource("9_ishb1")])
+sprint_punches = Array[ExtResource("1_lmyvp")]([ExtResource("14_ucoa7")])
+base_impulse = 4.0
+lock_range = 24.0
+clinch_range = 0.0
+combo_window = 0.5

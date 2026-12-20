@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_73ent"]
+
+[resource]
+script = ExtResource("1_73ent")
+id = &"sns_kick"
+display_name = "Sword And Shield Kick"
+kind = 1
+anim = &"Sword And Shield Kick"
+speed = 1.2
+hit_start = 0.295
+hit_end = 0.515
+recover = 0.7
+reach = 1.2
+radius = 0.55
+contact = 0.8999999999999999
+impulse_mult = 2.5
+hit_stop = 0.07
+lunge = 0.6
+full_body = true

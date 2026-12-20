@@ -15,7 +15,8 @@ const TREE_OUT := "res://actors/character/character_tree.tres"
 const MELEE_LIB := "res://actors/character/anims/melee_anims.res"
 const MOCAP_LIB := "res://actors/character/anims/mocap_anims.res"
 const AVATAR_LIB := "res://actors/character/anims/avatar_anims.res"
-const GUARD_ARMS := ["Standing Block Idle", "Sword And Shield Crouch Block Idle"]
+const GUARD_ARMS := ["Standing Block Idle", "Sword And Shield Crouch Block Idle", "Sword And Shield Block Idle",
+		"Great Sword Blocking"]
 const SKELETON := "AvatarRoot/Skeleton3D"
 const UPPER := ["Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm",
 		"LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand"]

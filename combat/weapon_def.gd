@@ -40,6 +40,32 @@ enum Kind { MELEE, HITSCAN }
 @export var grip_from_back := 0.0
 @export var two_handed := false
 @export var loudness := 80.0            ## m: how far NPCs hear a shot
+## Blades: the model is real size (no length scaling) and sits in the hand bone at this
+## rotation (degrees, bone space) and offset (m). Used when hand_rotation_deg is set.
+@export var real_size := false
+@export var hand_rotation_deg := Vector3.ZERO
+@export var hand_offset := Vector3(0, 0.08, 0.03)
+@export var offhand_model: PackedScene   ## a shield on the left forearm
+@export var offhand_bone := "LeftForeArm"
+@export var offhand_rotation_deg := Vector3(0, 180, 0)
+@export var offhand_offset := Vector3(0, 0.15, -0.07)
+
+@export_group("Arsenal")
+## The fighting style with this weapon in hand (punch = attack, kick = heavy); null = the pawn's.
+@export var moves: MeleeSet
+@export var block_factor := 0.2         ## damage let through by the guard from the front
+@export var guard_arms := &"Standing Block Idle"     ## upper-body block pose
+@export var block_reactions: Array[StringName] = []  ## played when a hit is blocked
+@export var deaths: Array[StringName] = []           ## death clips with this weapon (empty: default)
+@export var draw_clip := &""            ## played when it is equipped
+@export var draw_speed := 1.4
+@export var magic := false              ## its moves cast lightning (MeleeMove.ranged / area)
+@export var glow := Color(0.45, 0.7, 1.0)   ## hand glow while carried (magic)
+@export_group("Sound")
+@export var swing_sound: AudioStream    ## each move
+@export var hit_sound: AudioStream      ## a hit lands
+@export var block_sound: AudioStream    ## a hit is blocked with it
+@export var draw_sound: AudioStream
 
 func is_melee() -> bool:
 	return kind == Kind.MELEE

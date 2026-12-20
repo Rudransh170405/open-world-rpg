@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_2mnst"]
+
+[resource]
+script = ExtResource("1_2mnst")
+id = &"sns_attack_4"
+display_name = "Sword And Shield Attack 4"
+anim = &"Sword And Shield Attack 4"
+speed = 1.25
+hit_start = 0.32
+hit_end = 0.54
+recover = 0.64
+reach = 1.35
+radius = 0.6
+contact = 1.0125000000000002
+height = 1.25
+damage_mult = 1.2
+shake = 0.25
+lunge = 0.6
+full_body = true

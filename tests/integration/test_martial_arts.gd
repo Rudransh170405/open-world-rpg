@@ -214,7 +214,8 @@ func test_running_moves() -> bool:
 func test_fists_only_and_kick_finishers_rotate() -> bool:
 	var pawn := await _setup()
 	var w := pawn.weapons
-	assert_eq(w.weapons.size(), 1, "the player carries no guns")
+	for d in w.weapons:
+		assert_true(d.is_melee(), "the player carries no guns (%s)" % d.id)
 	assert_eq(w.current().id, &"fists", "fists")
 	var played := []
 	w.swung.connect(func(m: MeleeMove, _s: int) -> void: played.append(m.id))

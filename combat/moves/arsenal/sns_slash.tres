@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_gg42j"]
+
+[resource]
+script = ExtResource("1_gg42j")
+id = &"sns_slash"
+display_name = "Sword And Shield Slash"
+kind = 1
+anim = &"Sword And Shield Slash"
+speed = 1.3
+hit_start = 0.3815384615384615
+hit_end = 0.6015384615384616
+recover = 1.31025641025641
+reach = 1.5
+radius = 0.7
+contact = 1.125
+height = 1.2
+damage_mult = 2.2
+impulse_mult = 2.0
+hit_stop = 0.1
+shake = 0.5
+lunge = 0.6
+finisher = true
+full_body = true

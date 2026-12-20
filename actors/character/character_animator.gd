@@ -119,6 +119,7 @@ var _turn_offset := 0.0     ## model yaw offset while a turn clip plays (the cli
 var _air_dodged := false    ## one aerial evade per jump
 var _guard_on := false
 var _guard_arms := &""
+var _guard_t := 0.0
 var _pending_hit: Array = []   ## [event, dealt] waiting a frame (FightState may knock him down)
 var _blocked := false       ## the last hit was blocked
 var _dead := false
@@ -141,6 +142,7 @@ func _ready() -> void:
 			ap.add_animation_library(lib[0], lib[1])
 	if weapons != null:
 		weapons.swung.connect(_on_swung)
+		weapons.switched.connect(_on_switched)
 	if motor != null:
 		motor.jumped.connect(_on_jumped)
 		motor.landed.connect(_on_landed)
@@ -509,14 +511,32 @@ func on_crouch(crouched: bool) -> void:
 	else:
 		play_action(CROUCH_UP, 2.2, 0.0, 0.6, -1.0, false, true)
 
+## The weapon in hand (or null).
+func weapon() -> WeaponDef:
+	return weapons.current() if weapons != null else null
+
+## The block arms: crouched, the weapon's guard, else the bare-hands guard.
+func guard_arms() -> StringName:
+	if motor.crouched:
+		return GUARD_ARMS_CROUCHED
+	var w := weapon()
+	return w.guard_arms if w != null and w.guard_arms != &"" and has_clip(w.guard_arms) else GUARD_ARMS
+
 func _tick_guard() -> void:
 	var want := motor.guarding and not _dead
-	var arms := GUARD_ARMS_CROUCHED if motor.crouched else GUARD_ARMS
+	var arms := guard_arms()
 	if want and (not _guard_on or arms != _guard_arms):
 		set("parameters/guard_up_pick/transition_request", String(arms))
 		set("parameters/guard_up_speed/scale", 1.0)
 		set("parameters/guard_up/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 		_guard_arms = arms
+		_guard_t = 0.0
+	if want:
+		# a guard that is a motion (the great sword's) holds its last pose
+		_guard_t += get_process_delta_time()
+		var a := clip(arms)
+		if a != null and a.loop_mode == Animation.LOOP_NONE and _guard_t >= a.length - 0.05:
+			set("parameters/guard_up_speed/scale", 0.0)
 	elif not want and _guard_on:
 		set("parameters/guard_up/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	_guard_on = want
@@ -539,7 +559,9 @@ func _tick_hit() -> void:
 		play_action(THROWN, 1.0, THROWN_LOCK)
 		return
 	if was_blocked:
-		play_action(pick(BLOCK_REACTIONS), 1.2, 0.2, 0.0, -1.0, false, true)
+		var w := weapon()
+		var list: Array = w.block_reactions if w != null and not w.block_reactions.is_empty() else BLOCK_REACTIONS
+		play_action(pick(list), 1.2, 0.2, 0.0, -1.0, false, true)
 		return
 	if weapons != null and weapons.is_swinging():
 		return   # he is mid-strike: no flinch (the hit still counts)
@@ -559,7 +581,21 @@ func _on_died(e: DamageEvent) -> void:
 	if e != null and e.source is Node3D and motor != null:
 		var to := (e.source as Node3D).global_position - motor.body.global_position
 		front = to.dot(-motor.body.global_basis.z) >= 0.0
-	play_action(pick(DEATHS_FRONT if front else DEATHS_BACK), 1.0, INF, 0.0, -1.0, true)
+	var w := weapon()
+	var list: Array = DEATHS_FRONT if front else DEATHS_BACK
+	if w != null and not w.deaths.is_empty():
+		list = w.deaths
+	play_action(pick(list), 1.0, INF, 0.0, -1.0, true)
+
+## A new weapon in hand: its draw (cancelled by moving), and its draw sound.
+func _on_switched(w: WeaponDef) -> void:
+	if w == null or _dead or input_locked() or not is_inside_tree():
+		return
+	if w.draw_clip != &"" and has_clip(w.draw_clip) and motor.horizontal_speed() < 1.0 \
+			and motor.state != CharacterMotor.State.AIRBORNE:
+		play_action(w.draw_clip, w.draw_speed, 0.0, 0.0, -1.0, false, true)
+	if w.draw_sound != null and weapons.effects:
+		Sfx.play(motor.body, w.draw_sound, motor.body.global_position + Vector3.UP * 1.2)
 
 ## Back on his feet after a respawn (health reset).
 func revive() -> void:

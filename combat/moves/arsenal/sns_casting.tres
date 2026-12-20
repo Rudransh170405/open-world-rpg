@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_4mek1"]
+
+[resource]
+script = ExtResource("1_4mek1")
+id = &"sns_casting"
+display_name = "Sword And Shield Casting"
+kind = 1
+anim = &"Sword And Shield Casting"
+speed = 1.5
+hit_start = 1.0333333333333332
+hit_end = 1.2533333333333334
+recover = 1.3844444444444444
+reach = 0.0
+radius = 0.5
+contact = 0.0
+height = 1.2
+damage_mult = 2.6
+impulse_mult = 2.5
+hit_stop = 0.12
+shake = 0.7
+lunge = 0.0
+finisher = true
+full_body = true
+ranged = 22.0
+area = 2.5

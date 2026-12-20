@@ -14,6 +14,7 @@ const CALLOUT_TIME := 0.7      ## s a finisher's name stays up
 const EMOTE_TIME := 2.0        ## s an emote's name stays up
 
 var callout := ""
+var _last_weapon: WeaponDef   ## a switch flashes the new weapon's name
 var callout_left := 0.0
 var emote_text := ""
 var emote_left := 0.0
@@ -48,6 +49,11 @@ func _process(delta: float) -> void:
 			emote_left = EMOTE_TIME
 	if c != null and c.weapons != null:
 		var w := c.weapons
+		if w.current() != _last_weapon:
+			if _last_weapon != null and w.current() != null:
+				callout = w.current().display_name.to_upper()
+				callout_left = CALLOUT_TIME
+			_last_weapon = w.current()
 		var m := w.swing_move if w.is_swinging() else null
 		if m != _last_move and m != null and m.finisher:
 			callout = m.display_name.to_upper() + "!"

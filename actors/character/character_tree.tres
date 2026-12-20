@@ -2561,12 +2561,18 @@ fadein_time = 0.15
 fadeout_time = 0.2
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_v0eoq"]
-animation = &"avatar/Standing Block Idle"
+animation = &"avatar/Great Sword Blocking"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wsgnm"]
+animation = &"avatar/Standing Block Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_f1xam"]
+animation = &"avatar/Sword And Shield Block Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rtp7g"]
 animation = &"avatar/Sword And Shield Crouch Block Idle"
 
-[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_f1xam"]
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_r3y05"]
 input_0/name = "Standing Block Idle"
 input_0/auto_advance = false
 input_0/break_loop_at_end = false
@@ -2575,416 +2581,424 @@ input_1/name = "Sword And Shield Crouch Block Idle"
 input_1/auto_advance = false
 input_1/break_loop_at_end = false
 input_1/reset = true
+input_2/name = "Sword And Shield Block Idle"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "Great Sword Blocking"
+input_3/auto_advance = false
+input_3/break_loop_at_end = false
+input_3/reset = true
 
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_rtp7g"]
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_dfoo5"]
 
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_r3y05"]
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_umxqe"]
 fadein_time = 0.05
 fadeout_time = 0.15
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dfoo5"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_37jx0"]
 animation = &"avatar/Aerial Evade"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_umxqe"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8suvc"]
 animation = &"melee/AxeKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_37jx0"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qs8jd"]
 animation = &"avatar/Big Body Blow"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8suvc"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yctn8"]
 animation = &"avatar/Boxing"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qs8jd"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_31kr6"]
 animation = &"avatar/Butterfly Twirl"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yctn8"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nt5qs"]
 animation = &"avatar/Change Direction"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_31kr6"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_si2pv"]
 animation = &"avatar/Climbing To Top"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nt5qs"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_67j3u"]
 animation = &"avatar/Climbing"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_si2pv"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5pkwp"]
 animation = &"avatar/Cover To Stand"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_67j3u"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qbcyg"]
 animation = &"melee/Cross"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5pkwp"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0jy57"]
 animation = &"avatar/Crouch To Stand"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qbcyg"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rufc1"]
 animation = &"avatar/Defeated"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0jy57"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wf1c4"]
 animation = &"avatar/Draw A Great Sword 1"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rufc1"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qjooj"]
 animation = &"avatar/Draw A Great Sword 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wf1c4"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kkg3c"]
 animation = &"avatar/Dual Weapon Combo"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qjooj"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_akiuk"]
 animation = &"avatar/Dying"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kkg3c"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7a8lx"]
 animation = &"melee/Elbow"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_akiuk"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8eyd8"]
 animation = &"avatar/Falling Forward Death"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7a8lx"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_s6ksx"]
 animation = &"avatar/Falling"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8eyd8"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_en8i5"]
 animation = &"avatar/Flying Knee Punch Combo"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_s6ksx"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dxt3a"]
 animation = &"avatar/Flying Shoulder Throw"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_en8i5"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_73r0c"]
 animation = &"melee/FlyingKnee"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dxt3a"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_a1gme"]
 animation = &"melee/FrontKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_73r0c"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_m8y67"]
 animation = &"avatar/Getting Thrown"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_a1gme"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cun4s"]
 animation = &"avatar/Grab And Slam"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_m8y67"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_27n40"]
 animation = &"avatar/Great Sword Blocking"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cun4s"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_w242e"]
 animation = &"avatar/Great Sword High Spin Attack"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_27n40"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0hths"]
 animation = &"avatar/Great Sword Run"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_w242e"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cocna"]
 animation = &"avatar/Great Sword Slash 1"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0hths"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_u4sjo"]
 animation = &"avatar/Great Sword Slash"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cocna"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xcy3i"]
 animation = &"avatar/Great Sword Slide Attack"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_u4sjo"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_t7oej"]
 animation = &"avatar/Great Sword Strafe"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xcy3i"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kglka"]
 animation = &"melee/Guard"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_t7oej"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qdla8"]
 animation = &"melee/Headbutt"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kglka"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2lruw"]
 animation = &"avatar/Hip Hop Dancing"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qdla8"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_bubee"]
 animation = &"melee/Hook"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2lruw"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_o5fku"]
 animation = &"avatar/Inverted Double Kick To Kip Up"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_bubee"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xgnu3"]
 animation = &"melee/Jab"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_o5fku"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i48c8"]
 animation = &"avatar/Jumping Down 1"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xgnu3"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tswry"]
 animation = &"avatar/Jumping Down"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i48c8"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rs1ms"]
 animation = &"avatar/Jumping"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tswry"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_46dif"]
 animation = &"melee/Knee"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rs1ms"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3h3to"]
 animation = &"avatar/Martelo 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_46dif"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gtmmj"]
 animation = &"avatar/Nervously Look Around"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3h3to"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ymbot"]
 animation = &"melee/QuestionMark"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gtmmj"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0hjsf"]
 animation = &"avatar/Quick Roll To Run"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ymbot"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8keka"]
 animation = &"avatar/Reaction"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0hjsf"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7e7fo"]
 animation = &"melee/Roundhouse"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8keka"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_umt0k"]
 animation = &"avatar/Running Jump"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7e7fo"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_e0bni"]
 animation = &"avatar/Running To Turn"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_umt0k"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_iobgh"]
 animation = &"avatar/Running"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_e0bni"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_geg4q"]
 animation = &"avatar/Sheath A Great Sword 1"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_iobgh"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_o7dxh"]
 animation = &"avatar/Sheath Sword 1"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_geg4q"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_352wy"]
 animation = &"avatar/Sheath Sword 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_o7dxh"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_carlk"]
 animation = &"avatar/Shoved Reaction With Spin"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_352wy"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4b8ja"]
 animation = &"melee/SideKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_carlk"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_faqoi"]
 animation = &"avatar/Silly Dancing"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4b8ja"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jdi1a"]
 animation = &"avatar/Spell Cast"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_faqoi"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sjdgx"]
 animation = &"melee/SpinningBackKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jdi1a"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4sdbn"]
 animation = &"avatar/Stabbing"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sjdgx"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tuksg"]
 animation = &"avatar/Standing 1H Cast Spell 01"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4sdbn"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sbw07"]
 animation = &"avatar/Standing 1H Magic Attack 02"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tuksg"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3lscx"]
 animation = &"avatar/Standing 1H Magic Attack 03"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sbw07"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_65p2x"]
 animation = &"avatar/Standing 2H Cast Spell 01"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3lscx"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_08m1l"]
 animation = &"avatar/Standing 2H Magic Area Attack 01"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_65p2x"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uewtv"]
 animation = &"avatar/Standing 2H Magic Attack 01 1"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_08m1l"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_74d05"]
 animation = &"avatar/Standing 2H Magic Attack 01"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uewtv"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_p4s5y"]
 animation = &"avatar/Standing 2H Magic Attack 02"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_74d05"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_de1lo"]
 animation = &"avatar/Standing 2H Magic Attack 03"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_p4s5y"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vtw2v"]
 animation = &"avatar/Standing 2H Magic Attack 04"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_de1lo"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lnhow"]
 animation = &"avatar/Standing 2H Magic Attack 05"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vtw2v"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gqh3y"]
 animation = &"avatar/Standing Block Idle"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lnhow"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mhjtf"]
 animation = &"avatar/Standing Cover Turn"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gqh3y"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wrysi"]
 animation = &"avatar/Standing Dodge Backward"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mhjtf"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hb1f8"]
 animation = &"avatar/Standing Run Left"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wrysi"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0fkqw"]
 animation = &"avatar/Standing Taunt Battlecry"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hb1f8"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_swhvs"]
 animation = &"avatar/Standing Torch Melee Attack 04"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0fkqw"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rsuui"]
 animation = &"melee/SupermanPunch"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_swhvs"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uvkqq"]
 animation = &"avatar/Swing To Land"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rsuui"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ljlxd"]
 animation = &"avatar/Sword And Shield 180 Turn 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uvkqq"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jpgjq"]
 animation = &"avatar/Sword And Shield 180 Turn"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ljlxd"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_27di6"]
 animation = &"avatar/Sword And Shield Attack 1"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jpgjq"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1abr0"]
 animation = &"avatar/Sword And Shield Attack 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_27di6"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_q4xtn"]
 animation = &"avatar/Sword And Shield Attack 3"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1abr0"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ynblh"]
 animation = &"avatar/Sword And Shield Attack 4"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_q4xtn"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2le28"]
 animation = &"avatar/Sword And Shield Attack Pack"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ynblh"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kuhtm"]
 animation = &"avatar/Sword And Shield Attack"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2le28"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ai5or"]
 animation = &"avatar/Sword And Shield Block 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kuhtm"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_f0ucn"]
 animation = &"avatar/Sword And Shield Block Idle"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ai5or"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vf680"]
 animation = &"avatar/Sword And Shield Block Pack"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_f0ucn"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nmqcq"]
 animation = &"avatar/Sword And Shield Block"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vf680"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_obc6n"]
 animation = &"avatar/Sword And Shield Casting 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nmqcq"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vc0ig"]
 animation = &"avatar/Sword And Shield Casting Pack"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_obc6n"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vt461"]
 animation = &"avatar/Sword And Shield Casting"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vc0ig"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ylye1"]
 animation = &"avatar/Sword And Shield Crouch Block 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vt461"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i7g4b"]
 animation = &"avatar/Sword And Shield Crouch Block Idle Pack"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ylye1"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_l3ad3"]
 animation = &"avatar/Sword And Shield Crouch Block Idle"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i7g4b"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uhgf1"]
 animation = &"avatar/Sword And Shield Crouch Block"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_l3ad3"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6c31w"]
 animation = &"avatar/Sword And Shield Crouch Idle"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uhgf1"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ainej"]
 animation = &"avatar/Sword And Shield Crouch"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6c31w"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ckgco"]
 animation = &"avatar/Sword And Shield Crouching 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ainej"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0u7dh"]
 animation = &"avatar/Sword And Shield Crouching 3"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ckgco"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vbsha"]
 animation = &"avatar/Sword And Shield Crouching"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0u7dh"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_y5eik"]
 animation = &"avatar/Sword And Shield Death 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vbsha"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8xavh"]
 animation = &"avatar/Sword And Shield Death"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_y5eik"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5q6d7"]
 animation = &"avatar/Sword And Shield Idle 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8xavh"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_k7qb2"]
 animation = &"avatar/Sword And Shield Idle 3"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5q6d7"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vwnhm"]
 animation = &"avatar/Sword And Shield Idle 4"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_k7qb2"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qe2on"]
 animation = &"avatar/Sword And Shield Idle"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vwnhm"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yxqtp"]
 animation = &"avatar/Sword And Shield Impact 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qe2on"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_q2wmr"]
 animation = &"avatar/Sword And Shield Impact 3"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yxqtp"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lekrs"]
 animation = &"avatar/Sword And Shield Impact"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_q2wmr"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_twltj"]
 animation = &"avatar/Sword And Shield Jump 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_lekrs"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rk1qx"]
 animation = &"avatar/Sword And Shield Jump"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_twltj"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qnuch"]
 animation = &"avatar/Sword And Shield Kick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rk1qx"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0d0bx"]
 animation = &"avatar/Sword And Shield Power Up"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qnuch"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2rb7v"]
 animation = &"avatar/Sword And Shield Run 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0d0bx"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_grnwq"]
 animation = &"avatar/Sword And Shield Run"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2rb7v"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_srvvc"]
 animation = &"avatar/Sword And Shield Slash 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_grnwq"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5r6ag"]
 animation = &"avatar/Sword And Shield Slash 3"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_srvvc"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hcqgu"]
 animation = &"avatar/Sword And Shield Slash 4"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5r6ag"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7ybbm"]
 animation = &"avatar/Sword And Shield Slash 5"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hcqgu"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yapmy"]
 animation = &"avatar/Sword And Shield Slash Pack"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7ybbm"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ytpt1"]
 animation = &"avatar/Sword And Shield Slash"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yapmy"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fmq0c"]
 animation = &"avatar/Sword And Shield Strafe 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ytpt1"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yt5b6"]
 animation = &"avatar/Sword And Shield Strafe 3"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fmq0c"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wo07o"]
 animation = &"avatar/Sword And Shield Strafe 4"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yt5b6"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_s04id"]
 animation = &"avatar/Sword And Shield Strafe"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wo07o"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7mur6"]
 animation = &"avatar/Sword And Shield Turn 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_s04id"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_l2daq"]
 animation = &"avatar/Sword And Shield Turn"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7mur6"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_bafy3"]
 animation = &"avatar/Sword And Shield Walk 2"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_l2daq"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4mhxi"]
 animation = &"avatar/Sword And Shield Walk"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_bafy3"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rg3fp"]
 animation = &"avatar/Two Handed Sword Death"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4mhxi"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pnuq2"]
 animation = &"melee/Uppercut"
 
-[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_rg3fp"]
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_cn4pi"]
 input_0/name = "AxeKick"
 input_0/auto_advance = false
 input_0/break_loop_at_end = false
@@ -3522,63 +3536,63 @@ input_133/auto_advance = false
 input_133/break_loop_at_end = false
 input_133/reset = true
 
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_pnuq2"]
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_v76iv"]
 
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_cn4pi"]
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_uworh"]
 filter_enabled = true
 filters = ["AvatarRoot/Skeleton3D:Head", "AvatarRoot/Skeleton3D:LeftArm", "AvatarRoot/Skeleton3D:LeftForeArm", "AvatarRoot/Skeleton3D:LeftHand", "AvatarRoot/Skeleton3D:LeftShoulder", "AvatarRoot/Skeleton3D:Neck", "AvatarRoot/Skeleton3D:RightArm", "AvatarRoot/Skeleton3D:RightForeArm", "AvatarRoot/Skeleton3D:RightHand", "AvatarRoot/Skeleton3D:RightShoulder", "AvatarRoot/Skeleton3D:Spine", "AvatarRoot/Skeleton3D:Spine1", "AvatarRoot/Skeleton3D:Spine2"]
 fadein_time = 0.05
 fadeout_time = 0.12
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_v76iv"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kjan3"]
 animation = &"melee/AxeKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_uworh"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_k4qx5"]
 animation = &"melee/Cross"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kjan3"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fayyf"]
 animation = &"melee/Elbow"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_k4qx5"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yyj6a"]
 animation = &"melee/FlyingKnee"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fayyf"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kwuu4"]
 animation = &"melee/FrontKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_yyj6a"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_g2nrq"]
 animation = &"melee/Guard"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kwuu4"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mdr2q"]
 animation = &"melee/Headbutt"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_g2nrq"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ye14i"]
 animation = &"melee/Hook"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mdr2q"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_reasm"]
 animation = &"melee/Jab"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ye14i"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xdmyu"]
 animation = &"melee/Knee"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_reasm"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xuc4x"]
 animation = &"melee/QuestionMark"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xdmyu"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8ufxu"]
 animation = &"melee/Roundhouse"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xuc4x"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gf444"]
 animation = &"melee/SideKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8ufxu"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4gmre"]
 animation = &"melee/SpinningBackKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gf444"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i2ust"]
 animation = &"melee/SupermanPunch"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4gmre"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1b8cl"]
 animation = &"melee/Uppercut"
 
-[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_i2ust"]
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_o2s1g"]
 input_0/name = "AxeKick"
 input_0/auto_advance = false
 input_0/break_loop_at_end = false
@@ -3644,332 +3658,336 @@ input_15/auto_advance = false
 input_15/break_loop_at_end = false
 input_15/reset = true
 
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_1b8cl"]
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_yii0d"]
 
 [resource]
 nodes/base/node = ExtResource("1_kisgn")
 nodes/base/position = Vector2(0, 0)
-"nodes/guard_up_Standing Block Idle/node" = SubResource("AnimationNodeAnimation_v0eoq")
+"nodes/guard_up_Standing Block Idle/node" = SubResource("AnimationNodeAnimation_wsgnm")
 "nodes/guard_up_Standing Block Idle/position" = Vector2(50, 250)
-"nodes/guard_up_Sword And Shield Crouch Block Idle/node" = SubResource("AnimationNodeAnimation_wsgnm")
+"nodes/guard_up_Sword And Shield Crouch Block Idle/node" = SubResource("AnimationNodeAnimation_rtp7g")
 "nodes/guard_up_Sword And Shield Crouch Block Idle/position" = Vector2(50, 310)
-nodes/guard_up_pick/node = SubResource("AnimationNodeTransition_f1xam")
+"nodes/guard_up_Sword And Shield Block Idle/node" = SubResource("AnimationNodeAnimation_f1xam")
+"nodes/guard_up_Sword And Shield Block Idle/position" = Vector2(50, 370)
+"nodes/guard_up_Great Sword Blocking/node" = SubResource("AnimationNodeAnimation_v0eoq")
+"nodes/guard_up_Great Sword Blocking/position" = Vector2(50, 430)
+nodes/guard_up_pick/node = SubResource("AnimationNodeTransition_r3y05")
 nodes/guard_up_pick/position = Vector2(300, 250)
-nodes/guard_up_speed/node = SubResource("AnimationNodeTimeScale_rtp7g")
+nodes/guard_up_speed/node = SubResource("AnimationNodeTimeScale_dfoo5")
 nodes/guard_up_speed/position = Vector2(450, 250)
 nodes/guard_up/node = SubResource("AnimationNodeOneShot_bytvj")
 nodes/guard_up/position = Vector2(550, 0)
-nodes/melee_up_AxeKick/node = SubResource("AnimationNodeAnimation_v76iv")
+nodes/melee_up_AxeKick/node = SubResource("AnimationNodeAnimation_kjan3")
 nodes/melee_up_AxeKick/position = Vector2(750, 250)
-nodes/melee_up_Cross/node = SubResource("AnimationNodeAnimation_uworh")
+nodes/melee_up_Cross/node = SubResource("AnimationNodeAnimation_k4qx5")
 nodes/melee_up_Cross/position = Vector2(750, 310)
-nodes/melee_up_Elbow/node = SubResource("AnimationNodeAnimation_kjan3")
+nodes/melee_up_Elbow/node = SubResource("AnimationNodeAnimation_fayyf")
 nodes/melee_up_Elbow/position = Vector2(750, 370)
-nodes/melee_up_FlyingKnee/node = SubResource("AnimationNodeAnimation_k4qx5")
+nodes/melee_up_FlyingKnee/node = SubResource("AnimationNodeAnimation_yyj6a")
 nodes/melee_up_FlyingKnee/position = Vector2(750, 430)
-nodes/melee_up_FrontKick/node = SubResource("AnimationNodeAnimation_fayyf")
+nodes/melee_up_FrontKick/node = SubResource("AnimationNodeAnimation_kwuu4")
 nodes/melee_up_FrontKick/position = Vector2(750, 490)
-nodes/melee_up_Guard/node = SubResource("AnimationNodeAnimation_yyj6a")
+nodes/melee_up_Guard/node = SubResource("AnimationNodeAnimation_g2nrq")
 nodes/melee_up_Guard/position = Vector2(750, 550)
-nodes/melee_up_Headbutt/node = SubResource("AnimationNodeAnimation_kwuu4")
+nodes/melee_up_Headbutt/node = SubResource("AnimationNodeAnimation_mdr2q")
 nodes/melee_up_Headbutt/position = Vector2(750, 610)
-nodes/melee_up_Hook/node = SubResource("AnimationNodeAnimation_g2nrq")
+nodes/melee_up_Hook/node = SubResource("AnimationNodeAnimation_ye14i")
 nodes/melee_up_Hook/position = Vector2(750, 670)
-nodes/melee_up_Jab/node = SubResource("AnimationNodeAnimation_mdr2q")
+nodes/melee_up_Jab/node = SubResource("AnimationNodeAnimation_reasm")
 nodes/melee_up_Jab/position = Vector2(750, 730)
-nodes/melee_up_Knee/node = SubResource("AnimationNodeAnimation_ye14i")
+nodes/melee_up_Knee/node = SubResource("AnimationNodeAnimation_xdmyu")
 nodes/melee_up_Knee/position = Vector2(750, 790)
-nodes/melee_up_QuestionMark/node = SubResource("AnimationNodeAnimation_reasm")
+nodes/melee_up_QuestionMark/node = SubResource("AnimationNodeAnimation_xuc4x")
 nodes/melee_up_QuestionMark/position = Vector2(750, 850)
-nodes/melee_up_Roundhouse/node = SubResource("AnimationNodeAnimation_xdmyu")
+nodes/melee_up_Roundhouse/node = SubResource("AnimationNodeAnimation_8ufxu")
 nodes/melee_up_Roundhouse/position = Vector2(750, 910)
-nodes/melee_up_SideKick/node = SubResource("AnimationNodeAnimation_xuc4x")
+nodes/melee_up_SideKick/node = SubResource("AnimationNodeAnimation_gf444")
 nodes/melee_up_SideKick/position = Vector2(750, 970)
-nodes/melee_up_SpinningBackKick/node = SubResource("AnimationNodeAnimation_8ufxu")
+nodes/melee_up_SpinningBackKick/node = SubResource("AnimationNodeAnimation_4gmre")
 nodes/melee_up_SpinningBackKick/position = Vector2(750, 1030)
-nodes/melee_up_SupermanPunch/node = SubResource("AnimationNodeAnimation_gf444")
+nodes/melee_up_SupermanPunch/node = SubResource("AnimationNodeAnimation_i2ust")
 nodes/melee_up_SupermanPunch/position = Vector2(750, 1090)
-nodes/melee_up_Uppercut/node = SubResource("AnimationNodeAnimation_4gmre")
+nodes/melee_up_Uppercut/node = SubResource("AnimationNodeAnimation_1b8cl")
 nodes/melee_up_Uppercut/position = Vector2(750, 1150)
-nodes/melee_up_pick/node = SubResource("AnimationNodeTransition_i2ust")
+nodes/melee_up_pick/node = SubResource("AnimationNodeTransition_o2s1g")
 nodes/melee_up_pick/position = Vector2(1000, 250)
-nodes/melee_up_speed/node = SubResource("AnimationNodeTimeScale_1b8cl")
+nodes/melee_up_speed/node = SubResource("AnimationNodeTimeScale_yii0d")
 nodes/melee_up_speed/position = Vector2(1150, 250)
-nodes/melee_up/node = SubResource("AnimationNodeOneShot_cn4pi")
+nodes/melee_up/node = SubResource("AnimationNodeOneShot_uworh")
 nodes/melee_up/position = Vector2(1250, 0)
-nodes/melee_full_AxeKick/node = SubResource("AnimationNodeAnimation_umxqe")
+nodes/melee_full_AxeKick/node = SubResource("AnimationNodeAnimation_8suvc")
 nodes/melee_full_AxeKick/position = Vector2(1450, 250)
-nodes/melee_full_Cross/node = SubResource("AnimationNodeAnimation_67j3u")
+nodes/melee_full_Cross/node = SubResource("AnimationNodeAnimation_qbcyg")
 nodes/melee_full_Cross/position = Vector2(1450, 310)
-nodes/melee_full_Elbow/node = SubResource("AnimationNodeAnimation_kkg3c")
+nodes/melee_full_Elbow/node = SubResource("AnimationNodeAnimation_7a8lx")
 nodes/melee_full_Elbow/position = Vector2(1450, 370)
-nodes/melee_full_FlyingKnee/node = SubResource("AnimationNodeAnimation_en8i5")
+nodes/melee_full_FlyingKnee/node = SubResource("AnimationNodeAnimation_73r0c")
 nodes/melee_full_FlyingKnee/position = Vector2(1450, 430)
-nodes/melee_full_FrontKick/node = SubResource("AnimationNodeAnimation_dxt3a")
+nodes/melee_full_FrontKick/node = SubResource("AnimationNodeAnimation_a1gme")
 nodes/melee_full_FrontKick/position = Vector2(1450, 490)
-nodes/melee_full_Guard/node = SubResource("AnimationNodeAnimation_xcy3i")
+nodes/melee_full_Guard/node = SubResource("AnimationNodeAnimation_kglka")
 nodes/melee_full_Guard/position = Vector2(1450, 550)
-nodes/melee_full_Headbutt/node = SubResource("AnimationNodeAnimation_t7oej")
+nodes/melee_full_Headbutt/node = SubResource("AnimationNodeAnimation_qdla8")
 nodes/melee_full_Headbutt/position = Vector2(1450, 610)
-nodes/melee_full_Hook/node = SubResource("AnimationNodeAnimation_qdla8")
+nodes/melee_full_Hook/node = SubResource("AnimationNodeAnimation_bubee")
 nodes/melee_full_Hook/position = Vector2(1450, 670)
-nodes/melee_full_Jab/node = SubResource("AnimationNodeAnimation_bubee")
+nodes/melee_full_Jab/node = SubResource("AnimationNodeAnimation_xgnu3")
 nodes/melee_full_Jab/position = Vector2(1450, 730)
-nodes/melee_full_Knee/node = SubResource("AnimationNodeAnimation_tswry")
+nodes/melee_full_Knee/node = SubResource("AnimationNodeAnimation_46dif")
 nodes/melee_full_Knee/position = Vector2(1450, 790)
-nodes/melee_full_QuestionMark/node = SubResource("AnimationNodeAnimation_3h3to")
+nodes/melee_full_QuestionMark/node = SubResource("AnimationNodeAnimation_ymbot")
 nodes/melee_full_QuestionMark/position = Vector2(1450, 850)
-nodes/melee_full_Roundhouse/node = SubResource("AnimationNodeAnimation_0hjsf")
+nodes/melee_full_Roundhouse/node = SubResource("AnimationNodeAnimation_7e7fo")
 nodes/melee_full_Roundhouse/position = Vector2(1450, 910)
-nodes/melee_full_SideKick/node = SubResource("AnimationNodeAnimation_352wy")
+nodes/melee_full_SideKick/node = SubResource("AnimationNodeAnimation_4b8ja")
 nodes/melee_full_SideKick/position = Vector2(1450, 970)
-nodes/melee_full_SpinningBackKick/node = SubResource("AnimationNodeAnimation_faqoi")
+nodes/melee_full_SpinningBackKick/node = SubResource("AnimationNodeAnimation_sjdgx")
 nodes/melee_full_SpinningBackKick/position = Vector2(1450, 1030)
-nodes/melee_full_SupermanPunch/node = SubResource("AnimationNodeAnimation_0fkqw")
+nodes/melee_full_SupermanPunch/node = SubResource("AnimationNodeAnimation_rsuui")
 nodes/melee_full_SupermanPunch/position = Vector2(1450, 1090)
-nodes/melee_full_Uppercut/node = SubResource("AnimationNodeAnimation_4mhxi")
+nodes/melee_full_Uppercut/node = SubResource("AnimationNodeAnimation_pnuq2")
 nodes/melee_full_Uppercut/position = Vector2(1450, 1150)
-"nodes/melee_full_Aerial Evade/node" = SubResource("AnimationNodeAnimation_dfoo5")
+"nodes/melee_full_Aerial Evade/node" = SubResource("AnimationNodeAnimation_37jx0")
 "nodes/melee_full_Aerial Evade/position" = Vector2(1450, 1210)
-"nodes/melee_full_Big Body Blow/node" = SubResource("AnimationNodeAnimation_37jx0")
+"nodes/melee_full_Big Body Blow/node" = SubResource("AnimationNodeAnimation_qs8jd")
 "nodes/melee_full_Big Body Blow/position" = Vector2(1450, 1270)
-nodes/melee_full_Boxing/node = SubResource("AnimationNodeAnimation_8suvc")
+nodes/melee_full_Boxing/node = SubResource("AnimationNodeAnimation_yctn8")
 nodes/melee_full_Boxing/position = Vector2(1450, 1330)
-"nodes/melee_full_Butterfly Twirl/node" = SubResource("AnimationNodeAnimation_qs8jd")
+"nodes/melee_full_Butterfly Twirl/node" = SubResource("AnimationNodeAnimation_31kr6")
 "nodes/melee_full_Butterfly Twirl/position" = Vector2(1450, 1390)
-"nodes/melee_full_Change Direction/node" = SubResource("AnimationNodeAnimation_yctn8")
+"nodes/melee_full_Change Direction/node" = SubResource("AnimationNodeAnimation_nt5qs")
 "nodes/melee_full_Change Direction/position" = Vector2(1450, 1450)
-nodes/melee_full_Climbing/node = SubResource("AnimationNodeAnimation_nt5qs")
+nodes/melee_full_Climbing/node = SubResource("AnimationNodeAnimation_67j3u")
 nodes/melee_full_Climbing/position = Vector2(1450, 1510)
-"nodes/melee_full_Climbing To Top/node" = SubResource("AnimationNodeAnimation_31kr6")
+"nodes/melee_full_Climbing To Top/node" = SubResource("AnimationNodeAnimation_si2pv")
 "nodes/melee_full_Climbing To Top/position" = Vector2(1450, 1570)
-"nodes/melee_full_Cover To Stand/node" = SubResource("AnimationNodeAnimation_si2pv")
+"nodes/melee_full_Cover To Stand/node" = SubResource("AnimationNodeAnimation_5pkwp")
 "nodes/melee_full_Cover To Stand/position" = Vector2(1450, 1630)
-"nodes/melee_full_Crouch To Stand/node" = SubResource("AnimationNodeAnimation_5pkwp")
+"nodes/melee_full_Crouch To Stand/node" = SubResource("AnimationNodeAnimation_0jy57")
 "nodes/melee_full_Crouch To Stand/position" = Vector2(1450, 1690)
-nodes/melee_full_Defeated/node = SubResource("AnimationNodeAnimation_qbcyg")
+nodes/melee_full_Defeated/node = SubResource("AnimationNodeAnimation_rufc1")
 nodes/melee_full_Defeated/position = Vector2(1450, 1750)
-"nodes/melee_full_Draw A Great Sword 1/node" = SubResource("AnimationNodeAnimation_0jy57")
+"nodes/melee_full_Draw A Great Sword 1/node" = SubResource("AnimationNodeAnimation_wf1c4")
 "nodes/melee_full_Draw A Great Sword 1/position" = Vector2(1450, 1810)
-"nodes/melee_full_Draw A Great Sword 2/node" = SubResource("AnimationNodeAnimation_rufc1")
+"nodes/melee_full_Draw A Great Sword 2/node" = SubResource("AnimationNodeAnimation_qjooj")
 "nodes/melee_full_Draw A Great Sword 2/position" = Vector2(1450, 1870)
-"nodes/melee_full_Dual Weapon Combo/node" = SubResource("AnimationNodeAnimation_wf1c4")
+"nodes/melee_full_Dual Weapon Combo/node" = SubResource("AnimationNodeAnimation_kkg3c")
 "nodes/melee_full_Dual Weapon Combo/position" = Vector2(1450, 1930)
-nodes/melee_full_Dying/node = SubResource("AnimationNodeAnimation_qjooj")
+nodes/melee_full_Dying/node = SubResource("AnimationNodeAnimation_akiuk")
 nodes/melee_full_Dying/position = Vector2(1450, 1990)
-nodes/melee_full_Falling/node = SubResource("AnimationNodeAnimation_7a8lx")
+nodes/melee_full_Falling/node = SubResource("AnimationNodeAnimation_s6ksx")
 nodes/melee_full_Falling/position = Vector2(1450, 2050)
-"nodes/melee_full_Falling Forward Death/node" = SubResource("AnimationNodeAnimation_akiuk")
+"nodes/melee_full_Falling Forward Death/node" = SubResource("AnimationNodeAnimation_8eyd8")
 "nodes/melee_full_Falling Forward Death/position" = Vector2(1450, 2110)
-"nodes/melee_full_Flying Knee Punch Combo/node" = SubResource("AnimationNodeAnimation_8eyd8")
+"nodes/melee_full_Flying Knee Punch Combo/node" = SubResource("AnimationNodeAnimation_en8i5")
 "nodes/melee_full_Flying Knee Punch Combo/position" = Vector2(1450, 2170)
-"nodes/melee_full_Flying Shoulder Throw/node" = SubResource("AnimationNodeAnimation_s6ksx")
+"nodes/melee_full_Flying Shoulder Throw/node" = SubResource("AnimationNodeAnimation_dxt3a")
 "nodes/melee_full_Flying Shoulder Throw/position" = Vector2(1450, 2230)
-"nodes/melee_full_Getting Thrown/node" = SubResource("AnimationNodeAnimation_73r0c")
+"nodes/melee_full_Getting Thrown/node" = SubResource("AnimationNodeAnimation_m8y67")
 "nodes/melee_full_Getting Thrown/position" = Vector2(1450, 2290)
-"nodes/melee_full_Grab And Slam/node" = SubResource("AnimationNodeAnimation_a1gme")
+"nodes/melee_full_Grab And Slam/node" = SubResource("AnimationNodeAnimation_cun4s")
 "nodes/melee_full_Grab And Slam/position" = Vector2(1450, 2350)
-"nodes/melee_full_Great Sword Blocking/node" = SubResource("AnimationNodeAnimation_m8y67")
+"nodes/melee_full_Great Sword Blocking/node" = SubResource("AnimationNodeAnimation_27n40")
 "nodes/melee_full_Great Sword Blocking/position" = Vector2(1450, 2410)
-"nodes/melee_full_Great Sword High Spin Attack/node" = SubResource("AnimationNodeAnimation_cun4s")
+"nodes/melee_full_Great Sword High Spin Attack/node" = SubResource("AnimationNodeAnimation_w242e")
 "nodes/melee_full_Great Sword High Spin Attack/position" = Vector2(1450, 2470)
-"nodes/melee_full_Great Sword Run/node" = SubResource("AnimationNodeAnimation_27n40")
+"nodes/melee_full_Great Sword Run/node" = SubResource("AnimationNodeAnimation_0hths")
 "nodes/melee_full_Great Sword Run/position" = Vector2(1450, 2530)
-"nodes/melee_full_Great Sword Slash/node" = SubResource("AnimationNodeAnimation_0hths")
+"nodes/melee_full_Great Sword Slash/node" = SubResource("AnimationNodeAnimation_u4sjo")
 "nodes/melee_full_Great Sword Slash/position" = Vector2(1450, 2590)
-"nodes/melee_full_Great Sword Slash 1/node" = SubResource("AnimationNodeAnimation_w242e")
+"nodes/melee_full_Great Sword Slash 1/node" = SubResource("AnimationNodeAnimation_cocna")
 "nodes/melee_full_Great Sword Slash 1/position" = Vector2(1450, 2650)
-"nodes/melee_full_Great Sword Slide Attack/node" = SubResource("AnimationNodeAnimation_cocna")
+"nodes/melee_full_Great Sword Slide Attack/node" = SubResource("AnimationNodeAnimation_xcy3i")
 "nodes/melee_full_Great Sword Slide Attack/position" = Vector2(1450, 2710)
-"nodes/melee_full_Great Sword Strafe/node" = SubResource("AnimationNodeAnimation_u4sjo")
+"nodes/melee_full_Great Sword Strafe/node" = SubResource("AnimationNodeAnimation_t7oej")
 "nodes/melee_full_Great Sword Strafe/position" = Vector2(1450, 2770)
-"nodes/melee_full_Hip Hop Dancing/node" = SubResource("AnimationNodeAnimation_kglka")
+"nodes/melee_full_Hip Hop Dancing/node" = SubResource("AnimationNodeAnimation_2lruw")
 "nodes/melee_full_Hip Hop Dancing/position" = Vector2(1450, 2830)
-"nodes/melee_full_Inverted Double Kick To Kip Up/node" = SubResource("AnimationNodeAnimation_2lruw")
+"nodes/melee_full_Inverted Double Kick To Kip Up/node" = SubResource("AnimationNodeAnimation_o5fku")
 "nodes/melee_full_Inverted Double Kick To Kip Up/position" = Vector2(1450, 2890)
-nodes/melee_full_Jumping/node = SubResource("AnimationNodeAnimation_i48c8")
+nodes/melee_full_Jumping/node = SubResource("AnimationNodeAnimation_rs1ms")
 nodes/melee_full_Jumping/position = Vector2(1450, 2950)
-"nodes/melee_full_Jumping Down/node" = SubResource("AnimationNodeAnimation_xgnu3")
+"nodes/melee_full_Jumping Down/node" = SubResource("AnimationNodeAnimation_tswry")
 "nodes/melee_full_Jumping Down/position" = Vector2(1450, 3010)
-"nodes/melee_full_Jumping Down 1/node" = SubResource("AnimationNodeAnimation_o5fku")
+"nodes/melee_full_Jumping Down 1/node" = SubResource("AnimationNodeAnimation_i48c8")
 "nodes/melee_full_Jumping Down 1/position" = Vector2(1450, 3070)
-"nodes/melee_full_Martelo 2/node" = SubResource("AnimationNodeAnimation_rs1ms")
+"nodes/melee_full_Martelo 2/node" = SubResource("AnimationNodeAnimation_3h3to")
 "nodes/melee_full_Martelo 2/position" = Vector2(1450, 3130)
-"nodes/melee_full_Nervously Look Around/node" = SubResource("AnimationNodeAnimation_46dif")
+"nodes/melee_full_Nervously Look Around/node" = SubResource("AnimationNodeAnimation_gtmmj")
 "nodes/melee_full_Nervously Look Around/position" = Vector2(1450, 3190)
-"nodes/melee_full_Quick Roll To Run/node" = SubResource("AnimationNodeAnimation_gtmmj")
+"nodes/melee_full_Quick Roll To Run/node" = SubResource("AnimationNodeAnimation_0hjsf")
 "nodes/melee_full_Quick Roll To Run/position" = Vector2(1450, 3250)
-nodes/melee_full_Reaction/node = SubResource("AnimationNodeAnimation_ymbot")
+nodes/melee_full_Reaction/node = SubResource("AnimationNodeAnimation_8keka")
 nodes/melee_full_Reaction/position = Vector2(1450, 3310)
-nodes/melee_full_Running/node = SubResource("AnimationNodeAnimation_umt0k")
+nodes/melee_full_Running/node = SubResource("AnimationNodeAnimation_iobgh")
 nodes/melee_full_Running/position = Vector2(1450, 3370)
-"nodes/melee_full_Running Jump/node" = SubResource("AnimationNodeAnimation_8keka")
+"nodes/melee_full_Running Jump/node" = SubResource("AnimationNodeAnimation_umt0k")
 "nodes/melee_full_Running Jump/position" = Vector2(1450, 3430)
-"nodes/melee_full_Running To Turn/node" = SubResource("AnimationNodeAnimation_7e7fo")
+"nodes/melee_full_Running To Turn/node" = SubResource("AnimationNodeAnimation_e0bni")
 "nodes/melee_full_Running To Turn/position" = Vector2(1450, 3490)
-"nodes/melee_full_Sheath A Great Sword 1/node" = SubResource("AnimationNodeAnimation_e0bni")
+"nodes/melee_full_Sheath A Great Sword 1/node" = SubResource("AnimationNodeAnimation_geg4q")
 "nodes/melee_full_Sheath A Great Sword 1/position" = Vector2(1450, 3550)
-"nodes/melee_full_Sheath Sword 1/node" = SubResource("AnimationNodeAnimation_iobgh")
+"nodes/melee_full_Sheath Sword 1/node" = SubResource("AnimationNodeAnimation_o7dxh")
 "nodes/melee_full_Sheath Sword 1/position" = Vector2(1450, 3610)
-"nodes/melee_full_Sheath Sword 2/node" = SubResource("AnimationNodeAnimation_geg4q")
+"nodes/melee_full_Sheath Sword 2/node" = SubResource("AnimationNodeAnimation_352wy")
 "nodes/melee_full_Sheath Sword 2/position" = Vector2(1450, 3670)
-"nodes/melee_full_Shoved Reaction With Spin/node" = SubResource("AnimationNodeAnimation_o7dxh")
+"nodes/melee_full_Shoved Reaction With Spin/node" = SubResource("AnimationNodeAnimation_carlk")
 "nodes/melee_full_Shoved Reaction With Spin/position" = Vector2(1450, 3730)
-"nodes/melee_full_Silly Dancing/node" = SubResource("AnimationNodeAnimation_carlk")
+"nodes/melee_full_Silly Dancing/node" = SubResource("AnimationNodeAnimation_faqoi")
 "nodes/melee_full_Silly Dancing/position" = Vector2(1450, 3790)
-"nodes/melee_full_Spell Cast/node" = SubResource("AnimationNodeAnimation_4b8ja")
+"nodes/melee_full_Spell Cast/node" = SubResource("AnimationNodeAnimation_jdi1a")
 "nodes/melee_full_Spell Cast/position" = Vector2(1450, 3850)
-nodes/melee_full_Stabbing/node = SubResource("AnimationNodeAnimation_jdi1a")
+nodes/melee_full_Stabbing/node = SubResource("AnimationNodeAnimation_4sdbn")
 nodes/melee_full_Stabbing/position = Vector2(1450, 3910)
-"nodes/melee_full_Standing 1H Cast Spell 01/node" = SubResource("AnimationNodeAnimation_sjdgx")
+"nodes/melee_full_Standing 1H Cast Spell 01/node" = SubResource("AnimationNodeAnimation_tuksg")
 "nodes/melee_full_Standing 1H Cast Spell 01/position" = Vector2(1450, 3970)
-"nodes/melee_full_Standing 1H Magic Attack 02/node" = SubResource("AnimationNodeAnimation_4sdbn")
+"nodes/melee_full_Standing 1H Magic Attack 02/node" = SubResource("AnimationNodeAnimation_sbw07")
 "nodes/melee_full_Standing 1H Magic Attack 02/position" = Vector2(1450, 4030)
-"nodes/melee_full_Standing 1H Magic Attack 03/node" = SubResource("AnimationNodeAnimation_tuksg")
+"nodes/melee_full_Standing 1H Magic Attack 03/node" = SubResource("AnimationNodeAnimation_3lscx")
 "nodes/melee_full_Standing 1H Magic Attack 03/position" = Vector2(1450, 4090)
-"nodes/melee_full_Standing 2H Cast Spell 01/node" = SubResource("AnimationNodeAnimation_sbw07")
+"nodes/melee_full_Standing 2H Cast Spell 01/node" = SubResource("AnimationNodeAnimation_65p2x")
 "nodes/melee_full_Standing 2H Cast Spell 01/position" = Vector2(1450, 4150)
-"nodes/melee_full_Standing 2H Magic Area Attack 01/node" = SubResource("AnimationNodeAnimation_3lscx")
+"nodes/melee_full_Standing 2H Magic Area Attack 01/node" = SubResource("AnimationNodeAnimation_08m1l")
 "nodes/melee_full_Standing 2H Magic Area Attack 01/position" = Vector2(1450, 4210)
-"nodes/melee_full_Standing 2H Magic Attack 01/node" = SubResource("AnimationNodeAnimation_08m1l")
+"nodes/melee_full_Standing 2H Magic Attack 01/node" = SubResource("AnimationNodeAnimation_74d05")
 "nodes/melee_full_Standing 2H Magic Attack 01/position" = Vector2(1450, 4270)
-"nodes/melee_full_Standing 2H Magic Attack 01 1/node" = SubResource("AnimationNodeAnimation_65p2x")
+"nodes/melee_full_Standing 2H Magic Attack 01 1/node" = SubResource("AnimationNodeAnimation_uewtv")
 "nodes/melee_full_Standing 2H Magic Attack 01 1/position" = Vector2(1450, 4330)
-"nodes/melee_full_Standing 2H Magic Attack 02/node" = SubResource("AnimationNodeAnimation_uewtv")
+"nodes/melee_full_Standing 2H Magic Attack 02/node" = SubResource("AnimationNodeAnimation_p4s5y")
 "nodes/melee_full_Standing 2H Magic Attack 02/position" = Vector2(1450, 4390)
-"nodes/melee_full_Standing 2H Magic Attack 03/node" = SubResource("AnimationNodeAnimation_74d05")
+"nodes/melee_full_Standing 2H Magic Attack 03/node" = SubResource("AnimationNodeAnimation_de1lo")
 "nodes/melee_full_Standing 2H Magic Attack 03/position" = Vector2(1450, 4450)
-"nodes/melee_full_Standing 2H Magic Attack 04/node" = SubResource("AnimationNodeAnimation_p4s5y")
+"nodes/melee_full_Standing 2H Magic Attack 04/node" = SubResource("AnimationNodeAnimation_vtw2v")
 "nodes/melee_full_Standing 2H Magic Attack 04/position" = Vector2(1450, 4510)
-"nodes/melee_full_Standing 2H Magic Attack 05/node" = SubResource("AnimationNodeAnimation_de1lo")
+"nodes/melee_full_Standing 2H Magic Attack 05/node" = SubResource("AnimationNodeAnimation_lnhow")
 "nodes/melee_full_Standing 2H Magic Attack 05/position" = Vector2(1450, 4570)
-"nodes/melee_full_Standing Block Idle/node" = SubResource("AnimationNodeAnimation_vtw2v")
+"nodes/melee_full_Standing Block Idle/node" = SubResource("AnimationNodeAnimation_gqh3y")
 "nodes/melee_full_Standing Block Idle/position" = Vector2(1450, 4630)
-"nodes/melee_full_Standing Cover Turn/node" = SubResource("AnimationNodeAnimation_lnhow")
+"nodes/melee_full_Standing Cover Turn/node" = SubResource("AnimationNodeAnimation_mhjtf")
 "nodes/melee_full_Standing Cover Turn/position" = Vector2(1450, 4690)
-"nodes/melee_full_Standing Dodge Backward/node" = SubResource("AnimationNodeAnimation_gqh3y")
+"nodes/melee_full_Standing Dodge Backward/node" = SubResource("AnimationNodeAnimation_wrysi")
 "nodes/melee_full_Standing Dodge Backward/position" = Vector2(1450, 4750)
-"nodes/melee_full_Standing Run Left/node" = SubResource("AnimationNodeAnimation_mhjtf")
+"nodes/melee_full_Standing Run Left/node" = SubResource("AnimationNodeAnimation_hb1f8")
 "nodes/melee_full_Standing Run Left/position" = Vector2(1450, 4810)
-"nodes/melee_full_Standing Taunt Battlecry/node" = SubResource("AnimationNodeAnimation_wrysi")
+"nodes/melee_full_Standing Taunt Battlecry/node" = SubResource("AnimationNodeAnimation_0fkqw")
 "nodes/melee_full_Standing Taunt Battlecry/position" = Vector2(1450, 4870)
-"nodes/melee_full_Standing Torch Melee Attack 04/node" = SubResource("AnimationNodeAnimation_hb1f8")
+"nodes/melee_full_Standing Torch Melee Attack 04/node" = SubResource("AnimationNodeAnimation_swhvs")
 "nodes/melee_full_Standing Torch Melee Attack 04/position" = Vector2(1450, 4930)
-"nodes/melee_full_Swing To Land/node" = SubResource("AnimationNodeAnimation_swhvs")
+"nodes/melee_full_Swing To Land/node" = SubResource("AnimationNodeAnimation_uvkqq")
 "nodes/melee_full_Swing To Land/position" = Vector2(1450, 4990)
-"nodes/melee_full_Sword And Shield 180 Turn/node" = SubResource("AnimationNodeAnimation_uvkqq")
+"nodes/melee_full_Sword And Shield 180 Turn/node" = SubResource("AnimationNodeAnimation_jpgjq")
 "nodes/melee_full_Sword And Shield 180 Turn/position" = Vector2(1450, 5050)
-"nodes/melee_full_Sword And Shield 180 Turn 2/node" = SubResource("AnimationNodeAnimation_rsuui")
+"nodes/melee_full_Sword And Shield 180 Turn 2/node" = SubResource("AnimationNodeAnimation_ljlxd")
 "nodes/melee_full_Sword And Shield 180 Turn 2/position" = Vector2(1450, 5110)
-"nodes/melee_full_Sword And Shield Attack/node" = SubResource("AnimationNodeAnimation_ynblh")
+"nodes/melee_full_Sword And Shield Attack/node" = SubResource("AnimationNodeAnimation_kuhtm")
 "nodes/melee_full_Sword And Shield Attack/position" = Vector2(1450, 5170)
-"nodes/melee_full_Sword And Shield Attack 1/node" = SubResource("AnimationNodeAnimation_ljlxd")
+"nodes/melee_full_Sword And Shield Attack 1/node" = SubResource("AnimationNodeAnimation_27di6")
 "nodes/melee_full_Sword And Shield Attack 1/position" = Vector2(1450, 5230)
-"nodes/melee_full_Sword And Shield Attack 2/node" = SubResource("AnimationNodeAnimation_jpgjq")
+"nodes/melee_full_Sword And Shield Attack 2/node" = SubResource("AnimationNodeAnimation_1abr0")
 "nodes/melee_full_Sword And Shield Attack 2/position" = Vector2(1450, 5290)
-"nodes/melee_full_Sword And Shield Attack 3/node" = SubResource("AnimationNodeAnimation_27di6")
+"nodes/melee_full_Sword And Shield Attack 3/node" = SubResource("AnimationNodeAnimation_q4xtn")
 "nodes/melee_full_Sword And Shield Attack 3/position" = Vector2(1450, 5350)
-"nodes/melee_full_Sword And Shield Attack 4/node" = SubResource("AnimationNodeAnimation_1abr0")
+"nodes/melee_full_Sword And Shield Attack 4/node" = SubResource("AnimationNodeAnimation_ynblh")
 "nodes/melee_full_Sword And Shield Attack 4/position" = Vector2(1450, 5410)
-"nodes/melee_full_Sword And Shield Attack Pack/node" = SubResource("AnimationNodeAnimation_q4xtn")
+"nodes/melee_full_Sword And Shield Attack Pack/node" = SubResource("AnimationNodeAnimation_2le28")
 "nodes/melee_full_Sword And Shield Attack Pack/position" = Vector2(1450, 5470)
-"nodes/melee_full_Sword And Shield Block/node" = SubResource("AnimationNodeAnimation_f0ucn")
+"nodes/melee_full_Sword And Shield Block/node" = SubResource("AnimationNodeAnimation_nmqcq")
 "nodes/melee_full_Sword And Shield Block/position" = Vector2(1450, 5530)
-"nodes/melee_full_Sword And Shield Block 2/node" = SubResource("AnimationNodeAnimation_2le28")
+"nodes/melee_full_Sword And Shield Block 2/node" = SubResource("AnimationNodeAnimation_ai5or")
 "nodes/melee_full_Sword And Shield Block 2/position" = Vector2(1450, 5590)
-"nodes/melee_full_Sword And Shield Block Idle/node" = SubResource("AnimationNodeAnimation_kuhtm")
+"nodes/melee_full_Sword And Shield Block Idle/node" = SubResource("AnimationNodeAnimation_f0ucn")
 "nodes/melee_full_Sword And Shield Block Idle/position" = Vector2(1450, 5650)
-"nodes/melee_full_Sword And Shield Block Pack/node" = SubResource("AnimationNodeAnimation_ai5or")
+"nodes/melee_full_Sword And Shield Block Pack/node" = SubResource("AnimationNodeAnimation_vf680")
 "nodes/melee_full_Sword And Shield Block Pack/position" = Vector2(1450, 5710)
-"nodes/melee_full_Sword And Shield Casting/node" = SubResource("AnimationNodeAnimation_obc6n")
+"nodes/melee_full_Sword And Shield Casting/node" = SubResource("AnimationNodeAnimation_vt461")
 "nodes/melee_full_Sword And Shield Casting/position" = Vector2(1450, 5770)
-"nodes/melee_full_Sword And Shield Casting 2/node" = SubResource("AnimationNodeAnimation_vf680")
+"nodes/melee_full_Sword And Shield Casting 2/node" = SubResource("AnimationNodeAnimation_obc6n")
 "nodes/melee_full_Sword And Shield Casting 2/position" = Vector2(1450, 5830)
-"nodes/melee_full_Sword And Shield Casting Pack/node" = SubResource("AnimationNodeAnimation_nmqcq")
+"nodes/melee_full_Sword And Shield Casting Pack/node" = SubResource("AnimationNodeAnimation_vc0ig")
 "nodes/melee_full_Sword And Shield Casting Pack/position" = Vector2(1450, 5890)
-"nodes/melee_full_Sword And Shield Crouch/node" = SubResource("AnimationNodeAnimation_uhgf1")
+"nodes/melee_full_Sword And Shield Crouch/node" = SubResource("AnimationNodeAnimation_ainej")
 "nodes/melee_full_Sword And Shield Crouch/position" = Vector2(1450, 5950)
-"nodes/melee_full_Sword And Shield Crouch Block/node" = SubResource("AnimationNodeAnimation_i7g4b")
+"nodes/melee_full_Sword And Shield Crouch Block/node" = SubResource("AnimationNodeAnimation_uhgf1")
 "nodes/melee_full_Sword And Shield Crouch Block/position" = Vector2(1450, 6010)
-"nodes/melee_full_Sword And Shield Crouch Block 2/node" = SubResource("AnimationNodeAnimation_vc0ig")
+"nodes/melee_full_Sword And Shield Crouch Block 2/node" = SubResource("AnimationNodeAnimation_ylye1")
 "nodes/melee_full_Sword And Shield Crouch Block 2/position" = Vector2(1450, 6070)
-"nodes/melee_full_Sword And Shield Crouch Block Idle/node" = SubResource("AnimationNodeAnimation_ylye1")
+"nodes/melee_full_Sword And Shield Crouch Block Idle/node" = SubResource("AnimationNodeAnimation_l3ad3")
 "nodes/melee_full_Sword And Shield Crouch Block Idle/position" = Vector2(1450, 6130)
-"nodes/melee_full_Sword And Shield Crouch Block Idle Pack/node" = SubResource("AnimationNodeAnimation_vt461")
+"nodes/melee_full_Sword And Shield Crouch Block Idle Pack/node" = SubResource("AnimationNodeAnimation_i7g4b")
 "nodes/melee_full_Sword And Shield Crouch Block Idle Pack/position" = Vector2(1450, 6190)
-"nodes/melee_full_Sword And Shield Crouch Idle/node" = SubResource("AnimationNodeAnimation_l3ad3")
+"nodes/melee_full_Sword And Shield Crouch Idle/node" = SubResource("AnimationNodeAnimation_6c31w")
 "nodes/melee_full_Sword And Shield Crouch Idle/position" = Vector2(1450, 6250)
-"nodes/melee_full_Sword And Shield Crouching/node" = SubResource("AnimationNodeAnimation_ckgco")
+"nodes/melee_full_Sword And Shield Crouching/node" = SubResource("AnimationNodeAnimation_vbsha")
 "nodes/melee_full_Sword And Shield Crouching/position" = Vector2(1450, 6310)
-"nodes/melee_full_Sword And Shield Crouching 2/node" = SubResource("AnimationNodeAnimation_6c31w")
+"nodes/melee_full_Sword And Shield Crouching 2/node" = SubResource("AnimationNodeAnimation_ckgco")
 "nodes/melee_full_Sword And Shield Crouching 2/position" = Vector2(1450, 6370)
-"nodes/melee_full_Sword And Shield Crouching 3/node" = SubResource("AnimationNodeAnimation_ainej")
+"nodes/melee_full_Sword And Shield Crouching 3/node" = SubResource("AnimationNodeAnimation_0u7dh")
 "nodes/melee_full_Sword And Shield Crouching 3/position" = Vector2(1450, 6430)
-"nodes/melee_full_Sword And Shield Death/node" = SubResource("AnimationNodeAnimation_vbsha")
+"nodes/melee_full_Sword And Shield Death/node" = SubResource("AnimationNodeAnimation_8xavh")
 "nodes/melee_full_Sword And Shield Death/position" = Vector2(1450, 6490)
-"nodes/melee_full_Sword And Shield Death 2/node" = SubResource("AnimationNodeAnimation_0u7dh")
+"nodes/melee_full_Sword And Shield Death 2/node" = SubResource("AnimationNodeAnimation_y5eik")
 "nodes/melee_full_Sword And Shield Death 2/position" = Vector2(1450, 6550)
-"nodes/melee_full_Sword And Shield Idle/node" = SubResource("AnimationNodeAnimation_k7qb2")
+"nodes/melee_full_Sword And Shield Idle/node" = SubResource("AnimationNodeAnimation_qe2on")
 "nodes/melee_full_Sword And Shield Idle/position" = Vector2(1450, 6610)
-"nodes/melee_full_Sword And Shield Idle 2/node" = SubResource("AnimationNodeAnimation_y5eik")
+"nodes/melee_full_Sword And Shield Idle 2/node" = SubResource("AnimationNodeAnimation_5q6d7")
 "nodes/melee_full_Sword And Shield Idle 2/position" = Vector2(1450, 6670)
-"nodes/melee_full_Sword And Shield Idle 3/node" = SubResource("AnimationNodeAnimation_8xavh")
+"nodes/melee_full_Sword And Shield Idle 3/node" = SubResource("AnimationNodeAnimation_k7qb2")
 "nodes/melee_full_Sword And Shield Idle 3/position" = Vector2(1450, 6730)
-"nodes/melee_full_Sword And Shield Idle 4/node" = SubResource("AnimationNodeAnimation_5q6d7")
+"nodes/melee_full_Sword And Shield Idle 4/node" = SubResource("AnimationNodeAnimation_vwnhm")
 "nodes/melee_full_Sword And Shield Idle 4/position" = Vector2(1450, 6790)
-"nodes/melee_full_Sword And Shield Impact/node" = SubResource("AnimationNodeAnimation_yxqtp")
+"nodes/melee_full_Sword And Shield Impact/node" = SubResource("AnimationNodeAnimation_lekrs")
 "nodes/melee_full_Sword And Shield Impact/position" = Vector2(1450, 6850)
-"nodes/melee_full_Sword And Shield Impact 2/node" = SubResource("AnimationNodeAnimation_vwnhm")
+"nodes/melee_full_Sword And Shield Impact 2/node" = SubResource("AnimationNodeAnimation_yxqtp")
 "nodes/melee_full_Sword And Shield Impact 2/position" = Vector2(1450, 6910)
-"nodes/melee_full_Sword And Shield Impact 3/node" = SubResource("AnimationNodeAnimation_qe2on")
+"nodes/melee_full_Sword And Shield Impact 3/node" = SubResource("AnimationNodeAnimation_q2wmr")
 "nodes/melee_full_Sword And Shield Impact 3/position" = Vector2(1450, 6970)
-"nodes/melee_full_Sword And Shield Jump/node" = SubResource("AnimationNodeAnimation_lekrs")
+"nodes/melee_full_Sword And Shield Jump/node" = SubResource("AnimationNodeAnimation_rk1qx")
 "nodes/melee_full_Sword And Shield Jump/position" = Vector2(1450, 7030)
-"nodes/melee_full_Sword And Shield Jump 2/node" = SubResource("AnimationNodeAnimation_q2wmr")
+"nodes/melee_full_Sword And Shield Jump 2/node" = SubResource("AnimationNodeAnimation_twltj")
 "nodes/melee_full_Sword And Shield Jump 2/position" = Vector2(1450, 7090)
-"nodes/melee_full_Sword And Shield Kick/node" = SubResource("AnimationNodeAnimation_twltj")
+"nodes/melee_full_Sword And Shield Kick/node" = SubResource("AnimationNodeAnimation_qnuch")
 "nodes/melee_full_Sword And Shield Kick/position" = Vector2(1450, 7150)
-"nodes/melee_full_Sword And Shield Power Up/node" = SubResource("AnimationNodeAnimation_rk1qx")
+"nodes/melee_full_Sword And Shield Power Up/node" = SubResource("AnimationNodeAnimation_0d0bx")
 "nodes/melee_full_Sword And Shield Power Up/position" = Vector2(1450, 7210)
-"nodes/melee_full_Sword And Shield Run/node" = SubResource("AnimationNodeAnimation_0d0bx")
+"nodes/melee_full_Sword And Shield Run/node" = SubResource("AnimationNodeAnimation_grnwq")
 "nodes/melee_full_Sword And Shield Run/position" = Vector2(1450, 7270)
-"nodes/melee_full_Sword And Shield Run 2/node" = SubResource("AnimationNodeAnimation_qnuch")
+"nodes/melee_full_Sword And Shield Run 2/node" = SubResource("AnimationNodeAnimation_2rb7v")
 "nodes/melee_full_Sword And Shield Run 2/position" = Vector2(1450, 7330)
-"nodes/melee_full_Sword And Shield Slash/node" = SubResource("AnimationNodeAnimation_7ybbm")
+"nodes/melee_full_Sword And Shield Slash/node" = SubResource("AnimationNodeAnimation_ytpt1")
 "nodes/melee_full_Sword And Shield Slash/position" = Vector2(1450, 7390)
-"nodes/melee_full_Sword And Shield Slash 2/node" = SubResource("AnimationNodeAnimation_2rb7v")
+"nodes/melee_full_Sword And Shield Slash 2/node" = SubResource("AnimationNodeAnimation_srvvc")
 "nodes/melee_full_Sword And Shield Slash 2/position" = Vector2(1450, 7450)
-"nodes/melee_full_Sword And Shield Slash 3/node" = SubResource("AnimationNodeAnimation_grnwq")
+"nodes/melee_full_Sword And Shield Slash 3/node" = SubResource("AnimationNodeAnimation_5r6ag")
 "nodes/melee_full_Sword And Shield Slash 3/position" = Vector2(1450, 7510)
-"nodes/melee_full_Sword And Shield Slash 4/node" = SubResource("AnimationNodeAnimation_srvvc")
+"nodes/melee_full_Sword And Shield Slash 4/node" = SubResource("AnimationNodeAnimation_hcqgu")
 "nodes/melee_full_Sword And Shield Slash 4/position" = Vector2(1450, 7570)
-"nodes/melee_full_Sword And Shield Slash 5/node" = SubResource("AnimationNodeAnimation_5r6ag")
+"nodes/melee_full_Sword And Shield Slash 5/node" = SubResource("AnimationNodeAnimation_7ybbm")
 "nodes/melee_full_Sword And Shield Slash 5/position" = Vector2(1450, 7630)
-"nodes/melee_full_Sword And Shield Slash Pack/node" = SubResource("AnimationNodeAnimation_hcqgu")
+"nodes/melee_full_Sword And Shield Slash Pack/node" = SubResource("AnimationNodeAnimation_yapmy")
 "nodes/melee_full_Sword And Shield Slash Pack/position" = Vector2(1450, 7690)
-"nodes/melee_full_Sword And Shield Strafe/node" = SubResource("AnimationNodeAnimation_yt5b6")
+"nodes/melee_full_Sword And Shield Strafe/node" = SubResource("AnimationNodeAnimation_s04id")
 "nodes/melee_full_Sword And Shield Strafe/position" = Vector2(1450, 7750)
-"nodes/melee_full_Sword And Shield Strafe 2/node" = SubResource("AnimationNodeAnimation_yapmy")
+"nodes/melee_full_Sword And Shield Strafe 2/node" = SubResource("AnimationNodeAnimation_fmq0c")
 "nodes/melee_full_Sword And Shield Strafe 2/position" = Vector2(1450, 7810)
-"nodes/melee_full_Sword And Shield Strafe 3/node" = SubResource("AnimationNodeAnimation_ytpt1")
+"nodes/melee_full_Sword And Shield Strafe 3/node" = SubResource("AnimationNodeAnimation_yt5b6")
 "nodes/melee_full_Sword And Shield Strafe 3/position" = Vector2(1450, 7870)
-"nodes/melee_full_Sword And Shield Strafe 4/node" = SubResource("AnimationNodeAnimation_fmq0c")
+"nodes/melee_full_Sword And Shield Strafe 4/node" = SubResource("AnimationNodeAnimation_wo07o")
 "nodes/melee_full_Sword And Shield Strafe 4/position" = Vector2(1450, 7930)
-"nodes/melee_full_Sword And Shield Turn/node" = SubResource("AnimationNodeAnimation_s04id")
+"nodes/melee_full_Sword And Shield Turn/node" = SubResource("AnimationNodeAnimation_l2daq")
 "nodes/melee_full_Sword And Shield Turn/position" = Vector2(1450, 7990)
-"nodes/melee_full_Sword And Shield Turn 2/node" = SubResource("AnimationNodeAnimation_wo07o")
+"nodes/melee_full_Sword And Shield Turn 2/node" = SubResource("AnimationNodeAnimation_7mur6")
 "nodes/melee_full_Sword And Shield Turn 2/position" = Vector2(1450, 8050)
-"nodes/melee_full_Sword And Shield Walk/node" = SubResource("AnimationNodeAnimation_l2daq")
+"nodes/melee_full_Sword And Shield Walk/node" = SubResource("AnimationNodeAnimation_4mhxi")
 "nodes/melee_full_Sword And Shield Walk/position" = Vector2(1450, 8110)
-"nodes/melee_full_Sword And Shield Walk 2/node" = SubResource("AnimationNodeAnimation_7mur6")
+"nodes/melee_full_Sword And Shield Walk 2/node" = SubResource("AnimationNodeAnimation_bafy3")
 "nodes/melee_full_Sword And Shield Walk 2/position" = Vector2(1450, 8170)
-"nodes/melee_full_Two Handed Sword Death/node" = SubResource("AnimationNodeAnimation_bafy3")
+"nodes/melee_full_Two Handed Sword Death/node" = SubResource("AnimationNodeAnimation_rg3fp")
 "nodes/melee_full_Two Handed Sword Death/position" = Vector2(1450, 8230)
-nodes/melee_full_pick/node = SubResource("AnimationNodeTransition_rg3fp")
+nodes/melee_full_pick/node = SubResource("AnimationNodeTransition_cn4pi")
 nodes/melee_full_pick/position = Vector2(1700, 250)
-nodes/melee_full_speed/node = SubResource("AnimationNodeTimeScale_pnuq2")
+nodes/melee_full_speed/node = SubResource("AnimationNodeTimeScale_v76iv")
 nodes/melee_full_speed/position = Vector2(1850, 250)
-nodes/melee_full/node = SubResource("AnimationNodeOneShot_r3y05")
+nodes/melee_full/node = SubResource("AnimationNodeOneShot_umxqe")
 nodes/melee_full/position = Vector2(1950, 0)
 nodes/emote_BattleTaunts_WithSword/node = SubResource("AnimationNodeAnimation_38cyc")
 nodes/emote_BattleTaunts_WithSword/position = Vector2(2150, 250)
@@ -4709,4 +4727,4 @@ nodes/action_seek/node = SubResource("AnimationNodeTimeSeek_ymk12")
 nodes/action_seek/position = Vector2(3175, 250)
 nodes/action/node = SubResource("AnimationNodeOneShot_348rq")
 nodes/action/position = Vector2(3350, 0)
-node_connections = [&"output", 0, &"action", &"guard_up_pick", 0, &"guard_up_Standing Block Idle", &"guard_up_pick", 1, &"guard_up_Sword And Shield Crouch Block Idle", &"guard_up_speed", 0, &"guard_up_pick", &"guard_up", 0, &"base", &"guard_up", 1, &"guard_up_speed", &"melee_up_pick", 0, &"melee_up_AxeKick", &"melee_up_pick", 1, &"melee_up_Cross", &"melee_up_pick", 2, &"melee_up_Elbow", &"melee_up_pick", 3, &"melee_up_FlyingKnee", &"melee_up_pick", 4, &"melee_up_FrontKick", &"melee_up_pick", 5, &"melee_up_Guard", &"melee_up_pick", 6, &"melee_up_Headbutt", &"melee_up_pick", 7, &"melee_up_Hook", &"melee_up_pick", 8, &"melee_up_Jab", &"melee_up_pick", 9, &"melee_up_Knee", &"melee_up_pick", 10, &"melee_up_QuestionMark", &"melee_up_pick", 11, &"melee_up_Roundhouse", &"melee_up_pick", 12, &"melee_up_SideKick", &"melee_up_pick", 13, &"melee_up_SpinningBackKick", &"melee_up_pick", 14, &"melee_up_SupermanPunch", &"melee_up_pick", 15, &"melee_up_Uppercut", &"melee_up_speed", 0, &"melee_up_pick", &"melee_up", 0, &"guard_up", &"melee_up", 1, &"melee_up_speed", &"melee_full_pick", 0, &"melee_full_AxeKick", &"melee_full_pick", 1, &"melee_full_Cross", &"melee_full_pick", 2, &"melee_full_Elbow", &"melee_full_pick", 3, &"melee_full_FlyingKnee", &"melee_full_pick", 4, &"melee_full_FrontKick", &"melee_full_pick", 5, &"melee_full_Guard", &"melee_full_pick", 6, &"melee_full_Headbutt", &"melee_full_pick", 7, &"melee_full_Hook", &"melee_full_pick", 8, &"melee_full_Jab", &"melee_full_pick", 9, &"melee_full_Knee", &"melee_full_pick", 10, &"melee_full_QuestionMark", &"melee_full_pick", 11, &"melee_full_Roundhouse", &"melee_full_pick", 12, &"melee_full_SideKick", &"melee_full_pick", 13, &"melee_full_SpinningBackKick", &"melee_full_pick", 14, &"melee_full_SupermanPunch", &"melee_full_pick", 15, &"melee_full_Uppercut", &"melee_full_pick", 16, &"melee_full_Aerial Evade", &"melee_full_pick", 17, &"melee_full_Big Body Blow", &"melee_full_pick", 18, &"melee_full_Boxing", &"melee_full_pick", 19, &"melee_full_Butterfly Twirl", &"melee_full_pick", 20, &"melee_full_Change Direction", &"melee_full_pick", 21, &"melee_full_Climbing", &"melee_full_pick", 22, &"melee_full_Climbing To Top", &"melee_full_pick", 23, &"melee_full_Cover To Stand", &"melee_full_pick", 24, &"melee_full_Crouch To Stand", &"melee_full_pick", 25, &"melee_full_Defeated", &"melee_full_pick", 26, &"melee_full_Draw A Great Sword 1", &"melee_full_pick", 27, &"melee_full_Draw A Great Sword 2", &"melee_full_pick", 28, &"melee_full_Dual Weapon Combo", &"melee_full_pick", 29, &"melee_full_Dying", &"melee_full_pick", 30, &"melee_full_Falling", &"melee_full_pick", 31, &"melee_full_Falling Forward Death", &"melee_full_pick", 32, &"melee_full_Flying Knee Punch Combo", &"melee_full_pick", 33, &"melee_full_Flying Shoulder Throw", &"melee_full_pick", 34, &"melee_full_Getting Thrown", &"melee_full_pick", 35, &"melee_full_Grab And Slam", &"melee_full_pick", 36, &"melee_full_Great Sword Blocking", &"melee_full_pick", 37, &"melee_full_Great Sword High Spin Attack", &"melee_full_pick", 38, &"melee_full_Great Sword Run", &"melee_full_pick", 39, &"melee_full_Great Sword Slash", &"melee_full_pick", 40, &"melee_full_Great Sword Slash 1", &"melee_full_pick", 41, &"melee_full_Great Sword Slide Attack", &"melee_full_pick", 42, &"melee_full_Great Sword Strafe", &"melee_full_pick", 43, &"melee_full_Hip Hop Dancing", &"melee_full_pick", 44, &"melee_full_Inverted Double Kick To Kip Up", &"melee_full_pick", 45, &"melee_full_Jumping", &"melee_full_pick", 46, &"melee_full_Jumping Down", &"melee_full_pick", 47, &"melee_full_Jumping Down 1", &"melee_full_pick", 48, &"melee_full_Martelo 2", &"melee_full_pick", 49, &"melee_full_Nervously Look Around", &"melee_full_pick", 50, &"melee_full_Quick Roll To Run", &"melee_full_pick", 51, &"melee_full_Reaction", &"melee_full_pick", 52, &"melee_full_Running", &"melee_full_pick", 53, &"melee_full_Running Jump", &"melee_full_pick", 54, &"melee_full_Running To Turn", &"melee_full_pick", 55, &"melee_full_Sheath A Great Sword 1", &"melee_full_pick", 56, &"melee_full_Sheath Sword 1", &"melee_full_pick", 57, &"melee_full_Sheath Sword 2", &"melee_full_pick", 58, &"melee_full_Shoved Reaction With Spin", &"melee_full_pick", 59, &"melee_full_Silly Dancing", &"melee_full_pick", 60, &"melee_full_Spell Cast", &"melee_full_pick", 61, &"melee_full_Stabbing", &"melee_full_pick", 62, &"melee_full_Standing 1H Cast Spell 01", &"melee_full_pick", 63, &"melee_full_Standing 1H Magic Attack 02", &"melee_full_pick", 64, &"melee_full_Standing 1H Magic Attack 03", &"melee_full_pick", 65, &"melee_full_Standing 2H Cast Spell 01", &"melee_full_pick", 66, &"melee_full_Standing 2H Magic Area Attack 01", &"melee_full_pick", 67, &"melee_full_Standing 2H Magic Attack 01", &"melee_full_pick", 68, &"melee_full_Standing 2H Magic Attack 01 1", &"melee_full_pick", 69, &"melee_full_Standing 2H Magic Attack 02", &"melee_full_pick", 70, &"melee_full_Standing 2H Magic Attack 03", &"melee_full_pick", 71, &"melee_full_Standing 2H Magic Attack 04", &"melee_full_pick", 72, &"melee_full_Standing 2H Magic Attack 05", &"melee_full_pick", 73, &"melee_full_Standing Block Idle", &"melee_full_pick", 74, &"melee_full_Standing Cover Turn", &"melee_full_pick", 75, &"melee_full_Standing Dodge Backward", &"melee_full_pick", 76, &"melee_full_Standing Run Left", &"melee_full_pick", 77, &"melee_full_Standing Taunt Battlecry", &"melee_full_pick", 78, &"melee_full_Standing Torch Melee Attack 04", &"melee_full_pick", 79, &"melee_full_Swing To Land", &"melee_full_pick", 80, &"melee_full_Sword And Shield 180 Turn", &"melee_full_pick", 81, &"melee_full_Sword And Shield 180 Turn 2", &"melee_full_pick", 82, &"melee_full_Sword And Shield Attack", &"melee_full_pick", 83, &"melee_full_Sword And Shield Attack 1", &"melee_full_pick", 84, &"melee_full_Sword And Shield Attack 2", &"melee_full_pick", 85, &"melee_full_Sword And Shield Attack 3", &"melee_full_pick", 86, &"melee_full_Sword And Shield Attack 4", &"melee_full_pick", 87, &"melee_full_Sword And Shield Attack Pack", &"melee_full_pick", 88, &"melee_full_Sword And Shield Block", &"melee_full_pick", 89, &"melee_full_Sword And Shield Block 2", &"melee_full_pick", 90, &"melee_full_Sword And Shield Block Idle", &"melee_full_pick", 91, &"melee_full_Sword And Shield Block Pack", &"melee_full_pick", 92, &"melee_full_Sword And Shield Casting", &"melee_full_pick", 93, &"melee_full_Sword And Shield Casting 2", &"melee_full_pick", 94, &"melee_full_Sword And Shield Casting Pack", &"melee_full_pick", 95, &"melee_full_Sword And Shield Crouch", &"melee_full_pick", 96, &"melee_full_Sword And Shield Crouch Block", &"melee_full_pick", 97, &"melee_full_Sword And Shield Crouch Block 2", &"melee_full_pick", 98, &"melee_full_Sword And Shield Crouch Block Idle", &"melee_full_pick", 99, &"melee_full_Sword And Shield Crouch Block Idle Pack", &"melee_full_pick", 100, &"melee_full_Sword And Shield Crouch Idle", &"melee_full_pick", 101, &"melee_full_Sword And Shield Crouching", &"melee_full_pick", 102, &"melee_full_Sword And Shield Crouching 2", &"melee_full_pick", 103, &"melee_full_Sword And Shield Crouching 3", &"melee_full_pick", 104, &"melee_full_Sword And Shield Death", &"melee_full_pick", 105, &"melee_full_Sword And Shield Death 2", &"melee_full_pick", 106, &"melee_full_Sword And Shield Idle", &"melee_full_pick", 107, &"melee_full_Sword And Shield Idle 2", &"melee_full_pick", 108, &"melee_full_Sword And Shield Idle 3", &"melee_full_pick", 109, &"melee_full_Sword And Shield Idle 4", &"melee_full_pick", 110, &"melee_full_Sword And Shield Impact", &"melee_full_pick", 111, &"melee_full_Sword And Shield Impact 2", &"melee_full_pick", 112, &"melee_full_Sword And Shield Impact 3", &"melee_full_pick", 113, &"melee_full_Sword And Shield Jump", &"melee_full_pick", 114, &"melee_full_Sword And Shield Jump 2", &"melee_full_pick", 115, &"melee_full_Sword And Shield Kick", &"melee_full_pick", 116, &"melee_full_Sword And Shield Power Up", &"melee_full_pick", 117, &"melee_full_Sword And Shield Run", &"melee_full_pick", 118, &"melee_full_Sword And Shield Run 2", &"melee_full_pick", 119, &"melee_full_Sword And Shield Slash", &"melee_full_pick", 120, &"melee_full_Sword And Shield Slash 2", &"melee_full_pick", 121, &"melee_full_Sword And Shield Slash 3", &"melee_full_pick", 122, &"melee_full_Sword And Shield Slash 4", &"melee_full_pick", 123, &"melee_full_Sword And Shield Slash 5", &"melee_full_pick", 124, &"melee_full_Sword And Shield Slash Pack", &"melee_full_pick", 125, &"melee_full_Sword And Shield Strafe", &"melee_full_pick", 126, &"melee_full_Sword And Shield Strafe 2", &"melee_full_pick", 127, &"melee_full_Sword And Shield Strafe 3", &"melee_full_pick", 128, &"melee_full_Sword And Shield Strafe 4", &"melee_full_pick", 129, &"melee_full_Sword And Shield Turn", &"melee_full_pick", 130, &"melee_full_Sword And Shield Turn 2", &"melee_full_pick", 131, &"melee_full_Sword And Shield Walk", &"melee_full_pick", 132, &"melee_full_Sword And Shield Walk 2", &"melee_full_pick", 133, &"melee_full_Two Handed Sword Death", &"melee_full_speed", 0, &"melee_full_pick", &"melee_full", 0, &"melee_up", &"melee_full", 1, &"melee_full_speed", &"emote_pick", 0, &"emote_BattleTaunts_WithSword", &"emote_pick", 1, &"emote_BringIt", &"emote_pick", 2, &"emote_DrStrangeMagic", &"emote_pick", 3, &"emote_Fireballs", &"emote_pick", 4, &"emote_ForceLevitationProjectiles", &"emote_pick", 5, &"emote_GetUp", &"emote_pick", 6, &"emote_GetUp_WipeBloodfromMouth", &"emote_pick", 7, &"emote_GiantEnergyBlast", &"emote_pick", 8, &"emote_Hawkeye_Archery", &"emote_pick", 9, &"emote_HulkTransformation", &"emote_pick", 10, &"emote_IronMan_Combat", &"emote_pick", 11, &"emote_Kata_Blocks", &"emote_pick", 12, &"emote_Kata_Bow", &"emote_pick", 13, &"emote_Kata_Strikes", &"emote_pick", 14, &"emote_KnockDown", &"emote_pick", 15, &"emote_KnockedDown", &"emote_pick", 16, &"emote_LaserEyes", &"emote_pick", 17, &"emote_MagicExplosion", &"emote_pick", 18, &"emote_MagicShields", &"emote_pick", 19, &"emote_MagicSnaps", &"emote_pick", 20, &"emote_MartialArtsKata", &"emote_pick", 21, &"emote_MutantClaws", &"emote_pick", 22, &"emote_Samurai_Draw", &"emote_pick", 23, &"emote_Samurai_DrawSword", &"emote_pick", 24, &"emote_Samurai_Slash", &"emote_pick", 25, &"emote_SuperHeroFlying", &"emote_pick", 26, &"emote_SuperHeroLanding_Takeoff", &"emote_pick", 27, &"emote_TaiChi_Close", &"emote_pick", 28, &"emote_TaiChi_Open", &"emote_pick", 29, &"emote_TaiChi_Push", &"emote_pick", 30, &"emote_Taunt_ComeOn", &"emote_pick", 31, &"emote_Taunt_Finish", &"emote_pick", 32, &"emote_Taunt_Point", &"emote_pick", 33, &"emote_Taunt_RaiseFist", &"emote_pick", 34, &"emote_Taunt_Swagger", &"emote_pick", 35, &"emote_Telekenisis", &"emote_pick", 36, &"emote_WandSpells", &"emote_pick", 37, &"emote_WatchOverCity", &"emote_pick", 38, &"emote_WipeBlood", &"emote_pick", 39, &"emote_crossStage_Talk_tk01", &"emote_pick", 40, &"emote_fingerWave_atAudience_tk01", &"emote_pick", 41, &"emote_hunter_bowArrow_tk01", &"emote_pick", 42, &"emote_idle_loadGun_Hand_tk01", &"emote_pick", 43, &"emote_idle_loadGun_Hand_tk02", &"emote_pick", 44, &"emote_idle_loadGun_Rifle_tk04", &"emote_pick", 45, &"emote_idle_loadGun_Rifle_tk05", &"emote_pick", 46, &"emote_leftHandThrow_grenade_tk01", &"emote_pick", 47, &"emote_leftHandThrow_grenade_tk02", &"emote_pick", 48, &"emote_runBackward_assultRiffle1_tk01", &"emote_pick", 49, &"emote_runBackward_assultRiffle2_tk01", &"emote_pick", 50, &"emote_runForward_assultRiffle_tk01", &"emote_pick", 51, &"emote_runForward_assultRiffle_tk02", &"emote_pick", 52, &"emote_runJump_overObstacle_tk01", &"emote_pick", 53, &"emote_runJump_overObstacle_tk02", &"emote_pick", 54, &"emote_runToSprint_swordCarry_tk01", &"emote_pick", 55, &"emote_sprintForward_assultRiffle_tk01", &"emote_pick", 56, &"emote_stabTwist_Knife_tk01", &"emote_pick", 57, &"emote_stabTwist_Knife_tk02", &"emote_pick", 58, &"emote_taunt_shootSelfInHead_tk01", &"emote_pick", 59, &"emote_taunt_shootSelfInHead_tk02", &"emote_pick", 60, &"emote_teaching_Guestures_tk01", &"emote_pick", 61, &"emote_thaichitake_12", &"emote_pick", 62, &"emote_walk_assaultRiffle_tk01", &"emote_pick", 63, &"emote_Aerial Evade", &"emote_pick", 64, &"emote_Big Body Blow", &"emote_pick", 65, &"emote_Boxing", &"emote_pick", 66, &"emote_Butterfly Twirl", &"emote_pick", 67, &"emote_Change Direction", &"emote_pick", 68, &"emote_Climbing", &"emote_pick", 69, &"emote_Climbing To Top", &"emote_pick", 70, &"emote_Cover To Stand", &"emote_pick", 71, &"emote_Crouch To Stand", &"emote_pick", 72, &"emote_Defeated", &"emote_pick", 73, &"emote_Draw A Great Sword 1", &"emote_pick", 74, &"emote_Draw A Great Sword 2", &"emote_pick", 75, &"emote_Dual Weapon Combo", &"emote_pick", 76, &"emote_Dying", &"emote_pick", 77, &"emote_Falling", &"emote_pick", 78, &"emote_Falling Forward Death", &"emote_pick", 79, &"emote_Flying Knee Punch Combo", &"emote_pick", 80, &"emote_Flying Shoulder Throw", &"emote_pick", 81, &"emote_Getting Thrown", &"emote_pick", 82, &"emote_Grab And Slam", &"emote_pick", 83, &"emote_Great Sword Blocking", &"emote_pick", 84, &"emote_Great Sword High Spin Attack", &"emote_pick", 85, &"emote_Great Sword Run", &"emote_pick", 86, &"emote_Great Sword Slash", &"emote_pick", 87, &"emote_Great Sword Slash 1", &"emote_pick", 88, &"emote_Great Sword Slide Attack", &"emote_pick", 89, &"emote_Great Sword Strafe", &"emote_pick", 90, &"emote_Hip Hop Dancing", &"emote_pick", 91, &"emote_Inverted Double Kick To Kip Up", &"emote_pick", 92, &"emote_Jumping", &"emote_pick", 93, &"emote_Jumping Down", &"emote_pick", 94, &"emote_Jumping Down 1", &"emote_pick", 95, &"emote_Martelo 2", &"emote_pick", 96, &"emote_Nervously Look Around", &"emote_pick", 97, &"emote_Quick Roll To Run", &"emote_pick", 98, &"emote_Reaction", &"emote_pick", 99, &"emote_Running", &"emote_pick", 100, &"emote_Running Jump", &"emote_pick", 101, &"emote_Running To Turn", &"emote_pick", 102, &"emote_Sheath A Great Sword 1", &"emote_pick", 103, &"emote_Sheath Sword 1", &"emote_pick", 104, &"emote_Sheath Sword 2", &"emote_pick", 105, &"emote_Shoved Reaction With Spin", &"emote_pick", 106, &"emote_Silly Dancing", &"emote_pick", 107, &"emote_Spell Cast", &"emote_pick", 108, &"emote_Stabbing", &"emote_pick", 109, &"emote_Standing 1H Cast Spell 01", &"emote_pick", 110, &"emote_Standing 1H Magic Attack 02", &"emote_pick", 111, &"emote_Standing 1H Magic Attack 03", &"emote_pick", 112, &"emote_Standing 2H Cast Spell 01", &"emote_pick", 113, &"emote_Standing 2H Magic Area Attack 01", &"emote_pick", 114, &"emote_Standing 2H Magic Attack 01", &"emote_pick", 115, &"emote_Standing 2H Magic Attack 01 1", &"emote_pick", 116, &"emote_Standing 2H Magic Attack 02", &"emote_pick", 117, &"emote_Standing 2H Magic Attack 03", &"emote_pick", 118, &"emote_Standing 2H Magic Attack 04", &"emote_pick", 119, &"emote_Standing 2H Magic Attack 05", &"emote_pick", 120, &"emote_Standing Block Idle", &"emote_pick", 121, &"emote_Standing Cover Turn", &"emote_pick", 122, &"emote_Standing Dodge Backward", &"emote_pick", 123, &"emote_Standing Run Left", &"emote_pick", 124, &"emote_Standing Taunt Battlecry", &"emote_pick", 125, &"emote_Standing Torch Melee Attack 04", &"emote_pick", 126, &"emote_Swing To Land", &"emote_pick", 127, &"emote_Sword And Shield 180 Turn", &"emote_pick", 128, &"emote_Sword And Shield 180 Turn 2", &"emote_pick", 129, &"emote_Sword And Shield Attack", &"emote_pick", 130, &"emote_Sword And Shield Attack 1", &"emote_pick", 131, &"emote_Sword And Shield Attack 2", &"emote_pick", 132, &"emote_Sword And Shield Attack 3", &"emote_pick", 133, &"emote_Sword And Shield Attack 4", &"emote_pick", 134, &"emote_Sword And Shield Attack Pack", &"emote_pick", 135, &"emote_Sword And Shield Block", &"emote_pick", 136, &"emote_Sword And Shield Block 2", &"emote_pick", 137, &"emote_Sword And Shield Block Idle", &"emote_pick", 138, &"emote_Sword And Shield Block Pack", &"emote_pick", 139, &"emote_Sword And Shield Casting", &"emote_pick", 140, &"emote_Sword And Shield Casting 2", &"emote_pick", 141, &"emote_Sword And Shield Casting Pack", &"emote_pick", 142, &"emote_Sword And Shield Crouch", &"emote_pick", 143, &"emote_Sword And Shield Crouch Block", &"emote_pick", 144, &"emote_Sword And Shield Crouch Block 2", &"emote_pick", 145, &"emote_Sword And Shield Crouch Block Idle", &"emote_pick", 146, &"emote_Sword And Shield Crouch Block Idle Pack", &"emote_pick", 147, &"emote_Sword And Shield Crouch Idle", &"emote_pick", 148, &"emote_Sword And Shield Crouching", &"emote_pick", 149, &"emote_Sword And Shield Crouching 2", &"emote_pick", 150, &"emote_Sword And Shield Crouching 3", &"emote_pick", 151, &"emote_Sword And Shield Death", &"emote_pick", 152, &"emote_Sword And Shield Death 2", &"emote_pick", 153, &"emote_Sword And Shield Idle", &"emote_pick", 154, &"emote_Sword And Shield Idle 2", &"emote_pick", 155, &"emote_Sword And Shield Idle 3", &"emote_pick", 156, &"emote_Sword And Shield Idle 4", &"emote_pick", 157, &"emote_Sword And Shield Impact", &"emote_pick", 158, &"emote_Sword And Shield Impact 2", &"emote_pick", 159, &"emote_Sword And Shield Impact 3", &"emote_pick", 160, &"emote_Sword And Shield Jump", &"emote_pick", 161, &"emote_Sword And Shield Jump 2", &"emote_pick", 162, &"emote_Sword And Shield Kick", &"emote_pick", 163, &"emote_Sword And Shield Power Up", &"emote_pick", 164, &"emote_Sword And Shield Run", &"emote_pick", 165, &"emote_Sword And Shield Run 2", &"emote_pick", 166, &"emote_Sword And Shield Slash", &"emote_pick", 167, &"emote_Sword And Shield Slash 2", &"emote_pick", 168, &"emote_Sword And Shield Slash 3", &"emote_pick", 169, &"emote_Sword And Shield Slash 4", &"emote_pick", 170, &"emote_Sword And Shield Slash 5", &"emote_pick", 171, &"emote_Sword And Shield Slash Pack", &"emote_pick", 172, &"emote_Sword And Shield Strafe", &"emote_pick", 173, &"emote_Sword And Shield Strafe 2", &"emote_pick", 174, &"emote_Sword And Shield Strafe 3", &"emote_pick", 175, &"emote_Sword And Shield Strafe 4", &"emote_pick", 176, &"emote_Sword And Shield Turn", &"emote_pick", 177, &"emote_Sword And Shield Turn 2", &"emote_pick", 178, &"emote_Sword And Shield Walk", &"emote_pick", 179, &"emote_Sword And Shield Walk 2", &"emote_pick", 180, &"emote_Two Handed Sword Death", &"emote_speed", 0, &"emote_pick", &"emote", 0, &"melee_full", &"emote", 1, &"emote_speed", &"action_pick", 0, &"action_BattleTaunts_WithSword", &"action_pick", 1, &"action_BringIt", &"action_pick", 2, &"action_DrStrangeMagic", &"action_pick", 3, &"action_Fireballs", &"action_pick", 4, &"action_ForceLevitationProjectiles", &"action_pick", 5, &"action_GetUp", &"action_pick", 6, &"action_GetUp_WipeBloodfromMouth", &"action_pick", 7, &"action_GiantEnergyBlast", &"action_pick", 8, &"action_Hawkeye_Archery", &"action_pick", 9, &"action_HulkTransformation", &"action_pick", 10, &"action_IronMan_Combat", &"action_pick", 11, &"action_Kata_Blocks", &"action_pick", 12, &"action_Kata_Bow", &"action_pick", 13, &"action_Kata_Strikes", &"action_pick", 14, &"action_KnockDown", &"action_pick", 15, &"action_KnockedDown", &"action_pick", 16, &"action_LaserEyes", &"action_pick", 17, &"action_MagicExplosion", &"action_pick", 18, &"action_MagicShields", &"action_pick", 19, &"action_MagicSnaps", &"action_pick", 20, &"action_MartialArtsKata", &"action_pick", 21, &"action_MutantClaws", &"action_pick", 22, &"action_Samurai_Draw", &"action_pick", 23, &"action_Samurai_DrawSword", &"action_pick", 24, &"action_Samurai_Slash", &"action_pick", 25, &"action_SuperHeroFlying", &"action_pick", 26, &"action_SuperHeroLanding_Takeoff", &"action_pick", 27, &"action_TaiChi_Close", &"action_pick", 28, &"action_TaiChi_Open", &"action_pick", 29, &"action_TaiChi_Push", &"action_pick", 30, &"action_Taunt_ComeOn", &"action_pick", 31, &"action_Taunt_Finish", &"action_pick", 32, &"action_Taunt_Point", &"action_pick", 33, &"action_Taunt_RaiseFist", &"action_pick", 34, &"action_Taunt_Swagger", &"action_pick", 35, &"action_Telekenisis", &"action_pick", 36, &"action_WandSpells", &"action_pick", 37, &"action_WatchOverCity", &"action_pick", 38, &"action_WipeBlood", &"action_pick", 39, &"action_crossStage_Talk_tk01", &"action_pick", 40, &"action_fingerWave_atAudience_tk01", &"action_pick", 41, &"action_hunter_bowArrow_tk01", &"action_pick", 42, &"action_idle_loadGun_Hand_tk01", &"action_pick", 43, &"action_idle_loadGun_Hand_tk02", &"action_pick", 44, &"action_idle_loadGun_Rifle_tk04", &"action_pick", 45, &"action_idle_loadGun_Rifle_tk05", &"action_pick", 46, &"action_leftHandThrow_grenade_tk01", &"action_pick", 47, &"action_leftHandThrow_grenade_tk02", &"action_pick", 48, &"action_runBackward_assultRiffle1_tk01", &"action_pick", 49, &"action_runBackward_assultRiffle2_tk01", &"action_pick", 50, &"action_runForward_assultRiffle_tk01", &"action_pick", 51, &"action_runForward_assultRiffle_tk02", &"action_pick", 52, &"action_runJump_overObstacle_tk01", &"action_pick", 53, &"action_runJump_overObstacle_tk02", &"action_pick", 54, &"action_runToSprint_swordCarry_tk01", &"action_pick", 55, &"action_sprintForward_assultRiffle_tk01", &"action_pick", 56, &"action_stabTwist_Knife_tk01", &"action_pick", 57, &"action_stabTwist_Knife_tk02", &"action_pick", 58, &"action_taunt_shootSelfInHead_tk01", &"action_pick", 59, &"action_taunt_shootSelfInHead_tk02", &"action_pick", 60, &"action_teaching_Guestures_tk01", &"action_pick", 61, &"action_thaichitake_12", &"action_pick", 62, &"action_walk_assaultRiffle_tk01", &"action_pick", 63, &"action_Aerial Evade", &"action_pick", 64, &"action_Big Body Blow", &"action_pick", 65, &"action_Boxing", &"action_pick", 66, &"action_Butterfly Twirl", &"action_pick", 67, &"action_Change Direction", &"action_pick", 68, &"action_Climbing", &"action_pick", 69, &"action_Climbing To Top", &"action_pick", 70, &"action_Cover To Stand", &"action_pick", 71, &"action_Crouch To Stand", &"action_pick", 72, &"action_Defeated", &"action_pick", 73, &"action_Draw A Great Sword 1", &"action_pick", 74, &"action_Draw A Great Sword 2", &"action_pick", 75, &"action_Dual Weapon Combo", &"action_pick", 76, &"action_Dying", &"action_pick", 77, &"action_Falling", &"action_pick", 78, &"action_Falling Forward Death", &"action_pick", 79, &"action_Flying Knee Punch Combo", &"action_pick", 80, &"action_Flying Shoulder Throw", &"action_pick", 81, &"action_Getting Thrown", &"action_pick", 82, &"action_Grab And Slam", &"action_pick", 83, &"action_Great Sword Blocking", &"action_pick", 84, &"action_Great Sword High Spin Attack", &"action_pick", 85, &"action_Great Sword Run", &"action_pick", 86, &"action_Great Sword Slash", &"action_pick", 87, &"action_Great Sword Slash 1", &"action_pick", 88, &"action_Great Sword Slide Attack", &"action_pick", 89, &"action_Great Sword Strafe", &"action_pick", 90, &"action_Hip Hop Dancing", &"action_pick", 91, &"action_Inverted Double Kick To Kip Up", &"action_pick", 92, &"action_Jumping", &"action_pick", 93, &"action_Jumping Down", &"action_pick", 94, &"action_Jumping Down 1", &"action_pick", 95, &"action_Martelo 2", &"action_pick", 96, &"action_Nervously Look Around", &"action_pick", 97, &"action_Quick Roll To Run", &"action_pick", 98, &"action_Reaction", &"action_pick", 99, &"action_Running", &"action_pick", 100, &"action_Running Jump", &"action_pick", 101, &"action_Running To Turn", &"action_pick", 102, &"action_Sheath A Great Sword 1", &"action_pick", 103, &"action_Sheath Sword 1", &"action_pick", 104, &"action_Sheath Sword 2", &"action_pick", 105, &"action_Shoved Reaction With Spin", &"action_pick", 106, &"action_Silly Dancing", &"action_pick", 107, &"action_Spell Cast", &"action_pick", 108, &"action_Stabbing", &"action_pick", 109, &"action_Standing 1H Cast Spell 01", &"action_pick", 110, &"action_Standing 1H Magic Attack 02", &"action_pick", 111, &"action_Standing 1H Magic Attack 03", &"action_pick", 112, &"action_Standing 2H Cast Spell 01", &"action_pick", 113, &"action_Standing 2H Magic Area Attack 01", &"action_pick", 114, &"action_Standing 2H Magic Attack 01", &"action_pick", 115, &"action_Standing 2H Magic Attack 01 1", &"action_pick", 116, &"action_Standing 2H Magic Attack 02", &"action_pick", 117, &"action_Standing 2H Magic Attack 03", &"action_pick", 118, &"action_Standing 2H Magic Attack 04", &"action_pick", 119, &"action_Standing 2H Magic Attack 05", &"action_pick", 120, &"action_Standing Block Idle", &"action_pick", 121, &"action_Standing Cover Turn", &"action_pick", 122, &"action_Standing Dodge Backward", &"action_pick", 123, &"action_Standing Run Left", &"action_pick", 124, &"action_Standing Taunt Battlecry", &"action_pick", 125, &"action_Standing Torch Melee Attack 04", &"action_pick", 126, &"action_Swing To Land", &"action_pick", 127, &"action_Sword And Shield 180 Turn", &"action_pick", 128, &"action_Sword And Shield 180 Turn 2", &"action_pick", 129, &"action_Sword And Shield Attack", &"action_pick", 130, &"action_Sword And Shield Attack 1", &"action_pick", 131, &"action_Sword And Shield Attack 2", &"action_pick", 132, &"action_Sword And Shield Attack 3", &"action_pick", 133, &"action_Sword And Shield Attack 4", &"action_pick", 134, &"action_Sword And Shield Attack Pack", &"action_pick", 135, &"action_Sword And Shield Block", &"action_pick", 136, &"action_Sword And Shield Block 2", &"action_pick", 137, &"action_Sword And Shield Block Idle", &"action_pick", 138, &"action_Sword And Shield Block Pack", &"action_pick", 139, &"action_Sword And Shield Casting", &"action_pick", 140, &"action_Sword And Shield Casting 2", &"action_pick", 141, &"action_Sword And Shield Casting Pack", &"action_pick", 142, &"action_Sword And Shield Crouch", &"action_pick", 143, &"action_Sword And Shield Crouch Block", &"action_pick", 144, &"action_Sword And Shield Crouch Block 2", &"action_pick", 145, &"action_Sword And Shield Crouch Block Idle", &"action_pick", 146, &"action_Sword And Shield Crouch Block Idle Pack", &"action_pick", 147, &"action_Sword And Shield Crouch Idle", &"action_pick", 148, &"action_Sword And Shield Crouching", &"action_pick", 149, &"action_Sword And Shield Crouching 2", &"action_pick", 150, &"action_Sword And Shield Crouching 3", &"action_pick", 151, &"action_Sword And Shield Death", &"action_pick", 152, &"action_Sword And Shield Death 2", &"action_pick", 153, &"action_Sword And Shield Idle", &"action_pick", 154, &"action_Sword And Shield Idle 2", &"action_pick", 155, &"action_Sword And Shield Idle 3", &"action_pick", 156, &"action_Sword And Shield Idle 4", &"action_pick", 157, &"action_Sword And Shield Impact", &"action_pick", 158, &"action_Sword And Shield Impact 2", &"action_pick", 159, &"action_Sword And Shield Impact 3", &"action_pick", 160, &"action_Sword And Shield Jump", &"action_pick", 161, &"action_Sword And Shield Jump 2", &"action_pick", 162, &"action_Sword And Shield Kick", &"action_pick", 163, &"action_Sword And Shield Power Up", &"action_pick", 164, &"action_Sword And Shield Run", &"action_pick", 165, &"action_Sword And Shield Run 2", &"action_pick", 166, &"action_Sword And Shield Slash", &"action_pick", 167, &"action_Sword And Shield Slash 2", &"action_pick", 168, &"action_Sword And Shield Slash 3", &"action_pick", 169, &"action_Sword And Shield Slash 4", &"action_pick", 170, &"action_Sword And Shield Slash 5", &"action_pick", 171, &"action_Sword And Shield Slash Pack", &"action_pick", 172, &"action_Sword And Shield Strafe", &"action_pick", 173, &"action_Sword And Shield Strafe 2", &"action_pick", 174, &"action_Sword And Shield Strafe 3", &"action_pick", 175, &"action_Sword And Shield Strafe 4", &"action_pick", 176, &"action_Sword And Shield Turn", &"action_pick", 177, &"action_Sword And Shield Turn 2", &"action_pick", 178, &"action_Sword And Shield Walk", &"action_pick", 179, &"action_Sword And Shield Walk 2", &"action_pick", 180, &"action_Two Handed Sword Death", &"action_speed", 0, &"action_seek", &"action_seek", 0, &"action_pick", &"action", 0, &"emote", &"action", 1, &"action_speed"]
+node_connections = [&"output", 0, &"action", &"guard_up_pick", 0, &"guard_up_Standing Block Idle", &"guard_up_pick", 1, &"guard_up_Sword And Shield Crouch Block Idle", &"guard_up_pick", 2, &"guard_up_Sword And Shield Block Idle", &"guard_up_pick", 3, &"guard_up_Great Sword Blocking", &"guard_up_speed", 0, &"guard_up_pick", &"guard_up", 0, &"base", &"guard_up", 1, &"guard_up_speed", &"melee_up_pick", 0, &"melee_up_AxeKick", &"melee_up_pick", 1, &"melee_up_Cross", &"melee_up_pick", 2, &"melee_up_Elbow", &"melee_up_pick", 3, &"melee_up_FlyingKnee", &"melee_up_pick", 4, &"melee_up_FrontKick", &"melee_up_pick", 5, &"melee_up_Guard", &"melee_up_pick", 6, &"melee_up_Headbutt", &"melee_up_pick", 7, &"melee_up_Hook", &"melee_up_pick", 8, &"melee_up_Jab", &"melee_up_pick", 9, &"melee_up_Knee", &"melee_up_pick", 10, &"melee_up_QuestionMark", &"melee_up_pick", 11, &"melee_up_Roundhouse", &"melee_up_pick", 12, &"melee_up_SideKick", &"melee_up_pick", 13, &"melee_up_SpinningBackKick", &"melee_up_pick", 14, &"melee_up_SupermanPunch", &"melee_up_pick", 15, &"melee_up_Uppercut", &"melee_up_speed", 0, &"melee_up_pick", &"melee_up", 0, &"guard_up", &"melee_up", 1, &"melee_up_speed", &"melee_full_pick", 0, &"melee_full_AxeKick", &"melee_full_pick", 1, &"melee_full_Cross", &"melee_full_pick", 2, &"melee_full_Elbow", &"melee_full_pick", 3, &"melee_full_FlyingKnee", &"melee_full_pick", 4, &"melee_full_FrontKick", &"melee_full_pick", 5, &"melee_full_Guard", &"melee_full_pick", 6, &"melee_full_Headbutt", &"melee_full_pick", 7, &"melee_full_Hook", &"melee_full_pick", 8, &"melee_full_Jab", &"melee_full_pick", 9, &"melee_full_Knee", &"melee_full_pick", 10, &"melee_full_QuestionMark", &"melee_full_pick", 11, &"melee_full_Roundhouse", &"melee_full_pick", 12, &"melee_full_SideKick", &"melee_full_pick", 13, &"melee_full_SpinningBackKick", &"melee_full_pick", 14, &"melee_full_SupermanPunch", &"melee_full_pick", 15, &"melee_full_Uppercut", &"melee_full_pick", 16, &"melee_full_Aerial Evade", &"melee_full_pick", 17, &"melee_full_Big Body Blow", &"melee_full_pick", 18, &"melee_full_Boxing", &"melee_full_pick", 19, &"melee_full_Butterfly Twirl", &"melee_full_pick", 20, &"melee_full_Change Direction", &"melee_full_pick", 21, &"melee_full_Climbing", &"melee_full_pick", 22, &"melee_full_Climbing To Top", &"melee_full_pick", 23, &"melee_full_Cover To Stand", &"melee_full_pick", 24, &"melee_full_Crouch To Stand", &"melee_full_pick", 25, &"melee_full_Defeated", &"melee_full_pick", 26, &"melee_full_Draw A Great Sword 1", &"melee_full_pick", 27, &"melee_full_Draw A Great Sword 2", &"melee_full_pick", 28, &"melee_full_Dual Weapon Combo", &"melee_full_pick", 29, &"melee_full_Dying", &"melee_full_pick", 30, &"melee_full_Falling", &"melee_full_pick", 31, &"melee_full_Falling Forward Death", &"melee_full_pick", 32, &"melee_full_Flying Knee Punch Combo", &"melee_full_pick", 33, &"melee_full_Flying Shoulder Throw", &"melee_full_pick", 34, &"melee_full_Getting Thrown", &"melee_full_pick", 35, &"melee_full_Grab And Slam", &"melee_full_pick", 36, &"melee_full_Great Sword Blocking", &"melee_full_pick", 37, &"melee_full_Great Sword High Spin Attack", &"melee_full_pick", 38, &"melee_full_Great Sword Run", &"melee_full_pick", 39, &"melee_full_Great Sword Slash", &"melee_full_pick", 40, &"melee_full_Great Sword Slash 1", &"melee_full_pick", 41, &"melee_full_Great Sword Slide Attack", &"melee_full_pick", 42, &"melee_full_Great Sword Strafe", &"melee_full_pick", 43, &"melee_full_Hip Hop Dancing", &"melee_full_pick", 44, &"melee_full_Inverted Double Kick To Kip Up", &"melee_full_pick", 45, &"melee_full_Jumping", &"melee_full_pick", 46, &"melee_full_Jumping Down", &"melee_full_pick", 47, &"melee_full_Jumping Down 1", &"melee_full_pick", 48, &"melee_full_Martelo 2", &"melee_full_pick", 49, &"melee_full_Nervously Look Around", &"melee_full_pick", 50, &"melee_full_Quick Roll To Run", &"melee_full_pick", 51, &"melee_full_Reaction", &"melee_full_pick", 52, &"melee_full_Running", &"melee_full_pick", 53, &"melee_full_Running Jump", &"melee_full_pick", 54, &"melee_full_Running To Turn", &"melee_full_pick", 55, &"melee_full_Sheath A Great Sword 1", &"melee_full_pick", 56, &"melee_full_Sheath Sword 1", &"melee_full_pick", 57, &"melee_full_Sheath Sword 2", &"melee_full_pick", 58, &"melee_full_Shoved Reaction With Spin", &"melee_full_pick", 59, &"melee_full_Silly Dancing", &"melee_full_pick", 60, &"melee_full_Spell Cast", &"melee_full_pick", 61, &"melee_full_Stabbing", &"melee_full_pick", 62, &"melee_full_Standing 1H Cast Spell 01", &"melee_full_pick", 63, &"melee_full_Standing 1H Magic Attack 02", &"melee_full_pick", 64, &"melee_full_Standing 1H Magic Attack 03", &"melee_full_pick", 65, &"melee_full_Standing 2H Cast Spell 01", &"melee_full_pick", 66, &"melee_full_Standing 2H Magic Area Attack 01", &"melee_full_pick", 67, &"melee_full_Standing 2H Magic Attack 01", &"melee_full_pick", 68, &"melee_full_Standing 2H Magic Attack 01 1", &"melee_full_pick", 69, &"melee_full_Standing 2H Magic Attack 02", &"melee_full_pick", 70, &"melee_full_Standing 2H Magic Attack 03", &"melee_full_pick", 71, &"melee_full_Standing 2H Magic Attack 04", &"melee_full_pick", 72, &"melee_full_Standing 2H Magic Attack 05", &"melee_full_pick", 73, &"melee_full_Standing Block Idle", &"melee_full_pick", 74, &"melee_full_Standing Cover Turn", &"melee_full_pick", 75, &"melee_full_Standing Dodge Backward", &"melee_full_pick", 76, &"melee_full_Standing Run Left", &"melee_full_pick", 77, &"melee_full_Standing Taunt Battlecry", &"melee_full_pick", 78, &"melee_full_Standing Torch Melee Attack 04", &"melee_full_pick", 79, &"melee_full_Swing To Land", &"melee_full_pick", 80, &"melee_full_Sword And Shield 180 Turn", &"melee_full_pick", 81, &"melee_full_Sword And Shield 180 Turn 2", &"melee_full_pick", 82, &"melee_full_Sword And Shield Attack", &"melee_full_pick", 83, &"melee_full_Sword And Shield Attack 1", &"melee_full_pick", 84, &"melee_full_Sword And Shield Attack 2", &"melee_full_pick", 85, &"melee_full_Sword And Shield Attack 3", &"melee_full_pick", 86, &"melee_full_Sword And Shield Attack 4", &"melee_full_pick", 87, &"melee_full_Sword And Shield Attack Pack", &"melee_full_pick", 88, &"melee_full_Sword And Shield Block", &"melee_full_pick", 89, &"melee_full_Sword And Shield Block 2", &"melee_full_pick", 90, &"melee_full_Sword And Shield Block Idle", &"melee_full_pick", 91, &"melee_full_Sword And Shield Block Pack", &"melee_full_pick", 92, &"melee_full_Sword And Shield Casting", &"melee_full_pick", 93, &"melee_full_Sword And Shield Casting 2", &"melee_full_pick", 94, &"melee_full_Sword And Shield Casting Pack", &"melee_full_pick", 95, &"melee_full_Sword And Shield Crouch", &"melee_full_pick", 96, &"melee_full_Sword And Shield Crouch Block", &"melee_full_pick", 97, &"melee_full_Sword And Shield Crouch Block 2", &"melee_full_pick", 98, &"melee_full_Sword And Shield Crouch Block Idle", &"melee_full_pick", 99, &"melee_full_Sword And Shield Crouch Block Idle Pack", &"melee_full_pick", 100, &"melee_full_Sword And Shield Crouch Idle", &"melee_full_pick", 101, &"melee_full_Sword And Shield Crouching", &"melee_full_pick", 102, &"melee_full_Sword And Shield Crouching 2", &"melee_full_pick", 103, &"melee_full_Sword And Shield Crouching 3", &"melee_full_pick", 104, &"melee_full_Sword And Shield Death", &"melee_full_pick", 105, &"melee_full_Sword And Shield Death 2", &"melee_full_pick", 106, &"melee_full_Sword And Shield Idle", &"melee_full_pick", 107, &"melee_full_Sword And Shield Idle 2", &"melee_full_pick", 108, &"melee_full_Sword And Shield Idle 3", &"melee_full_pick", 109, &"melee_full_Sword And Shield Idle 4", &"melee_full_pick", 110, &"melee_full_Sword And Shield Impact", &"melee_full_pick", 111, &"melee_full_Sword And Shield Impact 2", &"melee_full_pick", 112, &"melee_full_Sword And Shield Impact 3", &"melee_full_pick", 113, &"melee_full_Sword And Shield Jump", &"melee_full_pick", 114, &"melee_full_Sword And Shield Jump 2", &"melee_full_pick", 115, &"melee_full_Sword And Shield Kick", &"melee_full_pick", 116, &"melee_full_Sword And Shield Power Up", &"melee_full_pick", 117, &"melee_full_Sword And Shield Run", &"melee_full_pick", 118, &"melee_full_Sword And Shield Run 2", &"melee_full_pick", 119, &"melee_full_Sword And Shield Slash", &"melee_full_pick", 120, &"melee_full_Sword And Shield Slash 2", &"melee_full_pick", 121, &"melee_full_Sword And Shield Slash 3", &"melee_full_pick", 122, &"melee_full_Sword And Shield Slash 4", &"melee_full_pick", 123, &"melee_full_Sword And Shield Slash 5", &"melee_full_pick", 124, &"melee_full_Sword And Shield Slash Pack", &"melee_full_pick", 125, &"melee_full_Sword And Shield Strafe", &"melee_full_pick", 126, &"melee_full_Sword And Shield Strafe 2", &"melee_full_pick", 127, &"melee_full_Sword And Shield Strafe 3", &"melee_full_pick", 128, &"melee_full_Sword And Shield Strafe 4", &"melee_full_pick", 129, &"melee_full_Sword And Shield Turn", &"melee_full_pick", 130, &"melee_full_Sword And Shield Turn 2", &"melee_full_pick", 131, &"melee_full_Sword And Shield Walk", &"melee_full_pick", 132, &"melee_full_Sword And Shield Walk 2", &"melee_full_pick", 133, &"melee_full_Two Handed Sword Death", &"melee_full_speed", 0, &"melee_full_pick", &"melee_full", 0, &"melee_up", &"melee_full", 1, &"melee_full_speed", &"emote_pick", 0, &"emote_BattleTaunts_WithSword", &"emote_pick", 1, &"emote_BringIt", &"emote_pick", 2, &"emote_DrStrangeMagic", &"emote_pick", 3, &"emote_Fireballs", &"emote_pick", 4, &"emote_ForceLevitationProjectiles", &"emote_pick", 5, &"emote_GetUp", &"emote_pick", 6, &"emote_GetUp_WipeBloodfromMouth", &"emote_pick", 7, &"emote_GiantEnergyBlast", &"emote_pick", 8, &"emote_Hawkeye_Archery", &"emote_pick", 9, &"emote_HulkTransformation", &"emote_pick", 10, &"emote_IronMan_Combat", &"emote_pick", 11, &"emote_Kata_Blocks", &"emote_pick", 12, &"emote_Kata_Bow", &"emote_pick", 13, &"emote_Kata_Strikes", &"emote_pick", 14, &"emote_KnockDown", &"emote_pick", 15, &"emote_KnockedDown", &"emote_pick", 16, &"emote_LaserEyes", &"emote_pick", 17, &"emote_MagicExplosion", &"emote_pick", 18, &"emote_MagicShields", &"emote_pick", 19, &"emote_MagicSnaps", &"emote_pick", 20, &"emote_MartialArtsKata", &"emote_pick", 21, &"emote_MutantClaws", &"emote_pick", 22, &"emote_Samurai_Draw", &"emote_pick", 23, &"emote_Samurai_DrawSword", &"emote_pick", 24, &"emote_Samurai_Slash", &"emote_pick", 25, &"emote_SuperHeroFlying", &"emote_pick", 26, &"emote_SuperHeroLanding_Takeoff", &"emote_pick", 27, &"emote_TaiChi_Close", &"emote_pick", 28, &"emote_TaiChi_Open", &"emote_pick", 29, &"emote_TaiChi_Push", &"emote_pick", 30, &"emote_Taunt_ComeOn", &"emote_pick", 31, &"emote_Taunt_Finish", &"emote_pick", 32, &"emote_Taunt_Point", &"emote_pick", 33, &"emote_Taunt_RaiseFist", &"emote_pick", 34, &"emote_Taunt_Swagger", &"emote_pick", 35, &"emote_Telekenisis", &"emote_pick", 36, &"emote_WandSpells", &"emote_pick", 37, &"emote_WatchOverCity", &"emote_pick", 38, &"emote_WipeBlood", &"emote_pick", 39, &"emote_crossStage_Talk_tk01", &"emote_pick", 40, &"emote_fingerWave_atAudience_tk01", &"emote_pick", 41, &"emote_hunter_bowArrow_tk01", &"emote_pick", 42, &"emote_idle_loadGun_Hand_tk01", &"emote_pick", 43, &"emote_idle_loadGun_Hand_tk02", &"emote_pick", 44, &"emote_idle_loadGun_Rifle_tk04", &"emote_pick", 45, &"emote_idle_loadGun_Rifle_tk05", &"emote_pick", 46, &"emote_leftHandThrow_grenade_tk01", &"emote_pick", 47, &"emote_leftHandThrow_grenade_tk02", &"emote_pick", 48, &"emote_runBackward_assultRiffle1_tk01", &"emote_pick", 49, &"emote_runBackward_assultRiffle2_tk01", &"emote_pick", 50, &"emote_runForward_assultRiffle_tk01", &"emote_pick", 51, &"emote_runForward_assultRiffle_tk02", &"emote_pick", 52, &"emote_runJump_overObstacle_tk01", &"emote_pick", 53, &"emote_runJump_overObstacle_tk02", &"emote_pick", 54, &"emote_runToSprint_swordCarry_tk01", &"emote_pick", 55, &"emote_sprintForward_assultRiffle_tk01", &"emote_pick", 56, &"emote_stabTwist_Knife_tk01", &"emote_pick", 57, &"emote_stabTwist_Knife_tk02", &"emote_pick", 58, &"emote_taunt_shootSelfInHead_tk01", &"emote_pick", 59, &"emote_taunt_shootSelfInHead_tk02", &"emote_pick", 60, &"emote_teaching_Guestures_tk01", &"emote_pick", 61, &"emote_thaichitake_12", &"emote_pick", 62, &"emote_walk_assaultRiffle_tk01", &"emote_pick", 63, &"emote_Aerial Evade", &"emote_pick", 64, &"emote_Big Body Blow", &"emote_pick", 65, &"emote_Boxing", &"emote_pick", 66, &"emote_Butterfly Twirl", &"emote_pick", 67, &"emote_Change Direction", &"emote_pick", 68, &"emote_Climbing", &"emote_pick", 69, &"emote_Climbing To Top", &"emote_pick", 70, &"emote_Cover To Stand", &"emote_pick", 71, &"emote_Crouch To Stand", &"emote_pick", 72, &"emote_Defeated", &"emote_pick", 73, &"emote_Draw A Great Sword 1", &"emote_pick", 74, &"emote_Draw A Great Sword 2", &"emote_pick", 75, &"emote_Dual Weapon Combo", &"emote_pick", 76, &"emote_Dying", &"emote_pick", 77, &"emote_Falling", &"emote_pick", 78, &"emote_Falling Forward Death", &"emote_pick", 79, &"emote_Flying Knee Punch Combo", &"emote_pick", 80, &"emote_Flying Shoulder Throw", &"emote_pick", 81, &"emote_Getting Thrown", &"emote_pick", 82, &"emote_Grab And Slam", &"emote_pick", 83, &"emote_Great Sword Blocking", &"emote_pick", 84, &"emote_Great Sword High Spin Attack", &"emote_pick", 85, &"emote_Great Sword Run", &"emote_pick", 86, &"emote_Great Sword Slash", &"emote_pick", 87, &"emote_Great Sword Slash 1", &"emote_pick", 88, &"emote_Great Sword Slide Attack", &"emote_pick", 89, &"emote_Great Sword Strafe", &"emote_pick", 90, &"emote_Hip Hop Dancing", &"emote_pick", 91, &"emote_Inverted Double Kick To Kip Up", &"emote_pick", 92, &"emote_Jumping", &"emote_pick", 93, &"emote_Jumping Down", &"emote_pick", 94, &"emote_Jumping Down 1", &"emote_pick", 95, &"emote_Martelo 2", &"emote_pick", 96, &"emote_Nervously Look Around", &"emote_pick", 97, &"emote_Quick Roll To Run", &"emote_pick", 98, &"emote_Reaction", &"emote_pick", 99, &"emote_Running", &"emote_pick", 100, &"emote_Running Jump", &"emote_pick", 101, &"emote_Running To Turn", &"emote_pick", 102, &"emote_Sheath A Great Sword 1", &"emote_pick", 103, &"emote_Sheath Sword 1", &"emote_pick", 104, &"emote_Sheath Sword 2", &"emote_pick", 105, &"emote_Shoved Reaction With Spin", &"emote_pick", 106, &"emote_Silly Dancing", &"emote_pick", 107, &"emote_Spell Cast", &"emote_pick", 108, &"emote_Stabbing", &"emote_pick", 109, &"emote_Standing 1H Cast Spell 01", &"emote_pick", 110, &"emote_Standing 1H Magic Attack 02", &"emote_pick", 111, &"emote_Standing 1H Magic Attack 03", &"emote_pick", 112, &"emote_Standing 2H Cast Spell 01", &"emote_pick", 113, &"emote_Standing 2H Magic Area Attack 01", &"emote_pick", 114, &"emote_Standing 2H Magic Attack 01", &"emote_pick", 115, &"emote_Standing 2H Magic Attack 01 1", &"emote_pick", 116, &"emote_Standing 2H Magic Attack 02", &"emote_pick", 117, &"emote_Standing 2H Magic Attack 03", &"emote_pick", 118, &"emote_Standing 2H Magic Attack 04", &"emote_pick", 119, &"emote_Standing 2H Magic Attack 05", &"emote_pick", 120, &"emote_Standing Block Idle", &"emote_pick", 121, &"emote_Standing Cover Turn", &"emote_pick", 122, &"emote_Standing Dodge Backward", &"emote_pick", 123, &"emote_Standing Run Left", &"emote_pick", 124, &"emote_Standing Taunt Battlecry", &"emote_pick", 125, &"emote_Standing Torch Melee Attack 04", &"emote_pick", 126, &"emote_Swing To Land", &"emote_pick", 127, &"emote_Sword And Shield 180 Turn", &"emote_pick", 128, &"emote_Sword And Shield 180 Turn 2", &"emote_pick", 129, &"emote_Sword And Shield Attack", &"emote_pick", 130, &"emote_Sword And Shield Attack 1", &"emote_pick", 131, &"emote_Sword And Shield Attack 2", &"emote_pick", 132, &"emote_Sword And Shield Attack 3", &"emote_pick", 133, &"emote_Sword And Shield Attack 4", &"emote_pick", 134, &"emote_Sword And Shield Attack Pack", &"emote_pick", 135, &"emote_Sword And Shield Block", &"emote_pick", 136, &"emote_Sword And Shield Block 2", &"emote_pick", 137, &"emote_Sword And Shield Block Idle", &"emote_pick", 138, &"emote_Sword And Shield Block Pack", &"emote_pick", 139, &"emote_Sword And Shield Casting", &"emote_pick", 140, &"emote_Sword And Shield Casting 2", &"emote_pick", 141, &"emote_Sword And Shield Casting Pack", &"emote_pick", 142, &"emote_Sword And Shield Crouch", &"emote_pick", 143, &"emote_Sword And Shield Crouch Block", &"emote_pick", 144, &"emote_Sword And Shield Crouch Block 2", &"emote_pick", 145, &"emote_Sword And Shield Crouch Block Idle", &"emote_pick", 146, &"emote_Sword And Shield Crouch Block Idle Pack", &"emote_pick", 147, &"emote_Sword And Shield Crouch Idle", &"emote_pick", 148, &"emote_Sword And Shield Crouching", &"emote_pick", 149, &"emote_Sword And Shield Crouching 2", &"emote_pick", 150, &"emote_Sword And Shield Crouching 3", &"emote_pick", 151, &"emote_Sword And Shield Death", &"emote_pick", 152, &"emote_Sword And Shield Death 2", &"emote_pick", 153, &"emote_Sword And Shield Idle", &"emote_pick", 154, &"emote_Sword And Shield Idle 2", &"emote_pick", 155, &"emote_Sword And Shield Idle 3", &"emote_pick", 156, &"emote_Sword And Shield Idle 4", &"emote_pick", 157, &"emote_Sword And Shield Impact", &"emote_pick", 158, &"emote_Sword And Shield Impact 2", &"emote_pick", 159, &"emote_Sword And Shield Impact 3", &"emote_pick", 160, &"emote_Sword And Shield Jump", &"emote_pick", 161, &"emote_Sword And Shield Jump 2", &"emote_pick", 162, &"emote_Sword And Shield Kick", &"emote_pick", 163, &"emote_Sword And Shield Power Up", &"emote_pick", 164, &"emote_Sword And Shield Run", &"emote_pick", 165, &"emote_Sword And Shield Run 2", &"emote_pick", 166, &"emote_Sword And Shield Slash", &"emote_pick", 167, &"emote_Sword And Shield Slash 2", &"emote_pick", 168, &"emote_Sword And Shield Slash 3", &"emote_pick", 169, &"emote_Sword And Shield Slash 4", &"emote_pick", 170, &"emote_Sword And Shield Slash 5", &"emote_pick", 171, &"emote_Sword And Shield Slash Pack", &"emote_pick", 172, &"emote_Sword And Shield Strafe", &"emote_pick", 173, &"emote_Sword And Shield Strafe 2", &"emote_pick", 174, &"emote_Sword And Shield Strafe 3", &"emote_pick", 175, &"emote_Sword And Shield Strafe 4", &"emote_pick", 176, &"emote_Sword And Shield Turn", &"emote_pick", 177, &"emote_Sword And Shield Turn 2", &"emote_pick", 178, &"emote_Sword And Shield Walk", &"emote_pick", 179, &"emote_Sword And Shield Walk 2", &"emote_pick", 180, &"emote_Two Handed Sword Death", &"emote_speed", 0, &"emote_pick", &"emote", 0, &"melee_full", &"emote", 1, &"emote_speed", &"action_pick", 0, &"action_BattleTaunts_WithSword", &"action_pick", 1, &"action_BringIt", &"action_pick", 2, &"action_DrStrangeMagic", &"action_pick", 3, &"action_Fireballs", &"action_pick", 4, &"action_ForceLevitationProjectiles", &"action_pick", 5, &"action_GetUp", &"action_pick", 6, &"action_GetUp_WipeBloodfromMouth", &"action_pick", 7, &"action_GiantEnergyBlast", &"action_pick", 8, &"action_Hawkeye_Archery", &"action_pick", 9, &"action_HulkTransformation", &"action_pick", 10, &"action_IronMan_Combat", &"action_pick", 11, &"action_Kata_Blocks", &"action_pick", 12, &"action_Kata_Bow", &"action_pick", 13, &"action_Kata_Strikes", &"action_pick", 14, &"action_KnockDown", &"action_pick", 15, &"action_KnockedDown", &"action_pick", 16, &"action_LaserEyes", &"action_pick", 17, &"action_MagicExplosion", &"action_pick", 18, &"action_MagicShields", &"action_pick", 19, &"action_MagicSnaps", &"action_pick", 20, &"action_MartialArtsKata", &"action_pick", 21, &"action_MutantClaws", &"action_pick", 22, &"action_Samurai_Draw", &"action_pick", 23, &"action_Samurai_DrawSword", &"action_pick", 24, &"action_Samurai_Slash", &"action_pick", 25, &"action_SuperHeroFlying", &"action_pick", 26, &"action_SuperHeroLanding_Takeoff", &"action_pick", 27, &"action_TaiChi_Close", &"action_pick", 28, &"action_TaiChi_Open", &"action_pick", 29, &"action_TaiChi_Push", &"action_pick", 30, &"action_Taunt_ComeOn", &"action_pick", 31, &"action_Taunt_Finish", &"action_pick", 32, &"action_Taunt_Point", &"action_pick", 33, &"action_Taunt_RaiseFist", &"action_pick", 34, &"action_Taunt_Swagger", &"action_pick", 35, &"action_Telekenisis", &"action_pick", 36, &"action_WandSpells", &"action_pick", 37, &"action_WatchOverCity", &"action_pick", 38, &"action_WipeBlood", &"action_pick", 39, &"action_crossStage_Talk_tk01", &"action_pick", 40, &"action_fingerWave_atAudience_tk01", &"action_pick", 41, &"action_hunter_bowArrow_tk01", &"action_pick", 42, &"action_idle_loadGun_Hand_tk01", &"action_pick", 43, &"action_idle_loadGun_Hand_tk02", &"action_pick", 44, &"action_idle_loadGun_Rifle_tk04", &"action_pick", 45, &"action_idle_loadGun_Rifle_tk05", &"action_pick", 46, &"action_leftHandThrow_grenade_tk01", &"action_pick", 47, &"action_leftHandThrow_grenade_tk02", &"action_pick", 48, &"action_runBackward_assultRiffle1_tk01", &"action_pick", 49, &"action_runBackward_assultRiffle2_tk01", &"action_pick", 50, &"action_runForward_assultRiffle_tk01", &"action_pick", 51, &"action_runForward_assultRiffle_tk02", &"action_pick", 52, &"action_runJump_overObstacle_tk01", &"action_pick", 53, &"action_runJump_overObstacle_tk02", &"action_pick", 54, &"action_runToSprint_swordCarry_tk01", &"action_pick", 55, &"action_sprintForward_assultRiffle_tk01", &"action_pick", 56, &"action_stabTwist_Knife_tk01", &"action_pick", 57, &"action_stabTwist_Knife_tk02", &"action_pick", 58, &"action_taunt_shootSelfInHead_tk01", &"action_pick", 59, &"action_taunt_shootSelfInHead_tk02", &"action_pick", 60, &"action_teaching_Guestures_tk01", &"action_pick", 61, &"action_thaichitake_12", &"action_pick", 62, &"action_walk_assaultRiffle_tk01", &"action_pick", 63, &"action_Aerial Evade", &"action_pick", 64, &"action_Big Body Blow", &"action_pick", 65, &"action_Boxing", &"action_pick", 66, &"action_Butterfly Twirl", &"action_pick", 67, &"action_Change Direction", &"action_pick", 68, &"action_Climbing", &"action_pick", 69, &"action_Climbing To Top", &"action_pick", 70, &"action_Cover To Stand", &"action_pick", 71, &"action_Crouch To Stand", &"action_pick", 72, &"action_Defeated", &"action_pick", 73, &"action_Draw A Great Sword 1", &"action_pick", 74, &"action_Draw A Great Sword 2", &"action_pick", 75, &"action_Dual Weapon Combo", &"action_pick", 76, &"action_Dying", &"action_pick", 77, &"action_Falling", &"action_pick", 78, &"action_Falling Forward Death", &"action_pick", 79, &"action_Flying Knee Punch Combo", &"action_pick", 80, &"action_Flying Shoulder Throw", &"action_pick", 81, &"action_Getting Thrown", &"action_pick", 82, &"action_Grab And Slam", &"action_pick", 83, &"action_Great Sword Blocking", &"action_pick", 84, &"action_Great Sword High Spin Attack", &"action_pick", 85, &"action_Great Sword Run", &"action_pick", 86, &"action_Great Sword Slash", &"action_pick", 87, &"action_Great Sword Slash 1", &"action_pick", 88, &"action_Great Sword Slide Attack", &"action_pick", 89, &"action_Great Sword Strafe", &"action_pick", 90, &"action_Hip Hop Dancing", &"action_pick", 91, &"action_Inverted Double Kick To Kip Up", &"action_pick", 92, &"action_Jumping", &"action_pick", 93, &"action_Jumping Down", &"action_pick", 94, &"action_Jumping Down 1", &"action_pick", 95, &"action_Martelo 2", &"action_pick", 96, &"action_Nervously Look Around", &"action_pick", 97, &"action_Quick Roll To Run", &"action_pick", 98, &"action_Reaction", &"action_pick", 99, &"action_Running", &"action_pick", 100, &"action_Running Jump", &"action_pick", 101, &"action_Running To Turn", &"action_pick", 102, &"action_Sheath A Great Sword 1", &"action_pick", 103, &"action_Sheath Sword 1", &"action_pick", 104, &"action_Sheath Sword 2", &"action_pick", 105, &"action_Shoved Reaction With Spin", &"action_pick", 106, &"action_Silly Dancing", &"action_pick", 107, &"action_Spell Cast", &"action_pick", 108, &"action_Stabbing", &"action_pick", 109, &"action_Standing 1H Cast Spell 01", &"action_pick", 110, &"action_Standing 1H Magic Attack 02", &"action_pick", 111, &"action_Standing 1H Magic Attack 03", &"action_pick", 112, &"action_Standing 2H Cast Spell 01", &"action_pick", 113, &"action_Standing 2H Magic Area Attack 01", &"action_pick", 114, &"action_Standing 2H Magic Attack 01", &"action_pick", 115, &"action_Standing 2H Magic Attack 01 1", &"action_pick", 116, &"action_Standing 2H Magic Attack 02", &"action_pick", 117, &"action_Standing 2H Magic Attack 03", &"action_pick", 118, &"action_Standing 2H Magic Attack 04", &"action_pick", 119, &"action_Standing 2H Magic Attack 05", &"action_pick", 120, &"action_Standing Block Idle", &"action_pick", 121, &"action_Standing Cover Turn", &"action_pick", 122, &"action_Standing Dodge Backward", &"action_pick", 123, &"action_Standing Run Left", &"action_pick", 124, &"action_Standing Taunt Battlecry", &"action_pick", 125, &"action_Standing Torch Melee Attack 04", &"action_pick", 126, &"action_Swing To Land", &"action_pick", 127, &"action_Sword And Shield 180 Turn", &"action_pick", 128, &"action_Sword And Shield 180 Turn 2", &"action_pick", 129, &"action_Sword And Shield Attack", &"action_pick", 130, &"action_Sword And Shield Attack 1", &"action_pick", 131, &"action_Sword And Shield Attack 2", &"action_pick", 132, &"action_Sword And Shield Attack 3", &"action_pick", 133, &"action_Sword And Shield Attack 4", &"action_pick", 134, &"action_Sword And Shield Attack Pack", &"action_pick", 135, &"action_Sword And Shield Block", &"action_pick", 136, &"action_Sword And Shield Block 2", &"action_pick", 137, &"action_Sword And Shield Block Idle", &"action_pick", 138, &"action_Sword And Shield Block Pack", &"action_pick", 139, &"action_Sword And Shield Casting", &"action_pick", 140, &"action_Sword And Shield Casting 2", &"action_pick", 141, &"action_Sword And Shield Casting Pack", &"action_pick", 142, &"action_Sword And Shield Crouch", &"action_pick", 143, &"action_Sword And Shield Crouch Block", &"action_pick", 144, &"action_Sword And Shield Crouch Block 2", &"action_pick", 145, &"action_Sword And Shield Crouch Block Idle", &"action_pick", 146, &"action_Sword And Shield Crouch Block Idle Pack", &"action_pick", 147, &"action_Sword And Shield Crouch Idle", &"action_pick", 148, &"action_Sword And Shield Crouching", &"action_pick", 149, &"action_Sword And Shield Crouching 2", &"action_pick", 150, &"action_Sword And Shield Crouching 3", &"action_pick", 151, &"action_Sword And Shield Death", &"action_pick", 152, &"action_Sword And Shield Death 2", &"action_pick", 153, &"action_Sword And Shield Idle", &"action_pick", 154, &"action_Sword And Shield Idle 2", &"action_pick", 155, &"action_Sword And Shield Idle 3", &"action_pick", 156, &"action_Sword And Shield Idle 4", &"action_pick", 157, &"action_Sword And Shield Impact", &"action_pick", 158, &"action_Sword And Shield Impact 2", &"action_pick", 159, &"action_Sword And Shield Impact 3", &"action_pick", 160, &"action_Sword And Shield Jump", &"action_pick", 161, &"action_Sword And Shield Jump 2", &"action_pick", 162, &"action_Sword And Shield Kick", &"action_pick", 163, &"action_Sword And Shield Power Up", &"action_pick", 164, &"action_Sword And Shield Run", &"action_pick", 165, &"action_Sword And Shield Run 2", &"action_pick", 166, &"action_Sword And Shield Slash", &"action_pick", 167, &"action_Sword And Shield Slash 2", &"action_pick", 168, &"action_Sword And Shield Slash 3", &"action_pick", 169, &"action_Sword And Shield Slash 4", &"action_pick", 170, &"action_Sword And Shield Slash 5", &"action_pick", 171, &"action_Sword And Shield Slash Pack", &"action_pick", 172, &"action_Sword And Shield Strafe", &"action_pick", 173, &"action_Sword And Shield Strafe 2", &"action_pick", 174, &"action_Sword And Shield Strafe 3", &"action_pick", 175, &"action_Sword And Shield Strafe 4", &"action_pick", 176, &"action_Sword And Shield Turn", &"action_pick", 177, &"action_Sword And Shield Turn 2", &"action_pick", 178, &"action_Sword And Shield Walk", &"action_pick", 179, &"action_Sword And Shield Walk 2", &"action_pick", 180, &"action_Two Handed Sword Death", &"action_speed", 0, &"action_seek", &"action_seek", 0, &"action_pick", &"action", 0, &"emote", &"action", 1, &"action_speed"]

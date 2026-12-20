@@ -10,7 +10,7 @@ extends CharacterBody3D
 @onready var animator: CharacterAnimator = get_node_or_null("AnimationTree")
 
 const EYE_HEIGHT := 1.78   ## m, eye level of the avatar (1.91 m)
-const BLOCK_FACTOR := 0.2  ## damage let through by the guard from the front
+const BLOCK_FACTOR := 0.2  ## damage let through by the guard from the front (bare hands)
 const BLOCK_ARC := 0.25    ## cos of the half-angle the guard covers (about 75 degrees either side)
 const GUARD_FACE_RANGE := 6.0   ## m: with the guard up he turns to the nearest target this close
 
@@ -22,7 +22,8 @@ func _ready() -> void:
 	if health != null:
 		health.damage_filter = _guard_filter
 
-## The guard: hits from the front do BLOCK_FACTOR of their damage while blocking.
+## The guard: hits from the front do the weapon's block_factor of their damage while blocking
+## (a shield stops nearly all of it), with its block sound.
 func _guard_filter(e: DamageEvent) -> float:
 	if motor == null or not motor.guarding or e.type == DamageEvent.Type.FALL:
 		return 1.0
@@ -35,7 +36,11 @@ func _guard_filter(e: DamageEvent) -> float:
 		return 1.0
 	if animator != null:
 		animator.blocked_hit()
-	return BLOCK_FACTOR
+	var w := weapons.current() if weapons != null else null
+	if weapons != null and weapons.effects and is_inside_tree():
+		Sfx.play(self, w.block_sound if w != null and w.block_sound != null else &"shield_block",
+				e.hit_point, -2.0 if w == null or w.block_sound == null else 0.0)
+	return w.block_factor if w != null else BLOCK_FACTOR
 
 ## The nearest living target within `radius`, or null.
 func nearest_target(radius: float) -> Node3D:

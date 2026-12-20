@@ -26,3 +26,5 @@ enum Kind { PUNCH, KICK }
 @export var finisher := false           ## ends a string: bigger feel, string restarts after it
 @export var full_body := false          ## always plays on the whole body (kicks, knees)
 @export var throw := false              ## a clinch throw: the victim is thrown to the ground
+@export var ranged := 0.0               ## m: a cast that strikes the locked target this far away (lightning)
+@export var area := 0.0                 ## m: radius around the strike point that is hit too (lightning from the sky)

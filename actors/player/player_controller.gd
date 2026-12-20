@@ -54,6 +54,13 @@ func _physics_process(delta: float) -> void:
 			intent.block = Input.is_action_pressed("block")
 			intent.dodge_pressed = intent.dodge_pressed or Input.is_action_just_pressed("dodge")
 			intent.crouch_pressed = intent.crouch_pressed or Input.is_action_just_pressed("crouch")
+			for i in 4:
+				if Input.is_action_just_pressed("weapon_%d" % (i + 1)):
+					intent.select_weapon = i
+			if Input.is_action_just_pressed("weapon_next"):
+				intent.switch_weapon = 1
+			elif Input.is_action_just_pressed("weapon_prev"):
+				intent.switch_weapon = -1
 			# debug clip browser, read directly like the F3 overlay (not a player control)
 			var f7 := Input.is_physical_key_pressed(KEY_F7)
 			intent.browse_clip_pressed = intent.browse_clip_pressed or (f7 and not _f7_was)

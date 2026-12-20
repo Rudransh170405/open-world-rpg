@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_hit.wav" id="1_1m852"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_draw.wav" id="2_bhnva"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/great_sword.tscn" id="3_lem6w"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/great_sword_style.tres" id="4_8vi6s"]
+[ext_resource type="Script" path="res://combat/weapon_def.gd" id="5_63gex"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/heavy_swing.wav" id="6_kiiw5"]
+
+[resource]
+script = ExtResource("5_63gex")
+id = &"great_sword"
+display_name = "Great Sword"
+kind = 0
+fire_interval = 0.3
+damage = 18.0
+max_range = 3.0
+recoil_pitch_deg = 0.0
+recoil_yaw_deg = 0.0
+magazine = 0
+reserve_start = 0
+model = ExtResource("3_lem6w")
+two_handed = true
+loudness = 0.0
+real_size = true
+moves = ExtResource("4_8vi6s")
+block_factor = 0.15
+guard_arms = &"Great Sword Blocking"
+block_reactions = Array[StringName]([&"Great Sword Blocking"])
+deaths = Array[StringName]([&"Two Handed Sword Death"])
+draw_clip = &"Draw A Great Sword 1"
+swing_sound = ExtResource("6_kiiw5")
+hit_sound = ExtResource("1_1m852")
+block_sound = ExtResource("1_1m852")
+draw_sound = ExtResource("2_bhnva")

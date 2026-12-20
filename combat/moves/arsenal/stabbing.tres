@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_mks5i"]
+
+[resource]
+script = ExtResource("1_mks5i")
+id = &"stabbing"
+display_name = "Stabbing"
+kind = 1
+anim = &"Stabbing"
+speed = 1.2
+hit_start = 0.33666666666666667
+hit_end = 0.5566666666666666
+recover = 1.5361111111111112
+reach = 1.5
+radius = 0.5
+contact = 1.125
+height = 1.2
+damage_mult = 2.4
+impulse_mult = 1.6
+hit_stop = 0.12
+shake = 0.5
+lunge = 0.6
+finisher = true
+full_body = true

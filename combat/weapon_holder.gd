@@ -15,6 +15,8 @@ signal reload_finished
 signal switched(def: WeaponDef)
 signal recoil(pitch_deg: float, yaw_deg: float)
 signal dry_fired
+## A lightning cast struck `to` (from the hand at `from`); `area` > 0: a strike from the sky.
+signal cast(from: Vector3, to: Vector3, area: float)
 
 ## What a shot can stop on. Hurtboxes are areas; props, cars and the world are bodies.
 const SHOT_MASK := Layers.WORLD_STATIC | Layers.TERRAIN | Layers.WORLD_DYNAMIC | Layers.VEHICLE | Layers.HURTBOX
@@ -60,6 +62,11 @@ var _hand: BoneAttachment3D
 var _model: Node3D
 var _muzzle: Marker3D
 var _last_aim_dir := Vector3.FORWARD
+var _offhand: Node3D
+var _glow: OmniLight3D
+var _cast_done := false
+## Plays sounds and lightning (off in tests that count nodes).
+var effects := true
 
 func _ready() -> void:
 	for w in weapons:
@@ -71,6 +78,11 @@ func _ready() -> void:
 	fx.name = "ShotFx"
 	add_child(fx)
 	fx.bind(self)
+
+## The fighting style in use: the weapon's own (sword, great sword, magic), else the pawn's.
+func style() -> MeleeSet:
+	var w := current()
+	return w.moves if w != null and w.moves != null else melee
 
 func pawn() -> Node3D:
 	return get_parent() as Node3D
@@ -154,13 +166,13 @@ func tick(delta: float, intent: PawnIntent) -> void:
 		_tick_swing(delta)
 
 	var ready := _cooldown <= COOLDOWN_EPS and not is_reloading() and not is_swinging()
-	if intent.kick_pressed and ready and melee != null:
+	if intent.kick_pressed and ready and style() != null:
 		_start_swing(intent, MeleeMove.Kind.KICK)
 		return
 	var wants := intent.fire_pressed or (w.automatic and intent.fire_held)
 	if wants and ready:
 		if w.is_melee():
-			if melee != null:
+			if style() != null:
 				_start_swing(intent, MeleeMove.Kind.PUNCH)
 		elif mag[index] > 0:
 			_fire_hitscan(intent)
@@ -288,9 +300,9 @@ func _start_swing(intent: PawnIntent, kind: MeleeMove.Kind) -> void:
 	var clinch := false
 	if swing_target != null:
 		swing_dir = _flat_dir_to(swing_target)
-		clinch = _flat_distance(swing_target) <= melee.clinch_range
+		clinch = _flat_distance(swing_target) <= style().clinch_range
 	var sprinting := intent.sprint and Vector2(intent.move.x, intent.move.z).length() > 0.5
-	swing_move = melee.pick(kind, _combo, clinch, sprinting, finishers_done)
+	swing_move = style().pick(kind, _combo, clinch, sprinting, finishers_done)
 	if swing_move == null:
 		return
 	swing_finisher = swing_move.finisher
@@ -298,9 +310,9 @@ func _start_swing(intent: PawnIntent, kind: MeleeMove.Kind) -> void:
 		finishers_done += 1
 	_swing_hits.clear()
 	# Out of range of a locked target: rush in first, then play the move (Architecture §3.7).
-	if swing_target != null and _flat_distance(swing_target) > swing_move.contact + 0.05:
-		_approach_left = melee.approach_time
-		_combo_left = _approach_left + swing_move.recover + melee.combo_window
+	if swing_target != null and swing_move.ranged <= 0.0 and _flat_distance(swing_target) > swing_move.contact + 0.05:
+		_approach_left = style().approach_time
+		_combo_left = _approach_left + swing_move.recover + style().combo_window
 	else:
 		_begin_move()
 
@@ -308,17 +320,23 @@ func _begin_move() -> void:
 	_approach_left = -1.0
 	_swing_t = 0.0
 	_cooldown = swing_move.recover
-	_combo_left = _cooldown + melee.combo_window
+	_combo_left = _cooldown + style().combo_window
+	_cast_done = false
 	swung.emit(swing_move, _combo)
+	var w := current()
+	var s: AudioStream = w.swing_sound if w != null else null
+	_sound(s if s != null else (&"kick_whoosh" if swing_move.kind == MeleeMove.Kind.KICK else &"whoosh"),
+			pawn().global_position + Vector3.UP * chest_height)
 
 ## The nearest living actor with hurtboxes within lock range and angle of `dir`.
 func find_melee_target(dir: Vector3) -> Node3D:
-	if melee == null or melee.lock_range <= 0.0:
+	var st := style()
+	if st == null or st.lock_range <= 0.0:
 		return null
 	var p := pawn()
 	var q := PhysicsShapeQueryParameters3D.new()
 	var sphere := SphereShape3D.new()
-	sphere.radius = melee.lock_range
+	sphere.radius = st.lock_range
 	q.shape = sphere
 	q.transform = Transform3D(Basis(), p.global_position + Vector3.UP)
 	q.collision_mask = Layers.HURTBOX
@@ -327,7 +345,7 @@ func find_melee_target(dir: Vector3) -> Node3D:
 	q.exclude = _exclusions()
 	var best: Node3D = null
 	var best_score := INF
-	var cos_max := cos(deg_to_rad(melee.lock_angle_deg))
+	var cos_max := cos(deg_to_rad(st.lock_angle_deg))
 	for r in p.get_world_3d().direct_space_state.intersect_shape(q, 32):
 		var hb := r.collider as Hurtbox
 		if hb == null or hb.health == null or hb.health.dead:
@@ -338,7 +356,7 @@ func find_melee_target(dir: Vector3) -> Node3D:
 		var to := actor.global_position - p.global_position
 		to.y = 0.0
 		var d := to.length()
-		if d < 0.01 or d > melee.lock_range:
+		if d < 0.01 or d > st.lock_range:
 			continue
 		var c := to.normalized().dot(dir)
 		if c < cos_max:
@@ -387,7 +405,11 @@ func _tick_swing(delta: float) -> void:
 			_begin_move()
 		return
 	_swing_t += delta
-	if _swing_t >= swing_move.hit_start and _swing_t <= swing_move.hit_end + delta:
+	if swing_move.ranged > 0.0:
+		if _swing_t >= swing_move.hit_start and not _cast_done:
+			_cast_done = true
+			_cast()
+	elif _swing_t >= swing_move.hit_start and _swing_t <= swing_move.hit_end + delta:
 		_melee_query()
 	if _swing_t > swing_move.hit_end + delta:
 		_swing_t = -1.0
@@ -427,17 +449,118 @@ func _melee_query() -> void:
 		if not best.has(hb.health) or _part_rank(hb.part, m) < _part_rank((best[hb.health] as Hurtbox).part, m):
 			best[hb.health] = hb
 	for h: HealthComponent in best:
-		var hb: Hurtbox = best[h]
-		_swing_hits.append(h)
-		var dir := (hb.global_position - p.global_position)
-		dir.y = 0.0
-		var dmg := melee.base_damage * m.damage_mult
-		var e := DamageEvent.make(dmg, DamageEvent.Type.MELEE, p, hb.global_position,
-				dir.normalized() * melee.base_impulse * m.impulse_mult)
-		e.move = m.id
-		e.throw = m.throw
-		var dealt := hb.receive(e)
-		hit_landed.emit(hb, dealt, true, m.finisher, h.dead)
+		_strike(best[h], 1.0)
+
+## Deals the current move's damage to `hb` (× `scale`), once per victim per move.
+func _strike(hb: Hurtbox, scale: float) -> void:
+	var m := swing_move
+	var p := pawn()
+	var h := hb.health
+	if h == null or h in _swing_hits:
+		return
+	_swing_hits.append(h)
+	var dir := (hb.global_position - p.global_position)
+	dir.y = 0.0
+	var st := style()
+	var dmg := st.base_damage * m.damage_mult * scale
+	var e := DamageEvent.make(dmg, DamageEvent.Type.MELEE, p, hb.global_position,
+			dir.normalized() * st.base_impulse * m.impulse_mult * scale)
+	e.move = m.id
+	e.throw = m.throw
+	var dealt := hb.receive(e)
+	hit_landed.emit(hb, dealt, true, m.finisher, h.dead)
+	var w := current()
+	var snd: Variant = w.hit_sound if w != null and w.hit_sound != null else \
+			(&"kick_hit" if m.kind == MeleeMove.Kind.KICK else &"punch_hit")
+	if m.ranged <= 0.0:
+		_sound(snd, hb.global_position)
+
+## A lightning cast: a bolt from the hand to the locked target (or straight ahead at the move's
+## range, stopped by walls), its torso hit; with `area`, a strike from the sky there that also hits
+## everyone within `area` m (less with distance).
+func _cast() -> void:
+	var m := swing_move
+	var p := pawn()
+	var from := hand_position()
+	var target: Node3D = swing_target if swing_target != null and is_instance_valid(swing_target) else null
+	var to: Vector3
+	var main: Hurtbox = null
+	if target != null and _flat_distance(target) <= m.ranged + 0.5:
+		main = _torso_of(target)
+		to = main.global_position if main != null else target.global_position + Vector3.UP
+	else:
+		to = p.global_position + Vector3.UP * m.height + swing_dir * m.ranged
+	var space := p.get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(from, to, Layers.WORLD_STATIC | Layers.TERRAIN | Layers.WORLD_DYNAMIC | Layers.VEHICLE, _exclusions())
+	var wall := space.intersect_ray(q)
+	if not wall.is_empty() and target != null and (wall.collider == target or target.is_ancestor_of(wall.collider as Node)):
+		wall = {}   # the target's own body
+	if not wall.is_empty():
+		to = wall.position
+		main = null
+	if main != null:
+		_strike(main, 1.0)
+	if m.area > 0.0:
+		for hb in _hurtboxes_near(to, m.area):
+			var d := hb.global_position.distance_to(to)
+			_strike(hb, lerpf(1.0, 0.4, clampf(d / m.area, 0.0, 1.0)))
+	cast.emit(from, to, m.area)
+	if effects and p.is_inside_tree():
+		var world := p.get_parent()
+		var w := current()
+		var col := w.glow if w != null else Color(0.6, 0.8, 1.0)
+		if m.area > 0.0:
+			LightningFx.from_sky(world, to, col)
+			LightningFx.strike(world, from, to, col, 0.07, 0.3, 2)
+			_sound(&"thunder_strike", to, 4.0)
+		else:
+			LightningFx.strike(world, from, to, col)
+			_sound(&"lightning", to)
+
+func _torso_of(actor: Node3D) -> Hurtbox:
+	var best: Hurtbox = null
+	for n in actor.find_children("*", "Hurtbox", true, false):
+		var hb := n as Hurtbox
+		if best == null or hb.part == Hurtbox.Part.TORSO:
+			best = hb
+			if hb.part == Hurtbox.Part.TORSO:
+				break
+	return best
+
+## One hurtbox per living actor within `radius` of `point` (the torso when it is in reach).
+func _hurtboxes_near(point: Vector3, radius: float) -> Array[Hurtbox]:
+	var p := pawn()
+	var q := PhysicsShapeQueryParameters3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = radius
+	q.shape = sphere
+	q.transform = Transform3D(Basis(), point)
+	q.collision_mask = Layers.HURTBOX
+	q.collide_with_areas = true
+	q.collide_with_bodies = false
+	q.exclude = _exclusions()
+	var by: Dictionary = {}
+	for r in p.get_world_3d().direct_space_state.intersect_shape(q, 32):
+		var hb := r.collider as Hurtbox
+		if hb == null or hb.health == null or hb.health.dead:
+			continue
+		if not by.has(hb.health) or hb.part == Hurtbox.Part.TORSO:
+			by[hb.health] = hb
+	var out: Array[Hurtbox] = []
+	for h: HealthComponent in by:
+		out.append(by[h])
+	return out
+
+## The right hand in the world (the cast point), or the chest.
+func hand_position() -> Vector3:
+	if _hand != null and _hand.is_inside_tree():
+		return _hand.global_position
+	var p := pawn()
+	return p.global_position + Vector3.UP * chest_height - p.global_basis.z * 0.4
+
+func _sound(s: Variant, at: Vector3, volume := 0.0) -> void:
+	if effects and pawn() != null and pawn().is_inside_tree():
+		Sfx.play(pawn(), s, at, volume)
 
 static func _part_rank(part: Hurtbox.Part, m: MeleeMove) -> int:
 	match part:
@@ -453,22 +576,61 @@ func _skeleton() -> Skeleton3D:
 	var found := pawn().find_children("*", "Skeleton3D", true, false)
 	return found[0] as Skeleton3D if not found.is_empty() else null
 
+func _attach(bone: String) -> BoneAttachment3D:
+	var sk := _skeleton()
+	if sk == null or sk.find_bone(bone) < 0:
+		return null
+	var n := sk.get_node_or_null(bone) as BoneAttachment3D
+	if n == null:
+		n = BoneAttachment3D.new()
+		n.name = bone
+		n.bone_name = bone
+		sk.add_child(n)
+	return n
+
+## A model as it is (real size) in a bone, at a rotation (degrees) and offset (m) in bone space.
+func _real_size(scene: PackedScene, at: BoneAttachment3D, rot_deg: Vector3, offset: Vector3) -> Node3D:
+	var world_scale := maxf(at.get_parent_node_3d().global_basis.get_scale().x, 0.0001)
+	var holder := Node3D.new()
+	holder.add_child(scene.instantiate())
+	var b := Basis.from_euler(rot_deg * (PI / 180.0)).scaled(Vector3.ONE / world_scale)
+	holder.transform = Transform3D(b, offset / world_scale)
+	at.add_child(holder)
+	return holder
+
 func _show_model() -> void:
-	if _model != null:
-		_model.queue_free()
-		_model = null
-		_muzzle = null
+	for n: Node3D in [_model, _offhand, _glow]:
+		if n != null:
+			n.queue_free()
+	_model = null
+	_offhand = null
+	_glow = null
+	_muzzle = null
 	var w := current()
-	if w == null or w.model == null or not is_inside_tree():
+	if w == null or not is_inside_tree():
 		return
 	if _hand == null:
-		var sk := _skeleton()
-		if sk == null or sk.find_bone(HAND_BONE) < 0:
+		_hand = _attach(HAND_BONE)
+		if _hand == null:
 			return
-		_hand = BoneAttachment3D.new()
-		_hand.name = "RightHand"
-		_hand.bone_name = HAND_BONE
-		sk.add_child(_hand)
+	if w.offhand_model != null:
+		var arm := _attach(w.offhand_bone)
+		if arm != null:
+			_offhand = _real_size(w.offhand_model, arm, w.offhand_rotation_deg, w.offhand_offset)
+			_offhand.name = "Offhand"
+	if w.magic:
+		_glow = OmniLight3D.new()
+		_glow.name = "Glow"
+		_glow.light_color = w.glow
+		_glow.light_energy = 1.2
+		_glow.omni_range = 1.4
+		_hand.add_child(_glow)
+	if w.model == null:
+		return
+	if w.real_size:
+		_model = _real_size(w.model, _hand, w.hand_rotation_deg, w.hand_offset)
+		_model.name = "Weapon"
+		return
 	var holder := Node3D.new()
 	holder.name = "Weapon"
 	var gun := w.model.instantiate() as Node3D
@@ -489,6 +651,14 @@ func _show_model() -> void:
 	holder.add_child(_muzzle)
 	_hand.add_child(holder)
 	_model = holder
+
+## The model in the hand and the off-hand one (tests).
+func held_models() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for n: Node3D in [_model, _offhand]:
+		if n != null:
+			out.append(n)
+	return out
 
 static func _model_aabb(root: Node3D) -> AABB:
 	var out := AABB()
