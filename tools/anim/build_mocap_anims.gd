@@ -124,6 +124,56 @@ static func facing_turn(src: Animation) -> Animation:
 ## A relaxed standing idle built on the avatar's own rest pose (owner: stand like the avatar's
 ## picture, not the hunched placeholder idle): arms down by the sides, palms in, elbows and
 ## fingers a little bent, head level, with slow breathing and a slight weight sway. 4 s loop.
+## The knockdown without the long lie on the ground (owner: the get-up took too long while the
+## archers kept shooting): the fall, then straight into the get-up and blood wipe.
+const KNOCK_QUICK := "KnockedDownQuick"
+const KNOCK_QUICK_RANGES := [[0.6, 3.9], [8.4, 16.1]]
+const SPLICE_BLEND := 0.3   ## s crossfade at each join
+
+## `ranges` of `src` played back to back (resampled at 30 Hz), each join crossfaded over
+## SPLICE_BLEND.
+static func splice(src: Animation, ranges: Array) -> Animation:
+	var out := Animation.new()
+	out.loop_mode = Animation.LOOP_NONE
+	var total := 0.0
+	for r: Array in ranges:
+		total += float(r[1]) - float(r[0])
+	out.length = total
+	var step := 1.0 / 30.0
+	for t in src.get_track_count():
+		var kind := src.track_get_type(t)
+		if kind not in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D]:
+			continue
+		var nt := out.add_track(kind)
+		out.track_set_path(nt, src.track_get_path(t))
+		var at := 0.0
+		var prev_end := -1.0
+		for ri in ranges.size():
+			var a: float = ranges[ri][0]
+			var b: float = ranges[ri][1]
+			var local := 0.0
+			while local <= b - a + 0.0001:
+				var v: Variant = _sample(src, t, kind, a + local)
+				if ri > 0 and local < SPLICE_BLEND:
+					var w := local / SPLICE_BLEND
+					var held: Variant = _sample(src, t, kind, prev_end)
+					v = held.slerp(v, w) if kind == Animation.TYPE_ROTATION_3D else held.lerp(v, w)
+				var tt := minf(at + local, total)
+				match kind:
+					Animation.TYPE_POSITION_3D: out.position_track_insert_key(nt, tt, v)
+					Animation.TYPE_ROTATION_3D: out.rotation_track_insert_key(nt, tt, v)
+					_: out.scale_track_insert_key(nt, tt, v)
+				local += step
+			at += b - a
+			prev_end = b
+	return out
+
+static func _sample(src: Animation, t: int, kind: int, time: float) -> Variant:
+	match kind:
+		Animation.TYPE_POSITION_3D: return src.position_track_interpolate(t, time)
+		Animation.TYPE_ROTATION_3D: return src.rotation_track_interpolate(t, time)
+	return src.scale_track_interpolate(t, time)
+
 static func make_idle(dst: Retarget.Rig) -> Animation:
 	var sk := dst.sk
 	var fps := 30.0
@@ -500,6 +550,7 @@ func _init() -> void:
 	for seg: String in SEGMENTS:
 		var s: Array = SEGMENTS[seg]
 		lib.add_animation(seg, cut(lib.get_animation(s[0]), s[1], s[2], s[3]))
+	lib.add_animation(KNOCK_QUICK, splice(lib.get_animation("KnockedDown"), KNOCK_QUICK_RANGES))
 	# real locomotion from the Eric Jacobus takes replaces the chibi Walk/Run, adds Sprint
 	var own: AnimationLibrary = load(AVATAR_LIB)
 	for spec: Array in LOCO_CYCLES:

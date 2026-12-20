@@ -41,8 +41,9 @@ const IDLE_FLOURISHES := [&"Sword And Shield Idle", &"Sword And Shield Idle 2", 
 	&"Sword And Shield Idle 4"]
 const HURT_IDLE := &"Nervously Look Around"   ## standing still while badly hurt
 const DEFEATED := &"Defeated"                 ## a fight ended and left him badly hurt
-const KNOCKED := &"KnockedDown"     ## fall, lie, get up, wipe the blood off the mouth (one take)
-const KNOCKED_LOCK := 12.1          ## s of KNOCKED until he is standing: controls locked till then
+const KNOCKED := &"KnockedDownQuick"   ## fall, get up, wipe the blood off the mouth (the long lie cut out)
+const KNOCKED_SPEED := 1.7          ## played faster (owner: getting up took too long under arrows)
+const KNOCKED_LOCK := 6.5 / KNOCKED_SPEED   ## s until he is standing (about 3.8 s): controls locked till then
 const FIGHT_STILL := 1.5            ## s standing still in a fight before a flourish
 const CALM_AFTER := 30.0            ## s without a fight before tai chi can play
 const CALM_STILL := 12.0            ## s standing still (calm) before tai chi
@@ -267,12 +268,12 @@ func play_sequence(clips: Array) -> void:
 	play_emote(clips[0])
 	_queue = clips.slice(1)
 
-func _start_clip(clip_name: StringName, from_browser := false) -> void:
+func _start_clip(clip_name: StringName, from_browser := false, speed := 1.0) -> void:
 	emote = clip_name
 	browsing = from_browser
-	_emote_left = clip(clip_name).length
+	_emote_left = clip(clip_name).length / speed
 	set("parameters/emote_pick/transition_request", String(clip_name))
-	set("parameters/emote_speed/scale", 1.0)
+	set("parameters/emote_speed/scale", speed)
 	set("parameters/emote/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	emote_started.emit(clip_name)
 
@@ -294,7 +295,7 @@ func knock_down() -> void:
 	stop_action()
 	_locked_left = 0.0
 	_queue.clear()
-	_start_clip(KNOCKED)
+	_start_clip(KNOCKED, false, KNOCKED_SPEED)
 	_locked_left = minf(KNOCKED_LOCK, _emote_left)
 
 ## True while knocked down and not yet standing: the pawn ignores move and fight input.

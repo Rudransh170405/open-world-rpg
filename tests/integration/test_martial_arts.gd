@@ -271,6 +271,7 @@ func test_mocap_clips_play_by_moment() -> bool:
 	await _ticks(3)
 	assert_eq(anim.emote, anim.KNOCKED, "a heavy hit knocks him down")
 	assert_true(anim.knocked_down(), "controls locked while down")
+	assert_true(anim.KNOCKED_LOCK < 4.5, "back up quickly (%.1f s)" % anim.KNOCKED_LOCK)
 	var start := pawn.global_position
 	pawn.intent.move = Vector3.FORWARD
 	pawn.intent.fire_pressed = true
