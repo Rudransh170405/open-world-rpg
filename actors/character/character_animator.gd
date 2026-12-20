@@ -440,6 +440,7 @@ func dodge(move: Vector3, face := Vector3.ZERO) -> bool:
 		_air_dodged = true
 		var dir := move.normalized() if move.length() > 0.2 else -body.global_basis.z
 		play_action(DODGE_AIR, 1.8, 0.45, 0.0, -1.0, false, false)
+		_sfx(&"dodge")
 		motor.burst(dir * 5.0, 0.45)
 		_iframes = 0.4
 		return true
@@ -450,6 +451,7 @@ func dodge(move: Vector3, face := Vector3.ZERO) -> bool:
 		var t: Vector3 = a.get_meta("travel", Vector3(0, 0, 5.85))
 		var spd := 1.25
 		play_action(DODGE_ROLL, spd, 0.75)
+		_sfx(&"dodge")
 		motor.burst(dir * minf(t.length() / a.length * spd, 7.0), 0.75)
 		_iframes = 0.5
 		return true
@@ -457,6 +459,7 @@ func dodge(move: Vector3, face := Vector3.ZERO) -> bool:
 		face.y = 0.0
 		body.rotation.y = atan2(-face.x, -face.z)
 	play_action(DODGE_BACK, 1.3, 0.8)
+	_sfx(&"dodge")
 	motor.burst(body.global_basis.z * 3.4, 0.6)   # +Z of the body = backwards
 	_iframes = 0.45
 	return true
@@ -636,6 +639,7 @@ func _on_landed(fall_speed: float) -> void:
 		stop_action()
 	if fall_speed >= HARD_LANDING and not _dead:
 		play_action(LAND_HARD, 1.2, 0.35, hard_landing_from(), -1.0, false, true)
+		_sfx(&"land_hard")
 
 func _on_swung(move: MeleeMove, _step: int) -> void:
 	stop_emote()
@@ -658,3 +662,8 @@ func punching() -> bool:
 		if get("parameters/%s/active" % n):
 			return true
 	return false
+
+## A sound at his feet (placeholder audio).
+func _sfx(sound: StringName) -> void:
+	if motor != null and motor.body.is_inside_tree() and (weapons == null or weapons.effects):
+		Sfx.play(motor.body, sound, motor.body.global_position + Vector3.UP * 0.3)

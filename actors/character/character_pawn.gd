@@ -17,8 +17,12 @@ const GUARD_FACE_RANGE := 6.0   ## m: with the guard up he turns to the nearest 
 var intent := PawnIntent.new()
 var controller: Node = null
 @onready var fight: FightState = get_node_or_null("FightState")
+var parkour: Parkour   ## climb, vault, jump down (on the jump key)
 
 func _ready() -> void:
+	parkour = Parkour.new()
+	parkour.name = "Parkour"
+	add_child(parkour)
 	if health != null:
 		health.damage_filter = _guard_filter
 
@@ -63,6 +67,10 @@ func release() -> void:
 	intent = PawnIntent.new()
 
 func _physics_process(delta: float) -> void:
+	parkour.tick(delta)
+	if parkour.active:   # the move drives the body
+		intent.clear_edges()
+		return
 	# A melee swing turns the body to its target and steps in. This overrides the controller for
 	# this tick only: the controller's own values are put back afterwards.
 	var saved_move := intent.move
@@ -103,6 +111,11 @@ func _physics_process(delta: float) -> void:
 ## Dodge, crouch, guard and turns, before the motor moves (not while locked).
 func _actions(swinging: bool) -> void:
 	var airborne := motor.state == CharacterMotor.State.AIRBORNE
+	if intent.jump_pressed and not airborne and not swinging and not motor.crouched:
+		var dir := intent.move if intent.move.length_squared() > 0.04 else -global_basis.z
+		if parkour.start(parkour.probe(dir)):
+			intent.jump_pressed = false
+			return
 	if intent.crouch_pressed and not airborne:
 		var want := not motor.crouched
 		if motor.set_crouched(want):
