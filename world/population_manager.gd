@@ -7,8 +7,8 @@ extends Node
 
 const CHARACTER := preload("res://actors/character/character.tscn")
 const SPAWN_MIN := 35.0
-const SPAWN_MAX := 100.0
-const DESPAWN := 115.0
+const SPAWN_MAX := 130.0
+const DESPAWN := 150.0
 const FULL := 8
 const BODY_TIME := 8.0
 const ALARM_RADIUS := 18.0
@@ -47,6 +47,8 @@ func points() -> PackedVector3Array:
 	if streamer == null:
 		return out
 	for c: Vector2i in streamer.loaded_cells():
+		if not streamer.is_active(c):   # only cells with ground collision: others would drop pedestrians into the void
+			continue
 		if not _data.has(c):
 			var path := "res://world/cells/%d_%d/cell_data.tres" % [c.x, c.y]
 			var d := load(path) as CellData if ResourceLoader.exists(path) else null
@@ -69,7 +71,7 @@ func _prune() -> void:
 	for p in peds:
 		if not is_instance_valid(p):
 			continue
-		if p.global_position.distance_to(player.global_position) > DESPAWN and not _hostile(p):
+		if p.global_position.y < -4.0 or (p.global_position.distance_to(player.global_position) > DESPAWN and not _hostile(p)):
 			p.queue_free()
 			continue
 		keep.append(p)
@@ -93,15 +95,27 @@ func _spawn() -> void:
 	if pts.is_empty():
 		return
 	var made := 0
-	for tries in 12:
+	for tries in 40:
 		if made >= PER_TICK or n + made >= max_peds:
 			break
-		var p := pts[_rng.randi() % pts.size()]
+		var p := sample(pts)
 		var d := Vector2(p.x - player.global_position.x, p.z - player.global_position.z).length()
 		if d < SPAWN_MIN or d > SPAWN_MAX or _seen(p):
 			continue
 		spawn_at(p)
 		made += 1
+
+## A random point ON a sidewalk: the spawn points are 64 m apart along each line, so pick one and
+## slide it toward a neighbour on the same line (same x or same z).
+func sample(pts: PackedVector3Array) -> Vector3:
+	var a := pts[_rng.randi() % pts.size()]
+	for k in 8:
+		var b := pts[_rng.randi() % pts.size()]
+		var same_x := absf(a.x - b.x) < 1.5 and absf(a.z - b.z) < 80.0
+		var same_z := absf(a.z - b.z) < 1.5 and absf(a.x - b.x) < 80.0
+		if (same_x or same_z) and a != b:
+			return a.lerp(b, _rng.randf())
+	return a
 
 ## True if `p` is on screen close enough that a pedestrian popping in would be noticed.
 func _seen(p: Vector3) -> bool:

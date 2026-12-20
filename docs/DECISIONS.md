@@ -148,3 +148,4 @@ The architecture stays the target shape. These parts are **deferred or simplifie
 
 - 2026-12-20 — Owner's call: the one-punch ultimate (Saitama style) is triggered by a **full rage meter**, not by a long flawless combo. Every affinity and ultimate also gets its own sounds (placeholder audio per feature, rule 3).
 - 2026-12-20 — Owner's call: Space is dodge and roll; jump moves to C (flight rises with the jump key). The car's handbrake stays on Space.
+- 2026-12-20 — Owner's call: the pedestrian budget (§3.8) is raised from ≤ 15 to **about 40 around the player, adjustable** (`PopulationManager.max_peds`, `--peds=N`); the nearest 8 think fast, the rest at a low rate. **Not yet measured on the laptop** (iGPU): if it drops below 30 FPS lower `--peds`. Any pedestrian the player hurts becomes an enemy.

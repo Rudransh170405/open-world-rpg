@@ -102,8 +102,19 @@ func test_city_fills_with_pedestrians() -> bool:
 	tree.root.add_child(main)
 	var pm: PopulationManager = main.population as PopulationManager
 	assert_true(pm != null, "the city has a population")
+	var worst := 0.0
 	for i in 900:
 		await tree.physics_frame
+	for q in pm.peds:
+		if is_instance_valid(q):
+			worst = minf(worst, q.global_position.y)
+	var pts := pm.points()
+	var ring := 0
+	for q in pts:
+		var dd := Vector2(q.x - pm.player.global_position.x, q.z - pm.player.global_position.z).length()
+		if dd > PopulationManager.SPAWN_MIN and dd < PopulationManager.SPAWN_MAX:
+			ring += 1
+	print("METRIC points=%d ring=%d cells=%d player=%s" % [pts.size(), ring, pm.streamer.loaded_cells().size(), pm.player.global_position])
 	var alive: int = pm.peds.filter(func(p): return is_instance_valid(p)).size()
 	print("METRIC peds after 15 s: %d (max %d)" % [alive, pm.max_peds])
 	assert_true(alive >= 25 and alive <= pm.max_peds, "the crowd fills to the cap (%d)" % alive)
@@ -111,6 +122,7 @@ func test_city_fills_with_pedestrians() -> bool:
 	for p in pm.peds:
 		if is_instance_valid(p) and (p.get_node("Brain") as PedController).state == PedController.State.WALK:
 			moving += 1
+	assert_true(worst > -4.0, "none left in the void (lowest y %.1f)" % worst)
 	assert_true(moving >= 5, "many are walking (%d)" % moving)
 	main.free()
 	InputContexts.switch_to(InputContexts.Context.ON_FOOT)
