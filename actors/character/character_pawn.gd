@@ -27,6 +27,13 @@ func _physics_process(delta: float) -> void:
 	var saved_move := intent.move
 	var saved_face := intent.face_direction
 	var saved_sprint := intent.sprint
+	var down := animator != null and animator.knocked_down()
+	if down:   # knocked down: no moving or fighting until he is standing
+		intent.move = Vector3.ZERO
+		intent.sprint = false
+		intent.jump_pressed = false
+		intent.jump_held = false
+		intent.face_direction = Vector3.ZERO
 	if weapons != null and weapons.is_swinging() and weapons.swing_dir != Vector3.ZERO:
 		intent.face_direction = weapons.swing_dir
 		if weapons.lunging():
@@ -38,9 +45,12 @@ func _physics_process(delta: float) -> void:
 	intent.move = saved_move
 	intent.face_direction = saved_face
 	intent.sprint = saved_sprint
-	if weapons != null and (health == null or not health.dead):
+	if weapons != null and (health == null or not health.dead) and not down:
 		weapons.tick(delta, intent)
-	if intent.taunt_pressed and animator != null and (weapons == null or not weapons.is_swinging()):
+	var free := animator != null and not down and (weapons == null or not weapons.is_swinging())
+	if intent.taunt_pressed and free:
+		animator.context_taunt()
+	if intent.browse_clip_pressed and free:
 		animator.next_emote()
 	intent.clear_edges()
 

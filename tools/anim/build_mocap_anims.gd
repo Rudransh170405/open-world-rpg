@@ -16,6 +16,7 @@ const MOCAP_OUT := "res://actors/character/anims/mocap_anims.res"
 
 ## Segment clips cut out of whole takes: name -> [take, start s, end s, loop]
 const SEGMENTS := {
+	"KnockedDown": ["GetUp_WipeBloodfromMouth", 1.5, 17.6, false],   # fall, lie, get up, wipe: one piece
 	"KnockDown": ["GetUp_WipeBloodfromMouth", 1.5, 5.7, false],
 	"GetUp": ["GetUp_WipeBloodfromMouth", 9.5, 13.6, false],
 	"WipeBlood": ["GetUp_WipeBloodfromMouth", 13.2, 17.6, false],
@@ -35,13 +36,14 @@ const SEGMENTS := {
 	"TaiChi_Close": ["thaichitake_12", 20.0, 32.1, false],
 }
 
-## (The takes' walk is a slow crouched rifle walk, so Walk stays the retargeted placeholder.)
+## (The takes' walk is a slow crouched rifle walk, so Walk stays the retargeted placeholder. The
+## rifle run/sprint run sideways, so Run and Sprint come from the takes whose hips face the travel.)
 ## Locomotion loops cut from whole takes: [clip, take, search from (s), elbow bend deg, arm swing
 ## gain, game speed m/s]. Each loop is retimed so its stride covers the game's run/sprint speed
 ## (CharacterMovementDef) without the feet sliding.
 const LOCO_CYCLES := [
-	["Run", "runForward_assultRiffle_tk01", 3.7, 85.0, 1.1, 5.0],
-	["Sprint", "sprintForward_assultRiffle_tk01", 3.7, 95.0, 1.3, 7.5],
+	["Run", "runJump_overObstacle_tk01", 2.7, 85.0, 1.1, 5.0],
+	["Sprint", "runToSprint_swordCarry_tk01", 4.0, 95.0, 1.3, 7.5],
 ]
 const LEG_BONES := ["LeftUpLeg", "LeftLeg", "RightUpLeg", "RightLeg"]
 const ARM_BONES := ["LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
@@ -50,6 +52,89 @@ const ARM_BONES := ["LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
 ## A looping in-place locomotion cycle from a travelling take on the mannequin: the gait cycle
 ## whose end pose best matches its start, travel removed, heading turned to +Z, and the arms
 ## (holding a rifle in the takes) replaced by a swing driven by the opposite thigh.
+## Cancels a clip's average body turn so the character faces and moves straight: the mean hips
+## yaw, the mean chest twist over the hips and the mean head turn over the chest (the rifle takes
+## run turned sideways looking down the sight). The sway around the mean stays.
+static func straighten(anim: Animation, dst: Retarget.Rig) -> void:
+	var sk := dst.sk
+	var pfx := "mixamorig_"
+	var hips := sk.find_bone(pfx + "Hips")
+	var spines := [sk.find_bone(pfx + "Spine"), sk.find_bone(pfx + "Spine1"), sk.find_bone(pfx + "Spine2")]
+	var neck := sk.find_bone(pfx + "Neck")
+	var head := sk.find_bone(pfx + "Head")
+	var rot_tracks := {}
+	var pos_track := -1
+	for i in anim.get_track_count():
+		var b := sk.find_bone(anim.track_get_path(i).get_concatenated_subnames())
+		if b < 0:
+			continue
+		if anim.track_get_type(i) == Animation.TYPE_ROTATION_3D:
+			rot_tracks[b] = i
+		elif anim.track_get_type(i) == Animation.TYPE_POSITION_3D and b == hips:
+			pos_track = i
+	var key_track: int = rot_tracks[hips]
+	var n := anim.track_get_key_count(key_track)
+	var yh := 0.0
+	var yc := 0.0
+	var yd := 0.0
+	for k in n:
+		dst.pose(anim, anim.track_get_key_time(key_track, k))
+		yh += _yaw(_g(dst, hips), sk.get_bone_global_rest(hips).basis) / n
+		yc += _yaw(_g(dst, spines[2]), sk.get_bone_global_rest(spines[2]).basis) / n
+		yd += _yaw(_g(dst, head), sk.get_bone_global_rest(head).basis) / n
+	var twist := yc - yh
+	var look := yd - yc
+	# correction angle per bone (children inherit their parent's)
+	var corr := {}
+	for b in sk.get_bone_count():
+		var p := sk.get_bone_parent(b)
+		var c: float = corr[p] if p >= 0 else 0.0
+		if b == hips:
+			c = -yh
+		elif b in spines:
+			c = -yh - twist * (spines.find(b) + 1) / 3.0
+		elif b == neck:
+			c = -yh - twist - look * 0.5
+		elif b == head:
+			c = -yh - twist - look
+		corr[b] = c
+	var keys := []
+	for k in n:
+		var t := anim.track_get_key_time(key_track, k)
+		dst.pose(anim, t)
+		var g := {}
+		for b in sk.get_bone_count():
+			g[b] = Basis(Vector3.UP, corr[b]) * _g(dst, b)
+		var locals := {}
+		for b: int in rot_tracks:
+			var p := sk.get_bone_parent(b)
+			var gb: Basis = g[b]
+			locals[b] = ((g[p] as Basis).inverse() * gb if p >= 0 else gb).get_rotation_quaternion()
+		var hp := Vector3.ZERO
+		if pos_track >= 0:
+			hp = Basis(Vector3.UP, -yh) * anim.position_track_interpolate(pos_track, t)
+		keys.append([t, locals, hp])
+	for e: Array in keys:
+		for b: int in rot_tracks:
+			var i: int = rot_tracks[b]
+			var ki := anim.track_find_key(i, e[0], Animation.FIND_MODE_APPROX)
+			if ki >= 0:
+				anim.track_set_key_value(i, ki, (e[1] as Dictionary)[b])
+		if pos_track >= 0:
+			var ki := anim.track_find_key(pos_track, e[0], Animation.FIND_MODE_APPROX)
+			if ki >= 0:
+				anim.track_set_key_value(pos_track, ki, e[2])
+	print("straighten %s: hips %d, chest %d, head %d deg" % [anim.resource_name, rad_to_deg(yh), rad_to_deg(twist), rad_to_deg(look)])
+
+## A bone's model-space basis from the rig's last pose (skeleton space, unscaled).
+static func _g(dst: Retarget.Rig, b: int) -> Basis:
+	return (dst.gp[b] as Transform3D).basis.orthonormalized()
+
+## Yaw (about +Y) of a bone's rotation away from its rest, in model space.
+static func _yaw(g: Basis, rest: Basis) -> float:
+	var f := (g * rest.inverse()) * Vector3.FORWARD * -1.0
+	return atan2(f.x, f.z)
+
 static func make_cycle(take: Animation, dst: Retarget.Rig, from: float, bend_deg: float, gain: float,
 		game_speed: float) -> Animation:
 	var fps := 30.0
@@ -102,8 +187,14 @@ static func make_cycle(take: Animation, dst: Retarget.Rig, from: float, bend_deg
 	var frames := int(round(period * fps))
 	# mean thigh angle per side, so the arms swing around hanging, not around the stride's lean
 	var mean := {"Left": 0.0, "Right": 0.0}
+	# mean hips yaw and chest twist (a rifle carry turns the body sideways): cancelled below
+	var chest_b: int = dst.map["UpperChest"]
+	var hips_yaw := 0.0
+	var chest_yaw := 0.0
 	for f in frames:
 		dst.pose(take, from + period * f / frames)
+		hips_yaw += _yaw(turn * dst.global_basis(hips_b), dst.rest_g[hips_b]) / frames
+		chest_yaw += _yaw(turn * dst.global_basis(chest_b), dst.rest_g[chest_b]) / frames
 		for side: String in mean:
 			var th := turn * (dst.global_origin(sk.find_bone(pfx + side + "Leg")) - dst.global_origin(sk.find_bone(pfx + side + "UpLeg")))
 			mean[side] += atan2(th.z, -th.y) / frames
@@ -112,8 +203,15 @@ static func make_cycle(take: Animation, dst: Retarget.Rig, from: float, bend_deg
 		var tt := from + period * k
 		dst.pose(take, tt)
 		var g := {}
+		var straight := Basis(Vector3.UP, -hips_yaw) * turn
+		var twist := chest_yaw - hips_yaw
+		var spines := [sk.find_bone(pfx + "Spine"), sk.find_bone(pfx + "Spine1"), sk.find_bone(pfx + "Spine2")]
 		for b in sk.get_bone_count():
-			g[b] = turn * dst.global_basis(b)
+			var fix := straight
+			for i in 3:   # spread the counter-twist over the three spine bones
+				if b == spines[i] or (i == 2 and _under(sk, b, spines[2])):
+					fix = Basis(Vector3.UP, -twist * (i + 1) / 3.0) * straight
+			g[b] = fix * dst.global_basis(b)
 		# arms: swing opposite to the thighs, elbows bent, relative to the chest
 		var chest: int = dst.map["UpperChest"]
 		var chest_d: Basis = (g[chest] as Basis) * (dst.rest_g[chest] as Basis).inverse()
@@ -144,7 +242,7 @@ static func make_cycle(take: Animation, dst: Retarget.Rig, from: float, bend_deg
 			var pg: Basis = g[p] if p >= 0 else dst.rot
 			out.rotation_track_insert_key(tracks[b], length * k, (pg.inverse() * (g[b] as Basis)).orthonormalized().get_rotation_quaternion())
 		# hips: travel removed linearly, sway kept
-		var hp := turn * (dst.global_origin(hips_b) - h0 - (h1 - h0) * k)
+		var hp := Basis(Vector3.UP, -hips_yaw) * turn * (dst.global_origin(hips_b) - h0 - (h1 - h0) * k)
 		hp.y = dst.global_origin(hips_b).y
 		out.position_track_insert_key(pos_track, length * k, hp)
 	return out
@@ -249,6 +347,11 @@ func _init() -> void:
 		var made := make_cycle(lib.get_animation(spec[1]), dst, spec[2], spec[3], spec[4], spec[5])
 		loco.add_animation(spec[0], made)
 		print("loco %s from %s: cycle %.2fs (mocap stride %.2f m/s, played at %.1f)" % [spec[0], spec[1], made.length, made.get_meta("speed"), spec[5]])
+	# every locomotion clip faces straight ahead (the run/sprint takes carried a rifle sideways)
+	for clip: String in ["Idle", "Walk", "Run", "Sprint"]:
+		var a := loco.get_animation(clip)
+		a.resource_name = clip
+		straighten(a, dst)
 	e1 = ResourceSaver.save(loco, LOCO_OUT, ResourceSaver.FLAG_COMPRESS)
 	ok = ok and e1 == OK
 	var e2 := ResourceSaver.save(lib, MOCAP_OUT, ResourceSaver.FLAG_COMPRESS)

@@ -19,7 +19,7 @@ const WORLDS := {
 	"m1": "res://world/m1/m1_greybox.tscn",
 }
 const HINTS := {
-	"city": "City: WASD move, Shift sprint, Space jump, arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight: Ctrl (or left click) punch, X kick, T taunt (steps through every mocap clip)\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
+	"city": "City: WASD move, Shift sprint, Space jump, arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight: Ctrl (or left click) punch, X kick, T taunt\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
 	"m1": "M1: WASD move, Shift sprint, Space jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse",
 }
 

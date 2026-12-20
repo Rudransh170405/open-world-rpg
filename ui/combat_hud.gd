@@ -1,7 +1,7 @@
 class_name CombatHud
 extends CanvasLayer
 ## Minimal combat HUD (M3; styled in M6): hit marker, health bar, a finisher's name called out,
-## and the name of the mocap clip the taunt button (or an idle flourish) plays. The player fights
+## and the clip name while browsing the mocap with the debug F7 key. The player fights
 ## with fists and powers only (guns scrapped), so there is no crosshair, ammo or weapon strip.
 ## Reads state; never changes it (`game-ui-ux` skill: event-free polling is fine at this size).
 
@@ -43,7 +43,7 @@ func _process(delta: float) -> void:
 	var c := _character()
 	if c != null and c.animator != null and c.animator.emote != _last_emote:
 		_last_emote = c.animator.emote
-		if _last_emote != &"":
+		if _last_emote != &"" and c.animator.browsing:
 			emote_text = String(_last_emote).replace("_", " ")
 			emote_left = EMOTE_TIME
 	if c != null and c.weapons != null:

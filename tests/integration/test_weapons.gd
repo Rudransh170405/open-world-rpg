@@ -25,7 +25,10 @@ func _setup() -> CharacterPawn:
 	scene.add_child(floor_body)
 	var pawn: CharacterPawn = CHARACTER.instantiate()
 	var holder: WeaponHolder = pawn.get_node("Weapons")
-	holder.weapons = holder.weapons + [PISTOL, RIFLE] as Array[WeaponDef]
+	var list: Array[WeaponDef] = holder.weapons.duplicate()
+	list.append(PISTOL)
+	list.append(RIFLE)
+	holder.weapons = list
 	scene.add_child(pawn)
 	pawn.teleport(Vector3.ZERO, 0.0)
 	pawn.weapons.rng.seed = 7

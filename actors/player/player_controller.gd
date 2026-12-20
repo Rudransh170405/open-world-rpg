@@ -17,6 +17,7 @@ var rig: CameraRig = null
 var character: CharacterPawn = null
 var vehicle: VehiclePawn = null
 var _saved_layers := Vector2i.ZERO
+var _f7_was := false
 
 func possess(new_pawn: Node) -> void:
 	if pawn != null and pawn.has_method("release"):
@@ -50,6 +51,10 @@ func _physics_process(delta: float) -> void:
 			intent.reload_pressed = intent.reload_pressed or Input.is_action_just_pressed("reload")
 			intent.taunt_pressed = intent.taunt_pressed or Input.is_action_just_pressed("taunt")
 			intent.kick_pressed = intent.kick_pressed or Input.is_action_just_pressed("kick")
+			# debug clip browser, read directly like the F3 overlay (not a player control)
+			var f7 := Input.is_physical_key_pressed(KEY_F7)
+			intent.browse_clip_pressed = intent.browse_clip_pressed or (f7 and not _f7_was)
+			_f7_was = f7
 			update_aim(intent)
 			if Input.is_action_just_pressed("enter_exit_vehicle"):
 				try_enter_vehicle()
