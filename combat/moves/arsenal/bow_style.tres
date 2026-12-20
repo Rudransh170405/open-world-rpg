@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MeleeSet" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_rqr15"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/bow_power.tres" id="2_hhnnq"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/bow_shot.tres" id="3_k88na"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/bow_quick.tres" id="4_mk1q8"]
+[ext_resource type="Script" path="res://combat/melee_set.gd" id="5_vhbmj"]
+
+[resource]
+script = ExtResource("5_vhbmj")
+punches = Array[ExtResource("1_rqr15")]([ExtResource("4_mk1q8"), ExtResource("4_mk1q8"), ExtResource("4_mk1q8")])
+kicks = Array[ExtResource("1_rqr15")]([ExtResource("2_hhnnq")])
+kick_finishers = Array[ExtResource("1_rqr15")]([ExtResource("2_hhnnq")])
+sprint_kick = ExtResource("4_mk1q8")
+punch_finishers = Array[ExtResource("1_rqr15")]([ExtResource("3_k88na")])
+sprint_punches = Array[ExtResource("1_rqr15")]([ExtResource("4_mk1q8")])
+base_impulse = 4.0
+lock_range = 45.0
+clinch_range = 0.0
+combo_window = 0.5

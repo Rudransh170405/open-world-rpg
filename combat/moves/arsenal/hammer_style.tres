@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MeleeSet" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_rvdgq"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_storm.tres" id="2_t2t4b"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_slam.tres" id="3_kvnck"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_call.tres" id="4_o8iuy"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_spin.tres" id="5_st2ha"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_smash.tres" id="6_y32k7"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/hammer_smash_2.tres" id="7_xdrld"]
+[ext_resource type="Script" path="res://combat/melee_set.gd" id="8_p0338"]
+
+[resource]
+script = ExtResource("8_p0338")
+punches = Array[ExtResource("1_rvdgq")]([ExtResource("6_y32k7"), ExtResource("7_xdrld"), ExtResource("7_xdrld")])
+kicks = Array[ExtResource("1_rvdgq")]([ExtResource("3_kvnck"), ExtResource("4_o8iuy")])
+kick_finishers = Array[ExtResource("1_rvdgq")]([ExtResource("2_t2t4b")])
+sprint_kick = ExtResource("3_kvnck")
+punch_finishers = Array[ExtResource("1_rvdgq")]([ExtResource("5_st2ha")])
+sprint_punches = Array[ExtResource("1_rvdgq")]([ExtResource("3_kvnck")])
+base_damage = 20.0
+base_impulse = 4.0
+lock_range = 3.8
+clinch_range = 0.0
+combo_window = 0.5

@@ -1,7 +1,8 @@
 extends TestCase
-## M3 arsenal: fists, sword and shield, great sword and lightning magic. Each weapon's style comes
-## from the owner's clips, its models sit in the hands, blocks use its guard, and lightning casts
-## strike a target far away (and the area cast everyone near the strike).
+## M3 arsenal: fists, sword and shield, great sword, katana, knife, thunder hammer, bow and bombs.
+## Each weapon's style comes from the owner's clips, its models sit in the hands, blocks use its
+## guard. Lightning lives on the hammer only: its slam calls a strike from the sky on everyone
+## near, its heavy cast strikes a target far away.
 
 const CHARACTER := preload("res://actors/character/character.tscn")
 const AVATAR := preload("res://actors/character/anims/avatar_anims.res")
@@ -59,21 +60,24 @@ func _press(pawn: CharacterPawn, heavy := false) -> void:
 func test_defs_and_clips() -> bool:
 	var pawn := await _setup()
 	var ws := pawn.weapons.weapons
-	assert_eq(ws.size(), 4, "fists, sword and shield, great sword, lightning")
-	assert_eq([ws[1].id, ws[2].id, ws[3].id], [&"sword_shield", &"great_sword", &"lightning"], "slots 2-4")
+	assert_eq(ws.size(), 8, "fists, sword and shield, great sword, katana, knife, hammer, bow, bombs")
+	assert_eq(ws.map(func(w: WeaponDef) -> StringName: return w.id),
+			[&"fists", &"sword_shield", &"great_sword", &"katana", &"knife", &"hammer", &"bow", &"bombs"], "slots 1-8")
 	for w in ws.slice(1):
 		assert_true(w.moves != null and w.moves.all_moves().size() >= 3, "%s has its style" % w.id)
 		for m in w.moves.all_moves():
-			assert_true(AVATAR.has_animation(m.anim), "%s plays %s" % [m.id, m.anim])
-			var a := AVATAR.get_animation(m.anim)
+			assert_true(CharacterAnimator.has_clip(m.anim), "%s plays %s" % [m.id, m.anim])
+			var a := CharacterAnimator.clip(m.anim)
 			assert_true(m.hit_start < a.length / m.speed, "%s hits inside its clip" % m.id)
 			assert_true(m.full_body, "%s plays on the whole body" % m.id)
 		for c: StringName in w.block_reactions + w.deaths:
 			assert_true(AVATAR.has_animation(c), "%s: clip %s" % [w.id, c])
-		assert_true(w.draw_clip == &"" or AVATAR.has_animation(w.draw_clip), "%s: draw clip" % w.id)
-		assert_true(w.swing_sound != null and w.hit_sound != null, "%s has its sounds" % w.id)
-	for m in ws[3].moves.all_moves():
-		assert_true(m.ranged >= 20.0, "%s is a lightning cast" % m.id)
+		assert_true(w.draw_clip == &"" or CharacterAnimator.has_clip(w.draw_clip), "%s: draw clip" % w.id)
+		assert_true(w.hit_sound != null, "%s has its hit sound" % w.id)
+	for w in ws:
+		var bolt := w.moves != null and w.moves.all_moves().any(func(m: MeleeMove) -> bool:
+				return m.element == &"lightning" or (m.ranged > 0.0 and m.projectile == &""))
+		assert_eq(bolt, w.id == &"hammer", "%s: lightning only on the hammer" % w.id)
 	scene.free()
 	return true
 
@@ -91,9 +95,9 @@ func test_models_in_hands() -> bool:
 	assert_true(held[0].global_position.distance_to(hand.global_position) < 0.15, "the grip is in the fist")
 	await _equip(pawn, 2)
 	assert_eq(w.held_models().size(), 1, "the great sword alone")
-	await _equip(pawn, 3)
-	assert_eq(w.held_models().size(), 0, "no model for lightning")
-	assert_true(hand.get_node_or_null("Glow") != null, "the casting hand glows")
+	await _equip(pawn, 5)
+	assert_eq(w.held_models().size(), 1, "the hammer")
+	assert_true(hand.get_node_or_null("Glow") != null, "the hammer hand glows")
 	await _equip(pawn, 0)
 	assert_eq(w.held_models().size(), 0, "bare fists")
 	scene.free()
@@ -151,28 +155,30 @@ func test_shield_block() -> bool:
 	scene.free()
 	return true
 
-func test_lightning_cast_far_and_area() -> bool:
+func test_thunder_hammer_slam_and_cast() -> bool:
 	var pawn := await _setup()
-	await _equip(pawn, 3)
-	var far := _dummy(Vector3(0, 0, -15))
+	await _equip(pawn, 5)
+	var a := _dummy(Vector3(0, 0, -1.6))
+	var b := _dummy(Vector3(2.0, 0, -2.0))
 	await _ticks(3)
 	var casts := []
-	pawn.weapons.cast.connect(func(f: Vector3, t: Vector3, area: float) -> void: casts.append([t, area]))
-	await _press(pawn)
-	assert_eq(casts.size(), 1, "one bolt")
-	assert_true(far.health.health < 100.0, "a target 15 m away is struck (%.1f)" % far.health.health)
-	assert_true(pawn.global_position.distance_to(Vector3.ZERO) < 0.5, "he casts on the spot, no rush in")
-	assert_true(scene.find_children("*", "LightningFx", true, false).size() >= 1, "the bolt shows")
-	# the heavy string ends in the sky strike, hitting the target and one beside it
-	var near := _dummy(Vector3(2.0, 0, -15))
+	var played := []
+	pawn.weapons.cast.connect(func(_f: Vector3, t: Vector3, area: float) -> void: casts.append([t, area]))
+	pawn.weapons.swung.connect(func(m: MeleeMove, _s: int) -> void: played.append(m.id))
+	await _press(pawn, true)
+	assert_eq(played, [&"hammer_slam"], "heavy opens with the slam")
+	assert_true(casts.size() == 1 and (casts[0][1] as float) > 0.0, "the slam calls lightning from the sky")
+	assert_true(a.health.health < 100.0 and b.health.health < 100.0,
+			"the hammer target and the one beside it are hit (%.0f, %.0f)" % [a.health.health, b.health.health])
+	a.free()
+	b.free()
+	var far := _dummy(pawn.global_position - pawn.global_basis.z * 15.0)
 	await _ticks(3)
-	var h0 := far.health.health
-	var h1 := near.health.health
-	for i in 3:
-		await _press(pawn, true)
-	var sky := casts.filter(func(c: Array) -> bool: return (c[1] as float) > 0.0)
-	assert_true(not sky.is_empty(), "the area cast strikes from the sky")
-	assert_true(far.health.health < h0 and near.health.health < h1, "both targets near the strike are hit")
+	var p0 := pawn.global_position
+	await _press(pawn, true)
+	assert_eq(played.back(), &"hammer_call", "then he throws lightning")
+	assert_true(far.health.health < 100.0, "a target 15 m away is struck (%.1f)" % far.health.health)
+	assert_true(pawn.global_position.distance_to(p0) < 0.5, "he casts on the spot, no rush in")
 	scene.free()
 	return true
 
@@ -186,5 +192,59 @@ func test_switch_draws_and_names() -> bool:
 	pawn.intent.select_weapon = 1
 	await _ticks(3)
 	assert_eq(pawn.weapons.current().display_name, "Sword and Shield", "slot 2")
+	scene.free()
+	return true
+
+func test_katana_knife_hammer_hit() -> bool:
+	var pawn := await _setup()
+	pawn.weapons.effects = false
+	var played := []
+	pawn.weapons.swung.connect(func(m: MeleeMove, _s: int) -> void: played.append(m.id))
+	for spec: Array in [[3, &"katana_slash", 1.3], [4, &"knife_stab", 0.8], [5, &"hammer_smash", 1.5]]:
+		await _equip(pawn, spec[0])
+		var d := _dummy(pawn.global_position - pawn.global_basis.z * float(spec[2]))
+		await _ticks(3)
+		played.clear()
+		await _press(pawn)
+		assert_eq(played, [spec[1]], "slot %d opens with %s" % [spec[0] + 1, spec[1]])
+		assert_true(d.health.health < 100.0, "%s lands (%.1f)" % [spec[1], d.health.health])
+		assert_eq(pawn.weapons.held_models().size(), 1, "%s in hand" % pawn.weapons.current().id)
+		d.free()
+		await _ticks(40)
+	scene.free()
+	return true
+
+func test_bow_arrow_flies_and_hits() -> bool:
+	var pawn := await _setup()
+	pawn.weapons.effects = false
+	await _equip(pawn, 6)
+	assert_eq(pawn.weapons.held_models().size(), 1, "the bow in the left hand")
+	var d := _dummy(Vector3(0, 0, -20))
+	await _ticks(3)
+	pawn.intent.fire_pressed = true
+	await _ticks(2)
+	var guard := 0
+	while d.health.health >= 100.0 and guard < 300:
+		await tree.physics_frame
+		guard += 1
+	assert_true(d.health.health < 100.0, "an arrow hits a target 20 m away")
+	assert_true(scene.find_children("*", "Projectile", true, false).size() >= 1, "the arrow stays stuck in it")
+	scene.free()
+	return true
+
+func test_bomb_blast_hits_a_group() -> bool:
+	var pawn := await _setup()
+	pawn.weapons.effects = false
+	await _equip(pawn, 7)
+	var a := _dummy(Vector3(0, 0, -9))
+	var b := _dummy(Vector3(1.5, 0, -9.5))
+	await _ticks(3)
+	pawn.intent.fire_pressed = true
+	await _ticks(2)
+	var guard := 0
+	while (a.health.health >= 100.0 or b.health.health >= 100.0) and guard < 300:
+		await tree.physics_frame
+		guard += 1
+	assert_true(a.health.health < 100.0 and b.health.health < 100.0, "the blast hits both (%.0f, %.0f)" % [a.health.health, b.health.health])
 	scene.free()
 	return true

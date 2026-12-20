@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_lxop2"]
+
+[resource]
+script = ExtResource("1_lxop2")
+id = &"samurai_slash"
+display_name = "Samurai_Slash"
+anim = &"Samurai_Slash"
+speed = 1.1
+hit_start = 0.5836363636363636
+hit_end = 0.8036363636363636
+recover = 4.454545454545454
+reach = 1.7
+radius = 0.75
+contact = 1.275
+height = 1.2
+damage_mult = 3.0
+impulse_mult = 2.5
+hit_stop = 0.13
+shake = 0.6
+lunge = 0.6
+finisher = true
+full_body = true

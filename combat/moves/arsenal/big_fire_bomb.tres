@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_ews4k"]
+
+[resource]
+script = ExtResource("1_ews4k")
+id = &"big_fire_bomb"
+display_name = "Grenade_Throw"
+kind = 1
+anim = &"Grenade_Throw"
+speed = 1.3
+hit_start = 0.82
+hit_end = 1.04
+recover = 1.2384615384615385
+reach = 0.0
+radius = 0.3
+contact = 0.0
+height = 1.5
+damage_mult = 3.6
+impulse_mult = 6.0
+hit_stop = 0.12
+shake = 0.9
+lunge = 0.0
+finisher = true
+full_body = true
+ranged = 22.0
+area = 4.5
+projectile = &"bomb"
+projectile_speed = 14.0

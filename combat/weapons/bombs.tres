@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/explosion.wav" id="1_rl7mw"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/bomb_style.tres" id="2_uho7c"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/bomb.tscn" id="3_wdw4d"]
+[ext_resource type="Script" path="res://combat/weapon_def.gd" id="4_yji6d"]
+
+[resource]
+script = ExtResource("4_yji6d")
+id = &"bombs"
+display_name = "Bombs"
+kind = 0
+fire_interval = 0.3
+damage = 12.0
+max_range = 22.0
+recoil_pitch_deg = 0.0
+recoil_yaw_deg = 0.0
+magazine = 0
+reserve_start = 0
+loudness = 0.0
+offhand_model = ExtResource("3_wdw4d")
+offhand_bone = "LeftHand"
+offhand_rotation_deg = Vector3(0, 0, 0)
+offhand_offset = Vector3(0, 0.09, 0.04)
+moves = ExtResource("2_uho7c")
+block_factor = 0.3
+projectile_model = ExtResource("3_wdw4d")
+launch_bone = "LeftHand"
+hit_sound = ExtResource("1_rl7mw")

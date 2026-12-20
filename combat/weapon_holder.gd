@@ -305,6 +305,12 @@ func _start_swing(intent: PawnIntent, kind: MeleeMove.Kind) -> void:
 	swing_move = style().pick(kind, _combo, clinch, sprinting, finishers_done)
 	if swing_move == null:
 		return
+	if swing_move.ranged > style().lock_range and (swing_target == null or _flat_distance(swing_target) > style().lock_range):
+		# a cast further than the style's lock (the hammer's lightning): lock at the cast's range
+		var far := find_melee_target(swing_dir, swing_move.ranged)
+		if far != null:
+			swing_target = far
+			swing_dir = _flat_dir_to(far)
 	swing_finisher = swing_move.finisher
 	if swing_finisher:
 		finishers_done += 1
@@ -328,15 +334,16 @@ func _begin_move() -> void:
 	_sound(s if s != null else (&"kick_whoosh" if swing_move.kind == MeleeMove.Kind.KICK else &"whoosh"),
 			pawn().global_position + Vector3.UP * chest_height)
 
-## The nearest living actor with hurtboxes within lock range and angle of `dir`.
-func find_melee_target(dir: Vector3) -> Node3D:
+## The nearest living actor with hurtboxes within lock range (or `range`) and angle of `dir`.
+func find_melee_target(dir: Vector3, range := -1.0) -> Node3D:
 	var st := style()
 	if st == null or st.lock_range <= 0.0:
 		return null
+	var reach := st.lock_range if range <= 0.0 else range
 	var p := pawn()
 	var q := PhysicsShapeQueryParameters3D.new()
 	var sphere := SphereShape3D.new()
-	sphere.radius = st.lock_range
+	sphere.radius = reach
 	q.shape = sphere
 	q.transform = Transform3D(Basis(), p.global_position + Vector3.UP)
 	q.collision_mask = Layers.HURTBOX
@@ -356,7 +363,7 @@ func find_melee_target(dir: Vector3) -> Node3D:
 		var to := actor.global_position - p.global_position
 		to.y = 0.0
 		var d := to.length()
-		if d < 0.01 or d > st.lock_range:
+		if d < 0.01 or d > reach:
 			continue
 		var c := to.normalized().dot(dir)
 		if c < cos_max:
@@ -408,9 +415,15 @@ func _tick_swing(delta: float) -> void:
 	if swing_move.ranged > 0.0:
 		if _swing_t >= swing_move.hit_start and not _cast_done:
 			_cast_done = true
-			_cast()
+			if swing_move.projectile != &"":
+				_launch()
+			else:
+				_cast()
 	elif _swing_t >= swing_move.hit_start and _swing_t <= swing_move.hit_end + delta:
 		_melee_query()
+		if swing_move.element == &"lightning" and swing_move.area > 0.0 and not _cast_done:
+			_cast_done = true
+			_thunder(melee_centre())
 	if _swing_t > swing_move.hit_end + delta:
 		_swing_t = -1.0
 		swing_target = null
@@ -501,7 +514,7 @@ func _cast() -> void:
 	if main != null:
 		_strike(main, 1.0)
 	if m.area > 0.0:
-		for hb in _hurtboxes_near(to, m.area):
+		for hb in hurtboxes_near(to, m.area):
 			var d := hb.global_position.distance_to(to)
 			_strike(hb, lerpf(1.0, 0.4, clampf(d / m.area, 0.0, 1.0)))
 	cast.emit(from, to, m.area)
@@ -517,6 +530,72 @@ func _cast() -> void:
 			LightningFx.strike(world, from, to, col)
 			_sound(&"lightning", to)
 
+## The thunder hammer's spin or slam: lightning from the sky where it lands, hitting everyone
+## within the move's `area` (less with distance); the one the hammer hit is not hit twice.
+func _thunder(at: Vector3) -> void:
+	var m := swing_move
+	var p := pawn()
+	var ground := at
+	ground.y = p.global_position.y
+	for hb in hurtboxes_near(ground, m.area):
+		var d := hb.global_position.distance_to(ground)
+		_strike(hb, lerpf(0.8, 0.3, clampf(d / m.area, 0.0, 1.0)))
+	cast.emit(at + Vector3.UP * 12.0, ground, m.area)
+	if effects and p.is_inside_tree():
+		var w := current()
+		LightningFx.from_sky(p.get_parent(), ground, w.glow if w != null else Color(0.6, 0.8, 1.0))
+		_sound(&"thunder_strike", ground, 4.0)
+
+## An arrow or bomb (the move's projectile) from the launching hand: an arrow straight at the
+## locked target's torso (or ahead), a bomb on an arc that lands on the target (or ahead).
+func _launch() -> void:
+	var m := swing_move
+	var w := current()
+	var p := pawn()
+	var from := _bone_position(w.launch_bone if w != null else HAND_BONE)
+	var target: Node3D = swing_target if swing_target != null and is_instance_valid(swing_target) else null
+	var to := p.global_position + Vector3.UP * m.height + swing_dir * minf(m.ranged, 12.0)
+	if target != null and _flat_distance(target) <= m.ranged + 0.5:
+		var torso := _torso_of(target)
+		to = torso.global_position if torso != null else target.global_position + Vector3.UP
+	var vel: Vector3
+	var gravity := 9.8
+	if m.projectile == &"bomb":
+		var flat := Vector3(to.x - from.x, 0, to.z - from.z)
+		var t := clampf(flat.length() / m.projectile_speed, 0.35, 1.6)
+		vel = flat / t
+		vel.y = (to.y - from.y + 0.5 * gravity * t * t) / t
+	else:
+		gravity = 2.0
+		var d := to - from
+		var t := d.length() / m.projectile_speed
+		vel = d / maxf(t, 0.01) + Vector3.UP * 0.5 * gravity * t
+	var proj := Projectile.launch(p.get_parent(), w.projectile_model if w != null else null, from, vel, self)
+	proj.gravity = gravity
+	proj.move = m
+	proj.damage = style().base_damage * m.damage_mult
+	proj.impulse = style().base_impulse * m.impulse_mult
+	proj.exclude = _exclusions()
+	if m.projectile == &"bomb":
+		proj.blast = maxf(m.area, 1.0)
+		proj.element = m.element
+	_sound(&"bow_release" if m.projectile == &"arrow" else &"throw", from)
+
+## Damage from this holder's arrow or bomb (it lands after the move may be over).
+func projectile_hit(hb: Hurtbox, amount: float, push: Vector3, m: MeleeMove) -> void:
+	if hb.health == null or hb.health.dead:
+		return
+	var kind := DamageEvent.Type.EXPLOSION if m != null and m.projectile == &"bomb" else DamageEvent.Type.MELEE
+	var e := DamageEvent.make(amount, kind, pawn(), hb.global_position, push)
+	if m != null:
+		e.move = m.id
+	var dealt := hb.receive(e)
+	hit_landed.emit(hb, dealt, true, m != null and m.finisher, hb.health.dead)
+
+func _bone_position(bone: String) -> Vector3:
+	var at := _attach(bone)
+	return at.global_position if at != null and at.is_inside_tree() else hand_position()
+
 func _torso_of(actor: Node3D) -> Hurtbox:
 	var best: Hurtbox = null
 	for n in actor.find_children("*", "Hurtbox", true, false):
@@ -528,7 +607,7 @@ func _torso_of(actor: Node3D) -> Hurtbox:
 	return best
 
 ## One hurtbox per living actor within `radius` of `point` (the torso when it is in reach).
-func _hurtboxes_near(point: Vector3, radius: float) -> Array[Hurtbox]:
+func hurtboxes_near(point: Vector3, radius: float) -> Array[Hurtbox]:
 	var p := pawn()
 	var q := PhysicsShapeQueryParameters3D.new()
 	var sphere := SphereShape3D.new()

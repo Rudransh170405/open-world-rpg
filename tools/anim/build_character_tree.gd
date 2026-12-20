@@ -18,6 +18,9 @@ const AVATAR_LIB := "res://actors/character/anims/avatar_anims.res"
 const GUARD_ARMS := ["Standing Block Idle", "Sword And Shield Crouch Block Idle", "Sword And Shield Block Idle",
 		"Great Sword Blocking"]
 const SKELETON := "AvatarRoot/Skeleton3D"
+## The owner's take segments that are weapon moves (melee_full plays them too).
+const WEAPON_TAKES := ["Samurai_Slash", "Samurai_Draw", "Kata_Strikes", "Knife_Stab", "Knife_Stab2", "Knife_Stab3",
+		"Knife_Twist", "Knife_Slash", "Grenade_Throw", "Grenade_Throw2", "Bow_Shot", "Bow_Shot2", "Bow_Rapid"]
 const UPPER := ["Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm",
 		"LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand"]
 
@@ -76,7 +79,7 @@ func _init() -> void:
 	var own: AnimationLibrary = load(AVATAR_LIB)
 	_shot(bt, "guard_up", [["avatar", GUARD_ARMS]], true, "base", 550, 0.15, 0.2)
 	_shot(bt, "melee_up", [["melee", melee]], true, "guard_up", 1250, 0.05, 0.12)
-	_shot(bt, "melee_full", [["melee", melee], ["avatar", own]], false, "melee_up", 1950, 0.05, 0.15)
+	_shot(bt, "melee_full", [["melee", melee], ["avatar", own], ["mocap", WEAPON_TAKES]], false, "melee_up", 1950, 0.05, 0.15)
 	_shot(bt, "emote", [["mocap", mocap], ["avatar", own]], false, "melee_full", 2650, 0.25, 0.35)
 	_shot(bt, "action", [["mocap", mocap], ["avatar", own], ["loco", ["Run Turn", "Walk Turn"]]], false, "emote", 3350, 0.08, 0.2, true)
 	bt.connect_node("output", 0, "action")

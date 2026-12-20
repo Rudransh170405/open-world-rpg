@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_gc6d2"]
+
+[resource]
+script = ExtResource("1_gc6d2")
+id = &"bow_power"
+display_name = "Bow_Shot2"
+kind = 1
+anim = &"Bow_Shot2"
+speed = 1.8
+hit_start = 1.5477777777777777
+hit_end = 1.767777777777778
+recover = 1.867777777777778
+reach = 0.0
+radius = 0.3
+contact = 0.0
+height = 1.45
+damage_mult = 4.0
+impulse_mult = 5.0
+hit_stop = 0.1
+shake = 0.5
+lunge = 0.0
+finisher = true
+full_body = true
+ranged = 55.0
+projectile = &"arrow"
+projectile_speed = 80.0

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_ta4ak"]
+
+[resource]
+script = ExtResource("1_ta4ak")
+id = &"hammer_slam"
+display_name = "Great Sword Slide Attack"
+kind = 1
+anim = &"Great Sword Slide Attack"
+speed = 1.1
+hit_start = 0.7654545454545455
+hit_end = 0.9854545454545455
+recover = 1.3575757575757574
+reach = 1.9
+radius = 1.0
+contact = 1.4249999999999998
+height = 0.8
+damage_mult = 4.0
+impulse_mult = 7.0
+hit_stop = 0.18
+shake = 1.0
+lunge = 0.6
+full_body = true
+area = 3.5
+projectile_speed = 0.0
+element = &"lightning"

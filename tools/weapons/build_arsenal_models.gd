@@ -1,6 +1,9 @@
 extends SceneTree
 ## Builds the arsenal's weapon models as generated meshes (no downloads, no licence needed):
-##   assets/weapons/arsenal/sword.tscn, great_sword.tscn, shield.tscn
+##   assets/weapons/arsenal/sword.tscn, great_sword.tscn, shield.tscn, katana.tscn, knife.tscn,
+##   hammer.tscn, bow.tscn, arrow.tscn, bomb.tscn
+## Katana, knife, hammer: like the swords (grip at the origin, along +X). Bow: grip at the origin,
+## limbs along ±X, string on the -Y side. Arrow: along +X, tip at +X. Bomb: a ball at the origin.
 ## Swords: origin at the middle of the grip, blade along +X, edge up/down (+Y), flat faces ±Z.
 ## Shield: origin at the arm strap, face toward +Z (away from the arm), up +Y.
 ## godot --headless --path . -s tools/weapons/build_arsenal_models.gd
@@ -20,6 +23,104 @@ var GOLD := _mat(Color(0.86, 0.66, 0.3), 0.6, 0.35)
 var LEATHER := _mat(Color(0.2, 0.11, 0.06), 0.0, 0.8)
 var WOOD := _mat(Color(0.42, 0.26, 0.14), 0.0, 0.7)
 var RED := _mat(Color(0.45, 0.06, 0.05), 0.0, 0.6)
+var BLACK := _mat(Color(0.05, 0.05, 0.06), 0.0, 0.7)
+var STRING := _mat(Color(0.9, 0.88, 0.8), 0.0, 0.9)
+var FEATHER := _mat(Color(0.75, 0.12, 0.1), 0.0, 0.8)
+var BOMB := _mat(Color(0.12, 0.13, 0.15), 0.4, 0.5)
+
+## A ball of radius r at c.
+func _ball(st: SurfaceTool, c: Vector3, r: float, rings := 8, sides := 14) -> void:
+	for j in rings:
+		var ta := PI * (float(j) / rings - 0.5)
+		var tb := PI * (float(j + 1) / rings - 0.5)
+		for i in sides:
+			var a0 := TAU * i / sides
+			var a1 := TAU * (i + 1) / sides
+			var p := [Vector3(cos(a0) * cos(ta), sin(ta), sin(a0) * cos(ta)), Vector3(cos(a0) * cos(tb), sin(tb), sin(a0) * cos(tb)),
+				Vector3(cos(a1) * cos(tb), sin(tb), sin(a1) * cos(tb)), Vector3(cos(a1) * cos(ta), sin(ta), sin(a1) * cos(ta))]
+			for k: int in [0, 1, 2, 0, 2, 3]:
+				var q: Vector3 = p[k]
+				st.set_normal(q)
+				st.add_vertex(c + q * r)
+
+## A tube through points (radius r).
+func _tube(st: SurfaceTool, pts: Array, r: float, sides := 8) -> void:
+	for i in pts.size() - 1:
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[i + 1]
+		var d := (b - a).normalized()
+		var u := d.cross(Vector3.FORWARD if absf(d.z) < 0.9 else Vector3.UP).normalized()
+		var v := d.cross(u)
+		for k in sides:
+			var a0 := TAU * k / sides
+			var a1 := TAU * (k + 1) / sides
+			var n0 := u * cos(a0) + v * sin(a0)
+			var n1 := u * cos(a1) + v * sin(a1)
+			var q := [a + n0 * r, b + n0 * r, b + n1 * r, a + n1 * r]
+			var ns := [n0, n0, n1, n1]
+			for m: int in [0, 1, 2, 0, 2, 3]:
+				st.set_normal(ns[m])
+				st.add_vertex(q[m])
+
+func _katana() -> void:
+	var root := Node3D.new()
+	root.name = "Katana"
+	_part(root, "Grip", BLACK, func(st: SurfaceTool) -> void: _cyl(st, -0.13, 0.13, 0.016, 0.015))
+	_part(root, "Tsuba", GOLD, func(st: SurfaceTool) -> void: _cyl(st, 0.13, 0.14, 0.045, 0.045, 20))
+	_part(root, "Blade", STEEL, func(st: SurfaceTool) -> void: _blade(st, 0.14, 0.14 + 0.72, 0.032, 0.008))
+	_save(root, "katana.tscn")
+
+func _knife() -> void:
+	var root := Node3D.new()
+	root.name = "Knife"
+	_part(root, "Grip", BLACK, func(st: SurfaceTool) -> void: _cyl(st, -0.055, 0.055, 0.015, 0.014))
+	_part(root, "Guard", DARK_STEEL, func(st: SurfaceTool) -> void: _box(st, Vector3(0.06, 0, 0), Vector3(0.01, 0.05, 0.02)))
+	_part(root, "Blade", STEEL, func(st: SurfaceTool) -> void: _blade(st, 0.065, 0.065 + 0.19, 0.03, 0.006))
+	_save(root, "knife.tscn")
+
+func _hammer() -> void:
+	var root := Node3D.new()
+	root.name = "Hammer"
+	_part(root, "Handle", WOOD, func(st: SurfaceTool) -> void: _cyl(st, -0.3, 0.55, 0.018, 0.02))
+	_part(root, "Wrap", LEATHER, func(st: SurfaceTool) -> void: _cyl(st, -0.3, 0.05, 0.021, 0.021))
+	_part(root, "Head", DARK_STEEL, func(st: SurfaceTool) -> void:
+		_box(st, Vector3(0.62, 0, 0), Vector3(0.16, 0.3, 0.16))
+		_box(st, Vector3(0.62, 0, 0), Vector3(0.18, 0.06, 0.18)))
+	_part(root, "Bands", GOLD, func(st: SurfaceTool) -> void:
+		_box(st, Vector3(0.62, 0.13, 0), Vector3(0.17, 0.02, 0.17))
+		_box(st, Vector3(0.62, -0.13, 0), Vector3(0.17, 0.02, 0.17)))
+	_save(root, "hammer.tscn")
+
+func _bow() -> void:
+	var root := Node3D.new()
+	root.name = "Bow"
+	var limb := []
+	for i in 13:   # a recurve: out along ±X, bending toward +Y at the tips
+		var f := float(i - 6) / 6.0
+		limb.append(Vector3(f * 0.68, 0.12 * f * f - 0.03 * pow(f, 4.0) * 2.0, 0))
+	_part(root, "Limbs", WOOD, func(st: SurfaceTool) -> void: _tube(st, limb, 0.014))
+	_part(root, "Grip", LEATHER, func(st: SurfaceTool) -> void: _cyl(st, -0.06, 0.06, 0.02, 0.02))
+	var tips: Array = [limb[0], limb[12]]
+	_part(root, "String", STRING, func(st: SurfaceTool) -> void: _tube(st, tips, 0.002, 4))
+	_save(root, "bow.tscn")
+
+func _arrow() -> void:
+	var root := Node3D.new()
+	root.name = "Arrow"
+	_part(root, "Shaft", WOOD, func(st: SurfaceTool) -> void: _cyl(st, -0.65, 0.0, 0.005, 0.005, 6))
+	_part(root, "Head", DARK_STEEL, func(st: SurfaceTool) -> void: _cyl(st, 0.0, 0.06, 0.012, 0.0, 6))
+	_part(root, "Fletching", FEATHER, func(st: SurfaceTool) -> void:
+		_box(st, Vector3(-0.58, 0.015, 0), Vector3(0.1, 0.03, 0.002))
+		_box(st, Vector3(-0.58, -0.015, 0), Vector3(0.1, 0.03, 0.002)))
+	_save(root, "arrow.tscn")
+
+func _bomb() -> void:
+	var root := Node3D.new()
+	root.name = "Bomb"
+	_part(root, "Ball", BOMB, func(st: SurfaceTool) -> void: _ball(st, Vector3.ZERO, 0.06))
+	_part(root, "Cap", DARK_STEEL, func(st: SurfaceTool) -> void: _cyl(st, 0.05, 0.075, 0.018, 0.018))
+	_part(root, "Fuse", STRING, func(st: SurfaceTool) -> void: _tube(st, [Vector3(0.075, 0, 0), Vector3(0.09, 0.01, 0), Vector3(0.1, 0.025, 0)], 0.003, 4))
+	_save(root, "bomb.tscn")
 
 func _box(st: SurfaceTool, c: Vector3, s: Vector3) -> void:
 	var h := s * 0.5
@@ -184,4 +285,10 @@ func _init() -> void:
 	_sword("sword.tscn", 0.17, 0.78, 0.048, 0.2, false)
 	_sword("great_sword.tscn", 0.3, 1.15, 0.062, 0.3, true)
 	_shield()
+	_katana()
+	_knife()
+	_hammer()
+	_bow()
+	_arrow()
+	_bomb()
 	quit()

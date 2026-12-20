@@ -61,6 +61,8 @@ enum Kind { MELEE, HITSCAN }
 @export var draw_speed := 1.4
 @export var magic := false              ## its moves cast lightning (MeleeMove.ranged / area)
 @export var glow := Color(0.45, 0.7, 1.0)   ## hand glow while carried (magic)
+@export var projectile_model: PackedScene   ## what its projectile moves launch (arrow, bomb)
+@export var launch_bone := "RightHand"     ## the hand projectiles leave from
 @export_group("Sound")
 @export var swing_sound: AudioStream    ## each move
 @export var hit_sound: AudioStream      ## a hit lands

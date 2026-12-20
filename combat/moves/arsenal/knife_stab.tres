@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_xmalc"]
+
+[resource]
+script = ExtResource("1_xmalc")
+id = &"knife_stab"
+display_name = "Knife_Stab"
+anim = &"Knife_Stab"
+speed = 1.5
+hit_start = 0.2733333333333333
+hit_end = 0.49333333333333335
+recover = 0.5933333333333334
+contact = 0.8
+height = 1.3
+damage_mult = 1.3
+impulse_mult = 0.8
+hit_stop = 0.05
+shake = 0.22
+lunge = 0.6
+full_body = true

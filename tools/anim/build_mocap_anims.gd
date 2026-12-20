@@ -35,6 +35,17 @@ const SEGMENTS := {
 	"TaiChi_Open": ["thaichitake_12", 3.0, 12.0, false],
 	"TaiChi_Push": ["thaichitake_12", 12.0, 20.0, false],
 	"TaiChi_Close": ["thaichitake_12", 20.0, 32.1, false],
+	# weapon moves (M3 arsenal): knife stabs, grenade throws, bow shots (release times measured)
+	"Knife_Stab": ["stabTwist_Knife_tk02", 1.8, 3.0, false],
+	"Knife_Stab2": ["stabTwist_Knife_tk02", 3.0, 3.9, false],
+	"Knife_Stab3": ["stabTwist_Knife_tk02", 3.8, 5.0, false],
+	"Knife_Twist": ["stabTwist_Knife_tk01", 3.5, 5.0, false],
+	"Knife_Slash": ["stabTwist_Knife_tk01", 5.5, 6.6, false],
+	"Grenade_Throw": ["leftHandThrow_grenade_tk01", 3.1, 5.4, false],
+	"Grenade_Throw2": ["leftHandThrow_grenade_tk02", 1.6, 3.6, false],
+	"Bow_Shot": ["hunter_bowArrow_tk01", 27.2, 31.6, false],
+	"Bow_Shot2": ["hunter_bowArrow_tk01", 58.9, 63.3, false],
+	"Bow_Rapid": ["Hawkeye_Archery", 5.6, 9.8, false],
 }
 
 ## (The takes' walk is a slow crouched rifle walk, so Walk stays the retargeted placeholder. The

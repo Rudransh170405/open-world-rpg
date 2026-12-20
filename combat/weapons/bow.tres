@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/arrow_hit.wav" id="1_bnwes"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/bow_style.tres" id="2_er4wn"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/bow.tscn" id="3_mdni8"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/arrow.tscn" id="4_nucit"]
+[ext_resource type="Script" path="res://combat/weapon_def.gd" id="5_yg17g"]
+
+[resource]
+script = ExtResource("5_yg17g")
+id = &"bow"
+display_name = "Bow"
+kind = 0
+fire_interval = 0.3
+damage = 12.0
+max_range = 55.0
+recoil_pitch_deg = 0.0
+recoil_yaw_deg = 0.0
+magazine = 0
+reserve_start = 0
+loudness = 0.0
+offhand_model = ExtResource("3_mdni8")
+offhand_bone = "LeftHand"
+offhand_rotation_deg = Vector3(0, 0, 0)
+offhand_offset = Vector3(0, 0.08, 0.03)
+moves = ExtResource("2_er4wn")
+block_factor = 0.3
+projectile_model = ExtResource("4_nucit")
+launch_bone = "LeftHand"
+hit_sound = ExtResource("1_bnwes")

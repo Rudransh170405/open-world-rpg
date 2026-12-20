@@ -133,6 +133,24 @@ def main():
     # body: dodge roll (cloth) and a hard landing
     save("dodge", whoosh(0.5, 150, 900, 0.35) + 0.5 * np.pad(thud(0.3, 90, 40, 600), (int(SR * 0.2), 0))[:int(SR * 0.5)])
     save("land_hard", thud(0.6, 110, 35, 700))
+    # bow: the string's twang as the arrow leaves, the arrow thunking in
+    n = int(SR * 0.5)
+    tt = t(0.5)
+    twang = ring(0.5, [(110, 1.0), (220, 0.5), (330, 0.3)], 0.12) * (1 + 0.3 * np.sin(2 * np.pi * 9 * tt))
+    save("bow_release", twang + 0.4 * whoosh(0.5, 800, 3500, 0.15))
+    n = int(SR * 0.4)
+    save("arrow_hit", thud(0.4, 260, 90, 2500) + 0.3 * highpass(rng.standard_normal(n), 3000) * env(n, 0.001, 0.01))
+    # blades: a fast thin slice (katana, knife), a heavy crunch (hammer), the throw
+    save("blade_swing", whoosh(0.3, 900, 7000, 0.4))
+    save("hammer_hit", thud(0.7, 90, 30, 900) * 1.2)
+    save("throw", whoosh(0.4, 250, 1600, 0.4))
+    # explosion: a low boom, debris crackle and a long rumble
+    sec = 2.4
+    n = int(SR * sec)
+    tt = t(sec)
+    boom = lowpass(rng.standard_normal(n), 200 + 2500 * np.exp(-tt / 0.05)) * env(n, 0.002, 0.4) * 3
+    debris = band(rng.standard_normal(n), 1200, 6000) * (rng.random(n) < 0.03) * env(n, 0.05, 0.5) * 4
+    save("explosion", boom + debris + 0.8 * np.pad(thud(0.8, 70, 25, 400), (0, n - int(SR * 0.8))))
 
 
 if __name__ == "__main__":

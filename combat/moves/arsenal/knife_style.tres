@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MeleeSet" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_s8xfw"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/knife_twist.tres" id="2_8isu3"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/knife_slash.tres" id="3_km0sl"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/knife_stab.tres" id="4_jex7i"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/knife_stab_2.tres" id="5_mpmpe"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/knife_stab_3.tres" id="6_wll3n"]
+[ext_resource type="Script" path="res://combat/melee_set.gd" id="7_ypppe"]
+
+[resource]
+script = ExtResource("7_ypppe")
+punches = Array[ExtResource("1_s8xfw")]([ExtResource("4_jex7i"), ExtResource("5_mpmpe"), ExtResource("6_wll3n"), ExtResource("6_wll3n")])
+kicks = Array[ExtResource("1_s8xfw")]([ExtResource("3_km0sl")])
+kick_finishers = Array[ExtResource("1_s8xfw")]([ExtResource("2_8isu3")])
+sprint_kick = ExtResource("4_jex7i")
+punch_finishers = Array[ExtResource("1_s8xfw")]([ExtResource("2_8isu3")])
+sprint_punches = Array[ExtResource("1_s8xfw")]([ExtResource("4_jex7i")])
+base_damage = 13.0
+base_impulse = 4.0
+lock_range = 2.5
+clinch_range = 0.0
+combo_window = 0.5

@@ -42,7 +42,7 @@ func _initialize() -> void:
 	_action("fire", [_mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)])
 	_action("reload", [_key(KEY_R)])
 	_action("pause", [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
-	for i in 4:   # the arsenal: fists, sword and shield, great sword, lightning
+	for i in 8:   # the arsenal: fists, sword and shield, great sword, katana, knife, thunder hammer, bow, bombs
 		_action("weapon_%d" % (i + 1), [_key(KEY_1 + i)])
 	_action("weapon_next", [_key(KEY_TAB), _button(JOY_BUTTON_DPAD_RIGHT)])
 	_action("weapon_prev", [_button(JOY_BUTTON_DPAD_LEFT)])

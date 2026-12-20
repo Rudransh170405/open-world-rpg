@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MeleeMove" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_quqeo"]
+
+[resource]
+script = ExtResource("1_quqeo")
+id = &"katana_thrust"
+display_name = "Stabbing"
+kind = 1
+anim = &"Stabbing"
+speed = 1.4
+hit_start = 0.27714285714285714
+hit_end = 0.49714285714285716
+recover = 1.3166666666666667
+reach = 1.6
+radius = 0.5
+contact = 1.2000000000000002
+height = 1.2
+damage_mult = 2.2
+impulse_mult = 1.6
+hit_stop = 0.1
+shake = 0.45
+lunge = 0.6
+full_body = true

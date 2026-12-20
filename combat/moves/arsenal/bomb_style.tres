@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MeleeSet" format=3]
+
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_ug4w7"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/big_fire_bomb.tres" id="2_b6kxb"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/fire_bomb.tres" id="3_b73l1"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/fire_bomb_2.tres" id="4_jcw05"]
+[ext_resource type="Script" path="res://combat/melee_set.gd" id="5_po0k6"]
+
+[resource]
+script = ExtResource("5_po0k6")
+punches = Array[ExtResource("1_ug4w7")]([ExtResource("3_b73l1"), ExtResource("4_jcw05")])
+kicks = Array[ExtResource("1_ug4w7")]([ExtResource("2_b6kxb")])
+kick_finishers = Array[ExtResource("1_ug4w7")]([ExtResource("2_b6kxb")])
+sprint_kick = ExtResource("3_b73l1")
+sprint_punches = Array[ExtResource("1_ug4w7")]([ExtResource("3_b73l1")])
+base_impulse = 4.0
+lock_range = 22.0
+clinch_range = 0.0
+combo_window = 0.5

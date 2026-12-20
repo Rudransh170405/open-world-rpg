@@ -1,29 +1,28 @@
 [gd_resource type="Resource" script_class="MeleeSet" format=3]
 
-[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_1qa16"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/stabbing.tres" id="2_nofkx"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/torch_melee_attack.tres" id="3_ubmhg"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_slash.tres" id="4_54ljp"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_casting.tres" id="5_cf4xa"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_kick.tres" id="6_7ph2v"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_attack_3.tres" id="7_egeb0"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_attack_1.tres" id="8_613di"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_slash_2.tres" id="9_hn8m2"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/dual_weapon_combo.tres" id="10_q8svv"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_slash_5.tres" id="11_roe7r"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_attack_4.tres" id="12_rw6nx"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_slash_3.tres" id="13_jb857"]
-[ext_resource type="Script" path="res://combat/melee_set.gd" id="14_yitw2"]
-[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_attack.tres" id="15_ofje1"]
+[ext_resource type="Script" path="res://combat/melee_move.gd" id="1_08gwk"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/stabbing.tres" id="2_1qa16"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/torch_melee_attack.tres" id="3_nofkx"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_slash.tres" id="4_ubmhg"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_kick.tres" id="5_54ljp"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_attack_3.tres" id="6_cf4xa"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_attack_1.tres" id="7_7ph2v"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_slash_2.tres" id="8_egeb0"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/dual_weapon_combo.tres" id="9_613di"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_slash_5.tres" id="10_hn8m2"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_attack_4.tres" id="11_q8svv"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_slash_3.tres" id="12_roe7r"]
+[ext_resource type="Script" path="res://combat/melee_set.gd" id="13_rw6nx"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/sns_attack.tres" id="14_jb857"]
 
 [resource]
-script = ExtResource("14_yitw2")
-punches = Array[ExtResource("1_1qa16")]([ExtResource("11_roe7r"), ExtResource("12_rw6nx"), ExtResource("13_jb857"), ExtResource("13_jb857")])
-kicks = Array[ExtResource("1_1qa16")]([ExtResource("6_7ph2v"), ExtResource("7_egeb0")])
-kick_finishers = Array[ExtResource("1_1qa16")]([ExtResource("2_nofkx"), ExtResource("3_ubmhg"), ExtResource("4_54ljp"), ExtResource("5_cf4xa")])
-sprint_kick = ExtResource("15_ofje1")
-punch_finishers = Array[ExtResource("1_1qa16")]([ExtResource("8_613di"), ExtResource("9_hn8m2"), ExtResource("10_q8svv")])
-sprint_punches = Array[ExtResource("1_1qa16")]([ExtResource("15_ofje1")])
+script = ExtResource("13_rw6nx")
+punches = Array[ExtResource("1_08gwk")]([ExtResource("10_hn8m2"), ExtResource("11_q8svv"), ExtResource("12_roe7r"), ExtResource("12_roe7r")])
+kicks = Array[ExtResource("1_08gwk")]([ExtResource("5_54ljp"), ExtResource("6_cf4xa")])
+kick_finishers = Array[ExtResource("1_08gwk")]([ExtResource("2_1qa16"), ExtResource("3_nofkx"), ExtResource("4_ubmhg")])
+sprint_kick = ExtResource("14_jb857")
+punch_finishers = Array[ExtResource("1_08gwk")]([ExtResource("7_7ph2v"), ExtResource("8_egeb0"), ExtResource("9_613di")])
+sprint_punches = Array[ExtResource("1_08gwk")]([ExtResource("14_jb857")])
 base_damage = 14.0
 base_impulse = 4.0
 lock_range = 3.5

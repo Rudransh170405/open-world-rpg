@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://actors/character/character_pawn.gd" id="1_pawn"]
 [ext_resource type="Script" path="res://actors/character/character_motor.gd" id="2_motor"]
@@ -16,7 +16,11 @@
 [ext_resource type="Script" path="res://combat/fight_state.gd" id="15_fight"]
 [ext_resource type="Resource" path="res://combat/weapons/sword_shield.tres" id="16_sns"]
 [ext_resource type="Resource" path="res://combat/weapons/great_sword.tres" id="17_gs"]
-[ext_resource type="Resource" path="res://combat/weapons/lightning.tres" id="18_bolt"]
+[ext_resource type="Resource" path="res://combat/weapons/katana.tres" id="19_katana"]
+[ext_resource type="Resource" path="res://combat/weapons/knife.tres" id="20_knife"]
+[ext_resource type="Resource" path="res://combat/weapons/hammer.tres" id="21_hammer"]
+[ext_resource type="Resource" path="res://combat/weapons/bow.tres" id="22_bow"]
+[ext_resource type="Resource" path="res://combat/weapons/bombs.tres" id="23_bombs"]
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.35
@@ -55,7 +59,7 @@ script = ExtResource("8_rig")
 
 [node name="Weapons" type="Node" parent="."]
 script = ExtResource("9_weapons")
-weapons = Array[ExtResource("13_def")]([ExtResource("10_fists"), ExtResource("16_sns"), ExtResource("17_gs"), ExtResource("18_bolt")])
+weapons = Array[ExtResource("13_def")]([ExtResource("10_fists"), ExtResource("16_sns"), ExtResource("17_gs"), ExtResource("19_katana"), ExtResource("20_knife"), ExtResource("21_hammer"), ExtResource("22_bow"), ExtResource("23_bombs")])
 melee = ExtResource("14_style")
 
 [node name="FightState" type="Node" parent="."]

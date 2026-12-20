@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_hit.wav" id="1_a3nc3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/sword_draw.wav" id="2_llal4"]
+[ext_resource type="PackedScene" path="res://assets/weapons/arsenal/katana.tscn" id="3_av8ql"]
+[ext_resource type="Resource" path="res://combat/moves/arsenal/katana_style.tres" id="4_1m7l1"]
+[ext_resource type="Script" path="res://combat/weapon_def.gd" id="5_ccmu1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/blade_swing.wav" id="6_xkqec"]
+
+[resource]
+script = ExtResource("5_ccmu1")
+id = &"katana"
+display_name = "Katana"
+kind = 0
+fire_interval = 0.3
+damage = 15.0
+max_range = 3.0
+recoil_pitch_deg = 0.0
+recoil_yaw_deg = 0.0
+magazine = 0
+reserve_start = 0
+model = ExtResource("3_av8ql")
+loudness = 0.0
+real_size = true
+moves = ExtResource("4_1m7l1")
+block_factor = 0.15
+guard_arms = &"Great Sword Blocking"
+block_reactions = Array[StringName]([&"Great Sword Blocking"])
+deaths = Array[StringName]([&"Two Handed Sword Death"])
+draw_clip = &"Samurai_Draw"
+draw_speed = 2.2
+swing_sound = ExtResource("6_xkqec")
+hit_sound = ExtResource("1_a3nc3")
+block_sound = ExtResource("1_a3nc3")
+draw_sound = ExtResource("2_llal4")

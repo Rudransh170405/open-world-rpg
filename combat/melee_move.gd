@@ -28,3 +28,6 @@ enum Kind { PUNCH, KICK }
 @export var throw := false              ## a clinch throw: the victim is thrown to the ground
 @export var ranged := 0.0               ## m: a cast that strikes the locked target this far away (lightning)
 @export var area := 0.0                 ## m: radius around the strike point that is hit too (lightning from the sky)
+@export var projectile := &""           ## launched at the hit time instead: arrow or bomb (ranged = its range)
+@export var projectile_speed := 40.0    ## m/s (a bomb: its flight is aimed to land on the target)
+@export var element := &"fire"          ## a bomb's burst: fire or lightning

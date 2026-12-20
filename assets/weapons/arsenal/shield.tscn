@@ -72,24 +72,24 @@ _surfaces = [{
 "vertex_data": PackedByteArray("zczMvK5H4b0K1yO9zczMPK5H4T0K1yO9zczMPK5H4b0K1yO9zczMvK5H4b0K1yO9zczMvK5H4T0K1yO9zczMPK5H4T0K1yO9zczMPK5H4b0K16O8zczMvK5H4T0K16O8zczMvK5H4b0K16O8zczMPK5H4b0K16O8zczMPK5H4T0K16O8zczMvK5H4T0K16O8zczMvK5H4b0K16O8zczMvK5H4T0K1yO9zczMvK5H4b0K1yO9zczMvK5H4b0K16O8zczMvK5H4T0K16O8zczMvK5H4T0K1yO9zczMPK5H4b0K1yO9zczMPK5H4T0K16O8zczMPK5H4b0K16O8zczMPK5H4b0K1yO9zczMPK5H4T0K1yO9zczMPK5H4T0K16O8zczMvK5H4T0K1yO9zczMPK5H4T0K16O8zczMPK5H4T0K1yO9zczMvK5H4T0K1yO9zczMvK5H4T0K16O8zczMPK5H4T0K16O8zczMvK5H4b0K16O8zczMPK5H4b0K1yO9zczMPK5H4b0K16O8zczMvK5H4b0K16O8zczMvK5H4b0K1yO9zczMPK5H4b0K1yO9//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
 }]
 
-[node name="Shield" type="Node3D" unique_id=171891558]
+[node name="Shield" type="Node3D" unique_id=1951371311]
 
-[node name="Face" type="MeshInstance3D" parent="." unique_id=927139199]
+[node name="Face" type="MeshInstance3D" parent="." unique_id=109564503]
 material_override = SubResource("StandardMaterial3D_1jheb")
 mesh = SubResource("ArrayMesh_uvrgn")
 
-[node name="Rim" type="MeshInstance3D" parent="." unique_id=1957633019]
+[node name="Rim" type="MeshInstance3D" parent="." unique_id=1837702427]
 material_override = SubResource("StandardMaterial3D_ugjsq")
 mesh = SubResource("ArrayMesh_0obna")
 
-[node name="Boss" type="MeshInstance3D" parent="." unique_id=1469822430]
+[node name="Boss" type="MeshInstance3D" parent="." unique_id=158106082]
 material_override = SubResource("StandardMaterial3D_tylfn")
 mesh = SubResource("ArrayMesh_62j6y")
 
-[node name="Band" type="MeshInstance3D" parent="." unique_id=2007483603]
+[node name="Band" type="MeshInstance3D" parent="." unique_id=272921900]
 material_override = SubResource("StandardMaterial3D_t62m7")
 mesh = SubResource("ArrayMesh_vmqap")
 
-[node name="Strap" type="MeshInstance3D" parent="." unique_id=1163317984]
+[node name="Strap" type="MeshInstance3D" parent="." unique_id=445441482]
 material_override = SubResource("StandardMaterial3D_mspyl")
 mesh = SubResource("ArrayMesh_556uw")
