@@ -131,8 +131,9 @@ func _draw_hud() -> void:
 		var pulse := 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.012) if full else 1.0
 		_canvas.draw_rect(rr.grow(2), Color(0, 0, 0, 0.6))
 		_canvas.draw_rect(Rect2(rr.position, Vector2(rr.size.x * f, rr.size.y)), Color(0.95, 0.3, 0.1) * pulse)
-		_canvas.draw_string_outline(font, rr.position + Vector2(rr.size.x + 10, 10), "RAGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
-		_canvas.draw_string(font, rr.position + Vector2(rr.size.x + 10, 10), "RAGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.6, 0.35))
+		var rt := "ONE PUNCH  (U)" if full else "RAGE"
+		_canvas.draw_string_outline(font, rr.position + Vector2(rr.size.x + 10, 10), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
+		_canvas.draw_string(font, rr.position + Vector2(rr.size.x + 10, 10), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.6, 0.35) if not full else Color(1, 0.85, 0.5))
 	# focus, between rage and energy: fills from hits and last-moment dodges; Y when full
 	if c.focus != null:
 		var fr := Rect2(24, size.y - 44, 220, 10)

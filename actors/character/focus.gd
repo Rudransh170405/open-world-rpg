@@ -27,7 +27,7 @@ const COUNTER_DAMAGE := 45.0
 const COUNTER_PUSH := 12.0
 const COUNTER_REACH := 1.1        ## m: where he appears next to the attacker
 const SILVER := Color(0.82, 0.9, 1.0)
-const COUNTER_CLIP := &"Big Body Blow"
+const COUNTER_CLIP := &"Boxing"   ## the cross: the stance, then the lunging punch (0.3 s on)
 
 var pawn: CharacterPawn
 var value := 0.0
@@ -202,7 +202,7 @@ func counter() -> bool:
 		Burst.spawn(pawn.get_parent(), from + Vector3.UP, 0.7, SILVER)
 	pawn.teleport(spot, atan2(out.x, out.z))   # faces him (Godot forward is -z)
 	if pawn.animator != null:
-		pawn.animator.play_action(COUNTER_CLIP, 1.4, 0.45, 0.0, -1.0, false, false)
+		pawn.animator.play_action(COUNTER_CLIP, 1.6, 0.4, 0.3, 0.8, false, false)
 		pawn.animator.grant_iframes(0.5)
 	var m: MeleeMove = pawn.powers.moves[&"shockwave"]
 	var push := -out * COUNTER_PUSH + Vector3.UP * 3.0

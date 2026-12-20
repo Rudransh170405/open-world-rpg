@@ -188,6 +188,23 @@ def main():
          0.6 * ring(0.9, [(1568, 1), (2349, 0.7), (3136, 0.5)], 0.3) * env(n, 0.001, 0.4) + 0.3 * highpass(rng.standard_normal(n), 5000) * env(n, 0.001, 0.05))
     save("focus_off", shimmer(1.0, 1500, 420, 0.15, trem=5.0) * 0.8)
 
+    # one-punch ultimate (step 2e-5): the charge builds, then one huge punch
+    sec = 0.9
+    n = int(SR * sec)
+    tt = t(sec)
+    rumble = lowpass(rng.standard_normal(n), 90 + 200 * (tt / sec) ** 2) * (0.3 + 3.0 * (tt / sec)) * 3
+    tone = np.sin(2 * np.pi * np.cumsum(60 + 380 * (tt / sec) ** 2.2) / SR) * (0.2 + (tt / sec))
+    crackle = band(rng.standard_normal(n), 2000, 9000) * (rng.random(n) < 0.04) * (tt / sec) * 3
+    save("ultimate_charge", (rumble + tone + crackle) * np.minimum(tt / 0.05, 1.0))
+    sec = 3.0
+    n = int(SR * sec)
+    tt = t(sec)
+    crack = highpass(rng.standard_normal(n), 1800) * env(n, 0.0005, 0.06) * 2.5
+    boom = lowpass(rng.standard_normal(n), 180 + 3000 * np.exp(-tt / 0.04)) * env(n, 0.002, 0.7) * 4
+    sub = np.sin(2 * np.pi * np.cumsum(70 * np.exp(-tt / 0.9) + 28) / SR) * env(n, 0.003, 1.1) * 2.5
+    tail = lowpass(rng.standard_normal(n), 120) * env(n, 0.1, 1.2) * 6
+    save("ultimate_punch", crack + boom + sub + tail)
+
 
 if __name__ == "__main__":
     main()

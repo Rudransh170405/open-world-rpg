@@ -26,6 +26,7 @@ var crouch_pressed := false # edge: crouch on / off
 var power_next := false     # edge: select the next power
 var power_prev := false     # edge: select the previous power
 var cast_pressed := false   # edge: cast the selected power now (Q, The Witcher 3's sign key)
+var ultimate_pressed := false  # edge: the one-punch ultimate when rage is full (U)
 var focus_pressed := false  # edge: start Ultra Instinct when the focus meter is full (Y)
 var fly_pressed := false    # edge: take off / stop flying (H)
 var fly_down := false       # held: sink while flying (Z)
@@ -58,6 +59,7 @@ func clear_edges() -> void:
 	taunt_pressed = false
 	fly_pressed = false
 	focus_pressed = false
+	ultimate_pressed = false
 	power_next = false
 	power_prev = false
 	cast_pressed = false
