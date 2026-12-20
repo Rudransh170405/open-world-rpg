@@ -6,14 +6,16 @@ extends Node3D
 const LIFE := 0.7
 
 var radius := 3.0
+var tint := Color(1, 1, 1)   ## multiplies the fire colours (blue for an energy blast)
 var _t := 0.0
 var _ball := MeshInstance3D.new()
 var _mat := StandardMaterial3D.new()
 var _light := OmniLight3D.new()
 
-static func spawn(parent: Node, at: Vector3, r: float) -> Burst:
+static func spawn(parent: Node, at: Vector3, r: float, p_tint := Color(1, 1, 1)) -> Burst:
 	var b := Burst.new()
 	b.radius = r
+	b.tint = p_tint
 	parent.add_child(b)
 	b.global_position = at
 	return b
@@ -32,7 +34,7 @@ func _ready() -> void:
 	_ball.material_override = _mat
 	_ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_ball)
-	_light.light_color = Color(1.0, 0.6, 0.25)
+	_light.light_color = Color(1.0, 0.6, 0.25) * tint
 	_light.light_energy = 12.0
 	_light.omni_range = radius * 4.0
 	add_child(_light)
@@ -42,7 +44,9 @@ func _process(delta: float) -> void:
 	_t += delta
 	var f := clampf(_t / LIFE, 0.0, 1.0)
 	_ball.scale = Vector3.ONE * lerpf(0.2, radius, 1.0 - pow(1.0 - f, 3.0))
-	_mat.albedo_color = Color(1.0, lerpf(0.75, 0.2, f), lerpf(0.3, 0.05, f), 0.9 * (1.0 - f))
+	var c := Color(1.0, lerpf(0.75, 0.2, f), lerpf(0.3, 0.05, f)) if tint == Color(1, 1, 1) else tint.lerp(tint.darkened(0.6), f)
+	c.a = 0.9 * (1.0 - f)
+	_mat.albedo_color = c
 	_light.light_energy = 12.0 * (1.0 - f)
 	if _t >= LIFE:
 		queue_free()

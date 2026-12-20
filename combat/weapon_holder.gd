@@ -9,6 +9,8 @@ extends Node
 
 signal fired(muzzle: Vector3, end: Vector3, hit: Dictionary)
 signal swung(move: MeleeMove, step: int)
+## A power move reached its hit time: `to` is where it was aimed, `hit` the body under the crosshair.
+signal power_fired(move: MeleeMove, from: Vector3, to: Vector3, hit: Hurtbox, charge: float)
 signal hit_landed(target: Node, dealt: float, melee: bool, finisher: bool, killed: bool)
 signal reload_started(time: float)
 signal reload_finished
@@ -47,6 +49,8 @@ var aim_hit: Hurtbox = null      ## the hurtbox under the crosshair, if any
 var gather := 0.0                ## 0..1 charge built while aiming (the hammer's lightning)
 ## Supplies the aim move for weapons without their own (the powers, with bare hands).
 var aim_provider: Callable
+## Allows aimed fire of a move (the powers' energy), or not; fires freely when unset.
+var aim_gate: Callable
 var _aim_shot := false           ## the current move was fired at the crosshair
 var _shot_charge := 0.0
 const AIM_MASK := Layers.WORLD_STATIC | Layers.TERRAIN | Layers.WORLD_DYNAMIC | Layers.VEHICLE | Layers.HURTBOX
@@ -190,7 +194,8 @@ func tick(delta: float, intent: PawnIntent) -> void:
 		return
 	var wants := intent.fire_pressed or (w.automatic and intent.fire_held)
 	if wants and ready and aiming and am != null:
-		_fire_aimed(intent, am)
+		if not aim_gate.is_valid() or aim_gate.call(am):
+			_fire_aimed(intent, am)
 		return
 	if wants and ready:
 		if w.is_melee():
@@ -381,6 +386,11 @@ func _update_aim_point(intent: PawnIntent, m: MeleeMove) -> void:
 ## charge brings lightning down into it once.
 func _tick_gather(delta: float) -> void:
 	var w := current()
+	var m := aim_move()
+	if m != null and m.gather_time > 0.0:   # a power charging in his hands (Powers shows it)
+		if not is_swinging():
+			gather = minf(gather + delta / m.gather_time, 1.0)
+		return
 	if w == null or w.gather_time <= 0.0 or is_swinging():
 		return
 	var was := gather
@@ -538,7 +548,11 @@ func _tick_swing(delta: float) -> void:
 	if swing_move.ranged > 0.0:
 		if _swing_t >= swing_move.hit_start and not _cast_done:
 			_cast_done = true
-			if swing_move.projectile != &"":
+			if swing_move.power != &"":
+				var hit := aim_hit if _aim_shot and aim_hit != null and is_instance_valid(aim_hit) else null
+				var to := aim_point if _aim_shot else pawn().global_position + Vector3.UP * chest_height + swing_dir * swing_move.ranged
+				power_fired.emit(swing_move, hand_position(), to, hit, _shot_charge if _aim_shot else 0.0)
+			elif swing_move.projectile != &"":
 				_launch()
 			else:
 				_cast()

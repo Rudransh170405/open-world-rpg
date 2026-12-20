@@ -23,7 +23,7 @@ const WORLDS := {
 	"m1": "res://world/m1/m1_greybox.tscn",
 }
 const HINTS := {
-	"city": "City: WASD move, Shift sprint, Space jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight: Ctrl (or left click) punch, X kick, Q (or right click) block, C dodge, Z crouch, T taunt, R hold to aim, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs (Tab next): punch = attack, X = heavy\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
+	"city": "City: WASD move, Shift sprint, Space jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight: Ctrl (or left click) punch, X kick, Q (or right click) block, C dodge, Z crouch, T taunt, R hold to aim, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs (Tab next): punch = attack, X = heavy\nPowers (bare hands): hold R and attack to fire the power, G next power: fireball, laser eyes, energy blast (hold R to charge), telekinesis, shockwave, magic shield\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
 	"m1": "M1: WASD move, Shift sprint, Space jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse",
 }
 

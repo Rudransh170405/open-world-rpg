@@ -64,6 +64,12 @@ func burst(velocity: Vector3, time: float) -> void:
 	_burst = Vector3(velocity.x, 0, velocity.z)
 	_burst_left = time
 
+## Thrown by a force (a shockwave, telekinesis): leaves the ground at `velocity` and is carried
+## along it for `time` s whatever the intent says.
+func shove(velocity: Vector3, time := 0.35) -> void:
+	burst(velocity, time)
+	body.velocity.y = maxf(velocity.y, body.velocity.y)
+
 func bursting() -> bool:
 	return _burst_left > 0.0
 

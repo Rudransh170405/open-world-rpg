@@ -49,6 +49,7 @@ func _physics_process(delta: float) -> void:
 			intent.fire_pressed = intent.fire_pressed or Input.is_action_just_pressed("fire")
 			intent.fire_held = Input.is_action_pressed("fire")
 			intent.taunt_pressed = intent.taunt_pressed or Input.is_action_just_pressed("taunt")
+			intent.power_next = intent.power_next or Input.is_action_just_pressed("power_next")
 			intent.kick_pressed = intent.kick_pressed or Input.is_action_just_pressed("kick")
 			intent.block = Input.is_action_pressed("block")
 			intent.dodge_pressed = intent.dodge_pressed or Input.is_action_just_pressed("dodge")

@@ -23,6 +23,7 @@ var kick_pressed := false   # edge
 var block := false          # held: guard up (frontal hits do much less), slow guard walk
 var dodge_pressed := false  # edge: roll / back-step / aerial evade
 var crouch_pressed := false # edge: crouch on / off
+var power_next := false     # edge: select the next power
 var taunt_pressed := false  # edge: a taunt that fits the moment
 var browse_clip_pressed := false  # edge (debug F7): next clip of the mocap library
 var aim_origin := Vector3.ZERO
@@ -50,6 +51,7 @@ func clear_edges() -> void:
 	dodge_pressed = false
 	crouch_pressed = false
 	taunt_pressed = false
+	power_next = false
 	browse_clip_pressed = false
 	horn_pressed = false
 	camera_reset_pressed = false

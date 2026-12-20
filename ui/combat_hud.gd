@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 				callout_left = CALLOUT_TIME
 			_last_weapon = w.current()
 		var m := w.swing_move if w.is_swinging() else null
-		if m != _last_move and m != null and m.finisher:
+		if m != _last_move and m != null and (m.finisher or m.power != &""):
 			callout = m.display_name.to_upper() + "!"
 			callout_left = CALLOUT_TIME
 		_last_move = m
@@ -133,6 +133,22 @@ func _draw_hud() -> void:
 		_canvas.draw_rect(Rect2(rr.position, Vector2(rr.size.x * f, rr.size.y)), Color(0.95, 0.3, 0.1) * pulse)
 		_canvas.draw_string_outline(font, rr.position + Vector2(rr.size.x + 10, 10), "RAGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		_canvas.draw_string(font, rr.position + Vector2(rr.size.x + 10, 10), "RAGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.6, 0.35))
+	# energy (the powers) and the selected power, while the powers are what aiming fires
+	if c.powers != null:
+		var er := Rect2(24, size.y - 66, 220, 10)
+		var cur := c.powers.moves.get(c.powers.current()) as MeleeMove
+		var low := cur != null and c.powers.energy < cur.energy
+		_canvas.draw_rect(er.grow(2), Color(0, 0, 0, 0.6))
+		_canvas.draw_rect(Rect2(er.position, Vector2(er.size.x * c.powers.fraction(), er.size.y)),
+				Color(0.3, 0.6, 1.0) if not low else Color(0.3, 0.4, 0.6))
+		_canvas.draw_string_outline(font, er.position + Vector2(er.size.x + 10, 10), "ENERGY", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
+		_canvas.draw_string(font, er.position + Vector2(er.size.x + 10, 10), "ENERGY", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.6, 0.8, 1.0))
+		var powered := c.powers.bare_hands()
+		if powered:
+			var label := "POWER: %s  (G next, hold R + attack)" % c.powers.display_name().to_upper()
+			var lp := er.position + Vector2(0, -12)
+			_canvas.draw_string_outline(font, lp, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.85))
+			_canvas.draw_string(font, lp, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.75, 0.88, 1.0) if not low else Color(0.6, 0.6, 0.7))
 	_draw_enemy_bars(c)
 
 const ENEMY_BAR_RANGE := 40.0   ## m: enemy health bars show this close
