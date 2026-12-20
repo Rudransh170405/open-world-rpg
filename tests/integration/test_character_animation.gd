@@ -16,7 +16,7 @@ func test_state_flow() -> bool:
 	assert_near(anim.get("parameters/base/Locomotion/speed/blend_position"), 0.0, 0.05, "idle blend ~0")
 
 	var sk: Skeleton3D = pawn.find_children("*", "Skeleton3D", true, false)[0]
-	var leg := sk.find_bone("UpperLeg.L")
+	var leg := sk.find_bone("mixamorig_LeftUpLeg")
 	var poses := []
 	for i in 90:
 		pawn.intent.move = Vector3(0, 0, 1)

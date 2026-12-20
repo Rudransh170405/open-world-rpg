@@ -35,10 +35,13 @@ func _ready() -> void:
 	pawn = get_node(pawn_path) as CharacterPawn
 	if pawn == null:
 		return
-	if pawn.weapons != null:
-		pawn.weapons.hit_landed.connect(_on_hit_landed)
-	if pawn.health != null:
-		pawn.health.damaged.connect(_on_damaged)
+	# (children are ready before the pawn, so its @onready fields aren't set yet: look them up)
+	var weapons := pawn.get_node_or_null(^"Weapons") as WeaponHolder
+	var health := pawn.get_node_or_null(^"Health") as HealthComponent
+	if weapons != null:
+		weapons.hit_landed.connect(_on_hit_landed)
+	if health != null:
+		health.damaged.connect(_on_damaged)
 
 func _physics_process(delta: float) -> void:
 	if pawn == null:
@@ -115,5 +118,6 @@ func _on_hit_landed(_target: Node, _dealt: float, _melee: bool, _finisher: bool,
 func _on_damaged(_event: DamageEvent, dealt: float) -> void:
 	_since_action = 0.0
 	_start()
-	if pawn.health != null and dealt >= pawn.health.max_health * KNOCKDOWN_FRACTION and not pawn.health.dead:
+	var health := pawn.get_node_or_null(^"Health") as HealthComponent
+	if health != null and dealt >= health.max_health * KNOCKDOWN_FRACTION and not health.dead:
 		knocked_down.emit()

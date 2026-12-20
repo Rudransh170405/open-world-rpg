@@ -1,7 +1,7 @@
 extends TestCase
 ## Martial-arts moveset (M3 steps 2c and 2c-2, mannequin body): the move strings, the rotating
 ## kick finishers, clinch and running moves, the rush in to a locked target, reach per move, head
-## vs torso, fists only, the taunt button stepping through the owner's mocap, and a pose check of
+## vs torso, fists only, the owner's mocap playing by moment, straight run/sprint, and a pose check of
 ## every keyframed clip.
 
 const CHARACTER := preload("res://actors/character/character.tscn")
@@ -119,7 +119,9 @@ func test_rush_in_and_punch_combo() -> bool:
 	var gap := Vector2(to.x, to.z).length()
 	assert_true(gap < 1.05 and gap > 0.55, "rushed in to contact range (%.2f m)" % gap)
 	await _press(pawn)
-	assert_eq(played[played.size() - 1], &"jab", "a new string starts after the finisher")
+	# a new string starts: a jab, or the elbow when the rush ended in clinch range
+	var first := &"elbow" if gap < w.melee.clinch_range else &"jab"
+	assert_eq(played[played.size() - 1], first, "a new string starts after the finisher (%.2f m)" % gap)
 	scene.free()
 	return true
 
@@ -211,29 +213,125 @@ func test_fists_only_and_kick_finishers_rotate() -> bool:
 	scene.free()
 	return true
 
-func test_taunt_steps_through_every_mocap_clip() -> bool:
+## The owner's mocap is all in, and the clips play where they make sense (FightState), not all
+## on the taunt key.
+func test_mocap_clips_play_by_moment() -> bool:
 	var pawn := await _setup()
 	var anim := pawn.animator
+	var fight: FightState = pawn.get_node("FightState")
 	var clips := MOCAP.get_animation_list()
-	assert_true(clips.size() >= 45, "all the owner's takes and segments (%d)" % clips.size())
+	assert_true(clips.size() >= 46, "all the owner's takes and segments (%d)" % clips.size())
 	for take in [&"GetUp_WipeBloodfromMouth", &"MartialArtsKata", &"thaichitake_12", &"BattleTaunts_WithSword",
-			&"Samurai_DrawSword", &"stabTwist_Knife_tk01", &"runJump_overObstacle_tk01", &"WipeBlood"]:
+			&"Samurai_DrawSword", &"stabTwist_Knife_tk01", &"runJump_overObstacle_tk01", &"KnockedDown"]:
 		assert_true(take in clips, "%s is in" % take)
-	for clip in [&"Idle", &"Walk", &"Run", &"Sprint", &"Jump"]:
-		assert_true(LOCO.has_animation(clip), "loco/%s" % clip)
+	for list in [anim.OPENERS, anim.WIN_TAUNTS, anim.FIGHT_FLOURISHES, anim.CROWD_TALK, anim.CALM_SEQUENCE]:
+		for c: StringName in list:
+			assert_true(MOCAP.has_animation(c), "context clip %s exists" % c)
+	# out of a fight, T does nothing
+	await _ticks(5)
+	assert_true(not (fight.in_fight), "no fight alone")
 	pawn.intent.taunt_pressed = true
 	await _ticks(3)
-	assert_eq(anim.emote, clips[0], "first taunt: the first clip")
-	pawn.intent.taunt_pressed = true
-	await _ticks(3)
-	assert_eq(anim.emote, clips[1], "next taunt: the next clip")
+	assert_eq(anim.emote, &"", "T out of a fight: nothing")
+	# a target within 6 m starts a fight: an opener plays, a punch cancels it
+	var d := _dummy(Vector3(0, 0, -4))
 	await _ticks(30)
-	assert_true(anim.get("parameters/emote/active"), "the emote plays on the body")
+	assert_true(fight.in_fight, "a dummy at 4 m starts a fight")
+	assert_true(anim.emote in anim.OPENERS, "an opener plays (%s)" % anim.emote)
+	await _press(pawn)
+	assert_eq(anim.emote, &"", "a punch cancels the opener")
+	# T in a fight: a fight taunt
+	await _ticks(30)
+	anim.stop_emote()
+	pawn.intent.taunt_pressed = true
+	await _ticks(3)
+	assert_true(anim.emote in anim.TAUNT_IN_FIGHT, "T in a fight: %s" % anim.emote)
+	# standing still in a fight: a fighting flourish
+	anim.stop_emote()
+	await _ticks(int(anim.FIGHT_STILL * 60) + 10)
+	assert_true(anim.emote in anim.FIGHT_FLOURISHES, "still in a fight: %s" % anim.emote)
+	anim.stop_emote()
+	# a heavy hit: knocked down, controls locked, the full get-up + blood wipe
+	pawn.health.apply_damage(DamageEvent.make(30.0, DamageEvent.Type.MELEE))
+	await _ticks(3)
+	assert_eq(anim.emote, anim.KNOCKED, "a heavy hit knocks him down")
+	assert_true(anim.knocked_down(), "controls locked while down")
+	var start := pawn.global_position
+	pawn.intent.move = Vector3.FORWARD
+	pawn.intent.fire_pressed = true
+	await _ticks(60)
+	assert_eq(anim.emote, anim.KNOCKED, "moving doesn't cancel the get-up")
+	assert_true(pawn.global_position.distance_to(start) < 0.05, "no moving while down")
+	assert_true(not (pawn.weapons.is_swinging()), "no punching while down")
+	pawn.intent.move = Vector3.ZERO
+	await _ticks(int(anim.KNOCKED_LOCK * 60) + 5)
+	assert_true(not (anim.knocked_down()), "standing again after the get-up")
+	pawn.health.reset()
+	anim.stop_emote()
+	# a win: the dummy dies and nobody else is near
+	var won := [false]
+	fight.fight_won.connect(func() -> void: won[0] = true)
+	d.health.apply_damage(DamageEvent.make(500.0, DamageEvent.Type.MELEE, pawn))
+	pawn.weapons.hit_landed.emit(d, 100.0, true, true, true)
+	await _ticks(3)
+	assert_true(won[0], "fight won")
+	assert_true(anim.emote in anim.WIN_TAUNTS, "a win taunt plays (%s)" % anim.emote)
+	anim.stop_emote()
+	pawn.intent.taunt_pressed = true
+	await _ticks(3)
+	assert_true(anim.emote in anim.TAUNT_AFTER_WIN, "T just after a win: %s" % anim.emote)
+	anim.stop_emote()
+	d.queue_free()
+	# calm: no fight for 30 s, standing still 12 s -> the tai chi, in order
+	await _ticks(10)
+	fight.calm_time = anim.CALM_AFTER + 1.0
+	await _ticks(int(anim.CALM_STILL * 60) + 10)
+	assert_eq(anim.emote, anim.CALM_SEQUENCE[0], "calm: tai chi opens")
+	await _ticks(int(MOCAP.get_animation(anim.CALM_SEQUENCE[0]).length * 60) + 5)
+	assert_eq(anim.emote, anim.CALM_SEQUENCE[1], "then the push")
+	anim.stop_emote()
+	# a crowd of 5 npcs within 10 m: he addresses it
+	for i in 5:
+		var n := Node3D.new()
+		n.add_to_group(&"npc")
+		scene.add_child(n)
+		n.global_position = Vector3(3.0 + i, 0, 3.0)
+	await _ticks(int(anim.CROWD_STILL * 60) + 30)
+	assert_true(anim.emote in anim.CROWD_TALK, "crowd talk (%s)" % anim.emote)
+	# F7 browser: every clip in order, with the caption flag
+	anim.stop_emote()
+	pawn.intent.browse_clip_pressed = true
+	await _ticks(3)
+	assert_eq(anim.emote, clips[0], "F7: the first clip")
+	assert_true(anim.browsing, "browsing flag for the caption")
+	pawn.intent.browse_clip_pressed = true
+	await _ticks(3)
+	assert_eq(anim.emote, clips[1], "F7 again: the next clip")
+	await _ticks(30)
+	assert_true(anim.get("parameters/emote/active"), "the clip plays on the body")
 	pawn.intent.move = Vector3.FORWARD
 	await _ticks(30)
-	assert_eq(anim.emote, &"", "moving ends the emote")
+	assert_eq(anim.emote, &"", "moving ends it")
 	pawn.intent.move = Vector3.ZERO
 	scene.free()
+	return true
+
+## Run and sprint face and move straight: the mean hips and chest turn over the loop is small.
+func test_run_and_sprint_face_straight() -> bool:
+	var dst := Retarget.Rig.new(MODEL)
+	var sk := dst.sk
+	for clip in [&"Run", &"Sprint", &"Walk", &"Idle"]:
+		var a := LOCO.get_animation(clip)
+		for bone in ["mixamorig_Hips", "mixamorig_Spine2"]:
+			var b := sk.find_bone(bone)
+			var mean := 0.0
+			var n := 20
+			for i in n:
+				dst.pose(a, a.length * i / n)
+				var f := ((dst.gp[b] as Transform3D).basis.orthonormalized() * sk.get_bone_global_rest(b).basis.inverse()) * Vector3(0, 0, 1)
+				mean += atan2(f.x, f.z) / n
+			assert_true(absf(rad_to_deg(mean)) < 8.0, "%s %s mean turn %.1f deg" % [clip, bone, rad_to_deg(mean)])
+	dst.free_scene()
 	return true
 
 ## Every clip, sampled every 0.05 s on the real model: feet never under the floor, hands and

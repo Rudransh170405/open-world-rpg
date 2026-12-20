@@ -49,10 +49,9 @@ func test_mannequin_body() -> bool:
 		assert_true(sk.find_bone("mixamorig_" + bone) >= 0, "bone %s exists" % bone)
 	var leg := sk.get_bone_global_rest(sk.find_bone("mixamorig_LeftUpLeg")).origin.y - sk.get_bone_global_rest(sk.find_bone("mixamorig_LeftFoot")).origin.y
 	assert_true(leg > 0.75, "long legs for kicks (%.2f m hip to ankle)" % leg)
-	var height := 0.0
-	for m in n.find_children("*", "MeshInstance3D", true, false):
-		var mi := m as MeshInstance3D
-		height = maxf(height, (mi.global_transform * mi.get_aabb()).end.y)
+	# top of the head: the HeadTop_End bone (skinned mesh AABBs are bind-space, not reliable)
+	var top := sk.find_bone("mixamorig_HeadTop_End")
+	var height := sk.get_bone_global_rest(top).origin.y if top >= 0 else sk.get_bone_global_rest(sk.find_bone("mixamorig_Head")).origin.y + 0.18
 	assert_true(height > 1.6 and height < 1.9, "human height (%.2f m)" % height)
 	n.free()
 	return true
