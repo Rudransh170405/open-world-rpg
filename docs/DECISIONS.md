@@ -147,3 +147,4 @@ The architecture stays the target shape. These parts are **deferred or simplifie
 - 2026-12-20 — Owner's call: The Witcher 3 PC layout (replaces the standard mouse layout made the same day): left click fast attack, Shift + left click strong attack, right click hold to aim and left click fires (owner, same day), middle click block, Alt dodge, Q cast power (any weapon, auto-target), hold Tab radial menu with slowed time, wheel switches weapons, mouse thumb buttons dodge / strong attack. Keyboard and pad alternates stay.
 
 - 2026-12-20 — Owner's call: the one-punch ultimate (Saitama style) is triggered by a **full rage meter**, not by a long flawless combo. Every affinity and ultimate also gets its own sounds (placeholder audio per feature, rule 3).
+- 2026-12-20 — Owner's call: Space is dodge and roll; jump moves to C (flight rises with the jump key). The car's handbrake stays on Space.

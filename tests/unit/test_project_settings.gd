@@ -71,6 +71,9 @@ func test_mouse_bindings() -> bool:
 	for a: String in want:
 		assert_true(_has(a, want[a]), "%s has mouse button %d" % [a, want[a].button_index])
 	assert_true(_has("dodge", _key(KEY_ALT)), "Alt dodges")
+	assert_true(_has("dodge", _key(KEY_SPACE)), "Space dodges and rolls (owner)")
+	assert_true(not _has("jump", _key(KEY_SPACE)), "Space no longer jumps")
+	assert_true(_has("jump", _key(KEY_C)), "C jumps")
 	assert_true(_has("cast_power", _key(KEY_Q)), "Q casts the power")
 	assert_true(_has("quick_menu", _key(KEY_TAB)), "Tab opens the radial menu")
 	assert_true(not _has("block", _key(KEY_Q)), "Q no longer blocks")
