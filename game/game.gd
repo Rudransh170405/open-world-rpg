@@ -42,6 +42,7 @@ var hud: CombatHud
 var quick_menu: QuickMenu
 var hit_feel: HitFeel
 var music: MusicPlayer
+var population: PopulationManager
 var targets: Array[TargetDummy] = []
 var course: ParkourCourse
 var enemies: Array[CharacterPawn] = []
@@ -117,6 +118,17 @@ func _ready() -> void:
 	quick_menu.name = "QuickMenu"
 	quick_menu.controller = controller
 	add_child(quick_menu)
+	if streamer != null:   # the city crowd, traffic noise and ambience (city world only)
+		population = PopulationManager.new()
+		population.name = "Population"
+		population.player = player
+		population.streamer = streamer
+		population.actors = world.get_node("Actors")
+		population.camera = rig.camera if rig != null else null
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--peds="):
+				population.max_peds = int(a.substr(7))
+		add_child(population)
 	music = MusicPlayer.new()
 	music.name = "Music"
 	music.target = player
