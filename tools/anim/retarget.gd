@@ -62,12 +62,22 @@ static func quaternius() -> Dictionary:
 	m["_skip"] = ["LFoot", "RFoot"]
 	return m
 
-## Picks the map whose hips + arm bones exist in `sk`.
+## Picks the map that matches `sk` best: the most of its bones exist (rigs share names, e.g.
+## Xsens and plain Mixamo differ only in the upper chest), the earlier map on a tie.
 static func detect(sk: Skeleton3D) -> Dictionary:
-	for m: Dictionary in [mixamo(), xsens(), rokoko(), quaternius(), mixamo("mixamorig:")]:
-		if sk.find_bone(m["Hips"]) >= 0 and sk.find_bone(m["LUpperArm"]) >= 0:
-			return m
-	return {}
+	var best := {}
+	var best_n := 0
+	for m: Dictionary in [mixamo(), xsens(), rokoko(), quaternius(), mixamo("mixamorig:"), mixamo("")]:
+		if sk.find_bone(m["Hips"]) < 0 or sk.find_bone(m["LUpperArm"]) < 0:
+			continue
+		var n := 0
+		for k: String in m:
+			if k != "_skip" and sk.find_bone(m[k]) >= 0:
+				n += 1
+		if n > best_n:
+			best_n = n
+			best = m
+	return best
 
 ## Model-space transform of a skeleton (its node chain up to `scene_root`).
 static func skeleton_xform(sk: Skeleton3D, scene_root: Node) -> Transform3D:

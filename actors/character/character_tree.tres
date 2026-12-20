@@ -13,93 +13,144 @@ animation = &"mocap/BattleTaunts_WithSword"
 animation = &"mocap/BringIt"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hu12v"]
-animation = &"mocap/GetUp"
+animation = &"mocap/DrStrangeMagic"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rxl7h"]
-animation = &"mocap/GetUp_WipeBloodfromMouth"
+animation = &"mocap/Fireballs"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_s54uc"]
-animation = &"mocap/Kata_Blocks"
+animation = &"mocap/ForceLevitationProjectiles"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_o02tr"]
-animation = &"mocap/Kata_Bow"
+animation = &"mocap/GetUp"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pveln"]
-animation = &"mocap/Kata_Strikes"
+animation = &"mocap/GetUp_WipeBloodfromMouth"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_avit0"]
-animation = &"mocap/KnockDown"
+animation = &"mocap/GiantEnergyBlast"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_v2su5"]
-animation = &"mocap/KnockedDown"
+animation = &"mocap/Hawkeye_Archery"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7qawm"]
-animation = &"mocap/MartialArtsKata"
+animation = &"mocap/HulkTransformation"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kmvb8"]
-animation = &"mocap/Samurai_Draw"
+animation = &"mocap/IronMan_Combat"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dhmo2"]
-animation = &"mocap/Samurai_DrawSword"
+animation = &"mocap/Kata_Blocks"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_43q6g"]
-animation = &"mocap/Samurai_Slash"
+animation = &"mocap/Kata_Bow"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tafip"]
-animation = &"mocap/TaiChi_Close"
+animation = &"mocap/Kata_Strikes"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_e01r8"]
-animation = &"mocap/TaiChi_Open"
+animation = &"mocap/KnockDown"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_sk5fj"]
-animation = &"mocap/TaiChi_Push"
+animation = &"mocap/KnockedDown"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ite1c"]
-animation = &"mocap/Taunt_ComeOn"
+animation = &"mocap/LaserEyes"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xljds"]
-animation = &"mocap/Taunt_Finish"
+animation = &"mocap/MagicExplosion"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wq8qi"]
-animation = &"mocap/Taunt_Point"
+animation = &"mocap/MagicShields"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_r28i1"]
-animation = &"mocap/Taunt_RaiseFist"
+animation = &"mocap/MagicSnaps"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_oeivt"]
-animation = &"mocap/Taunt_Swagger"
+animation = &"mocap/MartialArtsKata"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_m1xyf"]
-animation = &"mocap/WipeBlood"
+animation = &"mocap/MutantClaws"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1gbcw"]
-animation = &"mocap/crossStage_Talk_tk01"
+animation = &"mocap/Samurai_Draw"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ru35q"]
-animation = &"mocap/fingerWave_atAudience_tk01"
+animation = &"mocap/Samurai_DrawSword"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fbb48"]
-animation = &"mocap/hunter_bowArrow_tk01"
+animation = &"mocap/Samurai_Slash"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_k5rpa"]
-animation = &"mocap/idle_loadGun_Hand_tk01"
+animation = &"mocap/SuperHeroFlying"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6beco"]
-animation = &"mocap/idle_loadGun_Hand_tk02"
+animation = &"mocap/SuperHeroLanding_Takeoff"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_x35oy"]
-animation = &"mocap/idle_loadGun_Rifle_tk04"
+animation = &"mocap/TaiChi_Close"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_12ihh"]
-animation = &"mocap/idle_loadGun_Rifle_tk05"
+animation = &"mocap/TaiChi_Open"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qjxjp"]
-animation = &"mocap/leftHandThrow_grenade_tk01"
+animation = &"mocap/TaiChi_Push"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5nb8j"]
+animation = &"mocap/Taunt_ComeOn"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_b66uc"]
+animation = &"mocap/Taunt_Finish"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6ngw4"]
+animation = &"mocap/Taunt_Point"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hyhju"]
+animation = &"mocap/Taunt_RaiseFist"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_u8xjl"]
+animation = &"mocap/Taunt_Swagger"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i6o7c"]
+animation = &"mocap/Telekenisis"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_c4dxf"]
+animation = &"mocap/WandSpells"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_w137m"]
+animation = &"mocap/WatchOverCity"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jo5wh"]
+animation = &"mocap/WipeBlood"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_02u86"]
+animation = &"mocap/crossStage_Talk_tk01"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_njr07"]
+animation = &"mocap/fingerWave_atAudience_tk01"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_h8ot2"]
+animation = &"mocap/hunter_bowArrow_tk01"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dt6u6"]
+animation = &"mocap/idle_loadGun_Hand_tk01"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_87f4c"]
+animation = &"mocap/idle_loadGun_Hand_tk02"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qlxa1"]
+animation = &"mocap/idle_loadGun_Rifle_tk04"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cukav"]
+animation = &"mocap/idle_loadGun_Rifle_tk05"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_343x4"]
+animation = &"mocap/leftHandThrow_grenade_tk01"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mboro"]
 animation = &"mocap/leftHandThrow_grenade_tk02"
 
-[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_b66uc"]
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_gkn5a"]
 input_0/name = "BattleTaunts_WithSword"
 input_0/auto_advance = false
 input_0/break_loop_at_end = false
@@ -108,405 +159,351 @@ input_1/name = "BringIt"
 input_1/auto_advance = false
 input_1/break_loop_at_end = false
 input_1/reset = true
-input_2/name = "GetUp"
+input_2/name = "DrStrangeMagic"
 input_2/auto_advance = false
 input_2/break_loop_at_end = false
 input_2/reset = true
-input_3/name = "GetUp_WipeBloodfromMouth"
+input_3/name = "Fireballs"
 input_3/auto_advance = false
 input_3/break_loop_at_end = false
 input_3/reset = true
-input_4/name = "Kata_Blocks"
+input_4/name = "ForceLevitationProjectiles"
 input_4/auto_advance = false
 input_4/break_loop_at_end = false
 input_4/reset = true
-input_5/name = "Kata_Bow"
+input_5/name = "GetUp"
 input_5/auto_advance = false
 input_5/break_loop_at_end = false
 input_5/reset = true
-input_6/name = "Kata_Strikes"
+input_6/name = "GetUp_WipeBloodfromMouth"
 input_6/auto_advance = false
 input_6/break_loop_at_end = false
 input_6/reset = true
-input_7/name = "KnockDown"
+input_7/name = "GiantEnergyBlast"
 input_7/auto_advance = false
 input_7/break_loop_at_end = false
 input_7/reset = true
-input_8/name = "KnockedDown"
+input_8/name = "Hawkeye_Archery"
 input_8/auto_advance = false
 input_8/break_loop_at_end = false
 input_8/reset = true
-input_9/name = "MartialArtsKata"
+input_9/name = "HulkTransformation"
 input_9/auto_advance = false
 input_9/break_loop_at_end = false
 input_9/reset = true
-input_10/name = "Samurai_Draw"
+input_10/name = "IronMan_Combat"
 input_10/auto_advance = false
 input_10/break_loop_at_end = false
 input_10/reset = true
-input_11/name = "Samurai_DrawSword"
+input_11/name = "Kata_Blocks"
 input_11/auto_advance = false
 input_11/break_loop_at_end = false
 input_11/reset = true
-input_12/name = "Samurai_Slash"
+input_12/name = "Kata_Bow"
 input_12/auto_advance = false
 input_12/break_loop_at_end = false
 input_12/reset = true
-input_13/name = "TaiChi_Close"
+input_13/name = "Kata_Strikes"
 input_13/auto_advance = false
 input_13/break_loop_at_end = false
 input_13/reset = true
-input_14/name = "TaiChi_Open"
+input_14/name = "KnockDown"
 input_14/auto_advance = false
 input_14/break_loop_at_end = false
 input_14/reset = true
-input_15/name = "TaiChi_Push"
+input_15/name = "KnockedDown"
 input_15/auto_advance = false
 input_15/break_loop_at_end = false
 input_15/reset = true
-input_16/name = "Taunt_ComeOn"
+input_16/name = "LaserEyes"
 input_16/auto_advance = false
 input_16/break_loop_at_end = false
 input_16/reset = true
-input_17/name = "Taunt_Finish"
+input_17/name = "MagicExplosion"
 input_17/auto_advance = false
 input_17/break_loop_at_end = false
 input_17/reset = true
-input_18/name = "Taunt_Point"
+input_18/name = "MagicShields"
 input_18/auto_advance = false
 input_18/break_loop_at_end = false
 input_18/reset = true
-input_19/name = "Taunt_RaiseFist"
+input_19/name = "MagicSnaps"
 input_19/auto_advance = false
 input_19/break_loop_at_end = false
 input_19/reset = true
-input_20/name = "Taunt_Swagger"
+input_20/name = "MartialArtsKata"
 input_20/auto_advance = false
 input_20/break_loop_at_end = false
 input_20/reset = true
-input_21/name = "WipeBlood"
+input_21/name = "MutantClaws"
 input_21/auto_advance = false
 input_21/break_loop_at_end = false
 input_21/reset = true
-input_22/name = "crossStage_Talk_tk01"
+input_22/name = "Samurai_Draw"
 input_22/auto_advance = false
 input_22/break_loop_at_end = false
 input_22/reset = true
-input_23/name = "fingerWave_atAudience_tk01"
+input_23/name = "Samurai_DrawSword"
 input_23/auto_advance = false
 input_23/break_loop_at_end = false
 input_23/reset = true
-input_24/name = "hunter_bowArrow_tk01"
+input_24/name = "Samurai_Slash"
 input_24/auto_advance = false
 input_24/break_loop_at_end = false
 input_24/reset = true
-input_25/name = "idle_loadGun_Hand_tk01"
+input_25/name = "SuperHeroFlying"
 input_25/auto_advance = false
 input_25/break_loop_at_end = false
 input_25/reset = true
-input_26/name = "idle_loadGun_Hand_tk02"
+input_26/name = "SuperHeroLanding_Takeoff"
 input_26/auto_advance = false
 input_26/break_loop_at_end = false
 input_26/reset = true
-input_27/name = "idle_loadGun_Rifle_tk04"
+input_27/name = "TaiChi_Close"
 input_27/auto_advance = false
 input_27/break_loop_at_end = false
 input_27/reset = true
-input_28/name = "idle_loadGun_Rifle_tk05"
+input_28/name = "TaiChi_Open"
 input_28/auto_advance = false
 input_28/break_loop_at_end = false
 input_28/reset = true
-input_29/name = "leftHandThrow_grenade_tk01"
+input_29/name = "TaiChi_Push"
 input_29/auto_advance = false
 input_29/break_loop_at_end = false
 input_29/reset = true
-input_30/name = "leftHandThrow_grenade_tk02"
+input_30/name = "Taunt_ComeOn"
 input_30/auto_advance = false
 input_30/break_loop_at_end = false
 input_30/reset = true
-input_31/name = "runBackward_assultRiffle1_tk01"
+input_31/name = "Taunt_Finish"
 input_31/auto_advance = false
 input_31/break_loop_at_end = false
 input_31/reset = true
-input_32/name = "runBackward_assultRiffle2_tk01"
+input_32/name = "Taunt_Point"
 input_32/auto_advance = false
 input_32/break_loop_at_end = false
 input_32/reset = true
-input_33/name = "runForward_assultRiffle_tk01"
+input_33/name = "Taunt_RaiseFist"
 input_33/auto_advance = false
 input_33/break_loop_at_end = false
 input_33/reset = true
-input_34/name = "runForward_assultRiffle_tk02"
+input_34/name = "Taunt_Swagger"
 input_34/auto_advance = false
 input_34/break_loop_at_end = false
 input_34/reset = true
-input_35/name = "runJump_overObstacle_tk01"
+input_35/name = "Telekenisis"
 input_35/auto_advance = false
 input_35/break_loop_at_end = false
 input_35/reset = true
-input_36/name = "runJump_overObstacle_tk02"
+input_36/name = "WandSpells"
 input_36/auto_advance = false
 input_36/break_loop_at_end = false
 input_36/reset = true
-input_37/name = "runToSprint_swordCarry_tk01"
+input_37/name = "WatchOverCity"
 input_37/auto_advance = false
 input_37/break_loop_at_end = false
 input_37/reset = true
-input_38/name = "sprintForward_assultRiffle_tk01"
+input_38/name = "WipeBlood"
 input_38/auto_advance = false
 input_38/break_loop_at_end = false
 input_38/reset = true
-input_39/name = "stabTwist_Knife_tk01"
+input_39/name = "crossStage_Talk_tk01"
 input_39/auto_advance = false
 input_39/break_loop_at_end = false
 input_39/reset = true
-input_40/name = "stabTwist_Knife_tk02"
+input_40/name = "fingerWave_atAudience_tk01"
 input_40/auto_advance = false
 input_40/break_loop_at_end = false
 input_40/reset = true
-input_41/name = "taunt_shootSelfInHead_tk01"
+input_41/name = "hunter_bowArrow_tk01"
 input_41/auto_advance = false
 input_41/break_loop_at_end = false
 input_41/reset = true
-input_42/name = "taunt_shootSelfInHead_tk02"
+input_42/name = "idle_loadGun_Hand_tk01"
 input_42/auto_advance = false
 input_42/break_loop_at_end = false
 input_42/reset = true
-input_43/name = "teaching_Guestures_tk01"
+input_43/name = "idle_loadGun_Hand_tk02"
 input_43/auto_advance = false
 input_43/break_loop_at_end = false
 input_43/reset = true
-input_44/name = "thaichitake_12"
+input_44/name = "idle_loadGun_Rifle_tk04"
 input_44/auto_advance = false
 input_44/break_loop_at_end = false
 input_44/reset = true
-input_45/name = "walk_assaultRiffle_tk01"
+input_45/name = "idle_loadGun_Rifle_tk05"
 input_45/auto_advance = false
 input_45/break_loop_at_end = false
 input_45/reset = true
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6ngw4"]
-animation = &"mocap/runBackward_assultRiffle1_tk01"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hyhju"]
-animation = &"mocap/runBackward_assultRiffle2_tk01"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_u8xjl"]
-animation = &"mocap/runForward_assultRiffle_tk01"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i6o7c"]
-animation = &"mocap/runForward_assultRiffle_tk02"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_c4dxf"]
-animation = &"mocap/runJump_overObstacle_tk01"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_w137m"]
-animation = &"mocap/runJump_overObstacle_tk02"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jo5wh"]
-animation = &"mocap/runToSprint_swordCarry_tk01"
-
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_02u86"]
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_njr07"]
-animation = &"mocap/sprintForward_assultRiffle_tk01"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_h8ot2"]
-animation = &"mocap/stabTwist_Knife_tk01"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dt6u6"]
-animation = &"mocap/stabTwist_Knife_tk02"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_87f4c"]
-animation = &"mocap/taunt_shootSelfInHead_tk01"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qlxa1"]
-animation = &"mocap/taunt_shootSelfInHead_tk02"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cukav"]
-animation = &"mocap/teaching_Guestures_tk01"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_343x4"]
-animation = &"mocap/thaichitake_12"
-
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mboro"]
-animation = &"mocap/walk_assaultRiffle_tk01"
-
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_gkn5a"]
-fadein_time = 0.05
-fadeout_time = 0.12
+input_46/name = "leftHandThrow_grenade_tk01"
+input_46/auto_advance = false
+input_46/break_loop_at_end = false
+input_46/reset = true
+input_47/name = "leftHandThrow_grenade_tk02"
+input_47/auto_advance = false
+input_47/break_loop_at_end = false
+input_47/reset = true
+input_48/name = "runBackward_assultRiffle1_tk01"
+input_48/auto_advance = false
+input_48/break_loop_at_end = false
+input_48/reset = true
+input_49/name = "runBackward_assultRiffle2_tk01"
+input_49/auto_advance = false
+input_49/break_loop_at_end = false
+input_49/reset = true
+input_50/name = "runForward_assultRiffle_tk01"
+input_50/auto_advance = false
+input_50/break_loop_at_end = false
+input_50/reset = true
+input_51/name = "runForward_assultRiffle_tk02"
+input_51/auto_advance = false
+input_51/break_loop_at_end = false
+input_51/reset = true
+input_52/name = "runJump_overObstacle_tk01"
+input_52/auto_advance = false
+input_52/break_loop_at_end = false
+input_52/reset = true
+input_53/name = "runJump_overObstacle_tk02"
+input_53/auto_advance = false
+input_53/break_loop_at_end = false
+input_53/reset = true
+input_54/name = "runToSprint_swordCarry_tk01"
+input_54/auto_advance = false
+input_54/break_loop_at_end = false
+input_54/reset = true
+input_55/name = "sprintForward_assultRiffle_tk01"
+input_55/auto_advance = false
+input_55/break_loop_at_end = false
+input_55/reset = true
+input_56/name = "stabTwist_Knife_tk01"
+input_56/auto_advance = false
+input_56/break_loop_at_end = false
+input_56/reset = true
+input_57/name = "stabTwist_Knife_tk02"
+input_57/auto_advance = false
+input_57/break_loop_at_end = false
+input_57/reset = true
+input_58/name = "taunt_shootSelfInHead_tk01"
+input_58/auto_advance = false
+input_58/break_loop_at_end = false
+input_58/reset = true
+input_59/name = "taunt_shootSelfInHead_tk02"
+input_59/auto_advance = false
+input_59/break_loop_at_end = false
+input_59/reset = true
+input_60/name = "teaching_Guestures_tk01"
+input_60/auto_advance = false
+input_60/break_loop_at_end = false
+input_60/reset = true
+input_61/name = "thaichitake_12"
+input_61/auto_advance = false
+input_61/break_loop_at_end = false
+input_61/reset = true
+input_62/name = "walk_assaultRiffle_tk01"
+input_62/auto_advance = false
+input_62/break_loop_at_end = false
+input_62/reset = true
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tkwe5"]
-animation = &"melee/AxeKick"
+animation = &"mocap/runBackward_assultRiffle1_tk01"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ugpp1"]
-animation = &"melee/Cross"
+animation = &"mocap/runBackward_assultRiffle2_tk01"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4esnv"]
-animation = &"melee/Elbow"
+animation = &"mocap/runForward_assultRiffle_tk01"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6eske"]
-animation = &"melee/FlyingKnee"
+animation = &"mocap/runForward_assultRiffle_tk02"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mj2xa"]
-animation = &"melee/FrontKick"
+animation = &"mocap/runJump_overObstacle_tk01"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qgp3o"]
-animation = &"melee/Guard"
+animation = &"mocap/runJump_overObstacle_tk02"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7fxy0"]
-animation = &"melee/Headbutt"
+animation = &"mocap/runToSprint_swordCarry_tk01"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1e72p"]
-animation = &"melee/Hook"
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_1e72p"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_syjjp"]
-animation = &"melee/Jab"
+animation = &"mocap/sprintForward_assultRiffle_tk01"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qlie5"]
-animation = &"melee/Knee"
+animation = &"mocap/stabTwist_Knife_tk01"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hexwp"]
-animation = &"melee/QuestionMark"
+animation = &"mocap/stabTwist_Knife_tk02"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nq20p"]
-animation = &"melee/Roundhouse"
+animation = &"mocap/taunt_shootSelfInHead_tk01"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_re6s5"]
-animation = &"melee/SideKick"
+animation = &"mocap/taunt_shootSelfInHead_tk02"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6t3p5"]
-animation = &"melee/SpinningBackKick"
+animation = &"mocap/teaching_Guestures_tk01"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cgim1"]
-animation = &"melee/SupermanPunch"
+animation = &"mocap/thaichitake_12"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wooiu"]
-animation = &"melee/Uppercut"
+animation = &"mocap/walk_assaultRiffle_tk01"
 
-[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_c0joh"]
-input_0/name = "AxeKick"
-input_0/auto_advance = false
-input_0/break_loop_at_end = false
-input_0/reset = true
-input_1/name = "Cross"
-input_1/auto_advance = false
-input_1/break_loop_at_end = false
-input_1/reset = true
-input_2/name = "Elbow"
-input_2/auto_advance = false
-input_2/break_loop_at_end = false
-input_2/reset = true
-input_3/name = "FlyingKnee"
-input_3/auto_advance = false
-input_3/break_loop_at_end = false
-input_3/reset = true
-input_4/name = "FrontKick"
-input_4/auto_advance = false
-input_4/break_loop_at_end = false
-input_4/reset = true
-input_5/name = "Guard"
-input_5/auto_advance = false
-input_5/break_loop_at_end = false
-input_5/reset = true
-input_6/name = "Headbutt"
-input_6/auto_advance = false
-input_6/break_loop_at_end = false
-input_6/reset = true
-input_7/name = "Hook"
-input_7/auto_advance = false
-input_7/break_loop_at_end = false
-input_7/reset = true
-input_8/name = "Jab"
-input_8/auto_advance = false
-input_8/break_loop_at_end = false
-input_8/reset = true
-input_9/name = "Knee"
-input_9/auto_advance = false
-input_9/break_loop_at_end = false
-input_9/reset = true
-input_10/name = "QuestionMark"
-input_10/auto_advance = false
-input_10/break_loop_at_end = false
-input_10/reset = true
-input_11/name = "Roundhouse"
-input_11/auto_advance = false
-input_11/break_loop_at_end = false
-input_11/reset = true
-input_12/name = "SideKick"
-input_12/auto_advance = false
-input_12/break_loop_at_end = false
-input_12/reset = true
-input_13/name = "SpinningBackKick"
-input_13/auto_advance = false
-input_13/break_loop_at_end = false
-input_13/reset = true
-input_14/name = "SupermanPunch"
-input_14/auto_advance = false
-input_14/break_loop_at_end = false
-input_14/reset = true
-input_15/name = "Uppercut"
-input_15/auto_advance = false
-input_15/break_loop_at_end = false
-input_15/reset = true
-
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_wcy10"]
-
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_c178t"]
-filter_enabled = true
-filters = ["Skeleton3D:mixamorig_Head", "Skeleton3D:mixamorig_LeftArm", "Skeleton3D:mixamorig_LeftForeArm", "Skeleton3D:mixamorig_LeftHand", "Skeleton3D:mixamorig_LeftShoulder", "Skeleton3D:mixamorig_Neck", "Skeleton3D:mixamorig_RightArm", "Skeleton3D:mixamorig_RightForeArm", "Skeleton3D:mixamorig_RightHand", "Skeleton3D:mixamorig_RightShoulder", "Skeleton3D:mixamorig_Spine", "Skeleton3D:mixamorig_Spine1", "Skeleton3D:mixamorig_Spine2"]
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_c0joh"]
 fadein_time = 0.05
 fadeout_time = 0.12
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hhmvi"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wcy10"]
 animation = &"melee/AxeKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8syse"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_c178t"]
 animation = &"melee/Cross"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0mhgq"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_hhmvi"]
 animation = &"melee/Elbow"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8xmvs"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8syse"]
 animation = &"melee/FlyingKnee"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dpobb"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0mhgq"]
 animation = &"melee/FrontKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cccv1"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8xmvs"]
 animation = &"melee/Guard"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pwksq"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dpobb"]
 animation = &"melee/Headbutt"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dmcwo"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cccv1"]
 animation = &"melee/Hook"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_oo628"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pwksq"]
 animation = &"melee/Jab"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_x76u3"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dmcwo"]
 animation = &"melee/Knee"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ih2o7"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_oo628"]
 animation = &"melee/QuestionMark"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_iae6u"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_x76u3"]
 animation = &"melee/Roundhouse"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7l30g"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ih2o7"]
 animation = &"melee/SideKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3q56e"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_iae6u"]
 animation = &"melee/SpinningBackKick"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_28iti"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7l30g"]
 animation = &"melee/SupermanPunch"
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_8dvrk"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3q56e"]
 animation = &"melee/Uppercut"
 
-[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_tr47v"]
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_28iti"]
 input_0/name = "AxeKick"
 input_0/auto_advance = false
 input_0/break_loop_at_end = false
@@ -572,183 +569,339 @@ input_15/auto_advance = false
 input_15/break_loop_at_end = false
 input_15/reset = true
 
-[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_7bqyk"]
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_8dvrk"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_tr47v"]
+filter_enabled = true
+filters = ["AvatarRoot/Skeleton3D:Head", "AvatarRoot/Skeleton3D:LeftArm", "AvatarRoot/Skeleton3D:LeftForeArm", "AvatarRoot/Skeleton3D:LeftHand", "AvatarRoot/Skeleton3D:LeftShoulder", "AvatarRoot/Skeleton3D:Neck", "AvatarRoot/Skeleton3D:RightArm", "AvatarRoot/Skeleton3D:RightForeArm", "AvatarRoot/Skeleton3D:RightHand", "AvatarRoot/Skeleton3D:RightShoulder", "AvatarRoot/Skeleton3D:Spine", "AvatarRoot/Skeleton3D:Spine1", "AvatarRoot/Skeleton3D:Spine2"]
+fadein_time = 0.05
+fadeout_time = 0.12
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7bqyk"]
+animation = &"melee/AxeKick"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_rw2mk"]
+animation = &"melee/Cross"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vfqhs"]
+animation = &"melee/Elbow"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7t52b"]
+animation = &"melee/FlyingKnee"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_nicnk"]
+animation = &"melee/FrontKick"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_niew7"]
+animation = &"melee/Guard"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vgwqp"]
+animation = &"melee/Headbutt"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_r0y4o"]
+animation = &"melee/Hook"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_x6knh"]
+animation = &"melee/Jab"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_a6dwn"]
+animation = &"melee/Knee"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_j4s7g"]
+animation = &"melee/QuestionMark"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_egnx4"]
+animation = &"melee/Roundhouse"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_y75i3"]
+animation = &"melee/SideKick"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_susv8"]
+animation = &"melee/SpinningBackKick"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_g4qy5"]
+animation = &"melee/SupermanPunch"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ovgqq"]
+animation = &"melee/Uppercut"
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_4lek3"]
+input_0/name = "AxeKick"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "Cross"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+input_2/name = "Elbow"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "FlyingKnee"
+input_3/auto_advance = false
+input_3/break_loop_at_end = false
+input_3/reset = true
+input_4/name = "FrontKick"
+input_4/auto_advance = false
+input_4/break_loop_at_end = false
+input_4/reset = true
+input_5/name = "Guard"
+input_5/auto_advance = false
+input_5/break_loop_at_end = false
+input_5/reset = true
+input_6/name = "Headbutt"
+input_6/auto_advance = false
+input_6/break_loop_at_end = false
+input_6/reset = true
+input_7/name = "Hook"
+input_7/auto_advance = false
+input_7/break_loop_at_end = false
+input_7/reset = true
+input_8/name = "Jab"
+input_8/auto_advance = false
+input_8/break_loop_at_end = false
+input_8/reset = true
+input_9/name = "Knee"
+input_9/auto_advance = false
+input_9/break_loop_at_end = false
+input_9/reset = true
+input_10/name = "QuestionMark"
+input_10/auto_advance = false
+input_10/break_loop_at_end = false
+input_10/reset = true
+input_11/name = "Roundhouse"
+input_11/auto_advance = false
+input_11/break_loop_at_end = false
+input_11/reset = true
+input_12/name = "SideKick"
+input_12/auto_advance = false
+input_12/break_loop_at_end = false
+input_12/reset = true
+input_13/name = "SpinningBackKick"
+input_13/auto_advance = false
+input_13/break_loop_at_end = false
+input_13/reset = true
+input_14/name = "SupermanPunch"
+input_14/auto_advance = false
+input_14/break_loop_at_end = false
+input_14/reset = true
+input_15/name = "Uppercut"
+input_15/auto_advance = false
+input_15/break_loop_at_end = false
+input_15/reset = true
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_dtmlx"]
 
 [resource]
 nodes/base/node = ExtResource("1_kisgn")
 nodes/base/position = Vector2(0, 0)
-nodes/melee_up_AxeKick/node = SubResource("AnimationNodeAnimation_hhmvi")
+nodes/melee_up_AxeKick/node = SubResource("AnimationNodeAnimation_7bqyk")
 nodes/melee_up_AxeKick/position = Vector2(50, 250)
-nodes/melee_up_Cross/node = SubResource("AnimationNodeAnimation_8syse")
+nodes/melee_up_Cross/node = SubResource("AnimationNodeAnimation_rw2mk")
 nodes/melee_up_Cross/position = Vector2(50, 310)
-nodes/melee_up_Elbow/node = SubResource("AnimationNodeAnimation_0mhgq")
+nodes/melee_up_Elbow/node = SubResource("AnimationNodeAnimation_vfqhs")
 nodes/melee_up_Elbow/position = Vector2(50, 370)
-nodes/melee_up_FlyingKnee/node = SubResource("AnimationNodeAnimation_8xmvs")
+nodes/melee_up_FlyingKnee/node = SubResource("AnimationNodeAnimation_7t52b")
 nodes/melee_up_FlyingKnee/position = Vector2(50, 430)
-nodes/melee_up_FrontKick/node = SubResource("AnimationNodeAnimation_dpobb")
+nodes/melee_up_FrontKick/node = SubResource("AnimationNodeAnimation_nicnk")
 nodes/melee_up_FrontKick/position = Vector2(50, 490)
-nodes/melee_up_Guard/node = SubResource("AnimationNodeAnimation_cccv1")
+nodes/melee_up_Guard/node = SubResource("AnimationNodeAnimation_niew7")
 nodes/melee_up_Guard/position = Vector2(50, 550)
-nodes/melee_up_Headbutt/node = SubResource("AnimationNodeAnimation_pwksq")
+nodes/melee_up_Headbutt/node = SubResource("AnimationNodeAnimation_vgwqp")
 nodes/melee_up_Headbutt/position = Vector2(50, 610)
-nodes/melee_up_Hook/node = SubResource("AnimationNodeAnimation_dmcwo")
+nodes/melee_up_Hook/node = SubResource("AnimationNodeAnimation_r0y4o")
 nodes/melee_up_Hook/position = Vector2(50, 670)
-nodes/melee_up_Jab/node = SubResource("AnimationNodeAnimation_oo628")
+nodes/melee_up_Jab/node = SubResource("AnimationNodeAnimation_x6knh")
 nodes/melee_up_Jab/position = Vector2(50, 730)
-nodes/melee_up_Knee/node = SubResource("AnimationNodeAnimation_x76u3")
+nodes/melee_up_Knee/node = SubResource("AnimationNodeAnimation_a6dwn")
 nodes/melee_up_Knee/position = Vector2(50, 790)
-nodes/melee_up_QuestionMark/node = SubResource("AnimationNodeAnimation_ih2o7")
+nodes/melee_up_QuestionMark/node = SubResource("AnimationNodeAnimation_j4s7g")
 nodes/melee_up_QuestionMark/position = Vector2(50, 850)
-nodes/melee_up_Roundhouse/node = SubResource("AnimationNodeAnimation_iae6u")
+nodes/melee_up_Roundhouse/node = SubResource("AnimationNodeAnimation_egnx4")
 nodes/melee_up_Roundhouse/position = Vector2(50, 910)
-nodes/melee_up_SideKick/node = SubResource("AnimationNodeAnimation_7l30g")
+nodes/melee_up_SideKick/node = SubResource("AnimationNodeAnimation_y75i3")
 nodes/melee_up_SideKick/position = Vector2(50, 970)
-nodes/melee_up_SpinningBackKick/node = SubResource("AnimationNodeAnimation_3q56e")
+nodes/melee_up_SpinningBackKick/node = SubResource("AnimationNodeAnimation_susv8")
 nodes/melee_up_SpinningBackKick/position = Vector2(50, 1030)
-nodes/melee_up_SupermanPunch/node = SubResource("AnimationNodeAnimation_28iti")
+nodes/melee_up_SupermanPunch/node = SubResource("AnimationNodeAnimation_g4qy5")
 nodes/melee_up_SupermanPunch/position = Vector2(50, 1090)
-nodes/melee_up_Uppercut/node = SubResource("AnimationNodeAnimation_8dvrk")
+nodes/melee_up_Uppercut/node = SubResource("AnimationNodeAnimation_ovgqq")
 nodes/melee_up_Uppercut/position = Vector2(50, 1150)
-nodes/melee_up_pick/node = SubResource("AnimationNodeTransition_tr47v")
+nodes/melee_up_pick/node = SubResource("AnimationNodeTransition_4lek3")
 nodes/melee_up_pick/position = Vector2(300, 250)
-nodes/melee_up_speed/node = SubResource("AnimationNodeTimeScale_7bqyk")
+nodes/melee_up_speed/node = SubResource("AnimationNodeTimeScale_dtmlx")
 nodes/melee_up_speed/position = Vector2(450, 250)
-nodes/melee_up/node = SubResource("AnimationNodeOneShot_c178t")
+nodes/melee_up/node = SubResource("AnimationNodeOneShot_tr47v")
 nodes/melee_up/position = Vector2(550, 0)
-nodes/melee_full_AxeKick/node = SubResource("AnimationNodeAnimation_tkwe5")
+nodes/melee_full_AxeKick/node = SubResource("AnimationNodeAnimation_wcy10")
 nodes/melee_full_AxeKick/position = Vector2(750, 250)
-nodes/melee_full_Cross/node = SubResource("AnimationNodeAnimation_ugpp1")
+nodes/melee_full_Cross/node = SubResource("AnimationNodeAnimation_c178t")
 nodes/melee_full_Cross/position = Vector2(750, 310)
-nodes/melee_full_Elbow/node = SubResource("AnimationNodeAnimation_4esnv")
+nodes/melee_full_Elbow/node = SubResource("AnimationNodeAnimation_hhmvi")
 nodes/melee_full_Elbow/position = Vector2(750, 370)
-nodes/melee_full_FlyingKnee/node = SubResource("AnimationNodeAnimation_6eske")
+nodes/melee_full_FlyingKnee/node = SubResource("AnimationNodeAnimation_8syse")
 nodes/melee_full_FlyingKnee/position = Vector2(750, 430)
-nodes/melee_full_FrontKick/node = SubResource("AnimationNodeAnimation_mj2xa")
+nodes/melee_full_FrontKick/node = SubResource("AnimationNodeAnimation_0mhgq")
 nodes/melee_full_FrontKick/position = Vector2(750, 490)
-nodes/melee_full_Guard/node = SubResource("AnimationNodeAnimation_qgp3o")
+nodes/melee_full_Guard/node = SubResource("AnimationNodeAnimation_8xmvs")
 nodes/melee_full_Guard/position = Vector2(750, 550)
-nodes/melee_full_Headbutt/node = SubResource("AnimationNodeAnimation_7fxy0")
+nodes/melee_full_Headbutt/node = SubResource("AnimationNodeAnimation_dpobb")
 nodes/melee_full_Headbutt/position = Vector2(750, 610)
-nodes/melee_full_Hook/node = SubResource("AnimationNodeAnimation_1e72p")
+nodes/melee_full_Hook/node = SubResource("AnimationNodeAnimation_cccv1")
 nodes/melee_full_Hook/position = Vector2(750, 670)
-nodes/melee_full_Jab/node = SubResource("AnimationNodeAnimation_syjjp")
+nodes/melee_full_Jab/node = SubResource("AnimationNodeAnimation_pwksq")
 nodes/melee_full_Jab/position = Vector2(750, 730)
-nodes/melee_full_Knee/node = SubResource("AnimationNodeAnimation_qlie5")
+nodes/melee_full_Knee/node = SubResource("AnimationNodeAnimation_dmcwo")
 nodes/melee_full_Knee/position = Vector2(750, 790)
-nodes/melee_full_QuestionMark/node = SubResource("AnimationNodeAnimation_hexwp")
+nodes/melee_full_QuestionMark/node = SubResource("AnimationNodeAnimation_oo628")
 nodes/melee_full_QuestionMark/position = Vector2(750, 850)
-nodes/melee_full_Roundhouse/node = SubResource("AnimationNodeAnimation_nq20p")
+nodes/melee_full_Roundhouse/node = SubResource("AnimationNodeAnimation_x76u3")
 nodes/melee_full_Roundhouse/position = Vector2(750, 910)
-nodes/melee_full_SideKick/node = SubResource("AnimationNodeAnimation_re6s5")
+nodes/melee_full_SideKick/node = SubResource("AnimationNodeAnimation_ih2o7")
 nodes/melee_full_SideKick/position = Vector2(750, 970)
-nodes/melee_full_SpinningBackKick/node = SubResource("AnimationNodeAnimation_6t3p5")
+nodes/melee_full_SpinningBackKick/node = SubResource("AnimationNodeAnimation_iae6u")
 nodes/melee_full_SpinningBackKick/position = Vector2(750, 1030)
-nodes/melee_full_SupermanPunch/node = SubResource("AnimationNodeAnimation_cgim1")
+nodes/melee_full_SupermanPunch/node = SubResource("AnimationNodeAnimation_7l30g")
 nodes/melee_full_SupermanPunch/position = Vector2(750, 1090)
-nodes/melee_full_Uppercut/node = SubResource("AnimationNodeAnimation_wooiu")
+nodes/melee_full_Uppercut/node = SubResource("AnimationNodeAnimation_3q56e")
 nodes/melee_full_Uppercut/position = Vector2(750, 1150)
-nodes/melee_full_pick/node = SubResource("AnimationNodeTransition_c0joh")
+nodes/melee_full_pick/node = SubResource("AnimationNodeTransition_28iti")
 nodes/melee_full_pick/position = Vector2(1000, 250)
-nodes/melee_full_speed/node = SubResource("AnimationNodeTimeScale_wcy10")
+nodes/melee_full_speed/node = SubResource("AnimationNodeTimeScale_8dvrk")
 nodes/melee_full_speed/position = Vector2(1150, 250)
-nodes/melee_full/node = SubResource("AnimationNodeOneShot_gkn5a")
+nodes/melee_full/node = SubResource("AnimationNodeOneShot_c0joh")
 nodes/melee_full/position = Vector2(1250, 0)
 nodes/emote_BattleTaunts_WithSword/node = SubResource("AnimationNodeAnimation_sambd")
 nodes/emote_BattleTaunts_WithSword/position = Vector2(1450, 250)
 nodes/emote_BringIt/node = SubResource("AnimationNodeAnimation_fimb4")
 nodes/emote_BringIt/position = Vector2(1450, 310)
-nodes/emote_GetUp/node = SubResource("AnimationNodeAnimation_hu12v")
-nodes/emote_GetUp/position = Vector2(1450, 370)
-nodes/emote_GetUp_WipeBloodfromMouth/node = SubResource("AnimationNodeAnimation_rxl7h")
-nodes/emote_GetUp_WipeBloodfromMouth/position = Vector2(1450, 430)
-nodes/emote_Kata_Blocks/node = SubResource("AnimationNodeAnimation_s54uc")
-nodes/emote_Kata_Blocks/position = Vector2(1450, 490)
-nodes/emote_Kata_Bow/node = SubResource("AnimationNodeAnimation_o02tr")
-nodes/emote_Kata_Bow/position = Vector2(1450, 550)
-nodes/emote_Kata_Strikes/node = SubResource("AnimationNodeAnimation_pveln")
-nodes/emote_Kata_Strikes/position = Vector2(1450, 610)
-nodes/emote_KnockDown/node = SubResource("AnimationNodeAnimation_avit0")
-nodes/emote_KnockDown/position = Vector2(1450, 670)
-nodes/emote_KnockedDown/node = SubResource("AnimationNodeAnimation_v2su5")
-nodes/emote_KnockedDown/position = Vector2(1450, 730)
-nodes/emote_MartialArtsKata/node = SubResource("AnimationNodeAnimation_7qawm")
-nodes/emote_MartialArtsKata/position = Vector2(1450, 790)
-nodes/emote_Samurai_Draw/node = SubResource("AnimationNodeAnimation_kmvb8")
-nodes/emote_Samurai_Draw/position = Vector2(1450, 850)
-nodes/emote_Samurai_DrawSword/node = SubResource("AnimationNodeAnimation_dhmo2")
-nodes/emote_Samurai_DrawSword/position = Vector2(1450, 910)
-nodes/emote_Samurai_Slash/node = SubResource("AnimationNodeAnimation_43q6g")
-nodes/emote_Samurai_Slash/position = Vector2(1450, 970)
-nodes/emote_TaiChi_Close/node = SubResource("AnimationNodeAnimation_tafip")
-nodes/emote_TaiChi_Close/position = Vector2(1450, 1030)
-nodes/emote_TaiChi_Open/node = SubResource("AnimationNodeAnimation_e01r8")
-nodes/emote_TaiChi_Open/position = Vector2(1450, 1090)
-nodes/emote_TaiChi_Push/node = SubResource("AnimationNodeAnimation_sk5fj")
-nodes/emote_TaiChi_Push/position = Vector2(1450, 1150)
-nodes/emote_Taunt_ComeOn/node = SubResource("AnimationNodeAnimation_ite1c")
-nodes/emote_Taunt_ComeOn/position = Vector2(1450, 1210)
-nodes/emote_Taunt_Finish/node = SubResource("AnimationNodeAnimation_xljds")
-nodes/emote_Taunt_Finish/position = Vector2(1450, 1270)
-nodes/emote_Taunt_Point/node = SubResource("AnimationNodeAnimation_wq8qi")
-nodes/emote_Taunt_Point/position = Vector2(1450, 1330)
-nodes/emote_Taunt_RaiseFist/node = SubResource("AnimationNodeAnimation_r28i1")
-nodes/emote_Taunt_RaiseFist/position = Vector2(1450, 1390)
-nodes/emote_Taunt_Swagger/node = SubResource("AnimationNodeAnimation_oeivt")
-nodes/emote_Taunt_Swagger/position = Vector2(1450, 1450)
-nodes/emote_WipeBlood/node = SubResource("AnimationNodeAnimation_m1xyf")
-nodes/emote_WipeBlood/position = Vector2(1450, 1510)
-nodes/emote_crossStage_Talk_tk01/node = SubResource("AnimationNodeAnimation_1gbcw")
-nodes/emote_crossStage_Talk_tk01/position = Vector2(1450, 1570)
-nodes/emote_fingerWave_atAudience_tk01/node = SubResource("AnimationNodeAnimation_ru35q")
-nodes/emote_fingerWave_atAudience_tk01/position = Vector2(1450, 1630)
-nodes/emote_hunter_bowArrow_tk01/node = SubResource("AnimationNodeAnimation_fbb48")
-nodes/emote_hunter_bowArrow_tk01/position = Vector2(1450, 1690)
-nodes/emote_idle_loadGun_Hand_tk01/node = SubResource("AnimationNodeAnimation_k5rpa")
-nodes/emote_idle_loadGun_Hand_tk01/position = Vector2(1450, 1750)
-nodes/emote_idle_loadGun_Hand_tk02/node = SubResource("AnimationNodeAnimation_6beco")
-nodes/emote_idle_loadGun_Hand_tk02/position = Vector2(1450, 1810)
-nodes/emote_idle_loadGun_Rifle_tk04/node = SubResource("AnimationNodeAnimation_x35oy")
-nodes/emote_idle_loadGun_Rifle_tk04/position = Vector2(1450, 1870)
-nodes/emote_idle_loadGun_Rifle_tk05/node = SubResource("AnimationNodeAnimation_12ihh")
-nodes/emote_idle_loadGun_Rifle_tk05/position = Vector2(1450, 1930)
-nodes/emote_leftHandThrow_grenade_tk01/node = SubResource("AnimationNodeAnimation_qjxjp")
-nodes/emote_leftHandThrow_grenade_tk01/position = Vector2(1450, 1990)
-nodes/emote_leftHandThrow_grenade_tk02/node = SubResource("AnimationNodeAnimation_5nb8j")
-nodes/emote_leftHandThrow_grenade_tk02/position = Vector2(1450, 2050)
-nodes/emote_runBackward_assultRiffle1_tk01/node = SubResource("AnimationNodeAnimation_6ngw4")
-nodes/emote_runBackward_assultRiffle1_tk01/position = Vector2(1450, 2110)
-nodes/emote_runBackward_assultRiffle2_tk01/node = SubResource("AnimationNodeAnimation_hyhju")
-nodes/emote_runBackward_assultRiffle2_tk01/position = Vector2(1450, 2170)
-nodes/emote_runForward_assultRiffle_tk01/node = SubResource("AnimationNodeAnimation_u8xjl")
-nodes/emote_runForward_assultRiffle_tk01/position = Vector2(1450, 2230)
-nodes/emote_runForward_assultRiffle_tk02/node = SubResource("AnimationNodeAnimation_i6o7c")
-nodes/emote_runForward_assultRiffle_tk02/position = Vector2(1450, 2290)
-nodes/emote_runJump_overObstacle_tk01/node = SubResource("AnimationNodeAnimation_c4dxf")
-nodes/emote_runJump_overObstacle_tk01/position = Vector2(1450, 2350)
-nodes/emote_runJump_overObstacle_tk02/node = SubResource("AnimationNodeAnimation_w137m")
-nodes/emote_runJump_overObstacle_tk02/position = Vector2(1450, 2410)
-nodes/emote_runToSprint_swordCarry_tk01/node = SubResource("AnimationNodeAnimation_jo5wh")
-nodes/emote_runToSprint_swordCarry_tk01/position = Vector2(1450, 2470)
-nodes/emote_sprintForward_assultRiffle_tk01/node = SubResource("AnimationNodeAnimation_njr07")
-nodes/emote_sprintForward_assultRiffle_tk01/position = Vector2(1450, 2530)
-nodes/emote_stabTwist_Knife_tk01/node = SubResource("AnimationNodeAnimation_h8ot2")
-nodes/emote_stabTwist_Knife_tk01/position = Vector2(1450, 2590)
-nodes/emote_stabTwist_Knife_tk02/node = SubResource("AnimationNodeAnimation_dt6u6")
-nodes/emote_stabTwist_Knife_tk02/position = Vector2(1450, 2650)
-nodes/emote_taunt_shootSelfInHead_tk01/node = SubResource("AnimationNodeAnimation_87f4c")
-nodes/emote_taunt_shootSelfInHead_tk01/position = Vector2(1450, 2710)
-nodes/emote_taunt_shootSelfInHead_tk02/node = SubResource("AnimationNodeAnimation_qlxa1")
-nodes/emote_taunt_shootSelfInHead_tk02/position = Vector2(1450, 2770)
-nodes/emote_teaching_Guestures_tk01/node = SubResource("AnimationNodeAnimation_cukav")
-nodes/emote_teaching_Guestures_tk01/position = Vector2(1450, 2830)
-nodes/emote_thaichitake_12/node = SubResource("AnimationNodeAnimation_343x4")
-nodes/emote_thaichitake_12/position = Vector2(1450, 2890)
-nodes/emote_walk_assaultRiffle_tk01/node = SubResource("AnimationNodeAnimation_mboro")
-nodes/emote_walk_assaultRiffle_tk01/position = Vector2(1450, 2950)
-nodes/emote_pick/node = SubResource("AnimationNodeTransition_b66uc")
+nodes/emote_DrStrangeMagic/node = SubResource("AnimationNodeAnimation_hu12v")
+nodes/emote_DrStrangeMagic/position = Vector2(1450, 370)
+nodes/emote_Fireballs/node = SubResource("AnimationNodeAnimation_rxl7h")
+nodes/emote_Fireballs/position = Vector2(1450, 430)
+nodes/emote_ForceLevitationProjectiles/node = SubResource("AnimationNodeAnimation_s54uc")
+nodes/emote_ForceLevitationProjectiles/position = Vector2(1450, 490)
+nodes/emote_GetUp/node = SubResource("AnimationNodeAnimation_o02tr")
+nodes/emote_GetUp/position = Vector2(1450, 550)
+nodes/emote_GetUp_WipeBloodfromMouth/node = SubResource("AnimationNodeAnimation_pveln")
+nodes/emote_GetUp_WipeBloodfromMouth/position = Vector2(1450, 610)
+nodes/emote_GiantEnergyBlast/node = SubResource("AnimationNodeAnimation_avit0")
+nodes/emote_GiantEnergyBlast/position = Vector2(1450, 670)
+nodes/emote_Hawkeye_Archery/node = SubResource("AnimationNodeAnimation_v2su5")
+nodes/emote_Hawkeye_Archery/position = Vector2(1450, 730)
+nodes/emote_HulkTransformation/node = SubResource("AnimationNodeAnimation_7qawm")
+nodes/emote_HulkTransformation/position = Vector2(1450, 790)
+nodes/emote_IronMan_Combat/node = SubResource("AnimationNodeAnimation_kmvb8")
+nodes/emote_IronMan_Combat/position = Vector2(1450, 850)
+nodes/emote_Kata_Blocks/node = SubResource("AnimationNodeAnimation_dhmo2")
+nodes/emote_Kata_Blocks/position = Vector2(1450, 910)
+nodes/emote_Kata_Bow/node = SubResource("AnimationNodeAnimation_43q6g")
+nodes/emote_Kata_Bow/position = Vector2(1450, 970)
+nodes/emote_Kata_Strikes/node = SubResource("AnimationNodeAnimation_tafip")
+nodes/emote_Kata_Strikes/position = Vector2(1450, 1030)
+nodes/emote_KnockDown/node = SubResource("AnimationNodeAnimation_e01r8")
+nodes/emote_KnockDown/position = Vector2(1450, 1090)
+nodes/emote_KnockedDown/node = SubResource("AnimationNodeAnimation_sk5fj")
+nodes/emote_KnockedDown/position = Vector2(1450, 1150)
+nodes/emote_LaserEyes/node = SubResource("AnimationNodeAnimation_ite1c")
+nodes/emote_LaserEyes/position = Vector2(1450, 1210)
+nodes/emote_MagicExplosion/node = SubResource("AnimationNodeAnimation_xljds")
+nodes/emote_MagicExplosion/position = Vector2(1450, 1270)
+nodes/emote_MagicShields/node = SubResource("AnimationNodeAnimation_wq8qi")
+nodes/emote_MagicShields/position = Vector2(1450, 1330)
+nodes/emote_MagicSnaps/node = SubResource("AnimationNodeAnimation_r28i1")
+nodes/emote_MagicSnaps/position = Vector2(1450, 1390)
+nodes/emote_MartialArtsKata/node = SubResource("AnimationNodeAnimation_oeivt")
+nodes/emote_MartialArtsKata/position = Vector2(1450, 1450)
+nodes/emote_MutantClaws/node = SubResource("AnimationNodeAnimation_m1xyf")
+nodes/emote_MutantClaws/position = Vector2(1450, 1510)
+nodes/emote_Samurai_Draw/node = SubResource("AnimationNodeAnimation_1gbcw")
+nodes/emote_Samurai_Draw/position = Vector2(1450, 1570)
+nodes/emote_Samurai_DrawSword/node = SubResource("AnimationNodeAnimation_ru35q")
+nodes/emote_Samurai_DrawSword/position = Vector2(1450, 1630)
+nodes/emote_Samurai_Slash/node = SubResource("AnimationNodeAnimation_fbb48")
+nodes/emote_Samurai_Slash/position = Vector2(1450, 1690)
+nodes/emote_SuperHeroFlying/node = SubResource("AnimationNodeAnimation_k5rpa")
+nodes/emote_SuperHeroFlying/position = Vector2(1450, 1750)
+nodes/emote_SuperHeroLanding_Takeoff/node = SubResource("AnimationNodeAnimation_6beco")
+nodes/emote_SuperHeroLanding_Takeoff/position = Vector2(1450, 1810)
+nodes/emote_TaiChi_Close/node = SubResource("AnimationNodeAnimation_x35oy")
+nodes/emote_TaiChi_Close/position = Vector2(1450, 1870)
+nodes/emote_TaiChi_Open/node = SubResource("AnimationNodeAnimation_12ihh")
+nodes/emote_TaiChi_Open/position = Vector2(1450, 1930)
+nodes/emote_TaiChi_Push/node = SubResource("AnimationNodeAnimation_qjxjp")
+nodes/emote_TaiChi_Push/position = Vector2(1450, 1990)
+nodes/emote_Taunt_ComeOn/node = SubResource("AnimationNodeAnimation_5nb8j")
+nodes/emote_Taunt_ComeOn/position = Vector2(1450, 2050)
+nodes/emote_Taunt_Finish/node = SubResource("AnimationNodeAnimation_b66uc")
+nodes/emote_Taunt_Finish/position = Vector2(1450, 2110)
+nodes/emote_Taunt_Point/node = SubResource("AnimationNodeAnimation_6ngw4")
+nodes/emote_Taunt_Point/position = Vector2(1450, 2170)
+nodes/emote_Taunt_RaiseFist/node = SubResource("AnimationNodeAnimation_hyhju")
+nodes/emote_Taunt_RaiseFist/position = Vector2(1450, 2230)
+nodes/emote_Taunt_Swagger/node = SubResource("AnimationNodeAnimation_u8xjl")
+nodes/emote_Taunt_Swagger/position = Vector2(1450, 2290)
+nodes/emote_Telekenisis/node = SubResource("AnimationNodeAnimation_i6o7c")
+nodes/emote_Telekenisis/position = Vector2(1450, 2350)
+nodes/emote_WandSpells/node = SubResource("AnimationNodeAnimation_c4dxf")
+nodes/emote_WandSpells/position = Vector2(1450, 2410)
+nodes/emote_WatchOverCity/node = SubResource("AnimationNodeAnimation_w137m")
+nodes/emote_WatchOverCity/position = Vector2(1450, 2470)
+nodes/emote_WipeBlood/node = SubResource("AnimationNodeAnimation_jo5wh")
+nodes/emote_WipeBlood/position = Vector2(1450, 2530)
+nodes/emote_crossStage_Talk_tk01/node = SubResource("AnimationNodeAnimation_02u86")
+nodes/emote_crossStage_Talk_tk01/position = Vector2(1450, 2590)
+nodes/emote_fingerWave_atAudience_tk01/node = SubResource("AnimationNodeAnimation_njr07")
+nodes/emote_fingerWave_atAudience_tk01/position = Vector2(1450, 2650)
+nodes/emote_hunter_bowArrow_tk01/node = SubResource("AnimationNodeAnimation_h8ot2")
+nodes/emote_hunter_bowArrow_tk01/position = Vector2(1450, 2710)
+nodes/emote_idle_loadGun_Hand_tk01/node = SubResource("AnimationNodeAnimation_dt6u6")
+nodes/emote_idle_loadGun_Hand_tk01/position = Vector2(1450, 2770)
+nodes/emote_idle_loadGun_Hand_tk02/node = SubResource("AnimationNodeAnimation_87f4c")
+nodes/emote_idle_loadGun_Hand_tk02/position = Vector2(1450, 2830)
+nodes/emote_idle_loadGun_Rifle_tk04/node = SubResource("AnimationNodeAnimation_qlxa1")
+nodes/emote_idle_loadGun_Rifle_tk04/position = Vector2(1450, 2890)
+nodes/emote_idle_loadGun_Rifle_tk05/node = SubResource("AnimationNodeAnimation_cukav")
+nodes/emote_idle_loadGun_Rifle_tk05/position = Vector2(1450, 2950)
+nodes/emote_leftHandThrow_grenade_tk01/node = SubResource("AnimationNodeAnimation_343x4")
+nodes/emote_leftHandThrow_grenade_tk01/position = Vector2(1450, 3010)
+nodes/emote_leftHandThrow_grenade_tk02/node = SubResource("AnimationNodeAnimation_mboro")
+nodes/emote_leftHandThrow_grenade_tk02/position = Vector2(1450, 3070)
+nodes/emote_runBackward_assultRiffle1_tk01/node = SubResource("AnimationNodeAnimation_tkwe5")
+nodes/emote_runBackward_assultRiffle1_tk01/position = Vector2(1450, 3130)
+nodes/emote_runBackward_assultRiffle2_tk01/node = SubResource("AnimationNodeAnimation_ugpp1")
+nodes/emote_runBackward_assultRiffle2_tk01/position = Vector2(1450, 3190)
+nodes/emote_runForward_assultRiffle_tk01/node = SubResource("AnimationNodeAnimation_4esnv")
+nodes/emote_runForward_assultRiffle_tk01/position = Vector2(1450, 3250)
+nodes/emote_runForward_assultRiffle_tk02/node = SubResource("AnimationNodeAnimation_6eske")
+nodes/emote_runForward_assultRiffle_tk02/position = Vector2(1450, 3310)
+nodes/emote_runJump_overObstacle_tk01/node = SubResource("AnimationNodeAnimation_mj2xa")
+nodes/emote_runJump_overObstacle_tk01/position = Vector2(1450, 3370)
+nodes/emote_runJump_overObstacle_tk02/node = SubResource("AnimationNodeAnimation_qgp3o")
+nodes/emote_runJump_overObstacle_tk02/position = Vector2(1450, 3430)
+nodes/emote_runToSprint_swordCarry_tk01/node = SubResource("AnimationNodeAnimation_7fxy0")
+nodes/emote_runToSprint_swordCarry_tk01/position = Vector2(1450, 3490)
+nodes/emote_sprintForward_assultRiffle_tk01/node = SubResource("AnimationNodeAnimation_syjjp")
+nodes/emote_sprintForward_assultRiffle_tk01/position = Vector2(1450, 3550)
+nodes/emote_stabTwist_Knife_tk01/node = SubResource("AnimationNodeAnimation_qlie5")
+nodes/emote_stabTwist_Knife_tk01/position = Vector2(1450, 3610)
+nodes/emote_stabTwist_Knife_tk02/node = SubResource("AnimationNodeAnimation_hexwp")
+nodes/emote_stabTwist_Knife_tk02/position = Vector2(1450, 3670)
+nodes/emote_taunt_shootSelfInHead_tk01/node = SubResource("AnimationNodeAnimation_nq20p")
+nodes/emote_taunt_shootSelfInHead_tk01/position = Vector2(1450, 3730)
+nodes/emote_taunt_shootSelfInHead_tk02/node = SubResource("AnimationNodeAnimation_re6s5")
+nodes/emote_taunt_shootSelfInHead_tk02/position = Vector2(1450, 3790)
+nodes/emote_teaching_Guestures_tk01/node = SubResource("AnimationNodeAnimation_6t3p5")
+nodes/emote_teaching_Guestures_tk01/position = Vector2(1450, 3850)
+nodes/emote_thaichitake_12/node = SubResource("AnimationNodeAnimation_cgim1")
+nodes/emote_thaichitake_12/position = Vector2(1450, 3910)
+nodes/emote_walk_assaultRiffle_tk01/node = SubResource("AnimationNodeAnimation_wooiu")
+nodes/emote_walk_assaultRiffle_tk01/position = Vector2(1450, 3970)
+nodes/emote_pick/node = SubResource("AnimationNodeTransition_gkn5a")
 nodes/emote_pick/position = Vector2(1700, 250)
-nodes/emote_speed/node = SubResource("AnimationNodeTimeScale_02u86")
+nodes/emote_speed/node = SubResource("AnimationNodeTimeScale_1e72p")
 nodes/emote_speed/position = Vector2(1850, 250)
 nodes/emote/node = SubResource("AnimationNodeOneShot_348rq")
 nodes/emote/position = Vector2(1950, 0)
-node_connections = [&"output", 0, &"emote", &"melee_up_pick", 0, &"melee_up_AxeKick", &"melee_up_pick", 1, &"melee_up_Cross", &"melee_up_pick", 2, &"melee_up_Elbow", &"melee_up_pick", 3, &"melee_up_FlyingKnee", &"melee_up_pick", 4, &"melee_up_FrontKick", &"melee_up_pick", 5, &"melee_up_Guard", &"melee_up_pick", 6, &"melee_up_Headbutt", &"melee_up_pick", 7, &"melee_up_Hook", &"melee_up_pick", 8, &"melee_up_Jab", &"melee_up_pick", 9, &"melee_up_Knee", &"melee_up_pick", 10, &"melee_up_QuestionMark", &"melee_up_pick", 11, &"melee_up_Roundhouse", &"melee_up_pick", 12, &"melee_up_SideKick", &"melee_up_pick", 13, &"melee_up_SpinningBackKick", &"melee_up_pick", 14, &"melee_up_SupermanPunch", &"melee_up_pick", 15, &"melee_up_Uppercut", &"melee_up_speed", 0, &"melee_up_pick", &"melee_up", 0, &"base", &"melee_up", 1, &"melee_up_speed", &"melee_full_pick", 0, &"melee_full_AxeKick", &"melee_full_pick", 1, &"melee_full_Cross", &"melee_full_pick", 2, &"melee_full_Elbow", &"melee_full_pick", 3, &"melee_full_FlyingKnee", &"melee_full_pick", 4, &"melee_full_FrontKick", &"melee_full_pick", 5, &"melee_full_Guard", &"melee_full_pick", 6, &"melee_full_Headbutt", &"melee_full_pick", 7, &"melee_full_Hook", &"melee_full_pick", 8, &"melee_full_Jab", &"melee_full_pick", 9, &"melee_full_Knee", &"melee_full_pick", 10, &"melee_full_QuestionMark", &"melee_full_pick", 11, &"melee_full_Roundhouse", &"melee_full_pick", 12, &"melee_full_SideKick", &"melee_full_pick", 13, &"melee_full_SpinningBackKick", &"melee_full_pick", 14, &"melee_full_SupermanPunch", &"melee_full_pick", 15, &"melee_full_Uppercut", &"melee_full_speed", 0, &"melee_full_pick", &"melee_full", 0, &"melee_up", &"melee_full", 1, &"melee_full_speed", &"emote_pick", 0, &"emote_BattleTaunts_WithSword", &"emote_pick", 1, &"emote_BringIt", &"emote_pick", 2, &"emote_GetUp", &"emote_pick", 3, &"emote_GetUp_WipeBloodfromMouth", &"emote_pick", 4, &"emote_Kata_Blocks", &"emote_pick", 5, &"emote_Kata_Bow", &"emote_pick", 6, &"emote_Kata_Strikes", &"emote_pick", 7, &"emote_KnockDown", &"emote_pick", 8, &"emote_KnockedDown", &"emote_pick", 9, &"emote_MartialArtsKata", &"emote_pick", 10, &"emote_Samurai_Draw", &"emote_pick", 11, &"emote_Samurai_DrawSword", &"emote_pick", 12, &"emote_Samurai_Slash", &"emote_pick", 13, &"emote_TaiChi_Close", &"emote_pick", 14, &"emote_TaiChi_Open", &"emote_pick", 15, &"emote_TaiChi_Push", &"emote_pick", 16, &"emote_Taunt_ComeOn", &"emote_pick", 17, &"emote_Taunt_Finish", &"emote_pick", 18, &"emote_Taunt_Point", &"emote_pick", 19, &"emote_Taunt_RaiseFist", &"emote_pick", 20, &"emote_Taunt_Swagger", &"emote_pick", 21, &"emote_WipeBlood", &"emote_pick", 22, &"emote_crossStage_Talk_tk01", &"emote_pick", 23, &"emote_fingerWave_atAudience_tk01", &"emote_pick", 24, &"emote_hunter_bowArrow_tk01", &"emote_pick", 25, &"emote_idle_loadGun_Hand_tk01", &"emote_pick", 26, &"emote_idle_loadGun_Hand_tk02", &"emote_pick", 27, &"emote_idle_loadGun_Rifle_tk04", &"emote_pick", 28, &"emote_idle_loadGun_Rifle_tk05", &"emote_pick", 29, &"emote_leftHandThrow_grenade_tk01", &"emote_pick", 30, &"emote_leftHandThrow_grenade_tk02", &"emote_pick", 31, &"emote_runBackward_assultRiffle1_tk01", &"emote_pick", 32, &"emote_runBackward_assultRiffle2_tk01", &"emote_pick", 33, &"emote_runForward_assultRiffle_tk01", &"emote_pick", 34, &"emote_runForward_assultRiffle_tk02", &"emote_pick", 35, &"emote_runJump_overObstacle_tk01", &"emote_pick", 36, &"emote_runJump_overObstacle_tk02", &"emote_pick", 37, &"emote_runToSprint_swordCarry_tk01", &"emote_pick", 38, &"emote_sprintForward_assultRiffle_tk01", &"emote_pick", 39, &"emote_stabTwist_Knife_tk01", &"emote_pick", 40, &"emote_stabTwist_Knife_tk02", &"emote_pick", 41, &"emote_taunt_shootSelfInHead_tk01", &"emote_pick", 42, &"emote_taunt_shootSelfInHead_tk02", &"emote_pick", 43, &"emote_teaching_Guestures_tk01", &"emote_pick", 44, &"emote_thaichitake_12", &"emote_pick", 45, &"emote_walk_assaultRiffle_tk01", &"emote_speed", 0, &"emote_pick", &"emote", 0, &"melee_full", &"emote", 1, &"emote_speed"]
+node_connections = [&"output", 0, &"emote", &"melee_up_pick", 0, &"melee_up_AxeKick", &"melee_up_pick", 1, &"melee_up_Cross", &"melee_up_pick", 2, &"melee_up_Elbow", &"melee_up_pick", 3, &"melee_up_FlyingKnee", &"melee_up_pick", 4, &"melee_up_FrontKick", &"melee_up_pick", 5, &"melee_up_Guard", &"melee_up_pick", 6, &"melee_up_Headbutt", &"melee_up_pick", 7, &"melee_up_Hook", &"melee_up_pick", 8, &"melee_up_Jab", &"melee_up_pick", 9, &"melee_up_Knee", &"melee_up_pick", 10, &"melee_up_QuestionMark", &"melee_up_pick", 11, &"melee_up_Roundhouse", &"melee_up_pick", 12, &"melee_up_SideKick", &"melee_up_pick", 13, &"melee_up_SpinningBackKick", &"melee_up_pick", 14, &"melee_up_SupermanPunch", &"melee_up_pick", 15, &"melee_up_Uppercut", &"melee_up_speed", 0, &"melee_up_pick", &"melee_up", 0, &"base", &"melee_up", 1, &"melee_up_speed", &"melee_full_pick", 0, &"melee_full_AxeKick", &"melee_full_pick", 1, &"melee_full_Cross", &"melee_full_pick", 2, &"melee_full_Elbow", &"melee_full_pick", 3, &"melee_full_FlyingKnee", &"melee_full_pick", 4, &"melee_full_FrontKick", &"melee_full_pick", 5, &"melee_full_Guard", &"melee_full_pick", 6, &"melee_full_Headbutt", &"melee_full_pick", 7, &"melee_full_Hook", &"melee_full_pick", 8, &"melee_full_Jab", &"melee_full_pick", 9, &"melee_full_Knee", &"melee_full_pick", 10, &"melee_full_QuestionMark", &"melee_full_pick", 11, &"melee_full_Roundhouse", &"melee_full_pick", 12, &"melee_full_SideKick", &"melee_full_pick", 13, &"melee_full_SpinningBackKick", &"melee_full_pick", 14, &"melee_full_SupermanPunch", &"melee_full_pick", 15, &"melee_full_Uppercut", &"melee_full_speed", 0, &"melee_full_pick", &"melee_full", 0, &"melee_up", &"melee_full", 1, &"melee_full_speed", &"emote_pick", 0, &"emote_BattleTaunts_WithSword", &"emote_pick", 1, &"emote_BringIt", &"emote_pick", 2, &"emote_DrStrangeMagic", &"emote_pick", 3, &"emote_Fireballs", &"emote_pick", 4, &"emote_ForceLevitationProjectiles", &"emote_pick", 5, &"emote_GetUp", &"emote_pick", 6, &"emote_GetUp_WipeBloodfromMouth", &"emote_pick", 7, &"emote_GiantEnergyBlast", &"emote_pick", 8, &"emote_Hawkeye_Archery", &"emote_pick", 9, &"emote_HulkTransformation", &"emote_pick", 10, &"emote_IronMan_Combat", &"emote_pick", 11, &"emote_Kata_Blocks", &"emote_pick", 12, &"emote_Kata_Bow", &"emote_pick", 13, &"emote_Kata_Strikes", &"emote_pick", 14, &"emote_KnockDown", &"emote_pick", 15, &"emote_KnockedDown", &"emote_pick", 16, &"emote_LaserEyes", &"emote_pick", 17, &"emote_MagicExplosion", &"emote_pick", 18, &"emote_MagicShields", &"emote_pick", 19, &"emote_MagicSnaps", &"emote_pick", 20, &"emote_MartialArtsKata", &"emote_pick", 21, &"emote_MutantClaws", &"emote_pick", 22, &"emote_Samurai_Draw", &"emote_pick", 23, &"emote_Samurai_DrawSword", &"emote_pick", 24, &"emote_Samurai_Slash", &"emote_pick", 25, &"emote_SuperHeroFlying", &"emote_pick", 26, &"emote_SuperHeroLanding_Takeoff", &"emote_pick", 27, &"emote_TaiChi_Close", &"emote_pick", 28, &"emote_TaiChi_Open", &"emote_pick", 29, &"emote_TaiChi_Push", &"emote_pick", 30, &"emote_Taunt_ComeOn", &"emote_pick", 31, &"emote_Taunt_Finish", &"emote_pick", 32, &"emote_Taunt_Point", &"emote_pick", 33, &"emote_Taunt_RaiseFist", &"emote_pick", 34, &"emote_Taunt_Swagger", &"emote_pick", 35, &"emote_Telekenisis", &"emote_pick", 36, &"emote_WandSpells", &"emote_pick", 37, &"emote_WatchOverCity", &"emote_pick", 38, &"emote_WipeBlood", &"emote_pick", 39, &"emote_crossStage_Talk_tk01", &"emote_pick", 40, &"emote_fingerWave_atAudience_tk01", &"emote_pick", 41, &"emote_hunter_bowArrow_tk01", &"emote_pick", 42, &"emote_idle_loadGun_Hand_tk01", &"emote_pick", 43, &"emote_idle_loadGun_Hand_tk02", &"emote_pick", 44, &"emote_idle_loadGun_Rifle_tk04", &"emote_pick", 45, &"emote_idle_loadGun_Rifle_tk05", &"emote_pick", 46, &"emote_leftHandThrow_grenade_tk01", &"emote_pick", 47, &"emote_leftHandThrow_grenade_tk02", &"emote_pick", 48, &"emote_runBackward_assultRiffle1_tk01", &"emote_pick", 49, &"emote_runBackward_assultRiffle2_tk01", &"emote_pick", 50, &"emote_runForward_assultRiffle_tk01", &"emote_pick", 51, &"emote_runForward_assultRiffle_tk02", &"emote_pick", 52, &"emote_runJump_overObstacle_tk01", &"emote_pick", 53, &"emote_runJump_overObstacle_tk02", &"emote_pick", 54, &"emote_runToSprint_swordCarry_tk01", &"emote_pick", 55, &"emote_sprintForward_assultRiffle_tk01", &"emote_pick", 56, &"emote_stabTwist_Knife_tk01", &"emote_pick", 57, &"emote_stabTwist_Knife_tk02", &"emote_pick", 58, &"emote_taunt_shootSelfInHead_tk01", &"emote_pick", 59, &"emote_taunt_shootSelfInHead_tk02", &"emote_pick", 60, &"emote_teaching_Guestures_tk01", &"emote_pick", 61, &"emote_thaichitake_12", &"emote_pick", 62, &"emote_walk_assaultRiffle_tk01", &"emote_speed", 0, &"emote_pick", &"emote", 0, &"melee_full", &"emote", 1, &"emote_speed"]

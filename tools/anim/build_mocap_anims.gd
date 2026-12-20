@@ -1,5 +1,5 @@
 extends SceneTree
-## Retargets every clip the player body uses onto the mannequin (assets/characters/mannequin):
+## Retargets every clip the player body uses onto the avatar (assets/characters/avatar):
 ##   actors/character/anims/loco_anims.res   library "loco": the Quaternius casual_male clips
 ##       (Idle, Walk, Run, Jump, ...), placeholder locomotion until Mixamo locomotion arrives
 ##   actors/character/anims/mocap_anims.res  library "mocap": every take of the owner's mocap packs
@@ -7,10 +7,11 @@ extends SceneTree
 ##       segments in SEGMENTS
 ## Run after --import:  godot --headless --path . -s tools/anim/build_mocap_anims.gd
 
-const BODY := "res://assets/characters/mannequin/mannequin.fbx"
+const BODY := "res://assets/characters/avatar/avatar.fbx"
 const LOCO_SRC := "res://assets/characters/quaternius/casual_male.gltf"
 const MOCAP_DIRS := ["res://assets/anims/user_mocap/martial_arts", "res://assets/anims/user_mocap/weapons",
-	"res://assets/anims/user_mocap/eric_jacobus"]
+	"res://assets/anims/user_mocap/eric_jacobus", "res://assets/anims/user_mocap/magic",
+	"res://assets/anims/user_mocap/superhero"]
 const LOCO_OUT := "res://actors/character/anims/loco_anims.res"
 const MOCAP_OUT := "res://actors/character/anims/mocap_anims.res"
 
@@ -41,9 +42,14 @@ const SEGMENTS := {
 ## Locomotion loops cut from whole takes: [clip, take, search from (s), elbow bend deg, arm swing
 ## gain, game speed m/s]. Each loop is retimed so its stride covers the game's run/sprint speed
 ## (CharacterMovementDef) without the feet sliding.
+## name, take, from (s), elbow bend (deg), arm swing gain, game speed (m/s), arms from the take.
+## Takes named "avatar/..." are the owner's own clips on the avatar (avatar_anims.res): their own
+## arm swing is kept; the Eric Jacobus takes carry a rifle, so their arms are rebuilt.
+const AVATAR_LIB := "res://actors/character/anims/avatar_anims.res"
+
 const LOCO_CYCLES := [
-	["Run", "runJump_overObstacle_tk01", 2.7, 85.0, 1.1, 5.0],
-	["Sprint", "runToSprint_swordCarry_tk01", 4.0, 95.0, 1.3, 7.5],
+	["Run", "avatar/Sword And Shield Run", -1.0, 0.0, 0.0, 5.0, true],
+	["Sprint", "runToSprint_swordCarry_tk01", 4.0, 95.0, 1.3, 7.5, false],
 ]
 const LEG_BONES := ["LeftUpLeg", "LeftLeg", "RightUpLeg", "RightLeg"]
 const ARM_BONES := ["LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
@@ -57,7 +63,7 @@ const ARM_BONES := ["LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
 ## run turned sideways looking down the sight). The sway around the mean stays.
 static func straighten(anim: Animation, dst: Retarget.Rig) -> void:
 	var sk := dst.sk
-	var pfx := "mixamorig_"
+	var pfx := ""
 	var hips := sk.find_bone(pfx + "Hips")
 	var spines := [sk.find_bone(pfx + "Spine"), sk.find_bone(pfx + "Spine1"), sk.find_bone(pfx + "Spine2")]
 	var neck := sk.find_bone(pfx + "Neck")
@@ -136,10 +142,12 @@ static func _yaw(g: Basis, rest: Basis) -> float:
 	return atan2(f.x, f.z)
 
 static func make_cycle(take: Animation, dst: Retarget.Rig, from: float, bend_deg: float, gain: float,
-		game_speed: float) -> Animation:
+		game_speed: float, own_arms := false) -> Animation:
 	var fps := 30.0
 	var sk := dst.sk
-	var pfx := "mixamorig_"
+	var pfx := ""
+	var whole := from < 0.0     # the take is already one cycle (the owner's loop clips)
+	from = maxf(from, 0.0)
 	# 1. cycle length: the first period in 0.45..1.6 s whose leg pose repeats about as well as the best
 	var legs: Array[int] = []
 	for n: String in LEG_BONES:
@@ -160,6 +168,8 @@ static func make_cycle(take: Animation, dst: Retarget.Rig, from: float, bend_deg
 		if e <= best_e * 1.3 + 0.05 and e <= errs[i - 1][1] and e <= errs[i + 1][1]:
 			period = errs[i][0]
 			break
+	if whole:
+		period = take.length
 	# 2. travel and heading over the cycle
 	dst.pose(take, from)
 	var h0 := dst.global_origin(dst.map["Hips"])
@@ -174,13 +184,14 @@ static func make_cycle(take: Animation, dst: Retarget.Rig, from: float, bend_deg
 	out.loop_mode = Animation.LOOP_LINEAR
 	out.set_meta("speed", natural)
 	var tracks := {}
+	var sk_path := String(dst.root.get_path_to(sk))
 	for b in sk.get_bone_count():
 		var j := out.add_track(Animation.TYPE_ROTATION_3D)
-		out.track_set_path(j, NodePath("Skeleton3D:" + sk.get_bone_name(b)))
+		out.track_set_path(j, NodePath("%s:%s" % [sk_path, sk.get_bone_name(b)]))
 		tracks[b] = j
 	var hips_b: int = dst.map["Hips"]
 	var pos_track := out.add_track(Animation.TYPE_POSITION_3D)
-	out.track_set_path(pos_track, NodePath("Skeleton3D:" + sk.get_bone_name(hips_b)))
+	out.track_set_path(pos_track, NodePath("%s:%s" % [sk_path, sk.get_bone_name(hips_b)]))
 	var arm := {}
 	for n: String in ARM_BONES:
 		arm[sk.find_bone(pfx + n)] = true
@@ -215,7 +226,7 @@ static func make_cycle(take: Animation, dst: Retarget.Rig, from: float, bend_deg
 		# arms: swing opposite to the thighs, elbows bent, relative to the chest
 		var chest: int = dst.map["UpperChest"]
 		var chest_d: Basis = (g[chest] as Basis) * (dst.rest_g[chest] as Basis).inverse()
-		for side: String in ["Left", "Right"]:
+		for side: String in ([] if own_arms else ["Left", "Right"]):
 			var other := "Right" if side == "Left" else "Left"
 			var hip_o := turn * dst.global_origin(sk.find_bone(pfx + other + "UpLeg"))
 			var knee_o := turn * dst.global_origin(sk.find_bone(pfx + other + "Leg"))
@@ -275,7 +286,7 @@ static func _pose_err(a: Array, b: Array) -> float:
 
 static func take_name(file: String) -> String:
 	var n := file.get_basename()
-	for cut in ["_MIXAMO_769", "_DEFAULT_QUP"]:
+	for cut in ["_MIXAMO_769", "_DEFAULT_QUP", "_mixamo"]:
 		n = n.replace(cut, "")
 	var m := RegEx.create_from_string("^\\d+_s\\d+_(.+)_ERJA-mvn\\d+$").search(n)
 	if m != null:
@@ -343,8 +354,11 @@ func _init() -> void:
 		var s: Array = SEGMENTS[seg]
 		lib.add_animation(seg, cut(lib.get_animation(s[0]), s[1], s[2], s[3]))
 	# real locomotion from the Eric Jacobus takes replaces the chibi Walk/Run, adds Sprint
+	var own: AnimationLibrary = load(AVATAR_LIB)
 	for spec: Array in LOCO_CYCLES:
-		var made := make_cycle(lib.get_animation(spec[1]), dst, spec[2], spec[3], spec[4], spec[5])
+		var take_n := String(spec[1])
+		var take := own.get_animation(take_n.trim_prefix("avatar/")) if take_n.begins_with("avatar/") else lib.get_animation(take_n)
+		var made := make_cycle(take, dst, spec[2], spec[3], spec[4], spec[5], spec[6])
 		loco.add_animation(spec[0], made)
 		print("loco %s from %s: cycle %.2fs (mocap stride %.2f m/s, played at %.1f)" % [spec[0], spec[1], made.length, made.get_meta("speed"), spec[5]])
 	# every locomotion clip faces straight ahead (the run/sprint takes carried a rifle sideways)

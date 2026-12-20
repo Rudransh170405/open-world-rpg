@@ -1,5 +1,5 @@
 extends TestCase
-## Martial-arts moveset (M3 steps 2c and 2c-2, mannequin body): the move strings, the rotating
+## Martial-arts moveset (M3 steps 2c and 2c-2, avatar body): the move strings, the rotating
 ## kick finishers, clinch and running moves, the rush in to a locked target, reach per move, head
 ## vs torso, fists only, the owner's mocap playing by moment, straight run/sprint, and a pose check of
 ## every keyframed clip.
@@ -9,7 +9,7 @@ const STYLE := preload("res://combat/moves/brawler_style.tres")
 const LIB := preload("res://actors/character/anims/melee_anims.res")
 const MOCAP := preload("res://actors/character/anims/mocap_anims.res")
 const LOCO := preload("res://actors/character/anims/loco_anims.res")
-const MODEL := preload("res://assets/characters/mannequin/mannequin.fbx")
+const MODEL := preload("res://assets/characters/avatar/avatar.fbx")
 
 var scene: Node3D
 
@@ -322,7 +322,7 @@ func test_run_and_sprint_face_straight() -> bool:
 	var sk := dst.sk
 	for clip in [&"Run", &"Sprint", &"Walk", &"Idle"]:
 		var a := LOCO.get_animation(clip)
-		for bone in ["mixamorig_Hips", "mixamorig_Spine2"]:
+		for bone in ["Hips", "Spine2"]:
 			var b := sk.find_bone(bone)
 			var mean := 0.0
 			var n := 20
@@ -339,10 +339,12 @@ func test_run_and_sprint_face_straight() -> bool:
 func test_clip_poses_sane() -> bool:
 	var model: Node3D = MODEL.instantiate()
 	tree.root.add_child(model)
-	var ap: AnimationPlayer = model.get_node("AnimationPlayer")
+	var ap := AnimationPlayer.new()
+	model.add_child(ap)
+	ap.root_node = ap.get_path_to(model)
 	ap.add_animation_library(&"melee", LIB)
-	var sk: Skeleton3D = model.get_node("Skeleton3D")
-	var bones := ["LeftFoot", "RightFoot", "LeftHand", "RightHand", "Head"].map(func(n: String) -> int: return sk.find_bone("mixamorig_" + n))
+	var sk: Skeleton3D = model.get_node("AvatarRoot/Skeleton3D")
+	var bones := ["LeftFoot", "RightFoot", "LeftHand", "RightHand", "Head"].map(func(n: String) -> int: return sk.find_bone(n))
 	var worst := {}
 	for clip in LIB.get_animation_list():
 		var a := LIB.get_animation(clip)

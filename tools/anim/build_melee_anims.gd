@@ -1,5 +1,5 @@
 extends SceneTree
-## Keyframes the martial-arts moves on the mannequin (Mixamo skeleton) into an AnimationLibrary
+## Keyframes the martial-arts moves on the avatar (Mixamo skeleton, no bone prefix) into an AnimationLibrary
 ## "melee" (actors/character/anims/melee_anims.res). The owner's mocap has no strikes or kicks
 ## usable as game moves, so these are authored here: IK for hands and feet, FK for the spine.
 ##
@@ -19,11 +19,14 @@ extends SceneTree
 ## ease in and out.
 ##   godot --headless --path . -s tools/anim/build_melee_anims.gd   (after build_mocap_anims.gd)
 
-const MODEL := "res://assets/characters/mannequin/mannequin.fbx"
+const MODEL := "res://assets/characters/avatar/avatar.fbx"
 const LOCO := "res://actors/character/anims/loco_anims.res"
 const OUT := "res://actors/character/anims/melee_anims.res"
-const SKEL_PATH := "Skeleton3D"
-const P := "mixamorig_"
+const SKEL_PATH := "AvatarRoot/Skeleton3D"
+const P := ""
+## The key positions below were authored on the 1.7 m mannequin (hips 0.89 m): positions are
+## scaled by the body's hips height over this, so the moves fit any Mixamo-proportioned body.
+const AUTHORED_HIPS := 0.89
 const FPS := 30.0
 const ANKLE := 0.075   ## m: ankle joint height with the foot flat
 
@@ -215,12 +218,15 @@ var sk: Skeleton3D
 var idle_local := {}     # bone index -> Transform3D
 var idle_global := {}    # bone index -> Transform3D
 var bi := {}             # short name (no prefix) -> index
+var S := 1.0             # body scale vs the authoring mannequin (hips height ratio)
 
 func _init() -> void:
 	var model: Node3D = (load(MODEL) as PackedScene).instantiate()
 	sk = model.get_node(SKEL_PATH)
 	var loco: AnimationLibrary = load(LOCO)
 	_sample_idle(loco.get_animation("Idle"))
+	S = sk.get_bone_global_rest(sk.find_bone(P + "Hips")).origin.y / AUTHORED_HIPS
+	print("body scale vs mannequin: %.3f" % S)
 	var lib := AnimationLibrary.new()
 	var specs := moves()
 	for name: String in specs:
@@ -276,6 +282,17 @@ static func _lerp_pose(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	return out
 
 func pose_at(keys: Array, t: float) -> Dictionary:
+	return _scaled(_pose_at(keys, t))
+
+## Positions (hand/foot targets, hips lift) scaled to this body; angles and poles unchanged.
+func _scaled(p: Dictionary) -> Dictionary:
+	var out := p.duplicate()
+	for k: String in p:
+		if k.begins_with("hand_") or k.begins_with("foot_") or k == "lift":
+			out[k] = (p[k] as Vector3) * S
+	return out
+
+func _pose_at(keys: Array, t: float) -> Dictionary:
 	if t <= keys[0][0]:
 		return keys[0][1]
 	for i in range(1, keys.size()):
@@ -333,7 +350,7 @@ func solve(pose: Dictionary) -> Dictionary:
 		elif name == "RightFoot" or name == "LeftFoot":
 			# a planted foot lies flat, turned with the body; a kicking foot follows the shin
 			var s3 := "r" if name.begins_with("Right") else "l"
-			var planted: bool = not pose.has("foot_" + s3) or (pose["foot_" + s3] as Vector3).y < ANKLE + 0.04
+			var planted: bool = not pose.has("foot_" + s3) or (pose["foot_" + s3] as Vector3).y < ANKLE * S + 0.04
 			if planted:
 				var want := yb * sk.get_bone_global_rest(i).basis   # rest: flat, toes forward
 				l.basis = (glob[p] as Transform3D).basis.inverse() * want
@@ -420,7 +437,7 @@ func _report(name: String, spec: Dictionary) -> void:
 	var s := name + ":"
 	var low := INF
 	for k: Array in keys:
-		var g: Dictionary = solve(k[1]).global
+		var g: Dictionary = solve(_scaled(k[1])).global
 		var fr: Vector3 = (g[bi["RightFoot"]] as Transform3D).origin
 		var fl: Vector3 = (g[bi["LeftFoot"]] as Transform3D).origin
 		low = minf(low, minf((g[bi["RightToeBase"]] as Transform3D).origin.y, (g[bi["LeftToeBase"]] as Transform3D).origin.y))

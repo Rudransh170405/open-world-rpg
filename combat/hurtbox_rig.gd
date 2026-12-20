@@ -7,20 +7,20 @@ extends Node
 
 ## bone, end joint (bone whose rest origin ends the capsule; "" = sphere), part, radius (m)
 const LAYOUT := [
-	["mixamorig_Head", "", Hurtbox.Part.HEAD, 0.13],
-	["mixamorig_Spine1", "mixamorig_Neck", Hurtbox.Part.TORSO, 0.17],
-	["mixamorig_Hips", "mixamorig_Spine1", Hurtbox.Part.TORSO, 0.16],
-	["mixamorig_LeftArm", "mixamorig_LeftForeArm", Hurtbox.Part.LIMB, 0.06],
-	["mixamorig_LeftForeArm", "mixamorig_LeftHand", Hurtbox.Part.LIMB, 0.05],
-	["mixamorig_RightArm", "mixamorig_RightForeArm", Hurtbox.Part.LIMB, 0.06],
-	["mixamorig_RightForeArm", "mixamorig_RightHand", Hurtbox.Part.LIMB, 0.05],
-	["mixamorig_LeftUpLeg", "mixamorig_LeftLeg", Hurtbox.Part.LIMB, 0.08],
-	["mixamorig_LeftLeg", "mixamorig_LeftFoot", Hurtbox.Part.LIMB, 0.065],
-	["mixamorig_RightUpLeg", "mixamorig_RightLeg", Hurtbox.Part.LIMB, 0.08],
-	["mixamorig_RightLeg", "mixamorig_RightFoot", Hurtbox.Part.LIMB, 0.065],
+	["Head", "", Hurtbox.Part.HEAD, 0.15],
+	["Spine1", "Neck", Hurtbox.Part.TORSO, 0.19],
+	["Hips", "Spine1", Hurtbox.Part.TORSO, 0.18],
+	["LeftArm", "LeftForeArm", Hurtbox.Part.LIMB, 0.07],
+	["LeftForeArm", "LeftHand", Hurtbox.Part.LIMB, 0.055],
+	["RightArm", "RightForeArm", Hurtbox.Part.LIMB, 0.07],
+	["RightForeArm", "RightHand", Hurtbox.Part.LIMB, 0.055],
+	["LeftUpLeg", "LeftLeg", Hurtbox.Part.LIMB, 0.09],
+	["LeftLeg", "LeftFoot", Hurtbox.Part.LIMB, 0.075],
+	["RightUpLeg", "RightLeg", Hurtbox.Part.LIMB, 0.09],
+	["RightLeg", "RightFoot", Hurtbox.Part.LIMB, 0.075],
 ]
 
-const HEAD_CENTRE_UP := 0.09   ## m from the head bone (top of the neck) to the middle of the head
+const HEAD_CENTRE_UP := 0.10   ## m from the head bone (top of the neck) to the middle of the head
 
 ## Shared by all hurtboxes this rig makes; defaults to the owner's HealthComponent.
 @export var health_path: NodePath = ^"../Health"
@@ -39,7 +39,7 @@ func _ready() -> void:
 		if bone < 0:
 			continue
 		var att := BoneAttachment3D.new()
-		att.name = "Hurt_" + String(row[0]).trim_prefix("mixamorig_")
+		att.name = "Hurt_" + String(row[0])
 		att.bone_name = row[0]
 		var hb := Hurtbox.new()
 		hb.name = "Hurtbox"

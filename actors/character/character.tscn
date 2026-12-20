@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://actors/character/character_pawn.gd" id="1_pawn"]
 [ext_resource type="Script" path="res://actors/character/character_motor.gd" id="2_motor"]
 [ext_resource type="Resource" path="res://actors/character/default_movement.tres" id="3_def"]
-[ext_resource type="PackedScene" path="res://assets/characters/mannequin/mannequin.fbx" id="4_model"]
+[ext_resource type="PackedScene" path="res://assets/characters/avatar/avatar.fbx" id="4_model"]
 
 [ext_resource type="Script" path="res://actors/character/character_animator.gd" id="5_anim"]
 [ext_resource type="AnimationNodeBlendTree" path="res://actors/character/character_tree.tres" id="6_tree"]
@@ -17,7 +17,7 @@
 
 [sub_resource type="CapsuleShape3D" id="capsule"]
 radius = 0.35
-height = 1.8
+height = 1.9
 
 [node name="Character" type="CharacterBody3D"]
 collision_layer = 8
@@ -25,7 +25,7 @@ collision_mask = 55
 script = ExtResource("1_pawn")
 
 [node name="Shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("capsule")
 
 [node name="Model" parent="." instance=ExtResource("4_model")]
@@ -35,10 +35,13 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("2_motor")
 def = ExtResource("3_def")
 
+[node name="AnimPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+
 [node name="AnimationTree" type="AnimationTree" parent="."]
 root_node = NodePath("../Model")
 tree_root = ExtResource("6_tree")
-anim_player = NodePath("../Model/AnimationPlayer")
+anim_player = NodePath("../AnimPlayer")
 script = ExtResource("5_anim")
 
 [node name="Health" type="Node" parent="."]

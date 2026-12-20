@@ -12,14 +12,14 @@ const LOCOMOTION := "res://actors/character/locomotion_tree.tres"
 const TREE_OUT := "res://actors/character/character_tree.tres"
 const MELEE_LIB := "res://actors/character/anims/melee_anims.res"
 const MOCAP_LIB := "res://actors/character/anims/mocap_anims.res"
-const SKELETON := "Skeleton3D"
+const SKELETON := "AvatarRoot/Skeleton3D"
 const UPPER := ["Spine", "Spine1", "Spine2", "Neck", "Head", "LeftShoulder", "LeftArm", "LeftForeArm",
 		"LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand"]
 
 static func upper_filter(node: AnimationNode) -> void:
 	node.filter_enabled = true
 	for b: String in UPPER:
-		node.set_filter_path(NodePath("%s:mixamorig_%s" % [SKELETON, b]), true)
+		node.set_filter_path(NodePath("%s:%s" % [SKELETON, b]), true)
 
 func _clip(name: String) -> AnimationNodeAnimation:
 	var a := AnimationNodeAnimation.new()

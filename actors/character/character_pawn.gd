@@ -9,7 +9,7 @@ extends CharacterBody3D
 @onready var health: HealthComponent = get_node_or_null("Health")
 @onready var animator: CharacterAnimator = get_node_or_null("AnimationTree")
 
-const EYE_HEIGHT := 1.58   ## m, eye level of the mannequin body
+const EYE_HEIGHT := 1.78   ## m, eye level of the avatar (1.91 m)
 
 var intent := PawnIntent.new()
 var controller: Node = null

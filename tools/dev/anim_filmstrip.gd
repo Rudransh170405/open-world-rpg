@@ -1,12 +1,13 @@
 extends SceneTree
-## Renders a filmstrip (grid of frames) of mannequin clips, for checking animation in the cloud.
+## Renders a filmstrip (grid of frames) of avatar clips, for checking animation in the cloud.
 ## xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --resolution 320x320 \
 ##   -s tools/dev/anim_filmstrip.gd -- <out.png> <lib/clip> [frames=12] [from=0] [to=len] [side|front]
 
-const BODY := "res://assets/characters/mannequin/mannequin.fbx"
+const BODY := "res://assets/characters/avatar/avatar.fbx"
 const LIBS := {"loco": "res://actors/character/anims/loco_anims.res",
 	"mocap": "res://actors/character/anims/mocap_anims.res",
-	"melee": "res://actors/character/anims/melee_anims.res"}
+	"melee": "res://actors/character/anims/melee_anims.res",
+	"avatar": "res://actors/character/anims/avatar_anims.res"}
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -15,7 +16,9 @@ func _initialize() -> void:
 	var frames := int(args[2]) if args.size() > 2 else 12
 	var model: Node3D = (load(BODY) as PackedScene).instantiate()
 	root.add_child(model)
-	var ap: AnimationPlayer = model.get_node("AnimationPlayer")
+	var ap := AnimationPlayer.new()
+	model.add_child(ap)
+	ap.root_node = ap.get_path_to(model)
 	for k: String in LIBS:
 		if ResourceLoader.exists(LIBS[k]):
 			ap.add_animation_library(k, load(LIBS[k]))

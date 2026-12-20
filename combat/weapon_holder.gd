@@ -25,14 +25,14 @@ const AIM_POSE_HOLD := 1.0     ## s the arm stays raised after a hip-fire shot
 ## +Z points up out of the back of the hand. The gun model's barrel is +X, its top is +Y.
 const GRIP_BASIS := Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0))
 const GRIP_OFFSET := Vector3(0.0, 0.02, 0.03)   ## m, in the bone frame (forward, up)
-const HAND_BONE := "mixamorig_RightHand"
+const HAND_BONE := "RightHand"
 
 @export var weapons: Array[WeaponDef] = []
 @export var start_index := 0
 ## The fighting style used by punches with fists and kicks with any weapon.
 @export var melee: MeleeSet
 ## Chest height above the pawn origin: melee centre and fallback muzzle.
-@export var chest_height := 1.0
+@export var chest_height := 1.13
 
 var index := -1
 var mag := PackedInt32Array()

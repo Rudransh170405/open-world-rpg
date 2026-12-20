@@ -198,8 +198,8 @@ func test_character_hurtboxes() -> bool:
 			head = hb
 	assert_true(head != null and head.health == pawn.health, "head hurtbox wired to the pawn's health")
 	var hp := (head.get_child(0) as Node3D).global_position
-	print("    head hurtbox centre at %.2f m (mannequin 1.75 m, head 1.5-1.75 m)" % hp.y)
-	assert_true(hp.y > 1.5 and hp.y < 1.75, "head hurtbox at head height")
+	print("    head hurtbox centre at %.2f m (avatar 1.91 m, head 1.65-1.9 m)" % hp.y)
+	assert_true(hp.y > 1.65 and hp.y < 1.9, "head hurtbox at head height")
 	var space := scene.get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(Vector3(hp.x, hp.y, -5), hp, Layers.HURTBOX)
 	q.collide_with_areas = true
