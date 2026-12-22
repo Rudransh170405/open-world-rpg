@@ -53,10 +53,15 @@ func full(c: String) -> StringName:
 	return StringName(own) if LIB.has_animation(own) else StringName(("m_" if female else "f_") + c)
 
 func play(c: String, from := -1.0, blend := BLEND) -> void:
-	if awake or c == clip:
+	if awake or (c == clip and _player.is_playing()):
 		return
 	clip = c
 	var id := full(c)
+	if c.contains("/"):   # a clip of the fighters' libraries: "avatar/Boxing"
+		if _player.has_animation(c):
+			_player.play(c, blend)
+			_player.speed_scale = pace
+		return
 	if not LIB.has_animation(id):
 		push_warning("PedAnimator: no clip " + c)
 		return
@@ -66,6 +71,8 @@ func play(c: String, from := -1.0, blend := BLEND) -> void:
 		_player.seek(from * LIB.get_animation(id).length)
 
 func length(c: String) -> float:
+	if c.contains("/"):
+		return _player.get_animation(c).length if _player.has_animation(c) else 1.0
 	var id := full(c)
 	return LIB.get_animation(id).length if LIB.has_animation(id) else 1.0
 

@@ -48,7 +48,7 @@ func test_ped_walks_and_varies() -> bool:
 		(p.get_node("Brain") as PedController).waypoints = pts
 	await _ticks(60)
 	var start := a.global_position
-	for i in 12:
+	for i in 24:   # the slowest stroll is 0.7 m/s
 		await _ticks(30)
 		if a.global_position.distance_to(start) > 4.0:
 			break

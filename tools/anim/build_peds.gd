@@ -331,6 +331,7 @@ func _anims(raw: String) -> void:
 		_mix(lib, s + "_walk_text", s + "_walk_slow_01", s + "_cell_phone_textmessage", RIGHT_ARM + LEFT_ARM + HEAD)
 		_mix(lib, s + "_walk_drink", s + "_walk_stroll_01", s + "_drink_idle", RIGHT_ARM)
 		_mix(lib, s + "_walk_talk", s + "_walk_stroll_01", s + "_gestic_talk_relaxed_01", RIGHT_ARM + LEFT_ARM + HEAD)
+	_made_clips(av, lib)
 	for id in lib.get_animation_list():
 		lib.get_animation(id).compress()
 	for s: String in bodies:
@@ -399,3 +400,123 @@ func _mix(lib: AnimationLibrary, id: String, walk: String, hands: String, parts:
 				out.rotation_track_insert_key(o, at, w.rotation_track_interpolate(t, wt))
 	lib.add_animation(id, out)
 	print("%s: %.1f s, speed %.2f" % [id, out.length, out.get_meta(&"speed")])
+
+# --- clips made here: exercises and embraces the library doesn't have ---------------------------
+# Skeleton space of the 1.91 m avatar: y up, he faces +z, his left is +x. A frame is
+# {hips: Transform3D, chest/head: Basis (turns added to the rest), hand_l/hand_r/foot_l/foot_r:
+# Vector3 targets, elbow/knee: Vector3 pole directions (mirrored for the right side)}.
+
+func _made_clips(av: Retarget.Rig, lib: AnimationLibrary) -> void:
+	var up := func(t: float, secs: float) -> float: return 0.5 - 0.5 * cos(TAU * t / secs)
+	_make(av, lib, "squat", 2.6, func(t: float) -> Dictionary:
+		var k: float = up.call(t, 2.6)
+		return {hips = Transform3D(Basis(Vector3.RIGHT, 0.45 * k), Vector3(0, 0.99 - 0.46 * k, -0.22 * k)), chest = Basis(Vector3.RIGHT, 0.12 * k), head = Basis(Vector3.RIGHT, -0.4 * k),
+			foot_l = Vector3(0.19, 0.09, 0), foot_r = Vector3(-0.19, 0.09, 0), knee = Vector3(0.45, 0, 1),
+			hand_l = Vector3(0.2, lerpf(0.86, 1.05, k), lerpf(0.12, 0.42, k)), hand_r = Vector3(-0.2, lerpf(0.86, 1.05, k), lerpf(0.12, 0.42, k)), elbow = Vector3(0.6, -0.6, -0.4)})
+	_make(av, lib, "pushup", 2.2, func(t: float) -> Dictionary:
+		var k: float = up.call(t, 2.2)   # 0 arms straight, 1 down
+		var angle := lerpf(0.36, 0.1, k)   # body line above the ground
+		var along := Vector3(0, sin(angle), cos(angle))
+		var feet := Vector3(0, 0.17, -0.75)
+		return {hips = Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - angle), feet + along * 0.92), head = Basis(Vector3.RIGHT, -0.35),
+			hand_l = Vector3(0.3, 0.05, 0.62), hand_r = Vector3(-0.3, 0.05, 0.62), elbow = Vector3(1.0, 0.3, -0.7), flat_hands = true})
+	_make(av, lib, "pullup", 3.0, func(t: float) -> Dictionary:
+		var k: float = up.call(t, 3.0)
+		return {hips = Transform3D(Basis(Vector3.RIGHT, -0.08 * k), Vector3(0, lerpf(1.2, 1.66, k), -0.08 * k)), head = Basis(Vector3.RIGHT, -0.15 * k), shin = 0.7,
+			hand_l = Vector3(0.32, 2.32, 0.08), hand_r = Vector3(-0.32, 2.32, 0.08), elbow = Vector3(1.0, -0.4, -0.1)})
+	_make(av, lib, "jumping_jack", 1.1, func(t: float) -> Dictionary:
+		var k: float = up.call(t, 1.1)
+		var a := lerpf(-1.25, 1.2, k)
+		var hop := 0.07 * absf(sin(TAU * t / 1.1))
+		var hand := Vector3(0.2 + 0.52 * cos(a), 1.52 + hop + 0.52 * sin(a), 0.04)
+		var leg := lerpf(0.1, 0.36, k)
+		return {hips = Transform3D(Basis(), Vector3(0, 0.99 - 0.05 * k + hop, 0)), foot_l = Vector3(leg, 0.09 + hop, 0), foot_r = Vector3(-leg, 0.09 + hop, 0), knee = Vector3(0.2, 0, 1),
+			hand_l = hand, hand_r = hand * Vector3(-1, 1, 1), elbow = Vector3(0.3, 0, -1)})
+	_make(av, lib, "hug", 5.0, func(t: float) -> Dictionary:
+		var k: float = up.call(t, 5.0)
+		return {hips = Transform3D(Basis(Vector3.RIGHT, 0.05), Vector3(0.012 * sin(TAU * t / 5.0), 0.99, 0)), chest = Basis(Vector3.RIGHT, 0.05 + 0.02 * k), head = Basis(Vector3.BACK, -0.28) * Basis(Vector3.RIGHT, 0.15),
+			foot_l = Vector3(0.12, 0.09, 0), foot_r = Vector3(-0.12, 0.09, -0.06), knee = Vector3(0.2, 0, 1),
+			hand_l = Vector3(-0.02, 1.34 + 0.01 * k, 0.52), hand_r = Vector3(0.02, 1.18 + 0.01 * k, 0.5), elbow = Vector3(1.0, -0.35, 0.1)})
+	_make(av, lib, "kiss", 5.0, func(t: float) -> Dictionary:
+		var k: float = up.call(t, 5.0)
+		return {hips = Transform3D(Basis(Vector3.RIGHT, 0.04), Vector3(0.0, 0.99, 0)), chest = Basis(Vector3.RIGHT, 0.07), head = Basis(Vector3.BACK, -0.24 - 0.05 * k) * Basis(Vector3.RIGHT, 0.05),
+			foot_l = Vector3(0.12, 0.09, 0), foot_r = Vector3(-0.12, 0.09, -0.06), knee = Vector3(0.2, 0, 1),
+			hand_l = Vector3(0.16, 1.12, 0.42), hand_r = Vector3(-0.17, 1.12, 0.42), elbow = Vector3(1.0, -0.5, 0.0)})
+
+## Both sexes share a made clip: "m_" only, PedAnimator falls back to it.
+func _make(av: Retarget.Rig, lib: AnimationLibrary, id: String, secs: float, frame: Callable) -> void:
+	var sk := av.sk
+	var out := Animation.new()
+	out.length = secs
+	out.loop_mode = Animation.LOOP_LINEAR
+	out.set_meta(&"speed", 0.0)
+	var hips := sk.find_bone("Hips")
+	var root := NodePath("AvatarRoot/Skeleton3D:Hips")
+	var ht := out.add_track(Animation.TYPE_POSITION_3D)
+	out.track_set_path(ht, root)
+	var tr := {}
+	for b in sk.get_bone_count():
+		var r := out.add_track(Animation.TYPE_ROTATION_3D)
+		out.track_set_path(r, NodePath("AvatarRoot/Skeleton3D:" + sk.get_bone_name(b)))
+		tr[b] = r
+	var n := int(secs * 30.0)
+	for i in n + 1:
+		var t := secs * i / n
+		var f: Dictionary = frame.call(t)
+		var g: Array[Transform3D] = []
+		for b in sk.get_bone_count():
+			g.append(sk.get_bone_global_rest(b))
+		_turn_from(sk, g, hips, f.hips.basis, f.hips.origin)
+		if f.has("chest"):
+			for bn: String in ["Spine1", "Spine2"]:
+				_turn_from(sk, g, sk.find_bone(bn), _about(f.hips.basis, f.chest))
+		if f.has("head"):
+			_turn_from(sk, g, sk.find_bone("Head"), _about(f.hips.basis, f.head))
+		for s: Array in [["Left", "l", 1.0], ["Right", "r", -1.0]]:
+			var m := Vector3(s[2], 1, 1)
+			if f.has("foot_" + s[1]):
+				var foot := sk.find_bone(s[0] + "Foot")
+				var keep := sk.get_bone_global_rest(foot).basis
+				_reach(sk, g, sk.find_bone(s[0] + "UpLeg"), sk.find_bone(s[0] + "Leg"), foot, f["foot_" + s[1]], (f.knee as Vector3) * m)
+				_turn_from(sk, g, foot, keep * g[foot].basis.inverse())
+			if f.has("shin"):
+				_turn_from(sk, g, sk.find_bone(s[0] + "Leg"), Basis(Vector3.RIGHT, f.shin))
+			if f.has("hand_" + s[1]):
+				var hand := sk.find_bone(s[0] + "Hand")
+				_reach(sk, g, sk.find_bone(s[0] + "Arm"), sk.find_bone(s[0] + "ForeArm"), hand, f["hand_" + s[1]], (f.elbow as Vector3) * m)
+				if f.has("flat_hands"):   # palms down (as in the T-pose), fingers forward
+					_turn_from(sk, g, hand, Basis(Vector3.UP, -PI * 0.5 * s[2]) * sk.get_bone_global_rest(hand).basis * g[hand].basis.inverse())
+		out.position_track_insert_key(ht, t, sk.get_bone_global_rest(sk.get_bone_parent(hips)).affine_inverse() * g[hips].origin if sk.get_bone_parent(hips) >= 0 else g[hips].origin)
+		for b in sk.get_bone_count():
+			var p := sk.get_bone_parent(b)
+			var local := (g[p].basis.inverse() * g[b].basis) if p >= 0 else g[b].basis
+			out.rotation_track_insert_key(tr[b], t, local.get_rotation_quaternion())
+	lib.add_animation("m_" + id, out)
+	print("made ", id)
+
+static func _about(frame: Basis, turn: Basis) -> Basis:
+	return frame * turn * frame.inverse()
+
+## Turns bone `b` and everything under it by `turn` (skeleton space) about its joint, or moves it to `to`.
+func _turn_from(sk: Skeleton3D, g: Array[Transform3D], b: int, turn: Basis, to := Vector3.INF) -> void:
+	var o := g[b].origin
+	var dest := o if to == Vector3.INF else to
+	for x in range(b, sk.get_bone_count()):
+		var y := x
+		while y > b:
+			y = sk.get_bone_parent(y)
+		if y == b:
+			g[x] = Transform3D(turn * g[x].basis, dest + turn * (g[x].origin - o))
+
+func _reach(sk: Skeleton3D, g: Array[Transform3D], a: int, b: int, c: int, target: Vector3, pole: Vector3) -> void:
+	var o := g[a].origin
+	var la := o.distance_to(g[b].origin)
+	var lb := g[b].origin.distance_to(g[c].origin)
+	var to := target - o
+	var d := clampf(to.length(), absf(la - lb) + 0.01, la + lb - 0.004)
+	var dir := to.normalized()
+	var x := (la * la - lb * lb + d * d) / (2.0 * d)
+	var side := (pole - dir * pole.dot(dir)).normalized()
+	var mid := o + dir * x + side * sqrt(maxf(la * la - x * x, 0.0))
+	_turn_from(sk, g, a, Basis(Quaternion((g[b].origin - o).normalized(), (mid - o).normalized())))
+	_turn_from(sk, g, b, Basis(Quaternion((g[c].origin - g[b].origin).normalized(), (o + dir * d - g[b].origin).normalized())))

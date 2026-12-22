@@ -23,8 +23,29 @@ const ROLES := {
 ## Who you meet on the pavement, by weight.
 const STREET_MIX := {&"street": 14.0, &"business": 4.0, &"sport": 1.2, &"medical": 0.6, &"builder": 0.6, &"police": 0.8, &"delivery": 0.5, &"chef": 0.2}
 
+static var _models := {}   # kept once loaded, so a familiar face never hitches the game
+
+static func path(id: String) -> String:
+	return ROOT + "%s/%s.res" % [id, id]
+
+## Starts loading everyone in the background.
+static func preload_all() -> void:
+	for id in everyone():
+		if not _models.has(id):
+			ResourceLoader.load_threaded_request(path(id))
+
 static func model(id: String) -> PedModel:
-	return load(ROOT + "%s/%s.res" % [id, id]) as PedModel
+	if not _models.has(id):
+		var st := ResourceLoader.load_threaded_get_status(path(id))
+		if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS or st == ResourceLoader.THREAD_LOAD_LOADED:
+			_models[id] = ResourceLoader.load_threaded_get(path(id)) as PedModel
+		else:
+			_models[id] = load(path(id)) as PedModel
+	return _models[id]
+
+## True when `id` can appear without waiting for the disk.
+static func ready_now(id: String) -> bool:
+	return _models.has(id) or ResourceLoader.load_threaded_get_status(path(id)) != ResourceLoader.THREAD_LOAD_IN_PROGRESS
 
 static func everyone() -> PackedStringArray:
 	var out := PackedStringArray()
@@ -34,6 +55,14 @@ static func everyone() -> PackedStringArray:
 
 static func is_female(id: String) -> bool:
 	return id.contains("female")
+
+## One of `ids`, the least seen.
+static func pick_from(ids: Array, taken: Dictionary, rng: RandomNumberGenerator) -> String:
+	var least := 1 << 30
+	for id: String in ids:
+		least = mini(least, taken.get(id, 0))
+	var free := ids.filter(func(id: String) -> bool: return taken.get(id, 0) == least)
+	return free[rng.randi() % free.size()]
 
 ## Someone for `role` ("" = the street mix), the least used in `taken` (id -> how many are
 ## about), so the same person is hardly ever seen twice.

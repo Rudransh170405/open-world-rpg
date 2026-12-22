@@ -133,7 +133,14 @@ func _plan_buildings(c: Vector2i, rng: RandomNumberGenerator) -> Array[Dictionar
 		size.x = snappedf(size.x, 0.5)
 		size.z = snappedf(size.z, 0.5)
 		var centre := Vector3(p.x - o.x, size.y * 0.5, p.y - o.z)
-		out.append({centre = centre, size = size, color = PALETTE[rng.randi() % PALETTE.size()]})
+		var tint: Color = PALETTE[rng.randi() % PALETTE.size()]
+		if Venues.covers(p.x, p.y):
+			continue   # a venue stands here (the draws above stay, so the other lots don't change)
+		out.append({centre = centre, size = size, color = tint})
+	for v in Venues.all():
+		for b in v.buildings:
+			if WorldGrid.cell_of(b.centre) == c:
+				out.append({centre = b.centre - o, size = b.size, color = b.color})
 	return out
 
 ## Road strips inside the cell: N-S and E-W, each cut to the cell bounds. Cell-local [centre, size].
@@ -173,7 +180,7 @@ func _plan_props(c: Vector2i, rng: RandomNumberGenerator) -> Array:
 				t += p
 	for i in 24:
 		var bp := Vector3(rng.randf_range(4.0, s - 4.0), BIN_SIZE.y * 0.5, rng.randf_range(4.0, s - 4.0))
-		if not CityLayout.on_road(o.x + bp.x, o.z + bp.z):
+		if not CityLayout.on_road(o.x + bp.x, o.z + bp.z) and not Venues.covers(o.x + bp.x, o.z + bp.z):
 			out.append(["bin", bp])
 	return out
 
@@ -227,6 +234,8 @@ func _build_cell(c: Vector2i) -> Dictionary:
 		rmi.mesh = rm
 		rmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+	var solids := _add_venue_details(cell, c)
+
 	# Props: one MultiMesh for every visual, one StaticBody3D (Prop) per prop for collision + state.
 	var props_node := BuildKit.child(cell, Node3D.new(), "Props")
 	var mm := MultiMesh.new()
@@ -269,16 +278,101 @@ func _build_cell(c: Vector2i) -> Dictionary:
 			data.car_spawns.append(p)
 			data.walk_spawns.append(p + (Vector3(0, 0, CityLayout.LAMP_SIDE - 1.5) if along_x else Vector3(CityLayout.LAMP_SIDE - 1.5, 0, 0)))
 			k += 64.0
-	data.content_hash = hash([buildings, roads, props])
+	data.content_hash = hash([buildings, roads, props, solids])
 
 	var ok := BuildKit.save_scene(cell, WorldGrid.cell_scene_path(c)) == OK
 	ok = ok and BuildKit.save(data, WorldGrid.cell_data_path(c)) == OK
 	ok = ok and _save_hlod(c, buildings, roads)
-	ok = ok and _save_nav(c, buildings)
+	ok = ok and _save_nav(c, buildings + solids)
 	cell.free()
 	if not ok:
 		push_error("city: cell %s failed to save" % c)
 	return {ok = ok, buildings = buildings.size(), props = props.size()}
+
+## The venues' furniture, trees, signs and open halls in this cell: one mesh, one static body, a
+## Label3D per sign. Returns the solid shapes (cell-local {centre, size}) for the nav bake.
+func _add_venue_details(cell: Node3D, c: Vector2i) -> Array[Dictionary]:
+	var solids: Array[Dictionary] = []
+	var o := WorldGrid.cell_origin(c)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var any := false
+	var body: StaticBody3D = null
+	var n := 0
+	for v in Venues.all():
+		for sh in v.shapes:
+			if WorldGrid.cell_of(sh.centre) != c:
+				continue
+			if body == null:
+				body = BuildKit.child(cell, StaticBody3D.new(), "Venues") as StaticBody3D
+				body.collision_layer = Layers.WORLD_STATIC
+				body.collision_mask = 0
+			any = true
+			var at: Vector3 = sh.centre - o
+			var box: Vector3 = sh.size
+			match sh.type:
+				&"box":
+					BuildKit.add_box(st, at, sh.size, sh.color, at.y > 0.6)
+				&"rod":
+					var r: float = sh.size.x
+					var len: float = sh.size.y
+					box = Vector3(r * 2, len, r * 2)
+					var turn := Basis()
+					if sh.get("lie", &"") == &"x":
+						turn = Basis(Vector3.BACK, PI * 0.5)
+						box = Vector3(len, r * 2, r * 2)
+					elif sh.get("lie", &"") == &"z":
+						turn = Basis(Vector3.RIGHT, PI * 0.5)
+						box = Vector3(r * 2, r * 2, len)
+					var cyl := CylinderMesh.new()
+					cyl.top_radius = r; cyl.bottom_radius = r; cyl.height = len
+					cyl.radial_segments = 24 if r > 1.0 else (12 if r > 0.1 else 8)
+					cyl.rings = 0
+					_add_mesh(st, cyl, Transform3D(turn, at), sh.color)
+				&"ball":
+					var ball := SphereMesh.new()
+					ball.radius = 0.5; ball.height = 1.0
+					ball.radial_segments = 14 if sh.size.x > 1.0 else 8
+					ball.rings = 7 if sh.size.x > 1.0 else 4
+					_add_mesh(st, ball, Transform3D(Basis.from_scale(sh.size), at), sh.color)
+			if sh.solid:
+				var cs := BuildKit.child(body, CollisionShape3D.new(), "Shape%03d" % n) as CollisionShape3D
+				n += 1
+				var shape := BoxShape3D.new()
+				shape.size = box
+				cs.shape = shape
+				cs.position = at
+				if at.y - box.y * 0.5 < 1.8:
+					solids.append({centre = at, size = box})
+		for sg in v.signs:
+			if WorldGrid.cell_of(sg.pos) != c:
+				continue
+			var l := BuildKit.child(cell, Label3D.new(), "Sign_%s_%d" % [v.kind, cell.get_child_count()]) as Label3D
+			l.text = sg.text
+			l.position = sg.pos - o
+			l.rotation.y = sg.yaw
+			l.font_size = 96
+			l.pixel_size = sg.size / 96.0
+			l.modulate = sg.color
+			l.outline_size = 0
+			l.double_sided = false
+			l.visibility_range_end = 140.0
+	if any:
+		st.index()
+		var m := st.commit()
+		m.surface_set_material(0, _mat_shadow)
+		(BuildKit.child(body, MeshInstance3D.new(), "Mesh") as MeshInstance3D).mesh = m
+	return solids
+
+func _add_mesh(st: SurfaceTool, m: PrimitiveMesh, xf: Transform3D, color: Color) -> void:
+	var a := m.get_mesh_arrays()
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nr: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var nb := xf.basis.inverse().transposed()
+	for i: int in a[Mesh.ARRAY_INDEX]:
+		st.set_color(color)
+		st.set_normal((nb * nr[i]).normalized())
+		st.add_vertex(xf * v[i])
 
 func _building_mesh(buildings: Array[Dictionary], with_bottom: bool) -> ArrayMesh:
 	if buildings.is_empty():

@@ -41,6 +41,8 @@ var spot := {}                   ## the job held at a venue: {pos, yaw, clips, h
 var friend: PedController        ## walks beside this one
 var side := 0.0                  ## m off the walking line (people keep right)
 
+var laps := PackedVector3Array()   ## runs or walks round these points
+
 var _t := 0.0
 var _think := 0.0
 var _flee_from := Vector3.ZERO
@@ -52,7 +54,8 @@ var _clip := "idle_neutral_01"
 var _hold := &""
 var _face := Vector3.ZERO
 var _dodge := 0.0
-var _task_t := 0.0
+var _lap := 0
+var _step := -1
 var _wait := 0.0
 
 func possess(p: CharacterPawn) -> void:
@@ -88,8 +91,25 @@ func start_chat(c: PedChat) -> void:
 
 func start_task(s: Dictionary) -> void:
 	spot = s
+	pawn.teleport(s.pos, s.yaw)
+	if s.has("laps"):
+		laps = s.laps
+		var d := INF
+		for i in laps.size():   # the next corner ahead
+			var to := _flat(laps[i] - pawn.global_position)
+			if to.length() < d and to.normalized().dot(Vector3.FORWARD.rotated(Vector3.UP, s.yaw)) > 0.5:
+				d = to.length()
+				_lap = i
+		goal = laps[_lap]
+		_clip = s.clips[0]
+		_go(State.WALK)
+		return
+	_t = 0.0
 	_go(State.TASK)
-	_task_t = 0.0
+	_task()
+	_animate()
+	if anim != null:   # not everyone starts the same movement at the same moment
+		anim.play(_clip, rng.randf(), 0.0)
 
 ## Walks beside `other`, talking.
 func walk_with(other: PedController) -> void:
@@ -105,7 +125,10 @@ func scare(from: Vector3, secs := 6.0) -> void:
 	if chat != null:
 		chat.leave(self)
 	friend = null
+	if String(spot.get("clips", [""])[0]).begins_with("sit"):   # up and clear of the seat
+		pawn.global_position += -pawn.global_basis.z * 0.45
 	spot = {}
+	laps = PackedVector3Array()
 	_go(State.FLEE)
 	if network:
 		at_node = Sidewalks.nearest(pawn.global_position)
@@ -120,6 +143,8 @@ func _go(s: State) -> void:
 	if s != state:
 		state = s
 		transitions += 1
+		if pawn != null:
+			pawn.pinned = s == State.TASK
 
 func _walk() -> void:
 	_go(State.WALK)
@@ -229,6 +254,11 @@ func _decide() -> void:
 			if friend != null:
 				_follow_friend()
 				return
+			if not laps.is_empty():
+				if _flat(goal - pos).length() < 2.0:
+					_lap = (_lap + 1) % laps.size()
+					goal = laps[_lap]
+				return
 			if _flat(goal - pos).length() < ARRIVE:
 				if rng.randf() < 0.22:
 					_stop_for_something()
@@ -273,8 +303,12 @@ func _task() -> void:
 	_hold = spot.get("hold", &"")
 	if _t <= 0.0:
 		var clips: Array = spot.clips
-		_clip = clips[rng.randi() % clips.size()]
-		_t = anim.length(_clip) if anim != null else 5.0
+		if String(clips[0]).begins_with("mocap/"):   # a routine: in order
+			_step = (_step + 1) % clips.size()
+			_clip = clips[_step]
+		else:
+			_clip = clips[rng.randi() % clips.size()]
+		_t = anim.length(_clip) / anim.pace if anim != null else 5.0
 
 func _stop_for_something() -> void:
 	var s: Array = STOPS[rng.randi() % STOPS.size()]

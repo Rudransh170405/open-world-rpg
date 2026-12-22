@@ -1,0 +1,86 @@
+extends TestCase
+## The city's venues: laid out on their blocks, baked into the cells, and staffed: the right
+## people at the right spots, seated ones on their seats, joggers running laps.
+
+func _city() -> Node:
+	var main = load("res://main.tscn").instantiate()
+	main.world_name = "city"
+	tree.root.add_child(main)
+	return main
+
+func test_layout() -> bool:
+	var kinds := {}
+	for v in Venues.all():
+		kinds[v.kind] = true
+		assert_true(v.spots.size() >= 4, "%s has people (%d spots)" % [v.kind, v.spots.size()])
+		for s in v.spots:
+			assert_true(absf(s.pos.x - v.origin.x) <= v.half.x and absf(s.pos.z - v.origin.z) <= v.half.y, "%s spot on its ground" % v.kind)
+			assert_true(not CityLayout.on_road(s.pos.x, s.pos.z), "%s spot off the road" % v.kind)
+			for c: String in s.clips:
+				if not c.contains("/"):
+					assert_true(PedAnimator.LIB.has_animation("m_" + c) or PedAnimator.LIB.has_animation("f_" + c), "clip " + c)
+			for b in v.buildings:   # nobody stands inside a wall
+				var d: Vector3 = (s.pos - b.centre).abs()
+				assert_true(d.x > b.size.x * 0.5 or d.z > b.size.z * 0.5, "%s: %s not in a wall" % [v.kind, s.clips[0]])
+		for b in v.buildings:
+			assert_true(absf(b.centre.x - v.origin.x) + b.size.x * 0.5 <= v.half.x + 0.1, "%s wall inside its lot" % v.kind)
+	for k in [&"park", &"hospital", &"school", &"cafe", &"police", &"site"]:
+		assert_true(kinds.has(k), "the city has a %s" % k)
+	return true
+
+func test_people_do_their_jobs() -> bool:
+	var main := _city()
+	var pm: PopulationManager = main.population
+	for i in 360:
+		await tree.physics_frame
+	var roles := {}
+	var runner: CharacterPawn = null
+	var busy := 0
+	for p in pm.peds:
+		if not is_instance_valid(p) or not p.has_node("Brain"):
+			continue
+		var b := p.get_node("Brain") as PedController
+		if b == null or b.spot.is_empty():
+			continue
+		busy += 1
+		roles[b.spot.venue] = int(roles.get(b.spot.venue, 0)) + 1
+		if not b.laps.is_empty():
+			runner = p
+			continue
+		assert_true(p.global_position.distance_to(b.spot.pos) < 0.05, "%s stays at the spot (%.2f m)" % [b.spot.venue, p.global_position.distance_to(b.spot.pos)])
+	print("METRIC at venues near the spawn: %d of %d people %s" % [busy, pm.peds.size(), roles])
+	assert_true(busy >= 15, "people at the venues (%d)" % busy)
+	assert_true(roles.has(&"park"), "the park beside the spawn is alive")
+	assert_true(pm.peds.size() <= pm.max_peds, "within the crowd cap")
+	if runner != null:
+		var from := runner.global_position
+		for i in 120:
+			await tree.physics_frame
+		assert_true(runner.global_position.distance_to(from) > 2.5, "the jogger runs (%.1f m in 2 s)" % runner.global_position.distance_to(from))
+	# trouble in the park: the seated get up and run
+	var seated: CharacterPawn = null
+	for p in pm.peds:
+		var b := p.get_node_or_null("Brain") as PedController
+		if b != null and not b.spot.is_empty() and String(b.spot.clips[0]).begins_with("sit"):
+			seated = p
+	if seated != null:
+		var at := seated.global_position
+		(seated.get_node("Brain") as PedController).scare(at + Vector3(1, 0, 1), 5.0)
+		for i in 150:
+			await tree.physics_frame
+		assert_true(seated.global_position.distance_to(at) > 3.0, "gets up and runs (%.1f m)" % seated.global_position.distance_to(at))
+	# the player walks to the school: people there, although every place was taken in the park
+	var school := Venues.named(&"school")
+	main.player.teleport(school.at(Vector3(0, 0.1, 60)), 0.0)
+	var there := 0
+	for i in 40:
+		for k in 30:
+			await tree.physics_frame
+		there = pm.peds.filter(func(p) -> bool: return is_instance_valid(p) and p.get_node_or_null("Brain") is PedController and (p.get_node("Brain") as PedController).spot.get("venue", &"") == &"school").size()
+		if there >= 5:
+			break
+	assert_true(there >= 5, "the school fills when he comes (%d)" % there)
+	main.free()
+	InputContexts.switch_to(InputContexts.Context.ON_FOOT)
+	WorldState.clear()
+	return true

@@ -14,6 +14,8 @@ const FULL := 8
 const BODY_TIME := 8.0
 const ALARM_RADIUS := 18.0
 const PER_TICK := 2
+const SPOT_SHARE := 0.6
+const SPOT_RANGE := 90.0
 
 @export var max_peds := 40            ## adjustable: --peds=N on the command line
 var player: Node3D
@@ -24,12 +26,16 @@ var peds: Array[CharacterPawn] = []
 var hostile := 0                       ## pedestrians turned enemy so far
 var _data := {}                        ## cell -> PackedVector3Array of sidewalk points
 var _tick := 0.0
+var _at_spot := {}                     ## spot index -> who holds it
+var _free_at := {}                     ## spot index -> when it may be taken again
+var _age := 0.0
 var _crowd: AudioStreamPlayer
 var _city: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	PedCast.preload_all()
 	_city = _ambient("city_loop", -14.0)
 	_crowd = _ambient("crowd_loop", -40.0)
 
@@ -64,6 +70,7 @@ func _process(delta: float) -> void:
 	_tick = 0.4
 	_prune()
 	_tier()
+	_fill_spots()
 	_spawn()
 	_ambience()
 
@@ -87,6 +94,75 @@ func _tier() -> void:
 		return a.global_position.distance_squared_to(player.global_position) < b.global_position.distance_squared_to(player.global_position))
 	for i in live.size():
 		((live[i] as CharacterPawn).get_node("Brain") as PedController).full = i < FULL
+
+## Sends people to the venues' spots near the player: the nearest first, out of sight, except in
+## the first moments of the game (the city was alive before he came). At most SPOT_SHARE of the
+## crowd, so the streets stay busy too.
+func _fill_spots() -> void:
+	if streamer == null:
+		return
+	_age += 0.4
+	var here := player.global_position
+	var used := 0
+	for k: int in _at_spot.keys():
+		var p: CharacterPawn = _at_spot[k] if is_instance_valid(_at_spot[k]) else null
+		if p != null and p in peds and not (p.get_node_or_null("Brain") is PedController and (p.get_node("Brain") as PedController).spot.is_empty()):
+			used += 1
+			continue
+		if p == null or p.global_position.distance_to(here) > SPAWN_MIN:   # gone or left for good: someone takes over later
+			_free_at[k] = _age + 40.0
+			_at_spot.erase(k)
+	var room := mini(int(max_peds * SPOT_SHARE) - used, max_peds - peds.size())
+	if room <= 0:
+		_release_far_spot()
+		return
+	var open: Array = []
+	var i := -1
+	for v in Venues.all():
+		if v.origin.distance_to(here) > SPOT_RANGE + 60.0:
+			i += v.spots.size()
+			continue
+		for s in v.spots:
+			i += 1
+			var d := (s.pos as Vector3).distance_to(here)
+			if d < SPOT_RANGE and not _at_spot.has(i) and _age >= float(_free_at.get(i, 0.0)) and streamer.is_active(WorldGrid.cell_of(s.pos)):
+				open.append([d, i, s])
+	open.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var made := 0
+	for row: Array in open:
+		if made >= mini(room, 6 if _age < 4.0 else PER_TICK):
+			break
+		var s: Dictionary = row[2]
+		if _age > 4.0 and (row[0] < 14.0 or _seen(s.pos)):
+			continue
+		var id := PedCast.pick_from(s.who, _taken(), _rng) if s.has("who") else PedCast.pick(s.role, _taken(), _rng)
+		if _age > 4.0 and not PedCast.ready_now(id):
+			continue
+		var e := spawn_person(id, s.pos, s.yaw)
+		(e.get_node("Brain") as PedController).start_task(s)
+		_at_spot[row[1]] = e
+		made += 1
+
+## Every place is taken: the one furthest away (out of sight, well behind the player) goes, so the
+## venue he walks up to fills (at the next look).
+func _release_far_spot() -> void:
+	var far := 60.0
+	var key := -1
+	for k: int in _at_spot:
+		var p: CharacterPawn = _at_spot[k] if is_instance_valid(_at_spot[k]) else null
+		if p == null:
+			continue
+		var d := p.global_position.distance_to(player.global_position)
+		if d > far and not _seen(p.global_position):
+			far = d
+			key = k
+	if key < 0:
+		return
+	var gone: CharacterPawn = _at_spot[key]
+	_at_spot.erase(key)
+	_free_at[key] = _age + 10.0
+	peds.erase(gone)
+	gone.queue_free()
 
 func _spawn() -> void:
 	var n := peds.size()

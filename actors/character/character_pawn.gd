@@ -27,6 +27,7 @@ var ultimate: Ultimate  ## the one-punch ultimate on a full rage meter
 var focus: Focus       ## the Focus affinity: meter, Ultra Instinct auto-dodge and counter
 var powers: Powers     ## supernatural powers on an energy meter (hold R, attack; G picks)
 var bystander := false ## a calm pedestrian: only walks (no fighting parts run)
+var pinned := false    ## a calm person at a fixed place (on a chair, on a bar): not moved at all
 var suspended := false ## held in the air by a power (telekinesis): no motor, no fighting
 
 func _ready() -> void:
@@ -116,6 +117,10 @@ func _physics_process(delta: float) -> void:
 		intent.clear_edges()
 		return
 	if bystander:
+		if pinned:
+			velocity = Vector3.ZERO
+			intent.clear_edges()
+			return
 		motor.tick(delta, intent)
 		intent.clear_edges()
 		return
