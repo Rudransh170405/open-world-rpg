@@ -31,6 +31,16 @@ func _ready() -> void:
 			rng.seed = a.substr(7).to_int()
 	seed(rng.seed)
 	game = get_parent()
+	_count_steps.call_deferred()
+	_busy = "--monkey-story" in OS.get_cmdline_user_args()
+
+var _steps := {}
+var _busy := false     ## --monkey-story: skips the first day and goes from mission to mission
+
+func _count_steps() -> void:
+	if _busy:
+		game.story.start_new(true)
+	game.story.runner.step_started.connect(func(_a: Variant = null, _b: Variant = null) -> void: _steps[game.story.runner.mission.id] = _steps.get(game.story.runner.mission.id, 0) + 1)
 
 func _process(delta: float) -> void:
 	t += delta / maxf(Engine.time_scale, 0.05)
@@ -59,7 +69,7 @@ func _process(delta: float) -> void:
 		_next = t + rng.randf_range(0.05, 0.6)
 		_act(st, ui, talking)
 	if t >= secs:
-		print("MONKEY %.0f s done, player at %s, missions %s" % [t, game.player.global_position, st.profile.done.keys()])
+		print("MONKEY %.0f s done, player at %s, steps played %s" % [t, game.player.global_position, _steps])
 		var known := {}
 		for l: Array in VoiceLines.all():
 			known["%s|%s" % l] = true
@@ -102,6 +112,20 @@ func _act(st: Node, ui: Object, talking: bool) -> void:
 	if st.on_hold:
 		return
 	var p: CharacterPawn = game.player
+	if _busy and rng.randf() < 0.12:
+		if not st.runner.active():
+			if rng.randf() < 0.5:
+				var c: StringName = Careers.ALL.keys()[rng.randi() % Careers.ALL.size()]
+				st.begin(Careers.next_job(c, rng.randi() % 5), c)
+			elif not st.next_mission().is_empty():
+				st.begin(st.next_mission())
+		elif game.controller.vehicle == null:
+			if rng.randf() < 0.5:
+				p.teleport(st.runner.here() + Vector3(rng.randf_range(-1.5, 1.5), 0.1, rng.randf_range(-1.5, 1.5)))
+			else:
+				for e in get_tree().get_nodes_in_group(&"enemies"):
+					(e as CharacterPawn).health.apply_damage(DamageEvent.make(120.0, DamageEvent.Type.MELEE, p))
+		p.health.reset()
 	match rng.randi() % 60:
 		0:   # somewhere else in the city
 			if game.controller.vehicle == null:

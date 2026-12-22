@@ -81,6 +81,9 @@ func _love() -> void:
 		for o in Lovers.IDS:
 			if o != id:
 				_add(who, Lovers.JEALOUS[0] % String(Lovers.of(o).name).get_slice(" ", 0))
+		for a: Array in Lovers.AMBLE[id]:
+			for i in a.size():
+				_add(who if i % 2 == 0 else "HIM", a[i])
 		for f: Array in d.flirt + [Lovers.COME[id]]:
 			_his(f[0])
 			_add(who, f[1])

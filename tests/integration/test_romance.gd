@@ -256,3 +256,21 @@ func test_stranger_flirts() -> bool:
 	assert_true(ro.talking == &"" and InputContexts.is_active(InputContexts.Context.ON_FOOT), "and they go their ways")
 	await _done()
 	return true
+
+## On the way they talk to each other, one after the other.
+func test_amble() -> bool:
+	await _setup()
+	_meet(&"rosa")
+	ro.rel(&"rosa").scene = 1
+	ro.invite(&"rosa")
+	ro.amble()
+	var said := {}
+	for i in 1500:
+		await _ticks(1)
+		for b: Array in ro.ui._bubbles:
+			said[b[1]] = true
+		if ro._amble.is_empty():
+			break
+	assert_true(said.has("Cole") and said.size() == 2 and ro._amble.is_empty(), "both of them: %s" % [said.keys()])
+	await _done()
+	return true

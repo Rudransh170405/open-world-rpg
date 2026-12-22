@@ -71,7 +71,7 @@ func end() -> void:
 func bubble(who: Node3D, name: String, line: String, secs := 4.5, voice := "") -> bool:
 	_bubbles = _bubbles.filter(func(b: Array) -> bool: return b[0] != who)
 	_bubbles.append([who, name, line, secs])
-	return voice != "" and not open and Voice.play(StringName(voice), line, who)
+	return voice != "" and not open and not Voice.speaking() and Voice.play(StringName(voice), line, who)
 
 func note(t: String) -> void:
 	_note = t

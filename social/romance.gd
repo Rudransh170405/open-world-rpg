@@ -115,6 +115,7 @@ func _process(delta: float) -> void:
 		return
 	_now += delta
 	_age += delta
+	_tick_amble(delta)
 	if _timer >= 0.0:
 		_timer -= delta
 		if _timer < 0.0:
@@ -452,7 +453,38 @@ func _on_fight_ended() -> void:
 		_feel(with_him, 5.0)
 	_after_fight = 3.5
 
+var _amble: Array = []
+var _amble_t := 0.0
+
+## Something small between the two of them, line by line, while they walk.
+func amble() -> void:
+	_amble = (Lovers.AMBLE[with_him].pick_random() as Array).duplicate()
+	_amble.push_front(0)
+	_amble_t = 0.0
+
+func _tick_amble(delta: float) -> void:
+	if _amble.is_empty():
+		return
+	_amble_t -= delta
+	if _amble_t > 0.0 or Voice.speaking():
+		return
+	var p := her_pawn(with_him) if with_him != &"" else null
+	if p == null or talking != &"" or _amble.size() < 2 or ui.open or _enemies_near(16.0):
+		_amble = []
+		return
+	var i: int = _amble[0]
+	var line: String = _amble[1]
+	_amble.remove_at(1)
+	_amble[0] = i + 1
+	var secs := maxf(2.0, line.length() * 0.065)
+	var she := i % 2 == 0
+	var spoken := ui.bubble(p if she else player, _name(with_him) if she else "Cole", line, secs + 1.0, String(with_him).to_upper() if she else "HIM")
+	_amble_t = 0.35 if spoken else secs
+
 func _banter(kind: String) -> void:
+	if kind == "idle" and _rng.randf() < 0.75:
+		amble()
+		return
 	var p := her_pawn(with_him)
 	if p == null or talking != &"":
 		return

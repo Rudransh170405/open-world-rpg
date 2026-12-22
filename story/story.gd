@@ -470,10 +470,10 @@ func train() -> void:
 		var what: String = {&"body": "+15 health", &"fury": "+8% damage", &"spirit": "+12% energy"}[s]
 		var full := lv >= Profile.STAT_MAX
 		var can := not full and profile.money >= profile.price(s)
-		opts.append({text = "%s %d/%d   %s   %s" % [Profile.STATS[s], lv, Profile.STAT_MAX, what, "as far as it goes" if full else "$%d" % profile.price(s)], when = "", fx = "",
+		opts.append({text = "(%s %d/%d   %s   %s)" % [Profile.STATS[s], lv, Profile.STAT_MAX, what, "as far as it goes" if full else "$%d" % profile.price(s)], when = "", fx = "",
 				lines = [{kind = &"tell", text = "You sweat, you swear, you get better." if can else ("There is nothing left to teach you here." if full else "You can't pay for that yet."), when = ""}],
 				act = profile.train.bind(s)})
-	opts.append({text = "Leave it", when = "", fx = "", lines = []})
+	opts.append({text = "(leave it)", when = "", fx = "", lines = []})
 	stage.play([{kind = &"tell", text = TOLD[6], when = ""}, {kind = &"choice", options = opts}], {})
 
 # --- the journal --------------------------------------------------------------------------------

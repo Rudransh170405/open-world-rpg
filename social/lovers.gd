@@ -219,6 +219,30 @@ static func people() -> Array[String]:
 		out.append(ALL[id].person)
 	return out
 
+## On the way through the city, the two of them: she, he, she ...
+const AMBLE := {
+	&"rosa": [["You walk on the outside. Always. Next to the cars.", "Habit.", "It's a good habit. Don't tell me why. Just keep it."],
+		["What are you smiling at?", "You. You greeted that dog by name.", "He's a regular!"],
+		["If you could eat one thing for ever?", "Whatever you're making.", "Coward. ...Good answer, though."],
+		["You smell of cinnamon.", "You were hugging me.", "Was I? I should check again."]],
+	&"maya": [["That man's limping. Left hip.", "You're off duty.", "I'm never off. I'm just quieter."],
+		["Your hand's warm today.", "Is that good, Doctor?", "It's very good. I'm keeping it for observation."],
+		["Tell me something that isn't an emergency.", "Your hair's come loose.", "...Leave it. I like how you're looking at it."],
+		["I had a plan for tonight.", "Sleep?", "Sleep. And then you turned up, looking like that."]],
+	&"kira": [["Race you to the lamp post.", "You always win.", "I know. That's why I like the game."],
+		["You're staring.", "You've got nice shoulders.", "They're not nice. They're EXCELLENT. Go on."],
+		["Slow down. I want this street to be longer.", "Did you just say 'slow'?", "Tell anyone and I'll drop you."],
+		["Who taught you to stand like that?", "You did.", "Damn, I'm good."]],
+	&"elena": [["You read shop signs under your breath, did you know that?", "I do not.", "'Fresh fish.' You said 'fresh fish'. It was adorable."],
+		["Describe me in one word.", "Trouble.", "That's a noun. I'll allow it."],
+		["I'm going to write about this street one day.", "Am I in it?", "You're most of it."],
+		["Say something clever.", "You look beautiful.", "That isn't clever. ...Say it again."]],
+	&"zara": [["Hear that? The tram's in B flat.", "I can't hear it.", "Then come closer. Closer. ...There. That's my heart, actually."],
+		["Everybody's looking at us.", "They're looking at you.", "Baby, I know. I'm being generous."],
+		["Dance with me.", "Here? Now?", "It's a pavement. It's basically a stage that people spit on."],
+		["You're humming my song.", "It's stuck.", "Good. That's how I get you. One bar at a time."]],
+}
+
 ## How she greets him once they are a couple.
 const DEAR := {
 	&"rosa": ["There's my trouble. Did you eat?", "I put your cup on the top shelf. Only I can reach it. With a chair."],
