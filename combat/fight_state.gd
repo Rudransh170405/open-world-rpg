@@ -48,6 +48,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_since_action += delta
 	since_won += delta
+	if pawn.get(&"faction") == &"civilian":
+		return   # bystanders don't look for fights (and 40 of them scanning would cost a lot)
 	_scan_left -= delta
 	if _scan_left <= 0.0:
 		_scan_left = SCAN_EVERY
@@ -81,7 +83,7 @@ func living_targets(radius: float) -> Array[Node3D]:
 	q.collision_mask = Layers.HURTBOX
 	q.collide_with_areas = true
 	q.collide_with_bodies = false
-	for r in pawn.get_world_3d().direct_space_state.intersect_shape(q, 64):
+	for r in pawn.get_world_3d().direct_space_state.intersect_shape(q, 1024):
 		var hb := r.collider as Hurtbox
 		if hb == null or hb.health == null or hb.health.dead:
 			continue
@@ -91,6 +93,8 @@ func living_targets(radius: float) -> Array[Node3D]:
 		var mine: Variant = pawn.get(&"faction")
 		if mine != null and mine != &"" and actor.get(&"faction") == mine:
 			continue   # an ally
+		if actor.get(&"faction") == &"civilian":
+			continue   # a bystander is not an opponent: no fight, no auto-target
 		out.append(actor)
 	return out
 
@@ -122,5 +126,5 @@ func _on_damaged(_event: DamageEvent, dealt: float) -> void:
 	_since_action = 0.0
 	_start()
 	var health := pawn.get_node_or_null(^"Health") as HealthComponent
-	if health != null and dealt >= health.max_health * KNOCKDOWN_FRACTION and not health.dead:
+	if health != null and dealt >= health.max_health * KNOCKDOWN_FRACTION and not health.dead and not pawn.is_in_group(&"player"):   # the player never falls (owner), only flinches
 		knocked_down.emit()

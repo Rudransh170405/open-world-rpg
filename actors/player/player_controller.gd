@@ -56,7 +56,7 @@ func _physics_process(delta: float) -> void:
 			intent.jump_pressed = intent.jump_pressed or Input.is_action_just_pressed("jump")
 			intent.jump_held = Input.is_action_pressed("jump")
 			intent.interact_pressed = intent.interact_pressed or Input.is_action_just_pressed("interact")
-			# Rift mode (hold Caps Lock): left click blinks, right click swaps, no attack or aim
+			# Rift mode (hold Caps Lock): right click selects, left click swaps, no attack or aim
 			var rift_mode := Input.is_action_pressed("rift_slow")
 			intent.aim = Input.is_action_pressed("aim") and not rift_mode
 			# The Witcher 3: Shift + left click is the strong attack (our heavy string)
@@ -64,9 +64,9 @@ func _physics_process(delta: float) -> void:
 					and Input.is_action_just_pressed("fire")
 			if rift_mode:
 				if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.is_action_just_pressed("fire"):
-					intent.rift_blink = true
+					intent.rift_confirm = true
 				if Input.is_action_just_pressed("aim") and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-					intent.rift_swap = true
+					intent.rift_select = true
 			elif strong:
 				intent.kick_pressed = true
 			else:

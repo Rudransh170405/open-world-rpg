@@ -635,9 +635,13 @@ func _tick_hit() -> void:
 	_pending_hit = []
 	var was_blocked := _blocked
 	_blocked = false
-	if _dead or knocked_down() or (health != null and health.dead):
+	if _dead or (health != null and health.dead):
 		return
-	if e.throw:
+	_pain_voice(e, dealt, was_blocked)
+	if knocked_down():
+		return
+	var player := motor != null and motor.body.is_in_group(&"player")
+	if e.throw and not player:
 		play_action(THROWN, 1.0, THROWN_LOCK)
 		return
 	if was_blocked:
@@ -647,7 +651,10 @@ func _tick_hit() -> void:
 		return
 	if weapons != null and weapons.is_swinging():
 		return   # he is mid-strike: no flinch (the hit still counts)
-	if health != null and dealt >= health.max_health * BIG_HIT:
+	if player:
+		# the player only flinches (he never falls down until he dies); the head gets its own flinch
+		play_action(HEAD_REACTION if e.part == Hurtbox.Part.HEAD else pick(REACTIONS), 1.3, 0.2, 0.0, -1.0, false, true)
+	elif health != null and dealt >= health.max_health * BIG_HIT:
 		if e.part == Hurtbox.Part.TORSO and _pending_front:
 			play_action(BODY_BLOW, 1.2, 0.9, 0.0, -1.0, false, true)
 		else:
@@ -657,8 +664,24 @@ func _tick_hit() -> void:
 	else:
 		play_action(pick(REACTIONS), 1.2, 0.25, 0.0, -1.0, false, true)
 
+const PAIN_GAP := 0.45          ## s between pain voices of one character
+var _pain_t := -10.0
+
+## A man's grunt for a hit (a longer groan for a big one); nothing for a blocked hit.
+func _pain_voice(_e: DamageEvent, dealt: float, blocked: bool) -> void:
+	if blocked or motor == null:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _pain_t < PAIN_GAP:
+		return
+	_pain_t = now
+	var big := health != null and dealt >= health.max_health * BIG_HIT
+	Sfx.play(motor.body, &"pain_groan" if big else &"pain_grunt", motor.body.global_position + Vector3.UP * 1.5, 1.0, 0.06)
+
 func _on_died(e: DamageEvent) -> void:
 	_dead = true
+	if motor != null:
+		Sfx.play(motor.body, &"pain_groan", motor.body.global_position + Vector3.UP * 1.5, 2.0, 0.05)
 	_pending_hit = []
 	_locked_left = 0.0
 	stop_emote()

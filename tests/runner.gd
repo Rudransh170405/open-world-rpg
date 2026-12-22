@@ -25,6 +25,7 @@ func _initialize() -> void:
 		files.assign(all.filter(func(f: String) -> bool: return f.get_file().contains(filter)))
 	files.sort()
 	_baseline.assign(root.get_children())
+	await process_frame   # the root enters the tree with the first frame; a file run on its own needs it
 	for path in files:
 		await _run_file(path)
 	print("\nResults: %d passed, %d failed (%d files)" % [_passed, _failed, files.size()])

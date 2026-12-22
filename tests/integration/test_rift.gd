@@ -142,14 +142,16 @@ func test_no_meter_no_rift() -> bool:
 	return true
 
 func test_rift_sounds_exist() -> bool:
-	for s in ["rift_blink", "rift_swap", "rift_slow_on", "rift_slow_off"]:
+	for s in ["rift_blink", "rift_swap", "rift_select", "rift_slow_on", "rift_slow_off"]:
 		assert_true(Sfx.stream(s) != null, s + " sound")
 	return true
 
-## Hold Caps Lock (Rift mode): left click blinks, right click swaps; no attack or aim then.
-func test_rift_mode_mouse_clicks() -> bool:
+## Hold Caps Lock (Rift mode): right click selects what the crosshair is on, left click swaps with
+## it; no attack or aim then.
+func test_rift_mode_select_then_swap() -> bool:
 	var p := await _setup()
-	var e := _shade(Vector3(0, 0, -10))
+	var near := _shade(Vector3(0, 0, -6))
+	var far := _shade(Vector3(8, 0, -14))
 	await _ticks(5)
 	var pc := PlayerController.new()
 	scene.add_child(pc)
@@ -157,35 +159,35 @@ func test_rift_mode_mouse_clicks() -> bool:
 	var view := Node3D.new()
 	scene.add_child(view)
 	pc.view = view
+	p.intent.aim_direction = (Rift.centre_of(far) - p.eye_position()).normalized()
 	Input.action_press("rift_slow")
 	await _ticks(2)
-	var lmb := InputEventMouseButton.new()
-	lmb.button_index = MOUSE_BUTTON_LEFT
-	lmb.pressed = true
-	Input.parse_input_event(lmb)
-	Input.action_press("fire")
-	await _ticks(3)
-	Input.action_release("fire")
-	lmb.pressed = false
-	Input.parse_input_event(lmb)
-	assert_true(p.global_position.z < -8.0, "left click in Rift mode blinks (z %.1f)" % p.global_position.z)
+	await _click(MOUSE_BUTTON_LEFT, "fire")
+	assert_true(p.global_position.length() < 1.0, "nothing selected: a left click does nothing")
 	assert_true(not p.weapons.is_swinging(), "and does not punch")
-	p.teleport(Vector3.ZERO, 0.0)
-	e.teleport(Vector3(0, 0, -10), 0.0)
-	p.rift.value = Rift.MAX
-	await _ticks(5)
-	var rmb := InputEventMouseButton.new()
-	rmb.button_index = MOUSE_BUTTON_RIGHT
-	rmb.pressed = true
-	Input.parse_input_event(rmb)
-	Input.action_press("aim")
-	await _ticks(3)
-	Input.action_release("aim")
-	rmb.pressed = false
-	Input.parse_input_event(rmb)
-	assert_true(p.global_position.z < -8.0, "right click in Rift mode swaps with the enemy ahead (z %.1f)" % p.global_position.z)
+	await _click(MOUSE_BUTTON_RIGHT, "aim")
+	assert_true(p.rift.marked == far, "right click selects the one under the crosshair, not the nearest")
+	assert_true(p.global_position.length() < 1.0, "selecting doesn't swap yet")
+	await _click(MOUSE_BUTTON_LEFT, "fire")
+	assert_true(p.global_position.distance_to(Vector3(8, 0, -14)) < 1.5, "left click swaps (%s)" % p.global_position)
+	assert_true(far.global_position.length() < 1.5, "the other stands where he stood")
+	assert_true(near.global_position.distance_to(Vector3(0, 0, -6)) < 1.5, "the nearer one didn't move")
+	assert_true(p.rift.marked == null, "selection used up")
 	Input.action_release("rift_slow")
 	await _ticks(3)
 	pc.free()
 	_end(p)
 	return true
+
+func _click(button: MouseButton, action: String) -> void:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = button
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	Input.action_press(action)
+	await _ticks(3)
+	Input.action_release(action)
+	var up := ev.duplicate() as InputEventMouseButton
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _ticks(2)

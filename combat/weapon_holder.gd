@@ -41,6 +41,7 @@ const HAND_BONE := "RightHand"
 @export var chest_height := 1.13
 
 var index := -1
+var damage_scale := 1.0         ## multiplies everything this holder deals (enemies hit softer)
 var mag := PackedInt32Array()
 var reserve := PackedInt32Array()
 var aiming := false             ## aim held with a weapon (or power) that fires at the crosshair
@@ -618,7 +619,7 @@ func _strike(hb: Hurtbox, scale: float) -> void:
 	var dir := (hb.global_position - p.global_position)
 	dir.y = 0.0
 	var st := style()
-	var dmg := st.base_damage * m.damage_mult * scale
+	var dmg := st.base_damage * m.damage_mult * scale * damage_scale
 	var e := DamageEvent.make(dmg, DamageEvent.Type.MELEE, p, hb.global_position,
 			dir.normalized() * st.base_impulse * m.impulse_mult * scale)
 	e.move = m.id
@@ -763,7 +764,7 @@ func _launch() -> void:
 	var proj := Projectile.launch(p.get_parent(), w.projectile_model if w != null else null, from, vel, self)
 	proj.gravity = gravity
 	proj.move = m
-	proj.damage = style().base_damage * m.damage_mult
+	proj.damage = style().base_damage * m.damage_mult * damage_scale
 	proj.impulse = style().base_impulse * m.impulse_mult
 	proj.exclude = _exclusions()
 	if m.projectile == &"bomb":

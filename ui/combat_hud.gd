@@ -67,6 +67,33 @@ func _character() -> CharacterPawn:
 func on_foot() -> bool:
 	return controller != null and controller.pawn is CharacterPawn
 
+## Rift mode: a crosshair, thin brackets on what a right click would select, and a bright diamond
+## on the selection (left click swaps with it).
+func _draw_rift(c: CharacterPawn, centre: Vector2, font: Font) -> void:
+	var purple := Color(0.8, 0.5, 1.0)
+	_canvas.draw_circle(centre, 2.5, purple)
+	_canvas.draw_arc(centre, 12.0, 0.0, TAU, 32, purple, 1.5)
+	var cam := _canvas.get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	for t: Node3D in [c.rift.hover, c.rift.marked]:
+		if t == null or not is_instance_valid(t) or cam.is_position_behind(Rift.centre_of(t)):
+			continue
+		var at := cam.unproject_position(Rift.centre_of(t))
+		var half := 1.0 if t is CharacterPawn else 0.6
+		var r := clampf(at.distance_to(cam.unproject_position(Rift.centre_of(t) + cam.global_basis.y * half)), 14.0, 220.0)
+		if t == c.rift.marked:
+			var pts := PackedVector2Array([at + Vector2(0, -r), at + Vector2(r * 0.7, 0), at + Vector2(0, r), at + Vector2(-r * 0.7, 0), at + Vector2(0, -r)])
+			_canvas.draw_polyline(pts, Color(0.9, 0.45, 1.0), 4.0)
+			var txt := "left click: swap"
+			_canvas.draw_string_outline(font, at + Vector2(-48, -r - 10), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color(0, 0, 0, 0.8))
+			_canvas.draw_string(font, at + Vector2(-48, -r - 10), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.95, 0.8, 1.0))
+		else:
+			for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+				var k := at + d * Vector2(r * 0.6, r)
+				_canvas.draw_line(k, k - Vector2(d.x * r * 0.25, 0), purple, 2.0)
+				_canvas.draw_line(k, k - Vector2(0, d.y * r * 0.25), purple, 2.0)
+
 func _draw_hud() -> void:
 	var c := _character()
 	if c == null:
@@ -94,6 +121,8 @@ func _draw_hud() -> void:
 			var full := w.gather >= 1.0
 			_canvas.draw_arc(centre, 24.0, -PI * 0.5, -PI * 0.5 + TAU * w.gather, 48,
 					Color(0.5, 0.85, 1.0) if not full else Color(0.85, 0.95, 1.0), 3.0 if not full else 5.0)
+	if c.rift != null and c.rift.mode:
+		_draw_rift(c, centre, font)
 	# emote name, bottom centre
 	if emote_left > 0.0:
 		var a3 := clampf(emote_left / 0.4, 0.0, 1.0)
@@ -134,13 +163,13 @@ func _draw_hud() -> void:
 		var rt := "ONE PUNCH  (U)" if full else "RAGE"
 		_canvas.draw_string_outline(font, rr.position + Vector2(rr.size.x + 10, 10), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		_canvas.draw_string(font, rr.position + Vector2(rr.size.x + 10, 10), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.6, 0.35) if not full else Color(1, 0.85, 0.5))
-	# rift (the Rift Eye): blink V, swap B, hold N to slow time
+	# rift (the Rift Eye): blink V; hold Caps Lock, right click selects, left click swaps
 	if c.rift != null:
 		var rr2 := Rect2(24, size.y - 110, 220, 10)
 		var rf := c.rift.fraction()
 		_canvas.draw_rect(rr2.grow(2), Color(0, 0, 0, 0.6))
 		_canvas.draw_rect(Rect2(rr2.position, Vector2(rr2.size.x * rf, rr2.size.y)), Color(0.7, 0.3, 1.0) if not c.rift.slowing else Color(0.9, 0.55, 1.0))
-		var rtxt := "RIFT  (hold Caps Lock: slow, left click blink, right click swap)"
+		var rtxt := "RIFT  (hold Caps Lock: slow, right click select, left click swap; V blink)"
 		_canvas.draw_string_outline(font, rr2.position + Vector2(rr2.size.x + 10, 10), rtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		_canvas.draw_string(font, rr2.position + Vector2(rr2.size.x + 10, 10), rtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.65, 1.0))
 		if c.rift.slowing:

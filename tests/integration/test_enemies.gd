@@ -1,6 +1,6 @@
 extends TestCase
 ## AI enemies (the Shades): brawlers close in and hit the player with the player's own moves,
-## only two attack at once, archers shoot him from range; allies don't hurt each other; rage fills
+## they take turns with a pause between strings, archers shoot him from range; allies don't hurt each other; rage fills
 ## from hits; the enemies' decisions don't flicker.
 
 const CHARACTER := preload("res://actors/character/character.tscn")
@@ -135,5 +135,68 @@ func test_dead_enemy_stops() -> bool:
 	await _ticks(5)
 	assert_eq(c.state, EnemyController.State.DEAD, "dead state")
 	assert_eq(EnemyController.attackers(), 0, "gives up its attack turn")
+	_done()
+	return true
+
+## Room to fight back (owner: like The Witcher 3): the strings of a group come with gaps between them.
+func test_group_leaves_gaps_between_strings() -> bool:
+	var player := await _setup()
+	for i in 4:
+		_enemy(Vector3(-6 + i * 4, 0, -6), EnemyController.Kind.BRAWLER)
+	var gaps: Array[float] = []
+	var hits := [0]
+	player.health.damaged.connect(func(_e: DamageEvent, _d: float) -> void: hits[0] += 1)
+	var quiet := 0.0
+	var was := false
+	var started := false
+	for i in 1500:   # 25 s
+		await tree.physics_frame
+		player.health.health = player.health.max_health
+		var now := EnemyController.string_running()
+		if now and not was and started:
+			gaps.append(quiet)
+		if now:
+			started = true
+			quiet = 0.0
+		else:
+			quiet += 1.0 / 60.0
+		was = now
+	print("METRIC string gaps %s, hits in 25 s: %d" % [gaps, hits[0]])
+	assert_true(gaps.size() >= 2, "they keep attacking (%d strings)" % (gaps.size() + 1))
+	assert_true(hits[0] >= 1, "and still hit a player who stands there")
+	for g in gaps:
+		assert_true(g >= EnemyController.LULL.x - 0.1, "a pause of %.1f s before the next string" % g)
+	_done()
+	return true
+
+func test_archers_share_one_arrow_turn() -> bool:
+	var player := await _setup()
+	for i in 3:
+		_enemy(Vector3(-6 + i * 6, 0, -14), EnemyController.Kind.ARCHER)
+	var shots := [0]
+	scene.child_entered_tree.connect(func(n: Node) -> void:
+		if n is Projectile:
+			shots[0] += 1)
+	for i in 1200:   # 20 s
+		await tree.physics_frame
+		player.health.health = player.health.max_health
+	assert_true(shots[0] >= 1 and shots[0] <= 4, "3 archers together shot %d arrows in 20 s (1 to 4)" % shots[0])
+	_done()
+	return true
+
+## The owner's rule: the player only flinches; he never goes down until he dies.
+func test_player_never_falls_until_dead() -> bool:
+	var player := await _setup()
+	var anim := player.animator
+	var e := DamageEvent.make(player.health.max_health * 0.5, DamageEvent.Type.MELEE, null, player.global_position + Vector3.UP)
+	e.throw = true
+	player.health.apply_damage(e)
+	await _ticks(4)
+	assert_true(not anim.knocked_down(), "a huge hit doesn't knock the player down")
+	assert_true(anim.action in anim.REACTIONS or anim.action == anim.HEAD_REACTION, "he flinches (%s)" % anim.action)
+	player.health.apply_damage(DamageEvent.make(1000.0, DamageEvent.Type.MELEE, null, player.global_position))
+	await _ticks(4)
+	assert_true(player.health.dead, "dead at 0")
+	assert_true(anim.action in anim.DEATHS_FRONT or anim.action in anim.DEATHS_BACK, "and only then falls (%s)" % anim.action)
 	_done()
 	return true

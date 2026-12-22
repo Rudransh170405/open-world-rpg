@@ -98,6 +98,52 @@ def thud(sec, f0, f1, noise_cut):
     return body + 0.8 * smack
 
 
+VOWELS = {   # (F1, F2, F3) Hz of a man's vocal tract
+    "uh": (620, 1150, 2500), "oh": (460, 850, 2400), "ah": (740, 1150, 2500),
+}
+
+
+def resonate(x, freq, bw):
+    """Two-pole resonator (a vocal-tract formant); freq may be an array (a gliding vowel)."""
+    freq = np.broadcast_to(np.asarray(freq, dtype=float), x.shape)
+    r = np.exp(-np.pi * bw / SR)
+    a1 = 2 * r * np.cos(2 * np.pi * freq / SR)
+    a2 = -r * r
+    y = np.zeros_like(x)
+    y1 = y2 = 0.0
+    g = 1.0 - r
+    for i in range(len(x)):
+        v = g * x[i] + a1[i] * y1 + a2 * y2
+        y2 = y1
+        y1 = v
+        y[i] = v
+    return y
+
+
+def voice(sec, pitch, vowel, breath=0.3, fry=0.3, attack=0.02, decay=0.2, wobble=0.0):
+    """A man's voice: glottal pulses (pitch = key pitches in Hz, interpolated) with vocal fry and
+    breath noise, shaped by three formants; the vowel glides a little towards the open "ah"."""
+    n = int(SR * sec)
+    tt = np.arange(n) / SR
+    f0 = np.interp(tt, np.linspace(0, sec, len(pitch)), pitch)
+    f0 = f0 * (1 + 0.012 * rng.standard_normal(n).cumsum() / np.sqrt(n) * 8)       # slow pitch drift
+    if wobble:
+        f0 = f0 * (1 + 0.02 * np.sin(2 * np.pi * wobble * tt))
+    ph = np.cumsum(f0) / SR
+    saw = 2.0 * (ph % 1.0) - 1.0
+    pulse = saw - 0.5 * np.roll(saw, 1)                                              # a glottal-like, steep falling edge
+    fry_gate = 1.0 - fry * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 27 * tt + rng.uniform(0, 6))))   # creaky amplitude pulses
+    src = pulse * fry_gate + breath * rng.standard_normal(n) * 0.6
+    f1, f2, f3 = VOWELS[vowel]
+    glide = np.linspace(0, 1, n) ** 1.5
+    a1, a2, a3 = VOWELS["ah"]
+    out = (resonate(src, f1 + (a1 - f1) * 0.25 * glide, 90) * 1.0
+           + resonate(src, f2 + (a2 - f2) * 0.25 * glide, 110) * 0.7
+           + resonate(src, f3, 160) * 0.35)
+    amp = env(n, attack, decay, 0.0) * np.where(tt > sec - 0.06, (sec - tt) / 0.06, 1.0)
+    return out * amp
+
+
 def main():
     # swings
     # swings: each weapon its own (owner): fists light, sword a sharp thin swish, hammer deep and heavy
@@ -283,16 +329,16 @@ def main():
         crowd += b / np.max(np.abs(b)) * (0.6 + 0.4 * np.sin(2 * np.pi * int(rng.integers(4, 8)) * tt + rng.uniform(0, 6)))   # whole cycles: the loop wraps cleanly
     crowd *= 0.7 + 0.3 * np.sin(2 * np.pi * (2 / sec) * tt)
     save("crowd_loop", crowd, gain=0.7, loop=True)
-    # a person yelling (hit / alarmed): a short voiced burst gliding in pitch, three variants
-    for i, f0 in enumerate([150, 190, 230]):
-        sec = 0.55
-        n = int(SR * sec)
-        tt = t(sec)
-        f = f0 * (1.0 + 0.35 * np.sin(np.pi * tt / sec)) * (1 + 0.02 * np.sin(2 * np.pi * 6 * tt))
-        ph = np.cumsum(f) / SR
-        voice = sum(a * np.sin(2 * np.pi * ph * k) for k, a in [(1, 1.0), (2, 0.7), (3, 0.6), (4, 0.5), (5, 0.35), (6, 0.3), (7, 0.2)])
-        form = band(voice, 700, 1300) + 0.5 * band(voice, 2000, 3000) + 0.3 * voice
-        save("ped_yell" if i == 0 else f"ped_yell_{i + 1}", form * env(n, 0.04, 0.35, 0.3) * np.where(tt > sec - 0.1, (sec - tt) / 0.1, 1.0))
+    # rift: the soft lock-on when a swap target is selected
+    sec = 0.22
+    save("rift_select", (np.sin(2 * np.pi * 660 * t(sec)) + 0.6 * np.sin(2 * np.pi * 990 * t(sec))) * env(int(SR * sec), 0.005, 0.06), gain=0.5)
+    # real-sounding male voices (formant synthesis: glottal source through vocal-tract resonators)
+    for i, (f0, vow) in enumerate([(118, "uh"), (104, "oh"), (128, "uh")]):
+        save("pain_grunt" if i == 0 else f"pain_grunt_{i + 1}", voice(0.28 + 0.04 * i, [f0 * 1.05, f0 * 0.82], vow, breath=0.45, fry=0.5, attack=0.012, decay=0.11))
+    for i, (f0, vow) in enumerate([(100, "oh"), (92, "ah")]):
+        save("pain_groan" if i == 0 else f"pain_groan_{i + 1}", voice(1.0 + 0.2 * i, [f0 * 1.1, f0 * 0.95, f0 * 0.78], vow, breath=0.35, fry=0.7, attack=0.08, decay=0.55, wobble=3.5))
+    for i, f0 in enumerate([135, 150, 125]):   # a startled man's shout, low (a real shout, not a squeal)
+        save("ped_yell" if i == 0 else f"ped_yell_{i + 1}", voice(0.6, [f0 * 0.95, f0 * 1.12, f0 * 0.9], "ah", breath=0.3, fry=0.15, attack=0.03, decay=0.3))
 
 
 if __name__ == "__main__":

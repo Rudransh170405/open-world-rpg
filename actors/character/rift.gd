@@ -1,7 +1,9 @@
 class_name Rift
 extends Node
 ## The Rift Eye (step 2e-6): bends space and time on its own meter (0..100, refills when idle).
-## V blinks ahead, B swaps places with the enemy (or prop) he faces, holding N slows time.
+## Hold Caps Lock for Rift mode (time slows): right click selects the enemy, person or prop under
+## the crosshair, left click swaps places with it (owner's call). V blinks ahead any time; B swaps
+## at once with the selection, else with the nearest enemy or prop he faces.
 
 signal used(kind: StringName)
 
@@ -10,12 +12,13 @@ const REGEN := 9.0                ## per s after REGEN_DELAY
 const REGEN_DELAY := 1.2
 const BLINK_COST := 25.0
 const BLINK_RANGE := 14.0
-const SWAP_COST := 35.0
+const SWAP_COST := 25.0
 const SWAP_RANGE := 40.0
 const SWAP_CONE := 40.0           ## degrees
 const PROP_RANGE := 25.0
+const PICK_ANGLE := 7.0           ## degrees off the crosshair a thing can still be selected
 const SLOW_START := 20.0          ## needed to start the slow
-const SLOW_DRAIN := 22.0          ## per real s while held
+const SLOW_DRAIN := 12.0          ## per real s while held
 const SLOW_SCALE := 0.3
 const BEAT_SCALE := 0.4           ## the beat of slow-motion after a blink or swap
 const BEAT_TIME := 0.5            ## real s
@@ -24,6 +27,9 @@ const PURPLE := Color(0.7, 0.3, 1.0)
 var pawn: CharacterPawn
 var value := MAX
 var slowing := false
+var mode := false                 ## Caps Lock held: the mouse selects and swaps
+var hover: Node3D = null          ## what a right click would select now
+var marked: Node3D = null         ## selected to swap with
 var _wait := 0.0
 var _beat_id := 0
 
@@ -34,14 +40,27 @@ func tick_input(intent: PawnIntent) -> void:
 	if pawn.health != null and pawn.health.dead or pawn.suspended:
 		_end_slow()
 		return
+	mode = intent.rift_slow
+	if marked != null and not _swappable(marked):
+		marked = null
+	hover = pick(intent) if mode else null
+	if intent.rift_select:
+		marked = hover   # on nothing: clears the selection
+		if marked != null:
+			_sound(&"rift_select", pawn.global_position)
 	if intent.rift_blink:
 		blink(intent)
+	elif intent.rift_confirm:
+		if marked != null:
+			swap(intent)
 	elif intent.rift_swap:
 		swap(intent)
 	if intent.rift_slow and (slowing or value >= SLOW_START):
 		_begin_slow()
 	else:
 		_end_slow()
+	if not mode:
+		marked = null
 
 func _physics_process(delta: float) -> void:
 	if slowing:
@@ -86,14 +105,49 @@ func blink(intent: PawnIntent) -> bool:
 	used.emit(&"blink")
 	return true
 
-## Swaps places with the enemy he faces (the nearest in a cone; else a prop). The enemy lands
+## Alive (or a loose prop), in range and not himself.
+func _swappable(n: Node3D) -> bool:
+	if not is_instance_valid(n) or not n.is_inside_tree() or n == pawn:
+		return false
+	var c := n as CharacterPawn
+	if c != null and (c.suspended or c.health != null and c.health.dead):
+		return false
+	var prop := n as ThrowableProp
+	if prop != null and prop.freeze:
+		return false
+	return n.global_position.distance_to(pawn.global_position) <= SWAP_RANGE
+
+## The middle of a thing: what the crosshair is measured against and the HUD draws around.
+static func centre_of(n: Node3D) -> Vector3:
+	return n.global_position + (Vector3.UP * 1.0 if n is CharacterPawn else Vector3.ZERO)
+
+## The enemy, person or prop closest to the crosshair (within PICK_ANGLE of it), else null.
+func pick(intent: PawnIntent) -> Node3D:
+	var dir := intent.aim_direction if intent.aim_direction.length_squared() > 0.0001 else -pawn.global_basis.z
+	var from := intent.aim_origin if intent.aim_origin != Vector3.ZERO else pawn.eye_position()
+	var best: Node3D = null
+	var best_a := deg_to_rad(PICK_ANGLE)
+	for g: StringName in [&"enemies", &"peds", &"throwable"]:
+		for n in pawn.get_tree().get_nodes_in_group(g):
+			var t := n as Node3D
+			if t == null or not _swappable(t):
+				continue
+			var a := (centre_of(t) - from).angle_to(dir)
+			if a < best_a:
+				best_a = a
+				best = t
+	return best
+
+## Swaps places with the selection, else the enemy he faces (the nearest in a cone; else a prop). The enemy lands
 ## where he stood, facing him.
 func swap(intent: PawnIntent) -> bool:
 	var look := intent.aim_direction if intent.aim_direction.length_squared() > 0.0001 else -pawn.global_basis.z
 	var flat := Vector3(look.x, 0, look.z).normalized()
-	var target := _pick_enemy(flat)
-	var prop: ThrowableProp = null
-	if target == null:
+	var target := marked as CharacterPawn
+	var prop := marked as ThrowableProp
+	if marked == null:
+		target = _pick_enemy(flat)
+	if target == null and prop == null:
 		prop = _pick_prop(flat)
 		if prop == null:
 			return false
@@ -118,6 +172,7 @@ func swap(intent: PawnIntent) -> bool:
 		prop.global_position = mine + lift + Vector3.UP * 0.6
 		prop.linear_velocity = Vector3.ZERO
 		prop.angular_velocity = Vector3.ZERO
+	marked = null
 	_sound(&"rift_swap", mine)
 	_beat()
 	used.emit(&"swap")
@@ -213,4 +268,7 @@ func _sound(s: StringName, at: Vector3) -> void:
 
 func reset() -> void:
 	_end_slow()
+	mode = false
+	marked = null
+	hover = null
 	value = MAX

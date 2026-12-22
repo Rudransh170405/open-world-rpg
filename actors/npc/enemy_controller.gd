@@ -4,10 +4,12 @@ extends Node
 ## writes its PawnIntent each physics tick, exactly like the player's controller (Architecture
 ## §3.2), so it moves, fights, blocks and dodges with the same body and moves as the player.
 ##   BRAWLER: closes in and fights hand to hand (punch and kick strings), blocks and dodges some
-##            of the player's attacks; at most MAX_ATTACKERS brawlers attack at once, the rest
-##            circle at a distance waiting for their turn (readable fights).
+##            of the player's attacks. They take turns (The Witcher 3 rhythm, owner's call): one
+##            attacks with a short string, backs off, and nobody starts another for a LULL, so
+##            the player has room to hit back or switch powers. The rest circle at a distance.
 ##   ARCHER:  keeps 9-18 m away, aims the bow at the player (the same aim and fire as the player)
-##            and shoots every few seconds.
+##            and shoots now and then: all archers share one arrow turn (ARROW_GAP), hold it
+##            while a brawler is striking, and aim for WIND_UP s first so it can be dodged.
 ## Decisions run at THINK_HZ with a minimum time per state, so they don't flicker.
 
 enum Kind { BRAWLER, ARCHER }
@@ -16,7 +18,12 @@ enum State { IDLE, CHASE, WAIT, ATTACK, BACK_OFF, DEAD }
 const SIGHT := 35.0            ## m: notices the player this close
 const ATTACK_RANGE := 1.45     ## m: starts a string this close
 const WAIT_RANGE := 3.6        ## m: circles here without an attack turn
-const MAX_ATTACKERS := 2
+const MAX_ATTACKERS := 1
+const LULL := Vector2(1.8, 3.0)       ## s without any new string after one ends (min, max)
+const TURN_TIME := 6.0                ## s an attack turn lasts at most (a runner isn't chased by one forever)
+const ARROW_GAP := Vector2(5.0, 8.0)  ## s between arrows, all archers together
+const WIND_UP := 1.4                  ## s an archer aims before letting go
+const DAMAGE_SCALE := 0.6             ## enemies hit softer than the player does with the same moves
 const THINK_HZ := 10.0
 const MIN_STATE_TIME := 0.35
 const FACTION := &"shade"
@@ -41,7 +48,22 @@ var _shot_cd := 2.0
 var _aim_error := Vector3.ZERO
 var rng := RandomNumberGenerator.new()
 
+var _turn_t := 0.0
+
 static var _attackers: Array[EnemyController] = []
+static var _lull_until := 0.0    ## game seconds (_clock)
+static var _arrow_at := 0.0      ## no arrow before this
+
+## Game time in s, counted in physics ticks (so slow motion stretches the gaps as well).
+static func _clock() -> float:
+	return Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
+
+## True while some brawler is in the middle of his string.
+static func string_running() -> bool:
+	for a in _attackers:
+		if is_instance_valid(a) and a._presses_left > 0:
+			return true
+	return false
 
 func possess(p: CharacterPawn) -> void:
 	pawn = p
@@ -52,6 +74,8 @@ func possess(p: CharacterPawn) -> void:
 	_strafe = 1.0 if rng.randf() < 0.5 else -1.0
 	_attack_cd = rng.randf_range(0.3, 1.2)
 	_shot_cd = rng.randf_range(1.5, 3.0)
+	if pawn.weapons != null:
+		pawn.weapons.damage_scale = DAMAGE_SCALE
 	if pawn.health != null:
 		pawn.health.died.connect(func(_e: DamageEvent) -> void: _set_state(State.DEAD))
 	if kind == Kind.ARCHER:
@@ -111,16 +135,26 @@ func _think() -> void:
 	if kind == Kind.ARCHER:
 		_set_state(State.ATTACK if d <= SIGHT else State.CHASE)
 		return
-	var mine := self in _attackers
-	if not mine and _attackers.size() < MAX_ATTACKERS and d < 9.0:
-		_attackers.append(self)
-		mine = true
-	if state == State.BACK_OFF and _state_t < 0.8:
+	if state == State.BACK_OFF and _state_t < 1.4:
 		return
+	var mine := self in _attackers
+	if mine and _presses_left == 0 and _clock() - _turn_t > TURN_TIME:
+		_end_turn()
+		mine = false
+	if not mine and _attackers.size() < MAX_ATTACKERS and d < 9.0 and _attack_cd <= 0.0 and _clock() >= _lull_until:
+		_attackers.append(self)
+		_turn_t = _clock()
+		mine = true
 	if mine:
 		_set_state(State.ATTACK if d <= WAIT_RANGE + 0.5 else State.CHASE)
 	else:
 		_set_state(State.WAIT if d <= WAIT_RANGE + 2.5 else State.CHASE)
+
+## Gives the attack turn back; everybody waits a LULL before the next one starts.
+func _end_turn() -> void:
+	_attackers.erase(self)
+	_lull_until = _clock() + rng.randf_range(LULL.x, LULL.y)
+	_attack_cd = rng.randf_range(1.5, 3.0)   # somebody else goes next, if there is anybody
 
 func _tick_brawler(delta: float, d: float, dir: Vector3) -> void:
 	var it := pawn.intent
@@ -147,22 +181,20 @@ func _tick_brawler(delta: float, d: float, dir: Vector3) -> void:
 					_presses_left -= 1
 					_press_t = rng.randf_range(0.35, 0.55)
 					if _presses_left == 0:
-						_attack_cd = rng.randf_range(1.0, 2.2)
-						if rng.randf() < 0.4:
-							_set_state(State.BACK_OFF)
+						_end_turn()
+						_set_state(State.BACK_OFF)
 				return
 			if d > ATTACK_RANGE:
 				it.move = dir * (1.0 if d > 2.2 else 0.6)
-			elif _attack_cd <= 0.0 and not pawn.weapons.is_swinging():
+			elif not pawn.weapons.is_swinging():
 				_kick = rng.randf() < 0.35
-				_presses_left = rng.randi_range(1, 4)
+				_presses_left = rng.randi_range(1, 3)
 				_press_t = 0.0
 			else:
 				it.move = side * 0.35
 		State.BACK_OFF:
-			it.move = (-dir * 0.8 + side * 0.4).limit_length(1.0)
-			if _state_t > 0.8:
-				_attackers.erase(self)
+			if not pawn.weapons.is_swinging():   # finish the last strike first
+				it.move = (-dir * 0.8 + side * 0.4).limit_length(1.0) if d < WAIT_RANGE + 0.5 else side * 0.4
 
 ## Blocks or dodges some of the player's swings (decided once per swing).
 func _defend(delta: float, d: float) -> void:
@@ -196,8 +228,9 @@ func _tick_archer(delta: float, d: float, dir: Vector3) -> void:
 		it.select_weapon = 3
 		return
 	_shot_cd -= delta
-	if _aim_t < 0.0 and _shot_cd <= 0.0 and d <= SIGHT:
+	if _aim_t < 0.0 and _shot_cd <= 0.0 and d <= SIGHT and _clock() >= _arrow_at and not string_running():
 		_aim_t = 0.0
+		_arrow_at = _clock() + WIND_UP + rng.randf_range(ARROW_GAP.x, ARROW_GAP.y)
 		var miss := clampf(d / 40.0, 0.05, 0.6)
 		_aim_error = Vector3(rng.randf_range(-miss, miss), rng.randf_range(-miss, miss) * 0.5, rng.randf_range(-miss, miss))
 	if _aim_t >= 0.0:
@@ -208,9 +241,9 @@ func _tick_archer(delta: float, d: float, dir: Vector3) -> void:
 		it.aim = true
 		it.aim_origin = eye
 		it.aim_direction = (chest - eye).normalized()
-		if _aim_t >= 0.9 and not pawn.weapons.is_swinging():
+		if _aim_t >= WIND_UP and not pawn.weapons.is_swinging():
 			it.fire_pressed = true
-		if _aim_t >= 1.9:
+		if _aim_t >= WIND_UP + 1.0:
 			_aim_t = -1.0
 			_shot_cd = rng.randf_range(2.0, 3.5)
 
