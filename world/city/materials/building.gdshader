@@ -6,6 +6,8 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform float floor_height = 3.5;
 uniform float bay_width = 3.0;
+// How dark it is: lamps are lit behind the windows (Daylight).
+global uniform float lamps;
 uniform vec3 window_color : source_color = vec3(0.16, 0.2, 0.26);
 
 varying vec3 world_pos;
@@ -70,4 +72,6 @@ void fragment() {
 	ALBEDO = mix(base, pane, w);
 	ROUGHNESS = mix(0.9, 0.2, w);
 	SPECULAR = mix(0.3, 0.65, w);
+	float lit = max(step(0.62, fract(h * 7.31)), shop) * (0.45 + 0.55 * fract(h * 3.7));
+	EMISSION = mix(vec3(1.0, 0.66, 0.34), vec3(0.95, 0.86, 0.7), fract(h * 11.0)) * w * lit * lamps * 0.75;
 }

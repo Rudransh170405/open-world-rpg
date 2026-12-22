@@ -59,7 +59,7 @@ BRANDT[kess_alive]: And our friend Kess says that every relay has a guard, and t
 - Let me ask them nicely first. {hum+2}
   BRANDT: Do. I'd love to see it. I'd bring popcorn.
 > fight bbb,bba at church | The first relay: at the chapel
-> play 7 at church | Pull the cables: E when the rings meet
+> play 7 cables at church | Pull the cables: E when the rings meet
 > race 130 at cemetery | They know. Get to the second relay before they move it!
 > fight bbb,bbb human at cemetery | The second relay: Meridian's men
 * GUARD
@@ -71,7 +71,7 @@ GUARD: I've got a kid at Harbour School. She drew you. With six arms. I've got t
   GUARD: ...Yeah. Yeah, all right. The third one's behind the old fountain. The code's my kid's birthday. I did that so somebody would be able to guess it.
 - Get out of my way. {hum-2}
   GUARD: The old fountain! It's behind the old fountain! I'm going! I'm gone!
-> play 6 at old_fountain | The third relay
+> play 6 cables at old_fountain | The third relay
 > hold 60 at old_fountain | It screams for help. Hold on till it's dead.
 * 
 -- The hum stops. For a moment the whole east side is dark, from the harbour to the hills. You'd forgotten how many stars there are.
@@ -99,7 +99,7 @@ BRANDT: They're coming on three sides. The church, the school, and here. Buy me 
 * MAYA BRANDT
 MAYA: You're at five beats. Five. You can't sew another one. I'm serious. There's nothing left to pull the thread from.
 MAYA[shades_in]: But look at this. LOOK at it. Bed twelve. We read her the list, and at the hundred and fourth name she put up her hand. Like at school. Her name's Ines. She wants her shoes.
--- Ines. Bare feet, glitter on her nose, the 18:40. You said you'd bring nothing round.
+-- Ines. Bare feet, glitter on her nose, the 18:40. She told you to leave the onions at home.
 MAYA[shades_in]: She says you owe her a dinner. She says it's STILL tomorrow.
 MAYA[!shades_in]: They're still standing out there. They haven't knocked again. I almost wish they would.
 BRANDT: Somebody's on my line for you. He says he's got a violin and no patience.
@@ -170,7 +170,7 @@ BRAM: It's noted. GERTRUDE!
 BRANDT: That'll hold the pit's edge. It won't hold the men with rifles. That's you and me.
 BRANDT[kess_witness]: Kess gave us the door codes, the shifts and the coffee breaks. He wrote it out like sheet music.
 > fight bbb,bbbb,bb human at tower | Break through Meridian's guards
-> play 8 at tower | Kess's codes, or brute patience: E when the rings meet
+> play 8 locks at tower | Kess's codes, or brute patience: E when the rings meet
 > fight bbb,bbba,bbb at tower_pit | Down into the pit
 * LORNE NIA
 ( crack )
@@ -215,6 +215,7 @@ HEDDA[mirror_dead]: You've killed the one that could have shown you the way. You
   NIA: Like I hold a coin. It doesn't fall. You hear me? It does NOT fall until I say so.
 ( fade )
 -- It isn't dark, in there. That surprises you. It's Harbour Street, in the rain, and it's always the same minute.
+~ other
 > fight bbb,bbba,bbbb at tower_pit | Everyone you didn't stop for
 > [!mirror_whole] boss MIRROR 560 at tower_pit | Everything you threw away
 > [mirror_whole] boss SHADE 460 at tower_pit | The oldest one, that has eaten all the names
@@ -234,7 +235,7 @@ LENA: ...What's that? Do you hear that?
 === m20 | What it costs | tower_pit
 ? The door has to be shut. Somebody has to be on the inside. Unless.
 $ 0
-~ crack
+~ other
 * LENA
 LENA: I can hear them. There must be hundreds. Who ARE they?
 HIM: A builder. A doctor. A woman who hits people with sugar bowls. They're all awful singers.

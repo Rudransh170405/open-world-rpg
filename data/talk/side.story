@@ -49,7 +49,7 @@ JONAS: My coat. It's a very quiet fan.
   JONAS: She'd have shouted at the referee for an hour and then asked what the rules are.
 ( stroll off )
 JONAS: All right. Gym. One more time. For honour.
-> play 9 pull at gym | Beat Jonas: press E when the rings meet
+> play 9 pull JONAS at gym | Beat Jonas: press E when the rings meet
 * JONAS
 JONAS: I let you win.
 HIM: You were lying on the ground.
@@ -75,6 +75,6 @@ OTTO: I went for a newspaper, you see. At 18:39. I've always thought that somebo
 HIM: Then tell it again.
 OTTO: From the beginning?
 - From the beginning. {hum+3}
-  OTTO: Good. Doors. People think a story starts with a hero...
+  OTTO: Good. Every night that week, Cole had the same dream...
 - Start with the onions. {hum+3}
-  OTTO: Ha! Yes. The round ones. He throws them, you know. He doesn't pack.
+  OTTO: Ha! Yes. All six of them. The man at the market throws them, you know. He says it's more fun than a bag.

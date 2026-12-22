@@ -3,7 +3,7 @@
 $ 60
 * BRAM
 BRAM: Hard hat. No discussion. I don't care if you can stop a lorry with your eyebrows, on my site you wear a hat.
-> play 8 at site_pit | Set the girders: E when the rings meet
+> play 8 lift at site_pit | Set the girders: E when the rings meet
 * BRAM
 BRAM: To the millimetre! I've known men who've done this for thirty years, and they needed a hammer and language.
 === w2 | Glass | site
@@ -12,7 +12,7 @@ $ 100
 * BRAM
 BRAM: These go to the café. The good window, you know why. If it breaks, then Rosa kills me, and after that I'll come and kill you.
 > carry glass at cafe | Carry the window to Café Rosa
-> play 7 at cafe | Set it: E when the rings meet
+> play 7 lift glass at cafe | Set it: E when the rings meet
 * ROSA
 ROSA: Look at that. You can see the whole street in it. ...Two hundred and six times I've said I'd put bars in front of it. I won't. Let them all look in.
 === w3 | Something in the wall | site
@@ -32,11 +32,11 @@ BRAM: It knocks. At four o'clock, every day. Four o'clock's knocking-off time. I
 $ 160
 * BRAM
 BRAM: Eleven families under plastic sheets. Nobody's paying for it, so I'm paying for it. Don't tell my wife. She'd kiss me in front of the men.
-> play 10 at corner_west | Lift the roof beams
+> play 10 lift beam at corner_west | Lift the roof beams
 > hold 50 at corner_west | Not now! Keep them off the new roof!
 * BRAM
 BRAM: It's standing. It's STANDING! You build something and it's still there in the morning. You should try it more often instead of that burning. It's good for the character.
 === w5 | Day's work | site
 ? Walls don't build themselves.
 $ 90
-> play 10 at site_pit | An honest day's work
+> play 10 lift at site_pit | An honest day's work

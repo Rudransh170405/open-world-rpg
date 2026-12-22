@@ -5,17 +5,19 @@ extends RefCounted
 ##   === id | Title | place it starts at        a mission; it opens when the one before is done
 ##   ? what the journal says about it
 ##   $ 120                                       pay
-##   ~ night                                     the light: day, dusk, night, crack
+##   ~ night                                     the light: day, dusk, night, crack, other (the other side: nobody is there)
 ##   > go PLACE | what to do                     steps (see STEPS), optionally >[condition]
 ##   + a clue, or a line for each thing found    belongs to the step above
 ##   * NAME NAME at PLACE                        a scene with these people (at PLACE or right here)
+##   * NAME phone NAME                           who comes after `phone` is only heard, on the phone
 ##   NAME: words                                 a line; NAME[condition]: words; HIM is Cole
 ##   -- words                                    the narrator (with a condition: --[flag] words)
 ##   ## words                                    a title card
 ##   + NAME: words                             on the way (escort, go, race): said while he walks or drives
 ##   ( crack / shake / fade / wait 2 / wide / look NAME / NAME clip / sfx name / light night )
 ##   ( rain on / off / still, stroll / stroll off, mark NAME spot, shot x y z x y z = eye and aim
-##     from the place (x right, y up, z back), music club / off )
+##     from the place (x right, y up, z back), music club / off, phone on / off )
+##   > play N KIND [NAME] at PLACE              the timing ring; KIND = what is seen (Handwork.KINDS)
 ##   - what Cole says {flag, hum+5}              a choice; the indented lines after it are the answer
 ##
 ## check() finds unknown names, places, clips and steps, so a typo can't stop the story.
@@ -93,9 +95,14 @@ static func parse(text: String) -> Array:
 			var words := String(c[1]).split(" ", false)
 			var at := words.find("at")
 			var who: Array[StringName] = []
+			var phone: Array[StringName] = []
+			var far := false
 			for w in words.slice(0, at if at >= 0 else words.size()):
-				who.append(StringName(w))
-			scene = {kind = &"scene", who = who, at = StringName(words[at + 1]) if at >= 0 else &"", lines = [], when = c[0], text = ""}
+				if w == "phone":
+					far = true
+				else:
+					(phone if far else who).append(StringName(w))
+			scene = {kind = &"scene", who = who, phone = phone, at = StringName(words[at + 1]) if at >= 0 else &"", lines = [], when = c[0], text = ""}
 			m.steps.append(scene)
 			option = {}
 		else:
@@ -158,13 +165,15 @@ static func check(missions: Array) -> PackedStringArray:
 			if s.kind == &"scene":
 				if s.lines.is_empty():
 					bad.append(where + ": an empty scene")
-				for w: StringName in s.who:
+				for w: StringName in s.who + s.phone:
 					if not Cast.has(w) and w != &"PED":
 						bad.append("%s: nobody called %s" % [where, w])
-				_check_lines(s.lines, s.who, where, bad)
+				_check_lines(s.lines, s.who + s.phone, where, bad)
 			elif s.kind != &"light":
 				if not String(s.kind) in STEPS:
 					bad.append(where + ": unknown step")
+				if s.kind == &"play" and not s.args.any(func(a: String) -> bool: return a in Handwork.KINDS):
+					bad.append(where + ": the player must see what he does (Handwork.KINDS)")
 				if s.text == "" and s.kind != &"wait":
 					bad.append(where + ": says nothing to the player")
 	return bad

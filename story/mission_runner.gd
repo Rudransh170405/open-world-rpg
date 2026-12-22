@@ -8,6 +8,7 @@ signal finished(mission: Dictionary)
 signal step_started(index: int)
 
 const NEAR := 7.0
+const FIGHT_NEAR := 40.0
 const PRESS := 0.17                ## the timing ring: how far off still counts
 const RING_TIME := 1.35
 
@@ -44,7 +45,8 @@ var _used := {}
 var _close_t := 0.0
 var _say_i := 0                   ## the talk on the way
 var _say_t := 0.0
-var _dance: Array[PedAnimator] = []   ## bodies borrowed for a dance or pull-ups
+var _work: Handwork               ## what the timing ring does, for all to see
+var _lead := &""                  ## he must get here before the step can begin
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -62,8 +64,32 @@ func start(m: Dictionary, from := 0) -> void:
 	abort()
 	mission = m
 	index = from - 1
+	_lead = _place_before(m, from)
+	_light_before(m, from)
 	hud.title = m.title
 	_advance()
+
+## Where the story stands when step `from` begins: a scene happens there, not wherever he is.
+static func _place_before(m: Dictionary, from: int) -> StringName:
+	for i in range(mini(from, m.steps.size()) - 1, -1, -1):
+		var s: Dictionary = m.steps[i]
+		if s.kind == &"put":
+			return StringName(s.args[0])
+		if s.get("at", &"") != &"":
+			return s.at
+	return m.place
+
+## Begun in the middle (after loading): the light is what the steps before it made it.
+func _light_before(m: Dictionary, from: int) -> void:
+	var mood := ""
+	for s: Dictionary in m.steps.slice(0, from):
+		if s.kind == &"light":
+			mood = s.light
+		for l: Dictionary in s.get("lines", []):
+			if l.kind == &"do" and l.words[0] == "light":
+				mood = l.words[1]
+	if mood != "" and daylight != null:
+		daylight.set_mood(mood, 0.5)
 
 ## Ends it where it is; nothing of it stays in the world.
 func abort() -> void:
@@ -79,6 +105,7 @@ func abort() -> void:
 
 func _advance() -> void:
 	_clean()
+	_arrived = 0.0
 	index += 1
 	while index < mission.steps.size() and mission.steps[index].when != "" and not profile.allows(mission.steps[index].when):
 		index += 1
@@ -110,8 +137,18 @@ func _begin_step() -> void:
 		return
 	var at: StringName = _step.get("at", &"")
 	phase = &"travel"
-	if at == &"" or _step.kind in [&"escort", &"tail", &"race", &"carry"] or _flat(player.global_position, Places.pos(at)) < NEAR and _on_foot():
+	var lead := _lead
+	_lead = &""
+	var starts_here: bool = at == &"" or _step.kind in [&"escort", &"tail", &"race", &"carry"]
+	if starts_here and lead != &"" and _flat(player.global_position, Places.pos(lead)) > 25.0:
+		_lead = lead
+		hud.task = "Go to %s" % Places.shown(lead)
+		return
+	var near := FIGHT_NEAR if _step.kind == &"fight" else NEAR   # the next wave finds him where he fought the last
+	if starts_here or _flat(player.global_position, Places.pos(at)) < near and _on_foot():
 		_play()
+	elif _step.kind != &"go" and _step.kind != &"scene":   # what to do there he reads when he is there
+		hud.task = "Go to %s" % Places.shown(at)
 
 ## He died or lost: after he is up again, the same step from its start.
 func retry() -> void:
@@ -151,7 +188,7 @@ func _do_put() -> void:
 
 ## People talk while he walks or drives ("+ NAME: words" under a step).
 func _on_the_way(delta: float) -> void:
-	if _step.kind == &"find" or _say_i >= _step.notes.size() or phase == &"failed" or not foes.is_empty():
+	if _step.kind == &"find" or _lead != &"" or _arrived > 0.0 or _say_i >= _step.notes.size() or phase == &"failed" or not foes.is_empty():
 		return
 	_say_t -= delta
 	if _say_t > 0.0 or Voice.speaking():
@@ -161,11 +198,10 @@ func _on_the_way(delta: float) -> void:
 	var who := StringName(line.left(i))
 	var words := line.substr(i + 1).strip_edges()
 	_say_i += 1
-	var secs := maxf(2.5, words.length() * 0.065)
-	_say_t = secs + 0.4
+	var spoken := Voice.play(who, words)
+	var secs := Voice.length if spoken else maxf(2.5, words.length() * 0.065)
+	_say_t = 0.5 if spoken else secs + 0.4
 	stage.ui.caption(Cast.shown(who), words, secs + 0.6)
-	if Voice.play(who, words):
-		_say_t = 0.5
 
 static func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
@@ -174,6 +210,8 @@ func _on_foot() -> bool:
 	return (controller == null or controller.vehicle == null) and player.motor.state == CharacterMotor.State.GROUNDED
 
 func here() -> Vector3:
+	if _lead != &"":
+		return Places.pos(_lead)
 	return Places.pos(_step.at) if _step.get("at", &"") != &"" else player.global_position
 
 # --- every frame ------------------------------------------------------------------------------
@@ -203,22 +241,36 @@ func _process(delta: float) -> void:
 	call("_do_" + String(_step.kind), delta)
 
 func _travel() -> void:
-	var to := here()
+	var place: StringName = _lead if _lead != &"" else _step.at
+	var to := Places.pos(place)
 	var d := _flat(player.global_position, to)
 	hud.target = to
 	if hud.task == "":
-		hud.task = "Go to %s" % Places.shown(_step.at)
-	hud.detail = Places.shown(_step.at)
-	if d < Places.near(_step.at):
+		hud.task = "Go to %s" % Places.shown(place)
+	hud.detail = Places.shown(place)
+	if d < Places.near(place):
 		if controller != null and controller.vehicle != null:
 			hud.detail = "Get out of the car (F)"
 		elif player.motor.state != CharacterMotor.State.GROUNDED:
 			hud.detail = "Land"
-		else:
+		elif _lead != &"":
+			_lead = &""
 			_play()
+		elif _said_out():
+			_play()
+	else:
+		_arrived = 0.0
+
+var _arrived := 0.0
+
+## He is there: whoever is in the middle of a sentence may finish it (some seconds at most).
+func _said_out() -> bool:
+	_arrived += get_process_delta_time()
+	return _step.notes.is_empty() or not Voice.speaking() or _arrived > 9.0
 
 func _play() -> void:
 	phase = &"play"
+	hud.task = _step.text
 	hud.target = Vector3.INF
 	hud.detail = ""
 	_t = 0.0
@@ -236,15 +288,11 @@ func _done() -> void:
 
 ## Takes the step's things out of the world.
 func _clean() -> void:
-	for a in _dance:
-		if is_instance_valid(a):
-			if a.pawn == player:
-				a.wake()
-				a.queue_free()
-				player.pinned = false
-			else:
-				a.play("idle_neutral_01")
-	_dance.clear()
+	if _work != null:
+		_work.finish()
+		_work = null
+		if stage.rig != null:
+			stage.rig.set_behaviour(stage.rig.behaviour_named("OrbitFollow"))
 	for c in _cracks:
 		if is_instance_valid(c):
 			c.close()
@@ -331,7 +379,15 @@ func _start_scene() -> void:
 	var who := {}
 	for id: StringName in _step.who:
 		who[id] = actor(id, at + Vector3.FORWARD.rotated(Vector3.UP, yaw) * 1.5)
+	_clear_bodies(at)
 	stage.play(_step.lines, who, _scene_over, at if not who.is_empty() else Vector3.INF, yaw)
+
+## No fallen Shade lies, or still stands, in the picture while people talk.
+func _clear_bodies(at: Vector3) -> void:
+	for n in get_tree().get_nodes_in_group(&"enemies"):
+		var e := n as CharacterPawn
+		if e != null and e.health != null and e.health.dead and e.global_position.distance_to(at) < 20.0:
+			e.queue_free()
 
 func _scene_over() -> void:
 	phase = &"play"
@@ -546,6 +602,10 @@ func _start_find() -> void:
 func _do_find(_d: float) -> void:
 	hud.points = []
 	hud.detail = "%d of %d" % [_count, int(_step.args[0])]
+	if _clues.is_empty():   # what he thinks about the last one is heard to its end
+		if not stage.ui.talking() or _t > 25.0:
+			_done()
+		return
 	for c in _clues:
 		c.scale = Vector3.ONE * (1.0 + 0.25 * sin(_t * 5.0)) * (0.4 if _step.at == &"flat" else 1.0)
 		hud.points.append(c.global_position + Vector3.UP * 0.6)
@@ -560,12 +620,10 @@ func look_closer(c: Node3D) -> void:
 	_clues.erase(c)
 	c.queue_free()
 	if _count < _step.notes.size():
-		stage.ui.bubble(player, "Cole", _step.notes[_count], 6.0)
-		Voice.play(&"HIM", _step.notes[_count])
+		stage.ui.bubble(player, "Cole", _step.notes[_count], 6.0, "HIM")
 	Sfx.play(player, "clue", player.global_position + Vector3.UP, -4.0)
 	_count += 1
-	if _clues.is_empty():
-		_done()
+	_t = 0.0
 
 func _start_escort() -> void:
 	var id := StringName(_step.args[0])
@@ -598,7 +656,8 @@ func _do_escort(_d: float) -> void:
 		_wave("bb", player.global_position)
 	if d < NEAR and foes.is_empty() and _on_foot():
 		if _flat(_who.global_position, player.global_position) < 14.0:
-			_done()
+			if _said_out():
+				_done()
 		elif _t > 5.0:
 			(_who.get_node(^"Brain") as CompanionController).appear_near()
 
@@ -678,45 +737,45 @@ func _do_show(_d: float) -> void:
 	elif hud.left <= 0.0:
 		fail("They wander off, yawning.")
 
-## Work that needs a steady hand: E when the ring closes, `n` times, three misses allowed.
+## Work that needs a steady hand: E when the ring closes, `n` times, three misses allowed. What he
+## does is played out by Handwork, in time with the ring.
 func _start_play() -> void:
 	_misses = 0
 	_count = 0
-	if "dance" in _step.args or "pull" in _step.args:
-		var a := PedAnimator.borrow(player)
-		player.pinned = true
-		player.velocity = Vector3.ZERO
-		_dance.append(a)
-		a.play("dancing_neutral" if "dance" in _step.args else "pullup")
-		for id: StringName in actors:
-			if is_instance_valid(actors[id]) and (id == &"JONAS" or String(id) in _step.args):
-				var b := (actors[id] as CharacterPawn).get_node(^"PedAnimator") as PedAnimator
-				_dance.append(b)
-				b.play("dancing_cool" if "dance" in _step.args else "pullup", 0.4)
-		if "dance" in _step.args and stage.music != null:
-			stage.music.special = "club"
+	_work = Handwork.new()
+	_parent().add_child(_work)
+	_work.begin(self, _step.args)
+	if "dance" in _step.args and stage.music != null:
+		stage.music.special = "club"
 
-func _do_play(_d: float) -> void:
+func _do_play(d: float) -> void:
 	claims_e = true
 	player.intent.move = Vector3.ZERO
 	var speed := 1.0 + 0.05 * _count
 	hud.ring = 1.0 - fposmod(_t * speed / RING_TIME, 1.0)
 	hud.detail = "%d of %d   press E when the rings meet" % [_count, int(_step.args[0])]
+	_work.tick(hud.ring, d)
+	if _work.resting() or _count >= int(_step.args[0]):   # the last one is still in his hands
+		hud.ring = -1.0
+		_t = 0.0
+		if not _work.resting():
+			_done()
+		return
 	if Input.is_action_just_pressed("interact") and _on_foot():
 		press(hud.ring)
 
 func press(ring: float) -> void:
+	if phase != &"play" or _work == null or _work.resting() or _count >= int(_step.args[0]):
+		return
 	if absf(ring - 0.25) <= PRESS:
 		_count += 1
 		hud.ring_flash = 1.0
 		Sfx.play(player, "clue", player.global_position + Vector3.UP, -4.0)
+		_work.hit(_count, int(_step.args[0]))
 	else:
 		_misses += 1
-		if not _dance.is_empty() and "dance" in _step.args:
-			_dance[0].play("dancing_silly")
 		Sfx.play(player, "task_fail", player.global_position + Vector3.UP, -8.0)
+		_work.miss()
 	_t = 0.0
-	if _count >= int(_step.args[0]):
-		_done()
-	elif _misses > 3:
-		fail("Your hands shake." if _dance.is_empty() else "Two left feet." if "dance" in _step.args else "He's winning!")
+	if _misses > 3:
+		fail(Handwork.LOST.get(_work.kind, "Your hands shake."))

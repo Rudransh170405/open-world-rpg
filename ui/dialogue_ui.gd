@@ -25,6 +25,7 @@ var target_at := Vector3.INF ## a heart over the place
 var target_text := ""        ## where to go on a date
 var _shown := 0.0
 var _bubbles: Array = []     ## [who (Node3D), name, text, s left]
+var _held: Array = []        ## [who, name, text, s, voice, s it may wait]: spoken once it is quiet
 var _note := ""
 var _caption: Array = []     ## [name, text, s left]: said while he plays on
 var _note_left := 0.0
@@ -58,6 +59,9 @@ func choose(i: int) -> void:
 
 func begin() -> void:
 	open = true
+	_caption = []   # its voice is cut off by the talk: nothing is left standing there unspoken
+	_bubbles = []
+	_held = []
 	prompt = ""
 	text = ""
 	options = []
@@ -67,11 +71,30 @@ func end() -> void:
 	options = []
 	text = ""
 
-## `voice` = whose recording says it, from that person's mouth. True when it is spoken.
+## `voice` = whose recording says it, from that person's mouth. True when it is spoken, now or as
+## soon as nobody else is speaking: words that have a recording never appear without it.
 func bubble(who: Node3D, name: String, line: String, secs := 4.5, voice := "") -> bool:
 	_bubbles = _bubbles.filter(func(b: Array) -> bool: return b[0] != who)
+	_held = _held.filter(func(b: Array) -> bool: return b[0] != who or voice == "HIM")
+	if voice != "" and Voice.enabled and Voice.has(StringName(voice), line):
+		if open:
+			return true
+		if Voice.speaking() or not _held.is_empty():
+			_held.append([who, name, line, secs, voice, 15.0 if voice == "HIM" else 6.0])
+			return true
+		return _speak(who, name, line, secs, voice)
 	_bubbles.append([who, name, line, secs])
-	return voice != "" and not open and not Voice.speaking() and Voice.play(StringName(voice), line, who)
+	return voice != "" and Voice.play(StringName(voice), line, who)   # (notes that it is missing)
+
+func _speak(who: Node3D, name: String, line: String, secs: float, voice: String) -> bool:
+	if not Voice.play(StringName(voice), line, null if voice == "HIM" else who):
+		return false
+	_bubbles.append([who, name, line, maxf(secs, Voice.length + 0.5)])
+	return true
+
+## Somebody is speaking, or about to.
+func talking() -> bool:
+	return Voice.speaking() or not _held.is_empty()
 
 func note(t: String) -> void:
 	_note = t
@@ -94,9 +117,19 @@ func _process(delta: float) -> void:
 		_caption[2] -= delta
 		if _caption[2] <= 0.0:
 			_caption = []
+	for b: Array in _held:
+		b[5] -= delta
+	_held = _held.filter(func(b: Array) -> bool: return b[5] > 0.0 and is_instance_valid(b[0]))
+	if not _held.is_empty() and not open and not Voice.speaking():
+		var h: Array = _held.pop_front()
+		_speak(h[0], h[1], h[2], h[3], h[4])
 	for b: Array in _bubbles:
 		b[3] -= delta
 	_bubbles = _bubbles.filter(func(b: Array) -> bool: return b[3] > 0.0 and is_instance_valid(b[0]))
+	if open and DisplayServer.get_name() != "headless":   # a pointer only where there is something to point at
+		var want := Input.MOUSE_MODE_HIDDEN if options.is_empty() else Input.MOUSE_MODE_VISIBLE
+		if Input.mouse_mode != want:
+			Input.mouse_mode = want
 	_canvas.queue_redraw()
 
 func _input(event: InputEvent) -> void:
@@ -170,6 +203,8 @@ func _draw() -> void:
 		var h := s.y * 0.09 * _bars
 		_canvas.draw_rect(Rect2(0, 0, s.x, h), Color.BLACK)
 		_canvas.draw_rect(Rect2(0, s.y - h, s.x, h), Color.BLACK)
+	if _fade > 0.0:   # under the words: a voice may speak over a black screen
+		_canvas.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, _fade))
 	if open and not text.is_empty():
 		var w := minf(s.x - 80.0, 860.0)
 		var x := (s.x - w) * 0.5
@@ -199,6 +234,7 @@ func _draw() -> void:
 				_text(Vector2(x + w - (230 if can_skip else 90), y + height - 10), ("Backspace  skip       " if can_skip else "") + "E  go on", 13, Color(1, 1, 1, 0.6))
 	var cam := _canvas.get_viewport().get_camera_3d()
 	if not open:
+		var taken: Array[Rect2] = []
 		for b: Array in _bubbles:
 			var head := (b[0] as Node3D).global_position + Vector3.UP * 2.0
 			if cam == null or cam.is_position_behind(head):
@@ -207,6 +243,11 @@ func _draw() -> void:
 			var t: String = b[2]
 			var size := font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, 320, 16)
 			var box := Rect2(at - Vector2(size.x * 0.5 + 10, size.y + 30), size + Vector2(20, 28))
+			box.position.x = clampf(box.position.x, 8.0, maxf(8.0, s.x - box.size.x - 8.0))
+			for other in taken:   # two heads close together: one box above the other
+				if other.intersects(box):
+					box.position.y = other.position.y - box.size.y - 4.0
+			taken.append(box)
 			var a := clampf(b[3] / 0.5, 0.0, 1.0)
 			_canvas.draw_rect(box, Color(0.05, 0.03, 0.06, 0.72 * a))
 			_canvas.draw_string(font, box.position + Vector2(10, 16), b[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.7, 0.78, a))
@@ -233,8 +274,6 @@ func _draw() -> void:
 	if _note_left > 0.0:
 		var nw2 := font.get_string_size(_note, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		_text(Vector2((s.x - nw2) * 0.5, s.y * 0.16), _note, 18, Color(1, 0.75, 0.82, clampf(_note_left, 0.0, 1.0)))
-	if _fade > 0.0:
-		_canvas.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, _fade))
 	if not title.is_empty():
 		var fw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
 		_canvas.draw_rect(Rect2(0, s.y * 0.5 - 70, s.x, 120), Color(0, 0, 0, 0.75))

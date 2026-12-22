@@ -61,6 +61,7 @@ const REMARKS := {
 ## What the narrator says outside the scripts: the flat, the trainer.
 const TOLD := ["Two rooms, one window. The kettle still works.", "You sleep. For once nobody whispers.", "You wake when the lamps come on.",
 	"You sweat, you swear, you get better.", "There is nothing left to teach you here.", "You can't pay for that yet.", "The trainer looks you up and down. Money first, he says."]
+const CALL := "Who do you want to call?"
 const AGAIN := ["No, no. That's not how it went. Let me go back a bit.", "And that would have been the end of it. But it wasn't. Again.", "He says that he slipped. We'll say that he slipped."]
 
 func _ready() -> void:
@@ -69,6 +70,7 @@ func _ready() -> void:
 	add_child(daylight)
 	if world != null:
 		daylight.setup(world)
+	daylight.player = player
 	hud = StoryHud.new()
 	hud.name = "StoryHud"
 	hud.profile = profile
@@ -285,6 +287,8 @@ func on_respawn() -> void:
 
 func _process(delta: float) -> void:
 	_watch(delta)
+	if population != null:
+		population.empty = daylight.mood == "other"
 	hud.hidden = stage.playing or romance.talking != &""
 	_calm += delta
 	if busy():
@@ -363,14 +367,14 @@ func travel(to: StringName) -> void:
 
 ## Says something once in this story.
 func remark(id: StringName) -> void:
-	if stage.playing or on_hold or romance.talking != &"" or Voice.speaking() or profile.has("said_%s" % id):
+	if stage.playing or on_hold or romance.talking != &"" or romance.ui.talking() or profile.has("said_%s" % id):
 		return
 	profile.flags["said_%s" % id] = true
 	narrate(REMARKS[id])
 
 func narrate(line: String) -> void:
-	romance.ui.caption("", line, 2.0 + line.length() * 0.065)
-	Voice.play(Voice.NARRATOR, line)
+	var spoken := Voice.play(Voice.NARRATOR, line)
+	romance.ui.caption("", line, Voice.length + 0.6 if spoken else 2.0 + line.length() * 0.065)
 
 func _watch(delta: float) -> void:
 	_chatter -= delta
@@ -410,7 +414,7 @@ func call_somebody() -> void:
 		opts.append({text = "(call %s)" % c[1], when = "", fx = "", lines = [{kind = &"do", words = ["sfx", "phone_ring"], when = ""}, {kind = &"do", words = ["wait", "1.1"], when = ""}] + _call(c[0])})
 	opts.append({text = "(put it away)", when = "", fx = "", lines = []})
 	stage.on_phone = true
-	stage.play([{kind = &"choice", options = opts}], {})
+	stage.play([{kind = &"tell", text = CALL, when = ""}, {kind = &"choice", options = opts}], {})
 
 func _call(who: StringName) -> Array:
 	var n: int = _calls.get(who, 0)
@@ -521,6 +525,8 @@ func pick_entry(id: StringName) -> void:
 			Voice.enabled = profile.voices
 		&"abort":
 			runner.abort()
+			if job == &"":
+				daylight.set_mood("day")
 			job = &""
 			profile.mission = ""
 			profile.step = 0

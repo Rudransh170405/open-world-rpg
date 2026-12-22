@@ -20,6 +20,11 @@ Events="*res://autoload/events.gd"
 InputContexts="*res://autoload/input_contexts.gd"
 WorldState="*res://autoload/world_state.gd"
 
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/terrain_3d/plugin.cfg")
@@ -1385,6 +1390,13 @@ phone={
 
 3d/physics_engine="Jolt Physics"
 common/physics_interpolation=true
+
+[shader_globals]
+
+lamps={
+"type": "float",
+"value": 0.0
+}
 
 [rendering]
 

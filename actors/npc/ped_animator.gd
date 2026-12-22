@@ -46,6 +46,7 @@ func rest() -> void:
 static func borrow(p: CharacterPawn) -> PedAnimator:
 	if p.weapons != null:
 		p.weapons.break_off()
+		p.weapons.put_away(true)
 	var a := PedAnimator.new()
 	a.name = "PedAnimator"
 	p.add_child(a)
@@ -57,6 +58,8 @@ func wake() -> void:
 	if awake:
 		return
 	hold(&"")
+	if pawn.weapons != null:
+		pawn.weapons.put_away(false)
 	_player.stop(true)
 	_player.speed_scale = 1.0
 	_sleep(false)
@@ -86,6 +89,15 @@ func play(c: String, from := -1.0, blend := BLEND) -> void:
 	_player.speed_scale = pace
 	if from >= 0.0:
 		_player.seek(from * LIB.get_animation(id).length)
+
+## Holds clip `c` at `share` of its length: whoever calls this every frame moves the body himself.
+func drive(c: String, share: float) -> void:
+	if awake:
+		return
+	if clip != c or not _player.is_playing():
+		play(c, share, 0.0)
+	_player.speed_scale = 0.0
+	_player.seek(clampf(share, 0.0, 0.999) * length(c), true)
 
 func length(c: String) -> float:
 	if c.contains("/"):

@@ -24,6 +24,7 @@ var offers: Array = []              ## [pos, text, color]
 var journal: Array = []             ## [heading or text, small text, color, id]
 var pick := 0
 var _canvas: Control
+var _labels: Array[Rect2] = []
 
 func _ready() -> void:
 	layer = 20
@@ -69,7 +70,7 @@ func _mark(p: Vector3, text: String, col: Color, edge: bool, r := 10.0) -> void:
 		if not edge:
 			return
 		at = Vector2(s.x - at.x, s.y)
-	var in_view := Rect2(Vector2(40, 60), (s - Vector2(80, 130)).max(Vector2.ONE))
+	var in_view := Rect2(Vector2(60, 60), (s - Vector2(120, 235)).max(Vector2.ONE))   # clear of his bars, below
 	if not in_view.has_point(at):
 		if not edge:
 			return
@@ -77,11 +78,18 @@ func _mark(p: Vector3, text: String, col: Color, edge: bool, r := 10.0) -> void:
 	_diamond(at, r + 2, Color(0, 0, 0, 0.7))
 	_diamond(at, r, col)
 	if text != "":
-		_text(at + Vector2(-_width(text, 14) * 0.5, 28), text, 14, col)
+		var w := _width(text, 14)
+		var box := Rect2(Vector2(clampf(at.x - w * 0.5, 8.0, maxf(8.0, s.x - w - 8.0)), at.y + 14), Vector2(w, 18))
+		for other in _labels:   # two marks close together: one label under the other
+			if other.intersects(box):
+				box.position.y = other.end.y + 2.0
+		_labels.append(box)
+		_text(box.position + Vector2(0, 14), text, 14, col)
 
 func _draw() -> void:
 	if hidden or profile == null:
 		return
+	_labels.clear()
 	var s := _canvas.size
 	if not journal.is_empty():
 		_draw_journal(s)

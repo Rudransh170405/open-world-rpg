@@ -2,8 +2,9 @@
 """Records every spoken line of the game (assets/audio/voice/*.ogg) with Kokoro, an open voice
 model (Apache 2.0, https://github.com/hexgrad/kokoro; onnx port thewh1teagle/kokoro-onnx).
 
-  godot --headless --path . --script res://tests/runner.gd -- voice_list    writes the list of lines
+  godot --headless --path . --script res://tests/runner.gd -- voices    writes the list of lines
   python3 tools/audio/make_voices.py LIST.json MODEL.onnx VOICES.bin [part/parts]
+  python3 tools/audio/make_voices.py --level [part/parts]     evens out the loudness of what is there
 
 Only lines that have no recording are made; recordings nobody says any more are listed at the end
 (--clean removes them). Needs: pip install kokoro-onnx soundfile, and ffmpeg.
@@ -45,7 +46,47 @@ def spoken(t):
     t = re.sub(r"^\.\.\.\s*", "", t).replace("...", "… ")
     return re.sub(r"\s+", " ", re.sub(r"^i\b", "I", t.replace(" i ", " I "))).strip()
 
+TARGET = -18.5   # dBFS, the level of the speech itself: pauses don't count
+
+def loudness(a):
+    """Level of the parts that are speech (frames within 30 dB of the loudest)."""
+    import numpy as np
+    n = 480
+    a = np.asarray(a, "float32")
+    f = np.pad(a, (0, -len(a) % n)).reshape(-1, n)
+    p = (f ** 2).mean(1) + 1e-12
+    return 10 * np.log10(p[p > p.max() * 1e-3].mean())
+
+def encode(a, sr, path, fx=""):
+    """Every line at the same level, however short (loudnorm leaves short ones too quiet)."""
+    import numpy as np
+    raw = np.asarray(a, "float32")
+    if fx:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", fx, "-f", "f32le", "-ar", str(sr), "-"],
+                           input=raw.tobytes(), stdout=subprocess.PIPE, check=True)
+        raw = np.frombuffer(r.stdout, "float32")
+    chain = "volume=%.2fdB,alimiter=limit=0.84:level=false:attack=2:release=40,aresample=24000" % (TARGET - loudness(raw))
+    tmp = path + ".part"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", chain,
+                    "-c:a", "libvorbis", "-q:a", "2", "-f", "ogg", tmp], input=raw.tobytes(), check=True)
+    os.replace(tmp, path)
+
+def level(part, parts):
+    import numpy as np
+    done = 0
+    for f in sorted(x for x in os.listdir(OUT) if x.endswith(".ogg"))[part::parts]:
+        path = os.path.join(OUT, f)
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", "24000", "-"], stdout=subprocess.PIPE, check=True)
+        a = np.frombuffer(r.stdout, "float32")
+        if abs(loudness(a) - TARGET) > 1.5:
+            encode(a, 24000, path)
+            done += 1
+    print(done, "evened out")
+
 def main():
+    if "--level" in sys.argv:
+        rest = [a for a in sys.argv[1:] if a != "--level"]
+        return level(*(map(int, rest[0].split("/")) if rest else (0, 1)))
     args = [a for a in sys.argv[1:] if a != "--clean"]
     lines = json.load(open(args[0]))
     os.makedirs(OUT, exist_ok=True)
@@ -75,11 +116,7 @@ def main():
             voice = k.get_voice_style(a) * 0.5 + k.get_voice_style(b) * 0.5
         lang = "en-gb" if isinstance(voice, str) and voice.startswith("b") else "en-us"
         a, sr = k.create(spoken(text), voice=voice, speed=speed, lang=lang)
-        chain = ",".join(x for x in [fx, "loudnorm=I=-17:TP=-2:LRA=9", "aresample=24000"] if x)
-        tmp = os.path.join(OUT, f + ".part")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-af", chain,
-                        "-c:a", "libvorbis", "-q:a", "1", "-f", "ogg", tmp], input=np.asarray(a, "float32").tobytes(), check=True)
-        os.replace(tmp, os.path.join(OUT, f))
+        encode(a, sr, os.path.join(OUT, f), fx)
         if i % 50 == 0:
             print(i, flush=True)
 

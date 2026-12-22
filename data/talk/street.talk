@@ -2,7 +2,7 @@
 # when: hello, life, cracks, rumour, bye, bark, thanks.  A condition may follow: hello[known_hero]
 street | life | Rent went up, my patience went down. The usual.
 street | life | My sister moved out to the coast. She says you can sleep there. Imagine that.
-street | life | I'm on my way home. I've been on my way home for two hours, it's such a nice evening.
+street | life | I'm walking home the long way. It's too nice to go inside.
 street | life | I'm learning the guitar. The neighbours are learning to forgive.
 street | life | I had a date yesterday. He brought his mother. She was the better company.
 street | life | I count my steps. Eleven thousand today. Nobody chasing me for any of them, that's new.
@@ -17,16 +17,16 @@ builder | life | Concrete's honest. It's hard or it isn't. I can't say that of t
 police | life | Keep the pavement clear and don't do anything I have to write down.
 police | life | I joined to help old ladies across the road. Yesterday I shot at a shadow. It didn't mind.
 sport | life | Ten rounds of the park, every day. If they come, I want to be faster than the man beside me.
-sport | life | My knees are fifty, my head is twenty. We argue on the stairs.
+sport | life | My head thinks I'm twenty. My knees know I'm fifty.
 gardener | life | The roses near the far trees grow black this year. Lovely, in a way. I don't cut those.
 chef | life | Everybody wants comfort food since the cracks. I've made nine hundred dumplings this week.
 delivery | life | Third floor, no lift, no tip. You could just fly it up, couldn't you? Don't answer that.
-warm | hello | Oh, hello! Nice to see a face that looks back.
+warm | hello | Oh, hello! Nice to see a friendly face.
 warm | hello | Good to see you. Have you eaten today? You look like you haven't.
 warm | hello[known_hero] | It's you! You pulled somebody out the other day, the whole street talked about it.
 warm | hello[hum<30] | Hello, dear. ...You're very pale. Is somebody looking after you?
 sour | hello | What do you want?
-sour | hello | If you're selling something, I've already got one.
+sour | hello | If you're selling something, the answer's no.
 sour | hello[known_hero] | The hero. I pay taxes for people to do what you do, and they don't.
 sour | hello[hum<30] | Don't stand so near. You make the air cold.
 scared | hello | Yes? Sorry. You startled me. Everything does, lately.
@@ -59,11 +59,16 @@ warm | bye | Take care of yourself. Somebody has to.
 sour | bye | Finally.
 scared | bye | Don't go down the... no, nothing. Goodbye.
 bold | bye | See you in the papers.
-any | bark | Did you hear that? Like glass, but far away.
-any | bark | I said to her, that's not a cat, Marta. Cats have a shadow.
-any | bark | One coffee, and then I'll answer them.
-any | bark | He never called back. In this city that means two different things now.
-any | bark | Lovely weather. Suspiciously lovely.
+any | bark | Did you hear that? It sounded like glass breaking.
+any | bark | I saw a cat last night with no shadow. I'm not going out after dark any more.
+any | bark | First a coffee. Then I'll answer my boss.
+any | bark | He never called back. I hope he just doesn't like me.
+any | bark | Lovely weather today, isn't it?
+any | bark | Where did I park my car? It was red. I think it was red.
+any | bark | My feet are killing me. New shoes. Never again.
+any | bark | I told her the truth and now we're not speaking.
+any | bark | Three hours in the queue, and then they close for lunch.
+any | bark | Don't forget the milk. Don't forget the milk.
 any | bark[known_hero] | That's him. Don't stare. ...All right, stare a bit.
 any | bark[known_hero] | Thank you! You don't know me. Thank you anyway!
 any | bark[hum<30] | Cross the road. Now. Don't look at him.

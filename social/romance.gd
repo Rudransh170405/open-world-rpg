@@ -20,6 +20,7 @@ const SAVE_EVERY := 20.0
 const DATE_ARRIVE := 7.0
 const HAND_IN_HAND := 2           ## scenes played before they hold hands
 const HAND_PACE := 1.4            ## m/s, walking hand in hand
+const CLOSE := 0.62          ## m between them when he whispers
 const PLACES := {&"cafe": "the café", &"park": "the park"}
 const MAKE_UP := 50.0
 
@@ -68,6 +69,7 @@ var _greeted := {}              ## id -> when she last spoke first
 var _flirt_t := 25.0
 var _passer: CharacterPawn
 var _passer_line: Array = []
+var _passer_i := -1
 var _passer_left := 0.0
 var _banter_t := 40.0
 var _walk_t := 0.0
@@ -278,8 +280,8 @@ func _speak_first() -> void:
 		if d > 7.5 or _driving() or _now - float(_greeted.get(id, -INF)) < 75.0:
 			continue
 		_greeted[id] = _now
-		ui.bubble(p, _name(id) if rel(id).scene > 0 else "", _hello(id), 4.5, String(id).to_upper())
-		_voice(p, "talk_f")
+		if not ui.bubble(p, _name(id) if rel(id).scene > 0 else "", _hello(id), 4.5, String(id).to_upper()):
+			_voice(p, "talk_f")
 
 func _hello(id: StringName) -> String:
 	var r := rel(id)
@@ -311,7 +313,8 @@ func _stranger(dt: float) -> void:
 func flirt_from(p: CharacterPawn) -> void:
 	_passer = p
 	_passer_left = 7.0
-	_passer_line = Lovers.STREET.pick_random()
+	_passer_i = (_passer_i + 1) % Lovers.STREET.size() if _passer_i >= 0 else _rng.randi() % Lovers.STREET.size()
+	_passer_line = Lovers.STREET[_passer_i]   # in turn: none twice before all were said
 	_flirt_t = _rng.randf_range(70.0, 130.0)
 	(p.get_node(^"Brain") as PedController).notice(player, 8.0, "wave_01")
 	if not ui.bubble(p, "", _passer_line[0], 6.5, "STRANGER"):
@@ -466,7 +469,7 @@ func _tick_amble(delta: float) -> void:
 	if _amble.is_empty():
 		return
 	_amble_t -= delta
-	if _amble_t > 0.0 or Voice.speaking():
+	if _amble_t > 0.0 or ui.talking():
 		return
 	var p := her_pawn(with_him) if with_him != &"" else null
 	if p == null or talking != &"" or _amble.size() < 2 or ui.open or _enemies_near(16.0):
@@ -659,6 +662,8 @@ func _physics_process(delta: float) -> void:
 	player.rotation.y = lerp_angle(player.rotation.y, atan2(-dir.x, -dir.z), k)
 	her.rotation.y = lerp_angle(her.rotation.y, atan2(dir.x, dir.z), k)
 	var want := clampf(d, 0.95, 1.3)
+	if _scene.get("close", false):
+		want = CLOSE
 	if phase == &"embrace":
 		want = Closeness.GAP[Closeness.Kind.KISS if _scene.end == "kiss" else Closeness.Kind.HUG]
 	player.global_position += dir * (d - want) * (1.0 - exp(-4.0 * delta))
@@ -722,6 +727,7 @@ func topics() -> Array:
 		if r.scene >= HUG_FROM:
 			out.append([&"hug", "Come here.  (hug)"])
 		if r.dating():
+			out.append([&"whisper", "(whisper in her ear)"])
 			out.append([&"kiss", "(kiss her)"])
 		if r.scene >= NIGHT_FROM and story != null and not story.runner.active():
 			out.append([&"night", "Let's not say good night.  (stay with her)"])
@@ -901,6 +907,15 @@ func _do(act: StringName) -> void:
 			_beats = [["Mm? You have that look again.", [[f[0], 4, f[1]], [other[0], 3, other[1]], ["Nothing. I just like looking at you.", 3, "Then look. I'm not charging. Yet."]]]]
 			_beat = 0
 			_ask()
+		&"whisper":   # close, and only for the two of them
+			_scene = {counts = &"whisper", close = true}
+			_gain = 0.0
+			_beats = Nights.WHISPER[id][r.flirts % Nights.WHISPER[id].size()]
+			r.flirts += 1
+			_beat = 0
+			if music != null:
+				music.tender = true
+			_ask()
 		&"walk":
 			stop_talk()
 			walk(id)
@@ -910,9 +925,9 @@ func _do(act: StringName) -> void:
 				_feel(id, 2.0)
 			_embrace(act)
 		&"night":
-			_scene = {night = true, counts = &"night"}
+			_scene = {night = true, counts = &"night", close = true}
 			_gain = 0.0
-			_beats = [Nights.EVENING[id][r.flirts % Nights.EVENING[id].size()]]
+			_beats = [Nights.EVENING[id][r.flirts % Nights.EVENING[id].size()], Nights.DOOR[id]]
 			_beat = 0
 			if music != null:
 				music.tender = true
@@ -982,8 +997,29 @@ func _let_go() -> void:
 			c.kind = Closeness.Kind.NONE
 	_two.clear()
 
-## The door closes behind them; the next thing we see is the morning.
+## One kiss at the door.
 func _night() -> void:
+	_kiss_at_the_door.call_deferred()
+
+func _kiss_at_the_door() -> void:
+	if talking == &"":
+		return
+	phase = &"embrace"
+	_scene = {end = "kiss"}
+	ui.text = ""
+	ui.options = []
+	if _shot != null:
+		_shot.side_on = true
+	_two = Closeness.pair(player, her)
+	for c in _two:
+		c.kind = Closeness.Kind.KISS
+	Sfx.play(player, "kiss", player.global_position + Vector3.UP * 1.6, -8.0, 0.05)
+	_after(3.2, func() -> void:
+		_let_go()
+		_close_the_door())
+
+## The door closes behind them; the next thing we see is the morning.
+func _close_the_door() -> void:
 	var id := talking
 	phase = &"wait"
 	ui.text = ""

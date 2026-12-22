@@ -20,6 +20,7 @@ const SPOT_SHARE := 0.6
 const SPOT_RANGE := 90.0
 
 @export var max_peds := 40            ## adjustable: --peds=N on the command line
+var empty := false: set = _set_empty   ## nobody about (the other side of a crack)
 var player: Node3D
 var streamer: WorldStreamer
 var actors: Node
@@ -95,9 +96,23 @@ func _process(delta: float) -> void:
 	PedCast.collect()
 	_prune()
 	_tier()
-	_fill_spots()
-	_spawn()
+	if not empty:
+		_fill_spots()
+		_spawn()
 	_ambience()
+
+func _set_empty(on: bool) -> void:
+	if on == empty:
+		return
+	empty = on
+	if on:
+		for p in peds:
+			if is_instance_valid(p) and not _hostile(p) and p.get_node_or_null(^"Brain") is PedController and not p.has_meta(&"story"):
+				p.queue_free()
+		peds = peds.filter(func(p: Variant) -> bool: return is_instance_valid(p) and not (p as Node).is_queued_for_deletion())
+		_at_spot.clear()
+	else:
+		_age = 0.0   # the city was alive before he came back
 
 func _prune() -> void:
 	var keep: Array[CharacterPawn] = []

@@ -175,14 +175,14 @@ BRAM: Behind the Meridian fence. 'Safety perimeter.' They came with the fence BE
   BRAM: That's the first sensible thing anyone in a coat has said to me all day.
 - What do I get for it? {hum-3, greedy}
   BRAM: ...What do you get. Four men are breathing dust, and he asks what he gets. You'll be paid. I'll remember that you asked.
-> play 8 at site_pit | Lift the girders one by one: E when the rings meet
+> play 8 lift at site_pit | Lift the girders one by one: E when the rings meet
 * BRAM
 BRAM: Three! That's three! Where's Milo? He's the one who sings!
 HIM: There's a hollow under the slab. Something's moving in it.
 BRAM: Milo doesn't move like that.
 ( crack )
 > fight bba,bbb at site_pit | Shades in the pit
-> play 6 at site_pit | The last slab: steady hands
+> play 6 lift slab at site_pit | The last slab: steady hands
 * BRAM
 BRAM: He's breathing. He's breathing! Milo, you ugly dog, sing something!
 -- The young man in the dust opens his eyes. He looks at Bram for a while, politely.

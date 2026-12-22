@@ -919,6 +919,12 @@ func _real_size(scene: PackedScene, at: BoneAttachment3D, rot_deg: Vector3, offs
 	at.add_child(holder)
 	return holder
 
+## Out of sight while he talks to somebody; his hands are empty then.
+func put_away(on: bool) -> void:
+	for n: Node3D in [_model, _offhand, _glow]:
+		if is_instance_valid(n):
+			n.visible = not on
+
 func _show_model() -> void:
 	for n: Node3D in [_model, _offhand, _glow]:
 		if n != null:

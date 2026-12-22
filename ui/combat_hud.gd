@@ -22,6 +22,9 @@ var _last_move: MeleeMove
 var _last_emote := &""
 var _car_near := false        ## a car within reach: "F  drive"
 var _car_look := 0.0
+const BUSY := 7.0             ## s the fighting bars stay after something happened
+var _busy := 0.0
+var _was_bars := PackedFloat32Array()
 
 ## Flash the hit marker (white X; red for a kill).
 func hit_marker(kill: bool) -> void:
@@ -57,15 +60,36 @@ func _process(delta: float) -> void:
 				callout_left = CALLOUT_TIME
 			_last_weapon = w.current()
 		var m := w.swing_move if w.is_swinging() else null
-		if m != _last_move and m != null and (m.finisher or m.power != &""):
-			callout = m.display_name.to_upper() + "!"
+		if m != _last_move and m != null and (m.finisher or m.power != &"") and called(m) != "":
+			callout = called(m).to_upper() + "!"
 			callout_left = CALLOUT_TIME
 		_last_move = m
 	_car_look -= real
 	if _car_look <= 0.0:
 		_car_look = 0.25
 		_car_near = on_foot() and controller.find_vehicle() != null
+	if c != null and not c.ordinary:
+		_watch_bars(c, real)
 	_canvas.queue_redraw()
+
+## The bars of his powers show while he fights or uses them, and fade when the street is quiet.
+func _watch_bars(c: CharacterPawn, delta: float) -> void:
+	var now := PackedFloat32Array([c.health.fraction(), c.rage.fraction(), c.rift.fraction(), c.powers.fraction(), float(c.powers.moves.keys().find(c.powers.current())), float(c.weapons.index)])
+	var used := c.weapons.is_swinging() or c.weapons.aiming or c.rift.mode or c.fight != null and c.fight._target_near
+	if _was_bars.size() == now.size():
+		for i in now.size():
+			used = used or (now[i] < _was_bars[i] - 0.001 or i > 3 and now[i] != _was_bars[i])
+	_was_bars = now
+	_busy = BUSY if used else maxf(0.0, _busy - delta)
+
+## A move's name for the player. The weapons' moves are still named after their animation files
+## ("Sword And Shield Slash 2"): those are not called out.
+static func called(m: MeleeMove) -> String:
+	var n := m.display_name
+	for raw: String in ["_", "Sword And Shield", "Great Sword", "Standing ", "Dual Weapon"]:
+		if n.contains(raw):
+			return ""
+	return n
 
 func _character() -> CharacterPawn:
 	return controller.character if controller != null else null
@@ -163,8 +187,9 @@ func _draw_hud() -> void:
 			var pd := Vector2(centre.x - tw * 0.5, centre.y - 60.0)
 			_canvas.draw_string_outline(font, pd, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, 10, Color(0, 0, 0, 0.9))
 			_canvas.draw_string(font, pd, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color(0.9, 0.15, 0.12))
+	var ordinary := c.ordinary or _busy <= 0.0   # nothing going on: only his health
 	# rage, under health (fills from hits dealt and taken; glows when full)
-	if c.rage != null and not c.ordinary:
+	if c.rage != null and not ordinary:
 		var rr := Rect2(24, size.y - 22, 220, 10)
 		var f := c.rage.fraction()
 		var full := f >= 1.0
@@ -175,18 +200,18 @@ func _draw_hud() -> void:
 		_canvas.draw_string_outline(font, rr.position + Vector2(rr.size.x + 10, 10), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		_canvas.draw_string(font, rr.position + Vector2(rr.size.x + 10, 10), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.6, 0.35) if not full else Color(1, 0.85, 0.5))
 	# rift (the Rift Eye): blink V; hold Caps Lock, right click selects, left click swaps
-	if c.rift != null and not c.ordinary:
+	if c.rift != null and not ordinary:
 		var rr2 := Rect2(24, size.y - 110, 220, 10)
 		var rf := c.rift.fraction()
 		_canvas.draw_rect(rr2.grow(2), Color(0, 0, 0, 0.6))
 		_canvas.draw_rect(Rect2(rr2.position, Vector2(rr2.size.x * rf, rr2.size.y)), Color(0.7, 0.3, 1.0) if not c.rift.slowing else Color(0.9, 0.55, 1.0))
-		var rtxt := "RIFT  (hold Caps Lock: slow, right click select, left click swap; V blink)"
+		var rtxt := "RIFT   right click: select   left click: swap" if c.rift.mode else "RIFT  (V, Caps Lock)"
 		_canvas.draw_string_outline(font, rr2.position + Vector2(rr2.size.x + 10, 10), rtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		_canvas.draw_string(font, rr2.position + Vector2(rr2.size.x + 10, 10), rtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.65, 1.0))
 		if c.rift.slowing:
 			_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(0.6, 0.2, 0.9, 0.07))
 	# focus, above the rift: fills from hits and last-moment dodges; Y when full
-	if c.focus != null and not c.ordinary:
+	if c.focus != null and not ordinary:
 		var fr := Rect2(24, size.y - 132, 220, 10)
 		var ff := c.focus.fraction()
 		var on := c.focus.active or c.focus.cinematic
@@ -200,7 +225,7 @@ func _draw_hud() -> void:
 		if on:   # a faint silver wash over the whole screen
 			_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(0.8, 0.9, 1.0, 0.05 + 0.03 * sin(Time.get_ticks_msec() * 0.009)))
 	# energy (the powers) and the selected power, while the powers are what aiming fires
-	if c.powers != null and not c.ordinary:
+	if c.powers != null and not ordinary:
 		var er := Rect2(24, size.y - 66, 220, 10)
 		var cur := c.powers.moves.get(c.powers.current()) as MeleeMove
 		var low := cur != null and c.powers.energy < cur.energy
@@ -211,7 +236,7 @@ func _draw_hud() -> void:
 		_canvas.draw_string(font, er.position + Vector2(er.size.x + 10, 10), "ENERGY", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.6, 0.8, 1.0))
 		var powered := c.powers.bare_hands()
 		if powered:
-			var label := "POWER: %s  (Q cast, hold Tab to change, right click aim + left click fire)" % c.powers.display_name().to_upper()
+			var label := "%s  (Q)     Tab: change" % c.powers.display_name().to_upper()
 			var lp := er.position + Vector2(0, -12)
 			_canvas.draw_string_outline(font, lp, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.85))
 			_canvas.draw_string(font, lp, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.75, 0.88, 1.0) if not low else Color(0.6, 0.6, 0.7))
@@ -225,7 +250,7 @@ func _draw_lock(c: CharacterPawn, font: Font) -> void:
 		return
 	var l := controller.lock
 	if not l.on():
-		if c.fight != null and c.fight._target_near:
+		if c.fight != null and c.fight._target_near and not c.health.dead:
 			var t := "Tab  lock on"
 			var at := Vector2(_canvas.size.x * 0.5 - 45, _canvas.size.y * 0.78)
 			_canvas.draw_string_outline(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 6, Color(0, 0, 0, 0.7))

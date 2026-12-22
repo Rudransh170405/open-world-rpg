@@ -117,6 +117,19 @@ func _nearest() -> CharacterPawn:
 		best = p
 	return best
 
+var _lately: Array[String] = []   ## what was called after him: not the same again so soon
+
+func _fresh(p: CharacterPawn) -> String:
+	var line := ""
+	for i in 8:
+		line = words(person(p), &"bark", _rng.randi() % 60)
+		if not line in _lately:
+			break
+	_lately.append(line)
+	if _lately.size() > 6:
+		_lately.pop_front()
+	return line
+
 func _say_in_passing(dt: float) -> void:
 	_bark -= dt
 	if _bark > 0.0 or story.busy() or story.runner.active():
@@ -127,13 +140,19 @@ func _say_in_passing(dt: float) -> void:
 			var b := p.get_node(^"Brain") as PedController
 			if b.chat != null and b.chat.members.size() > 1:   # two who stand talking: he hears a bit of it
 				_two = b.chat.members.slice(0, 2)
-				_lines = overheard()[_rng.randi() % overheard().size()]
+				_lines = overheard()[_next_heard()]
 				_i = 0
 				_t = 0.0
 				return
-			if not story.romance.ui.bubble(p, "", words(person(p), &"bark", _rng.randi() % 7), 4.5, key(p)):
+			if not story.romance.ui.bubble(p, "", _fresh(p), 4.5, key(p)):
 				Sfx.play(p, "talk_f" if p.get_meta(&"female", false) else "talk_m", p.global_position + Vector3.UP * 1.5, -9.0, 0.08)
 			return
+
+var _heard_at := -1
+
+func _next_heard() -> int:   # one after the other: none twice before he has heard them all
+	_heard_at = (_heard_at + 1) % overheard().size() if _heard_at >= 0 else _rng.randi() % overheard().size()
+	return _heard_at
 
 var _two: Array = []            ## the two he overhears, and where they are in it
 var _lines := PackedStringArray()
@@ -144,7 +163,7 @@ func _exchange(delta: float) -> void:
 	if _two.is_empty():
 		return
 	_t -= delta
-	if _t > 0.0 or Voice.speaking():
+	if _t > 0.0 or story.romance.ui.talking():
 		return
 	var ok := _i < _lines.size() and not story.busy()
 	for b: Variant in _two:
@@ -172,6 +191,11 @@ func little_scene(p: CharacterPawn, who: Dictionary) -> Array:
 
 var _told := {}
 
+## "Morning." isn't said at night.
+func greeting() -> String:
+	var mood := story.daylight.mood
+	return GREET[[0, 1, 2][_rng.randi() % 3] if mood == "day" else [0, 2, 3][_rng.randi() % 3]]
+
 func start(p: CharacterPawn) -> void:
 	var who := person(p)
 	var turn := int(who.told)
@@ -198,7 +222,7 @@ func start(p: CharacterPawn) -> void:
 	story.stage.voice_of = func(n: StringName) -> StringName: return StringName(voice) if n == &"PED" else n
 	var scene_: Array = little_scene(p, who) if turn == 0 else []
 	if scene_.is_empty():
-		scene_ = [{kind = &"say", who = &"HIM", text = pick.call(GREET), when = ""}, say.call(words(who, &"hello", turn)), {kind = &"choice", options = ask + [{text = pick.call(LEAVE), when = "", fx = "", lines = []}]}]
+		scene_ = [{kind = &"say", who = &"HIM", text = greeting(), when = ""}, say.call(words(who, &"hello", turn)), {kind = &"choice", options = ask + [{text = pick.call(LEAVE), when = "", fx = "", lines = []}]}]
 	story.stage.play(scene_, {&"PED": p}, _over)
 
 func _over() -> void:

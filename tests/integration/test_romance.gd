@@ -274,3 +274,11 @@ func test_amble() -> bool:
 	assert_true(said.has("Cole") and said.size() == 2 and ro._amble.is_empty(), "both of them: %s" % [said.keys()])
 	await _done()
 	return true
+
+## Once they are together he can whisper to her, and a night has its way to the door, a kiss, a morning.
+func test_whispers_and_nights() -> bool:
+	for id in Lovers.IDS:
+		assert_eq((Nights.WHISPER[id] as Array).size(), 2, "%s: two of them" % id)
+		assert_true(Nights.DOOR.has(id), "%s: a door" % id)
+		assert_true(int(Lovers.of(id).age) >= 25, "%s is a grown woman" % id)
+	return true

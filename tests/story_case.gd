@@ -64,6 +64,8 @@ func play_through(pick := 0) -> bool:
 			if st.stage.playing and not st.stage._options.is_empty():
 				st.stage.choose(mini(pick, st.stage._options.size() - 1))
 			continue
+		if r.phase != &"scene":
+			Voice.hush()
 		if r.phase == &"travel":
 			player.teleport(r.here() + Vector3.UP * 0.05)
 			continue
@@ -76,6 +78,8 @@ func play_through(pick := 0) -> bool:
 			&"find":
 				if not r._clues.is_empty():
 					r.look_closer(r._clues[0])
+				Voice.hush()   # the robot doesn't listen
+				st.stage.ui._held.clear()
 			&"seal":
 				for c in r._cracks:
 					if is_instance_valid(c):

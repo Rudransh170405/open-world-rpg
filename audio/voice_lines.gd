@@ -50,7 +50,7 @@ func _story() -> void:
 				else:
 					var i := n.find(":")
 					_add(n.left(i), n.substr(i + 1))
-	for r: String in Story.REMARKS.values() + Story.AGAIN + Story.TOLD:
+	for r: String in Story.REMARKS.values() + Story.AGAIN + Story.TOLD + [Story.CALL]:
 		_add("NARRATOR", r)
 
 func _lines(lines: Array, ped: Array = []) -> void:
@@ -87,7 +87,9 @@ func _love() -> void:
 		for f: Array in d.flirt + [Lovers.COME[id]]:
 			_his(f[0])
 			_add(who, f[1])
-		var beats: Array = d.small + Nights.EVENING[id] + Nights.MORNING[id]
+		var beats: Array = d.small + Nights.EVENING[id] + Nights.MORNING[id] + [Nights.DOOR[id]]
+		for w: Array in Nights.WHISPER[id]:
+			beats += w
 		for s: Dictionary in d.scenes:
 			beats += s.beats
 		for b: Array in beats:

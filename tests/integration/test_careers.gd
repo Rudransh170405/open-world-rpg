@@ -120,8 +120,12 @@ func test_a_night_together() -> bool:
 	assert_true(i >= 0, "a couple may stay the night")
 	ro.choose(i)
 	var day := st.profile.day
-	ro.choose(0)
-	ro.choose(0)
+	for k in 1500:   # the evening, the door, one kiss; what they say there is their own affair
+		if ro.phase == &"wait":
+			break
+		if k % 25 == 0 and ro.phase in [&"ask", &"reply"]:
+			ro.choose(0)
+		await ticks(1)
 	assert_eq(ro.phase, &"wait", "the door closes")
 	await ticks(230)
 	assert_eq(st.profile.day, day + 1, "and it is the next morning")

@@ -262,7 +262,7 @@ KESS: They come down the harbour road at two. Full. People from the clinic, peop
 KESS: Follow me, then. Not too close. I'd like us both to be able to say that you weren't invited.
 > tail KESS at corner_east | Follow Kess, but not too close
 > fight bbb,bbb,bb human at tower | Stop the convoy at the gate
-> play 9 at tower | Break the locks: E when the rings meet
+> play 9 locks at tower | Break the locks: E when the rings meet
 * KESS
 KESS: Twenty-three people. Out, and running. You've no idea what you've just cost him.
 HIM: Then you're out as well. You've done it.

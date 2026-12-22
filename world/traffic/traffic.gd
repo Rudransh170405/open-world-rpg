@@ -137,9 +137,12 @@ func _physics_process(delta: float) -> void:
 		if here.distance_to(_was) > 60.0:
 			_first = true
 		_was = here
-		_clear(here)
-		_fill(here)
-		_first = false
+		if population != null and population.empty:   # the other side: nothing drives there
+			_stop_all()
+		else:
+			_clear(here)
+			_fill(here)
+			_first = false
 
 func _drive(c: Car, here: Vector3, me: Node3D, delta: float) -> void:
 	if not is_instance_valid(c.thing):
@@ -380,6 +383,13 @@ func _taken(c: Car) -> void:
 	(driver.get_node(^"Brain") as PedController).scare(p.global_position, 8.0)
 
 # --- coming and going ---------------------------------------------------------------------------
+
+func _stop_all() -> void:
+	for c: Car in cars:
+		if is_instance_valid(c.pawn) and c.pawn.driver == null:
+			c.pawn.queue_free()
+	cars.clear()
+	_first = true
 
 func _clear(here: Vector3) -> void:
 	for c: Car in cars.duplicate():

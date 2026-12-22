@@ -310,6 +310,8 @@ func _ride(car: Node3D) -> void:
 		pawn.global_position = car.global_position
 
 func get_out() -> void:
+	if not _riding:
+		return
 	_riding = false
 	pawn.visible = true
 	pawn.pinned = false

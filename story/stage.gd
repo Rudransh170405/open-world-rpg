@@ -40,6 +40,7 @@ var _stroll: Stroll
 var _rain: Rain
 var _spoken := false            ## a recording or voice is speaking this line
 var _quiet := 0.0              ## s since it ended
+var _black := false            ## after ( fade ): the narrator speaks over a black screen
 var streamer: WorldStreamer
 
 func setup() -> void:
@@ -78,6 +79,7 @@ func play(lines: Array, who: Dictionary, done := Callable(), at := Vector3.INF, 
 	_him.play("idle_neutral_01", 0.0, 0.2)
 	for n: StringName in actors:
 		_hold(actors[n], true)
+		_stand(actors[n])
 	if DisplayServer.get_name() != "headless":
 		_mouse = Input.mouse_mode
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -96,6 +98,14 @@ func play(lines: Array, who: Dictionary, done := Callable(), at := Vector3.INF, 
 		_at = player.global_position
 		_next()
 
+## Nobody stands with stiff arms until it is his turn to speak.
+func _stand(p: CharacterPawn) -> void:
+	if not is_instance_valid(p) or p.has_meta(&"seated"):
+		return
+	var a := p.get_node_or_null(^"PedAnimator") as PedAnimator
+	if a != null and not a.awake and (a.clip == "" or a.clip.begins_with("walk") or a.clip.begins_with("run")):
+		a.play("idle_neutral_02", randf(), 0.2)
+
 func _first() -> CharacterPawn:
 	for n: StringName in actors:
 		if is_instance_valid(actors[n]):
@@ -109,6 +119,8 @@ func _hold(p: CharacterPawn, on: bool) -> void:
 	if b != null:
 		b.set_physics_process(not on)
 	if b is CompanionController:
+		if on:
+			(b as CompanionController).get_out()   # he came in the car: now he is there to be seen
 		(b as CompanionController).held = on
 	p.velocity = Vector3.ZERO
 	p.pinned = on or (b is PedController and (b as PedController).state == PedController.State.TASK)
@@ -147,7 +159,8 @@ func _process(delta: float) -> void:
 		_wait -= delta
 		if _wait < 0.0:
 			ui.title = ""
-			ui.fade(0.0)
+			if not _black:
+				ui.fade(0.0)
 			_next()
 	elif _spoken:   # when the line is spoken, the talk goes on by itself
 		_quiet = 0.0 if Voice.speaking() else _quiet + delta
@@ -181,6 +194,9 @@ func _next() -> void:
 		var l: Dictionary = _queue.pop_front()
 		if l.get("when", "") != "" and not profile.allows(l.when):
 			continue
+		if _black and (l.kind in [&"say", &"title", &"choice"] or l.kind == &"do" and l.words[0] in ["crack", "stroll"]):
+			_black = false
+			ui.fade(0.0)
 		match l.kind:
 			&"say":
 				_say(l.who, l.text)
@@ -212,7 +228,7 @@ func _say(who: StringName, text: String) -> void:
 	var p: CharacterPawn = player if who == &"HIM" else actors.get(who)
 	var line := _filled(text)
 	_frame(p)
-	_show(names.get(who, Cast.shown(who)), line)
+	_show(names.get(who, Cast.shown(who)) + ("  (phone)" if on_phone and who != &"HIM" else ""), line)
 	var female: bool = who != &"HIM" and is_instance_valid(p) and p.get_meta(&"female", false)
 	var c: Dictionary = Cast.ALL.get(who, {pitch = 1.0, rate = 1.0})
 	_spoken = Voice.play(voice_of.call(who) if voice_of.is_valid() else who, line)
@@ -310,6 +326,10 @@ func _act(w: Array) -> bool:
 				_shot.eye = _at + b * Vector3(float(w[1]), float(w[2]), float(w[3]))
 				_shot.aim = _at + b * Vector3(float(w[4]), float(w[5]), float(w[6]))
 				_held_shot = true
+		"phone":
+			on_phone = w[1] == "on"
+			_him.hold(&"phone" if on_phone else &"")
+			_him.play("cell_phone_listen_01" if on_phone else "idle_neutral_01", -1.0, 0.4)
 		"mark":   # to a spot in the flat
 			var m := Flat.mark(StringName(w[2]))
 			(player if w[1] == "HIM" else actors[StringName(w[1])] as CharacterPawn).teleport(m[0], m[1])
@@ -344,7 +364,8 @@ func _act(w: Array) -> bool:
 			Sfx.play(fx, "crack_open", player.global_position)
 		"fade":
 			ui.fade(1.0)
-			_wait = 1.2
+			_black = true
+			_wait = 0.8
 			return true
 		"wait":
 			_wait = float(w[1])
@@ -468,6 +489,7 @@ func skip() -> void:
 	if not playing or not _options.is_empty():
 		return
 	_wait = -1.0
+	_black = false
 	ui.title = ""
 	ui.fade(0.0)
 	while not _queue.is_empty():
@@ -499,10 +521,12 @@ func stop() -> void:
 		return
 	_end_stroll()
 	hands = false
+	on_phone = false
 	playing = false
 	_wait = -1.0
 	_spoken = false
 	_held_shot = false
+	_black = false
 	if music != null:
 		music.special = ""
 	Voice.hush()

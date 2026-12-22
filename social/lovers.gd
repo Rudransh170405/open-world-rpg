@@ -249,7 +249,7 @@ const DEAR := {
 	&"maya": ["You're in one piece. I checked from the window. Hello, love.", "Breakfast was the best part of my day, and I saved a life at noon."],
 	&"kira": ["Hey, corner man.", "You left your towel on the floor. Fifty push-ups. Kiss first."],
 	&"elena": ["Page one, every day. Hello, darling.", "I was in the middle of a sentence and it was about you. They all are."],
-	&"zara": ["Baby! I wrote you a chorus. It's stuck in my head, now you suffer too.", "Eight in the morning and you still stayed. I tell everybody."],
+	&"zara": ["Baby! I wrote you a chorus. It's stuck in my head, now you suffer too.", "There you are! I've told everybody about you. Some of them even believe me."],
 }
 ## When she learns that he is with somebody else as well: her line, then honest / excuse answers.
 const JEALOUS := ["I saw you with %s. Don't. I'd like one honest sentence.", "Thank you for not lying. It still hurts. Give me time.", "That wasn't a sentence. That was an excuse."]

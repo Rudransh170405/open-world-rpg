@@ -12,6 +12,7 @@ const NARRATOR := &"NARRATOR"
 
 static var enabled := true
 static var missing := {}        ## lines somebody said without a recording (tests look at it)
+static var length := 0.0         ## s, of the line spoken last
 static var _out: AudioStreamPlayer
 static var _near: AudioStreamPlayer3D
 
@@ -35,6 +36,7 @@ static func play(who: StringName, text: String, at: Node3D = null) -> bool:
 	var st := AudioStreamOggVorbis.load_from_file(path(who, text))
 	if st == null:
 		return false
+	length = st.get_length()
 	if at == null:
 		_out = AudioStreamPlayer.new()
 		_out.name = "Voice"
