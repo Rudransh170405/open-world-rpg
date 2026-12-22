@@ -103,6 +103,14 @@ func style() -> MeleeSet:
 	var w := current()
 	return w.moves if w != null and w.moves != null else melee
 
+## Whoever was taken out of the world since the last tick is no target any more (a body that is
+## cleared away during a talk, in the middle of a swing).
+func forget_gone() -> void:
+	if not is_instance_valid(swing_target):
+		swing_target = null
+	if not is_instance_valid(aim_hit):
+		aim_hit = null
+
 func pawn() -> Node3D:
 	return get_parent() as Node3D
 

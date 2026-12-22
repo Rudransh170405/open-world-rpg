@@ -113,6 +113,8 @@ func release() -> void:
 	intent = PawnIntent.new()
 
 func _physics_process(delta: float) -> void:
+	if weapons != null:
+		weapons.forget_gone()
 	if suspended:   # a power moves the body
 		intent.clear_edges()
 		return
