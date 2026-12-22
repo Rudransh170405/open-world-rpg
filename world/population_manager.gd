@@ -139,7 +139,7 @@ func _fill_spots() -> void:
 			_at_spot.erase(k)
 	var open: Array = []
 	var i := -1
-	for v in Venues.all():
+	for v in CityLots.everywhere():
 		if v.origin.distance_to(here) > SPOT_RANGE + 60.0:
 			i += v.spots.size()
 			continue

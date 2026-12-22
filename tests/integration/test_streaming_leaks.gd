@@ -64,12 +64,21 @@ func test_fifty_cell_cycles_do_not_leak() -> bool:
 	var base := _snapshot()
 	var loads0 := s.loads_total
 	var unloads0 := s.unloads_total
-	# Measured: two more tours (and more if needed to pass MIN_CYCLES).
-	var i := 0
-	while s.loads_total - loads0 < MIN_CYCLES or i < 2 * tour.size():
-		await _go(s, focus, tour[i % tour.size()])
-		i += 1
-	await _go(s, focus, AWAY)
+	# Measured: two more tours (and more if needed to pass MIN_CYCLES). The engine's pools may still
+	# grow once when more cells than ever are in flight (it depends on the timing); a leak grows in
+	# every round. So memory gets a second and third round before it counts as leaking.
+	for round in 3:
+		if round > 0:
+			base = _snapshot()
+			loads0 = s.loads_total
+			unloads0 = s.unloads_total
+		var i := 0
+		while s.loads_total - loads0 < MIN_CYCLES or i < 2 * tour.size():
+			await _go(s, focus, tour[i % tour.size()])
+			i += 1
+		await _go(s, focus, AWAY)
+		if absf(_mib(Performance.get_monitor(Performance.MEMORY_STATIC) - base.mem)) <= MEMORY_TOLERANCE_MIB:
+			break
 	var loads := s.loads_total - loads0
 	var unloads := s.unloads_total - unloads0
 	var after := _snapshot()

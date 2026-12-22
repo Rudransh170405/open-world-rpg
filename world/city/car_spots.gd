@@ -14,12 +14,12 @@ static var _all: Array[Dictionary] = []
 static func all() -> Array[Dictionary]:
 	if not _all.is_empty():
 		return _all
-	for v in Venues.all():
+	for v in CityLots.everywhere():
 		_all.append_array(v.cars)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = CityLayout.SEED + 7
 	var weights := PackedFloat32Array()
-	for k: Array in CarModel.STREET:
+	for k: Array in CityLots.STREET:
 		weights.append(k[1])
 	var lines := CityLayout.road_lines()
 	for i in lines.size() - 1:
@@ -32,8 +32,8 @@ static func all() -> Array[Dictionary]:
 						var off := lines[r] + side * KERB
 						var pos := Vector3(t, 0, off) if along_x else Vector3(off, 0, t)
 						var here := rng.randf() < share
-						var kind: StringName = CarModel.STREET[rng.rand_weighted(weights)][0]
-						var paint: Color = CarModel.PAINTS[rng.randi() % CarModel.PAINTS.size()]
+						var kind: StringName = CityLots.STREET[rng.rand_weighted(weights)][0]
+						var paint: Color = CityLots.PAINTS[rng.randi() % CityLots.PAINTS.size()]
 						var wobble := rng.randf_range(-0.03, 0.03)
 						t += PITCH
 						if not here or pos.distance_to(CityLayout.PLAYER_SPAWN) < 22.0:

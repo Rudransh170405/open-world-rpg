@@ -37,7 +37,8 @@ func test_cell_contents_and_add_time() -> bool:
 		assert_eq(cell.prop_count(), data.prop_ids.size(), "cell %s props match its data" % c)
 		# Each loaded copy builds its own props MultiMesh from its Prop nodes (the saved one is empty).
 		var mm := (cell.get_node("Props/Visual") as MultiMeshInstance3D).multimesh
-		assert_eq(mm.instance_count, cell.prop_count(), "cell %s draws one instance per prop" % c)
+		var lamps := (cell.get_node("Props/Lamps") as MultiMeshInstance3D).multimesh
+		assert_eq(mm.instance_count + lamps.instance_count, cell.prop_count(), "cell %s draws one instance per prop" % c)
 		var twin := ps.instantiate() as Cell
 		tree.root.add_child(twin)
 		var twin_mm := (twin.get_node("Props/Visual") as MultiMeshInstance3D).multimesh
@@ -79,7 +80,7 @@ func test_buildings_collide_and_props_break() -> bool:
 		p.destroy()
 		assert_true(p.destroyed and p.collision_layer == 0, "destroyed prop stops colliding")
 		# The headless (dummy) renderer keeps no MultiMesh data, so the visual check needs a GPU.
-		var mm := (cell.get_node("Props/Visual") as MultiMeshInstance3D).multimesh
+		var mm := (cell.get_node("Props/Lamps" if p.lamp else "Props/Visual") as MultiMeshInstance3D).multimesh
 		if DisplayServer.get_name() != "headless":
 			assert_near(mm.get_instance_transform(p.mm_index).basis.get_scale().length(), 0.0, 0.001, "instance hidden")
 	cell.free()

@@ -12,6 +12,12 @@ extends Node3D
 ## 170 bytes each, docs/M2_METRICS.md) and isn't thread-safe from the instantiate worker.
 @export var occluder_centres := PackedVector3Array()
 @export var occluder_sizes := PackedVector3Array()
+## Trees, one entry per kind (TREES): their MultiMesh buffers (12 floats each, cell space). As data,
+## because a MultiMesh saved by the headless renderer comes back empty.
+@export var trees: Array[PackedFloat32Array] = []
+
+const TREES := ["res://world/city/meshes/tree_round.res", "res://world/city/meshes/tree_street.res", "res://world/city/meshes/tree_cypress.res"]
+const TREE_RANGE := 420.0   ## m from the cell's middle
 
 var _props := {}   # prop_id -> Prop
 var applied_deltas := 0
@@ -20,6 +26,7 @@ func _ready() -> void:
 	for p in find_children("*", "Prop", true, false):
 		_props[(p as Prop).prop_id] = p
 	_build_prop_visuals()
+	_build_trees()
 	var ws := get_node_or_null("/root/WorldState")
 	if ws != null:
 		applied_deltas = ws.apply_to(self)
@@ -37,17 +44,36 @@ func _build_prop_visuals() -> void:
 	var mmi := get_node_or_null(prop_multimesh_path) as MultiMeshInstance3D
 	if mmi == null or mmi.multimesh == null:
 		return
-	var src := mmi.multimesh
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = src.mesh
-	mm.instance_count = _props.size()
-	for p: Prop in _props.values():
-		mm.set_instance_transform(p.mm_index, p.visual_transform())
-		mm.set_instance_color(p.mm_index, p.tint)
-	mmi.multimesh = mm
+	var lamps := get_node_or_null(^"Props/Lamps") as MultiMeshInstance3D
+	for which in [mmi, lamps]:
+		if which == null:
+			continue
+		var mine := _props.values().filter(func(p: Prop) -> bool: return p.lamp == (which == lamps))
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = which.multimesh.mesh
+		mm.instance_count = mine.size()
+		for p: Prop in mine:
+			mm.set_instance_transform(p.mm_index, p.visual_transform())
+			mm.set_instance_color(p.mm_index, p.tint)
+		which.multimesh = mm
 
-func set_instance_transform(index: int, xform: Transform3D) -> void:
-	var mmi := get_node(prop_multimesh_path) as MultiMeshInstance3D
+func _build_trees() -> void:
+	for i in trees.size():
+		if trees[i].is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = load(TREES[i])
+		mm.instance_count = trees[i].size() / 12
+		mm.buffer = trees[i]
+		var node := MultiMeshInstance3D.new()
+		node.name = "Trees%d" % i
+		node.multimesh = mm
+		node.visibility_range_end = TREE_RANGE
+		add_child(node)
+
+func set_instance_transform(index: int, xform: Transform3D, lamp := false) -> void:
+	var mmi := get_node(^"Props/Lamps" if lamp else prop_multimesh_path) as MultiMeshInstance3D
 	mmi.multimesh.set_instance_transform(index, xform)

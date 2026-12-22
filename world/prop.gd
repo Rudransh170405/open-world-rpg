@@ -10,6 +10,7 @@ signal state_changed(prop: Prop)
 @export var prop_id := 0
 @export var mm_index := 0
 @export var tint := Color(0.5, 0.5, 0.5)
+@export var lamp := false     ## drawn with the lamp mesh (its own MultiMesh)
 var destroyed := false
 var opened := false
 
@@ -50,7 +51,7 @@ func apply_moved(local_pos: Vector3, yaw: float) -> void:
 func apply_opened(open: bool) -> void:
 	opened = open   # no openable props in the M2 greybox; doors and crates use this in M3+
 
-## Where the prop's MultiMesh instance goes: a unit box scaled to the prop, at the prop.
+## Where the prop's MultiMesh instance goes: a unit mesh scaled to the prop, at the prop.
 func visual_transform() -> Transform3D:
 	if destroyed:
 		return Transform3D(Basis().scaled(Vector3.ZERO), position)
@@ -64,7 +65,7 @@ func size() -> Vector3:
 func _set_visual(xform: Transform3D) -> void:
 	var c := cell()
 	if c != null:
-		c.set_instance_transform(mm_index, xform)
+		c.set_instance_transform(mm_index, xform, lamp)
 
 func _world_state() -> Node:
 	return get_node("/root/WorldState")

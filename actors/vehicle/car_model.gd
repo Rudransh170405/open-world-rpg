@@ -30,11 +30,6 @@ const LIVERIES := {
 	&"ambulance": {kind = &"van", body = Color(0.94, 0.94, 0.93), stripe = Color(0.78, 0.08, 0.08)},
 	&"taxi": {kind = &"sedan", body = Color(0.95, 0.72, 0.08), stripe = Color(0.08, 0.08, 0.08)},
 }
-const PAINTS := [Color(0.75, 0.16, 0.12), Color(0.85, 0.86, 0.87), Color(0.1, 0.1, 0.12), Color(0.45, 0.47, 0.5), Color(0.12, 0.24, 0.5),
-	Color(0.62, 0.64, 0.66), Color(0.1, 0.32, 0.26), Color(0.55, 0.42, 0.28), Color(0.5, 0.08, 0.12), Color(0.35, 0.5, 0.62)]
-## What stands at the kerb: kind, weight.
-const STREET := [[&"sedan", 5.0], [&"hatch", 5.0], [&"suv", 3.5], [&"van", 1.4], [&"pickup", 1.4], [&"sport", 0.7], [&"taxi", 1.0]]
-
 static var _meshes := {}
 static var _mat: StandardMaterial3D
 

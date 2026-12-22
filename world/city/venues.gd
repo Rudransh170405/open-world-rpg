@@ -52,6 +52,7 @@ var signs: Array[Dictionary] = []       ## {text, pos, yaw, size, color}
 var cars: Array[Dictionary] = []        ## {pos, yaw, kind, paint}: parked here, drivable (CarSpots)
 var spots: Array[Dictionary] = []       ## {pos, yaw, clips, role, hold, who, laps, venue}
 
+static var baking := false      ## the city builder is asking: lots (CityLots) lay out their walls too
 static var _all: Array[Venues] = []
 
 static func all() -> Array[Venues]:
@@ -91,19 +92,29 @@ func yaw(deg: float) -> float:
 	return atan2(-d.x, -d.z)
 
 func _wall(centre: Vector3, size: Vector3, color: Color) -> void:
+	if not baking and self is CityLots:
+		return
 	buildings.append({centre = at(centre), size = size, color = color})
 
 func _box(centre: Vector3, size: Vector3, color: Color, solid := true) -> void:
+	if not baking and self is CityLots:
+		return
 	shapes.append({type = &"box", centre = at(centre), size = size, color = color, solid = solid})
 
 ## An upright post; `lie` lays it along x or z.
 func _rod(centre: Vector3, radius: float, length: float, color: Color, lie := &"", solid := true) -> void:
+	if not baking and self is CityLots:
+		return
 	shapes.append({type = &"rod", centre = at(centre), size = Vector3(radius, length, radius), color = color, solid = solid, lie = lie})
 
 func _ball(centre: Vector3, size: Vector3, color: Color) -> void:
+	if not baking and self is CityLots:
+		return
 	shapes.append({type = &"ball", centre = at(centre), size = size, color = color, solid = false})
 
 func _sign(text: String, pos: Vector3, size: float, color := Color.WHITE, deg := 0.0) -> void:
+	if not baking and self is CityLots:
+		return
 	signs.append({text = text, pos = at(pos), yaw = yaw(deg) + PI, size = size, color = color})
 
 func _spot(p: Vector3, deg: float, clips: Array, role: StringName = &"street", more := {}) -> void:

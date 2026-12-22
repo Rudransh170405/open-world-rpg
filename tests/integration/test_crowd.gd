@@ -48,11 +48,14 @@ func test_ped_walks_and_varies() -> bool:
 		(p.get_node("Brain") as PedController).waypoints = pts
 	await _ticks(60)
 	var start := a.global_position
-	for i in 24:   # the slowest stroll is 0.7 m/s
+	var start_b := b.global_position
+	var far := 0.0
+	for i in 24:   # the slowest stroll is 0.7 m/s; one of them may stop for his phone (up to 15 s)
 		await _ticks(30)
-		if a.global_position.distance_to(start) > 4.0:
+		far = maxf(a.global_position.distance_to(start), b.global_position.distance_to(start_b))
+		if far > 4.0:
 			break
-	assert_true(a.global_position.distance_to(start) > 4.0, "the pedestrian walks (%.1f m)" % a.global_position.distance_to(start))
+	assert_true(far > 4.0, "the pedestrians walk (%.1f m)" % far)
 	assert_true(a.get_meta(&"person") != b.get_meta(&"person"), "two different people")
 	scene.queue_free()
 	return true

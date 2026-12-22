@@ -28,6 +28,46 @@ func test_layout() -> bool:
 		assert_true(kinds.has(k), "the city has a %s" % k)
 	return true
 
+## Every other lot: the fixed places stand, both ways of asking (with walls for the builder, without
+## at run time) give the same people and cars, nobody in a wall or on the road, story corners free.
+func test_lots() -> bool:
+	var plain := CityLots.lots()
+	Venues.baking = true
+	var full := CityLots.lots()
+	Venues.baking = false
+	assert_eq(plain.size(), full.size(), "as many lots")
+	var kinds := {}
+	var fixed := {}
+	for i in full.size():
+		var l := full[i] as CityLots
+		kinds[l.kind] = int(kinds.get(l.kind, 0)) + 1
+		if CityLots.FIXED.has(l.lot):
+			fixed[l.lot] = true
+			assert_eq(l.kind, CityLots.FIXED[l.lot], "fixed place")
+		assert_eq(plain[i].spots, l.spots, "%s %s: the same people" % [l.kind, l.lot])
+		assert_eq(plain[i].cars, l.cars, "%s %s: the same cars" % [l.kind, l.lot])
+		for s in l.spots:
+			assert_true(not CityLayout.on_road(s.pos.x, s.pos.z), "%s spot off the road" % l.kind)
+			for c: String in s.clips:
+				assert_true(PedAnimator.LIB.has_animation("m_" + c) or PedAnimator.LIB.has_animation("f_" + c), "clip " + c)
+			for b in l.buildings:
+				var d: Vector3 = (s.pos - b.centre).abs()
+				assert_true(d.x > b.size.x * 0.5 or d.z > b.size.z * 0.5, "%s %s: %s not in a wall" % [l.kind, l.lot, s.clips[0]])
+		for k in l.cars:
+			for b in l.buildings:
+				var d: Vector3 = (k.pos - b.centre).abs()
+				assert_true(d.x > b.size.x * 0.5 + 0.9 or d.z > b.size.z * 0.5 + 0.9, "%s %s: car not in a wall" % [l.kind, l.lot])
+		if l.kind != &"street":   # the pavement stays free
+			for sh in l.shapes + l.buildings:
+				if sh.get("solid", true):
+					for a: float in [absf(sh.centre.x - l.lot.x * 128.0) + (sh.size.x * 0.5 if sh.get("type", &"box") == &"box" else 0.0),
+							absf(sh.centre.z - l.lot.y * 128.0) + (sh.size.z * 0.5 if sh.get("type", &"box") == &"box" else 0.0)]:
+						assert_true(a < 51.6, "%s %s keeps off the pavement (%.1f)" % [l.kind, l.lot, a])
+	print("METRIC lots: %s" % kinds)
+	assert_eq(fixed.size(), CityLots.FIXED.size(), "no fixed place under a venue: %s" % [CityLots.FIXED.keys().filter(func(k) -> bool: return not fixed.has(k))])
+	assert_true(kinds.size() >= 22, "many kinds of places (%d)" % kinds.size())
+	return true
+
 func test_people_do_their_jobs() -> bool:
 	var main := _city()
 	var pm: PopulationManager = main.population
