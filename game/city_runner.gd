@@ -17,6 +17,7 @@ const SWITCH_DIST := 7.0
 const STUCK_TIME := 30.0        # s without getting BACK_OFF_ROOM further = stuck for good
 const BACK_OFF_ROOM := 10.0
 const BACK_OFF := 1.6           # s backwards after standing in front of a car for as long (there is traffic)
+const KNOCK := 2.5              # m/s lost or won in one step: a collision
 const OFF_ROAD_LIMIT := CityLayout.ROAD_WIDTH * 0.5
 const SKIP_S := 2.0             # first seconds left out of frame stats (shader compiles)
 const ROUTE_TIMEOUT := 420.0
@@ -43,6 +44,7 @@ var _stand_t := 0.0
 var _back_t := -BACK_OFF
 var _back_side := 1.0
 var _bumps := 0
+var _last_v := 0.0
 var _tries := 0
 var _round_until := 0.0
 var _mark := Vector3.INF         # where it last got on
@@ -94,6 +96,11 @@ func _physics_process(delta: float) -> void:
 	_last_pos = car.global_position
 	var v := car.forward_speed()
 	_top_speed = maxf(_top_speed, v)
+	if absf(v - _last_v) > KNOCK and _against(car).any(func(o: String) -> bool: return o.begins_with("car")):
+		if _drive_t > _round_until:
+			print("KNOCK t=%.0fs at %s: %s" % [_drive_t, car.global_position.snapped(Vector3.ONE), _against(car)])
+		_round_until = _drive_t + 10.0   # another car threw it off its line: time to get back
+	_last_v = v
 	if _drive_t > _round_until:   # going round a car it ran into may take it over the pavement
 		_max_off_road = maxf(_max_off_road, off_route(car.global_position))
 	if _drive_t < 5.0 or car.global_position.distance_to(_mark) > BACK_OFF_ROOM:
@@ -132,7 +139,7 @@ func _against(car: VehiclePawn) -> Array[String]:
 	var out: Array[String] = []
 	for hit in car.get_world_3d().direct_space_state.intersect_shape(q):
 		var o := hit.collider as Node3D
-		out.append("%s at %s" % [o.name, o.global_position.snapped(Vector3.ONE)])
+		out.append("%s at %s" % ["car" if o is VehiclePawn else String(o.name), o.global_position.snapped(Vector3.ONE)])
 	return out
 
 func _autopilot(car: VehiclePawn, v: float) -> void:
@@ -149,9 +156,15 @@ func _autopilot(car: VehiclePawn, v: float) -> void:
 		target = LOOP[_wp]
 		to = target - car.global_position
 		to.y = 0.0
+	# Steer for the road's middle some way ahead, not for the far corner: knocked aside it comes back.
+	var from: Vector3 = LOOP[_wp - 1] if _wp > 0 or _laps > 0 else Vector3(CityLayout.CAR_SPAWN.x, 0, LOOP[0].z)
+	var line := (target - from) * Vector3(1, 0, 1)
+	var along := (car.global_position - from).dot(line.normalized()) + 14.0 + absf(v) * 0.8
+	var aim := from + line.normalized() * minf(along, line.length()) - car.global_position
+	aim.y = 0.0
 	var fwd := car.global_transform.basis.z
 	fwd.y = 0.0
-	var err := fwd.normalized().signed_angle_to(to.normalized(), Vector3.UP)   # + = turn left
+	var err := fwd.normalized().signed_angle_to(aim.normalized(), Vector3.UP)   # + = turn left
 	car.intent.steer = clampf(err * 2.5, -1.0, 1.0)
 	# Full throttle unless the corner ahead needs braking for.
 	var brake_dist := (v * v - CORNER_SPEED * CORNER_SPEED) / (2.0 * BRAKE_DECEL) + 15.0
