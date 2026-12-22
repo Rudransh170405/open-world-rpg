@@ -256,8 +256,8 @@ func _feel_ahead(c: Car, xf: Transform3D, ahead: Vector3) -> void:
 	q.exclude = [c.pawn.get_rid()]
 	for hit in c.pawn.get_world_3d().direct_space_state.intersect_shape(q, 8):
 		var o := hit.collider as Node3D
-		if o == null or o is Prop or o is VehiclePawn and (o as VehiclePawn).cruise >= 0.0:
-			continue   # traffic is dealt with above
+		if o == null or o is StaticBody3D or o is VehiclePawn and (o as VehiclePawn).cruise >= 0.0:
+			continue   # traffic is dealt with above; posts and chairs stand beside the road, never on it
 		var p := o as CharacterPawn
 		if p != null and p.health != null and p.health.dead:
 			continue

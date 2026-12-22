@@ -111,6 +111,7 @@ func _physics_process(delta: float) -> void:
 		_back_t = BACK_OFF * (0.6 + 0.4 * _tries)   # further each time
 		_back_side = -_back_side
 		_bumps += 1
+		print("BUMP t=%.0fs at %s, %.1f m off the route: %s" % [_drive_t, car.global_position.snapped(Vector3.ONE), off_route(car.global_position), _against(car)])
 		_round_until = _drive_t + 10.0
 	_autopilot(car, v)
 	if _back_t > -BACK_OFF:
@@ -118,6 +119,21 @@ func _physics_process(delta: float) -> void:
 		car.intent.steer = _back_side * (0.7 if _back_t > 0.0 else -0.6)
 		car.intent.brake = 1.0 if _back_t > 0.0 else 0.0
 		car.intent.throttle = 0.0 if _back_t > 0.0 else 0.4
+
+## What touches the car or nearly does (for the log).
+func _against(car: VehiclePawn) -> Array[String]:
+	var box := BoxShape3D.new()
+	box.size = Vector3(3.5, 1.5, 7.5)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	q.transform = Transform3D(car.global_basis.orthonormalized(), car.global_position + Vector3.UP * 0.8)
+	q.collision_mask = Layers.SOLID
+	q.exclude = [car.get_rid()]
+	var out: Array[String] = []
+	for hit in car.get_world_3d().direct_space_state.intersect_shape(q):
+		var o := hit.collider as Node3D
+		out.append("%s at %s" % [o.name, o.global_position.snapped(Vector3.ONE)])
+	return out
 
 func _autopilot(car: VehiclePawn, v: float) -> void:
 	var target: Vector3 = LOOP[_wp]
