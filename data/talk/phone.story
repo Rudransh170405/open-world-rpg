@@ -12,7 +12,7 @@ JONAS: Eating a sandwich in the evidence room. Is that bad?
 JONAS: If this is about Lena, I haven't said anything to anybody.
 HIM: It isn't. But now it is.
 JONAS: Damn it. Forget I spoke. I'm hanging up. I'm hanging up, and I was never here.
-* [!ordinary&!jonas_lost] JONAS
+* [!ordinary&!jonas_alive&!jonas_lost] JONAS
 JONAS: You all right? You sound like you're standing in a fridge.
 HIM: I'm always standing in a fridge, now.
 JONAS: Have you eaten?
@@ -20,7 +20,7 @@ JONAS: Have you eaten?
   JONAS: Right. I'm putting soup on your stairs. Don't fight me. You'd win, and I'd still put it there.
 - Yes, Mum. {hum+1}
   JONAS: Good boy. Go to bed. Nobody's ending the world before nine.
-* [!ordinary&!jonas_lost] JONAS
+* [!ordinary&!jonas_alive&!jonas_lost] JONAS
 JONAS: I drove down Harbour Street today. On purpose. I sat there for an hour.
 HIM: Did it help?
 JONAS: No. But I'd have felt worse if I'd gone round it. Do you want to come, some time?
@@ -28,9 +28,19 @@ JONAS: No. But I'd have felt worse if I'd gone round it. Do you want to come, so
   JONAS: Thursday. I'll order. I won't cook. I promise I won't cook.
 - Not yet. {hum+1}
   JONAS: Okay. Not yet's fine. Not yet isn't no.
+* [jonas_witness] JONAS
+JONAS: They give me ten minutes a day on this phone. I've been hoping it would be you.
+HIM: How is it in there?
+JONAS: Quiet. I told them everything, Cole. I sleep again, a bit. How's the plant?
+- It's alive. {hum+1}
+  JONAS: Then one of us did something right. Thanks for ringing.
+- I'm still angry with you. {hum+1}
+  JONAS: I know. Ring anyway. You can be angry at me on the phone, I don't mind.
+* [jonas_alive&!jonas_witness] JONAS
+-- 'This number is no longer in use.' Cole had told him to go away. This time Jonas had done exactly what he was told.
 * [jonas_lost] JONAS
 -- It rings. It rings eleven times. 'Hi, this is Jonas, I'm either working or asleep. If this is Cole: go to bed.'
-HIM: ...Hi. It's me. I only wanted to hear the message.
+HIM: ...Hi. It's me. I only wanted to hear your voice.
 === lena | Lena | home
 * [ordinary] LENA
 LENA: If you're ringing to say you'll be late, I'm hanging up.

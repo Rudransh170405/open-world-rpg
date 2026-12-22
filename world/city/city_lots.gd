@@ -208,6 +208,7 @@ func _bus_stop(p: Vector3, out: Vector3, along: Vector3, deg: float) -> void:
 
 ## An advertising column or a news stand.
 func _ad(p: Vector3, out: Vector3, along: Vector3) -> void:
+	_use(p - out * 1.35, rad_to_deg(atan2(out.x, out.z)), "read the posters", &"poster", {near = 1.4, quiet = true})
 	var c: Color = _pick([Color(0.8, 0.3, 0.2), Color(0.15, 0.45, 0.55), Color(0.9, 0.7, 0.2), Color(0.45, 0.2, 0.5)])
 	if rng.randf() < 0.5:
 		_rod(p + Vector3(0, 1.4, 0), 0.55, 2.8, c)
@@ -237,6 +238,11 @@ func _tint(c: Color, style := GRID) -> Color:
 func _deco(centre: Vector3, size: Vector3, color: Color) -> void:
 	_box(centre, size, color, false)
 
+## A swing: the frame is baked, the seat moves (Swing). `p` = the bar over it.
+func _swing_seat(p: Vector3) -> void:
+	swings.append(at(p))
+	_use(Vector3(p.x, 0, p.z + 0.6), 0, "swing", &"swing", {bar = p, near = 1.5, calm = 1.0})
+
 func _tree(p: Vector3, h := 6.0, sort := 0) -> void:
 	trees.append({pos = at(p), h = h, kind = sort})
 
@@ -252,7 +258,9 @@ func _hedge(a: Vector3, b: Vector3, h := 1.0) -> void:
 	var d := (b - a).abs()
 	_box((a + b) * 0.5 + Vector3(0, h * 0.5, 0), Vector3(maxf(d.x, 0.6), h, maxf(d.z, 0.6)), LEAF.darkened(0.15))
 
+## Somebody lives behind every door: he can knock.
 func _door(p: Vector3, color := DARK, w := 1.1) -> void:
+	_use(p + Vector3(0, 0, 0.75), 180, "knock", &"knock", {near = 1.2, quiet = true})
 	_deco(p + Vector3(0, 1.1, 0), Vector3(w, 2.2, 0.12), color)
 	_deco(p + Vector3(0, 2.35, 0.35), Vector3(w + 0.7, 0.1, 0.8), color.lightened(0.2))
 
@@ -292,7 +300,7 @@ func _tower() -> void:
 	var stone := _tint(_pick(CONCRETES), SHOPFRONT)
 	var w := rng.randf_range(23.0, 30.0)
 	var d := rng.randf_range(22.0, 28.0)
-	_wall(Vector3(0, 3.5, -2), Vector3(40, 7, 36), stone)
+	Rooms.lobby(self, Vector3(0, 3.5, -2), Vector3(40, 7, 36), stone, 13.0, 8.0, 3.9, "ask at the desk", "RECEPTION")
 	_roof_edge(Vector3(0, 7, -2), Vector2(40, 36), stone.darkened(0.2))
 	match rng.randi() % 3:
 		0:   # one clean shaft
@@ -319,7 +327,6 @@ func _roof_edge(c: Vector3, size: Vector2, color: Color) -> void:
 	_deco(c + Vector3(0, 0.15, 0), Vector3(size.x + 0.5, 0.5, size.y + 0.5), color)
 
 func _lobby(text: String) -> void:
-	_deco(Vector3(0, 1.9, 16.1), Vector3(7, 3.8, 0.2), Color(0.12, 0.17, 0.2))
 	_deco(Vector3(0, 4.2, 17.6), Vector3(10, 0.35, 3.2), STEEL)
 	for x: float in [-4.6, 4.6]:
 		_rod(Vector3(x, 2.1, 18.8), 0.1, 4.2, STEEL)
@@ -330,11 +337,10 @@ func _office() -> void:
 	var h := floors * 3.5
 	var c := _tint(_pick(CONCRETES + BRICKS), RIBBON if rng.randf() < 0.6 else GRID)
 	var w := rng.randf_range(32.0, 40.0)
-	_wall(Vector3(0, h * 0.5, -4), Vector3(w, h, 30), c)
+	Rooms.lobby(self, Vector3(0, h * 0.5, -4), Vector3(w, h, 30), c, 11.0, 7.0, 3.1, "ask at the desk", "RECEPTION")
 	_roof_stuff(Vector3(0, 0, -4), Vector2(w, 30), h, c.darkened(0.2))
 	for x: float in [-w * 0.5 + 0.3, w * 0.5 - 0.3]:
 		_deco(Vector3(x, h * 0.5, 11.2), Vector3(0.7, h, 0.5), c.darkened(0.25))
-	_deco(Vector3(0, 1.5, 11.1), Vector3(5, 3.0, 0.2), Color(0.12, 0.17, 0.2))
 	_deco(Vector3(0, 3.3, 12.2), Vector3(7, 0.25, 2.4), STEEL)
 	_sign(_pick(FIRMS), Vector3(0, 4.3, 11.15), 0.9, Color(0.96, 0.95, 0.9))
 	for x: float in [-13.0, -8.0, 8.0, 13.0]:
@@ -343,7 +349,8 @@ func _office() -> void:
 
 func _hotel() -> void:
 	var c := _tint(Color(0.8, 0.72, 0.6), GRID)
-	_wall(Vector3(0, 2.5, -2), Vector3(40, 5, 36), _tint(Color(0.45, 0.3, 0.24), SHOPFRONT))
+	Rooms.lobby(self, Vector3(0, 2.5, -2), Vector3(40, 5, 36), _tint(Color(0.45, 0.3, 0.24), SHOPFRONT), 15.0, 9.0, 3.7, "ask at the hotel desk", "GRAND HOTEL")
+	_use(Vector3(4.6, 0, 9.9), 180, "take a room ($60)", &"hotel", {near = 1.7})
 	_wall(Vector3(0, 26, -5), Vector3(36, 42, 20), c)
 	_roof_stuff(Vector3(0, 0, -5), Vector2(36, 20), 47, c.darkened(0.3))
 	for f in 11:
@@ -359,7 +366,7 @@ func _hotel() -> void:
 
 func _city_hall() -> void:
 	var c := Color(0.78, 0.74, 0.64, GRID)
-	_wall(Vector3(0, 9, -6), Vector3(42, 18, 24), c)
+	Rooms.lobby(self, Vector3(0, 9, -6), Vector3(42, 18, 24), c, 14.0, 7.0, 4.2, "ask at the desk", "CITY HALL")
 	_wall(Vector3(0, 25, -6), Vector3(9, 14, 9), c)
 	_cone(Vector3(0, 36, -6), Vector3(10, 8, 10), Color(0.25, 0.45, 0.4))
 	_deco(Vector3(0, 27, -1.4), Vector3(4, 4, 0.2), WHITE)
@@ -409,11 +416,10 @@ func _kiosk(p: Vector3, text: String, color: Color) -> void:
 
 func _library() -> void:
 	var c := Color(0.7, 0.5, 0.38, GRID)
-	_wall(Vector3(0, 7, -5), Vector3(40, 14, 28), c)
+	Rooms.library(self, Vector3(0, 7, -5), Vector3(40, 14, 28), c)
 	_roof_edge(Vector3(0, 14, -5), Vector2(40, 28), c.darkened(0.3))
 	for i in 8:
 		_deco(Vector3(-17.5 + i * 5, 7, 9.3), Vector3(0.8, 14, 0.6), c.lightened(0.15))
-	_deco(Vector3(0, 2, 9.2), Vector3(4, 4, 0.2), WOOD.darkened(0.3))
 	_sign("LIBRARY", Vector3(0, 5.0, 9.7), 1.2, Color(1, 0.95, 0.85))
 	_bench(Vector3(-9, 0, 14), 0, [["sit_chair_gestic_thoughtful"], SIT])
 	_bench(Vector3(9, 0, 14), 0, [SIT])
@@ -430,12 +436,14 @@ func _shops() -> void:
 		var x := -21.0 + w * (i + 0.5)
 		var h := rng.randi_range(2, 4) * 3.5 + 0.5
 		var c := _tint(_pick(BRICKS + PLASTER), SHOPFRONT)
-		_wall(Vector3(x, h * 0.5, -3), Vector3(w - 0.1, h, 30), c)
+		var shell := [Vector3(x, h * 0.5, -3), Vector3(w - 0.1, h, 30), c]
 		_roof_edge(Vector3(x, h, -3), Vector2(w - 0.4, 30), c.darkened(0.3))
 		var trim: Color = _pick([RED.darkened(0.2), Color(0.12, 0.3, 0.2), Color(0.12, 0.2, 0.38), Color(0.5, 0.35, 0.12), Color(0.35, 0.14, 0.3), DARK])
 		_deco(Vector3(x, 3.55, 12.15), Vector3(w - 0.6, 0.8, 0.25), trim)
-		_sign(_pick(SHOP_NAMES), Vector3(x, 3.55, 12.3), minf(0.55, w * 0.055), Color(1, 0.96, 0.86))
-		_door(Vector3(x + w * 0.3, 0, 12.05), trim)
+		var shop: String = _pick(SHOP_NAMES)
+		_sign(shop, Vector3(x, 3.55, 12.3), minf(0.55, w * 0.055), Color(1, 0.96, 0.86))
+		var rw := minf(w - 1.4, 9.0)
+		Rooms.shop(self, shell[0], shell[1], shell[2], x, rw, rw * 0.5 - 1.15, shop)
 		if rng.randf() < 0.65:   # an awning in stripes
 			var k := int(w / 1.6)
 			for j in k:
@@ -462,14 +470,14 @@ func _flats() -> void:
 	var h := 4.0 + floors * 3.5
 	var c := _tint(_pick(PLASTER + BRICKS), SHOPFRONT if district != HOMES else GRID)
 	var w := rng.randf_range(34.0, 41.0)
+	var walls := [Vector3(0, h * 0.5, -4), Vector3(w, h, 26)]
 	if home:   # his house has a real staircase (Stairwell): the walls leave it room
 		var a := Stairwell.LEFT
 		var b := Stairwell.RIGHT
-		_wall(Vector3((a - w * 0.5) * 0.5, h * 0.5, -4), Vector3(a + w * 0.5, h, 26), c)
+		walls = [Vector3((a - w * 0.5) * 0.5, h * 0.5, -4), Vector3(a + w * 0.5, h, 26)]
 		_wall(Vector3((b + w * 0.5) * 0.5, h * 0.5, -4), Vector3(w * 0.5 - b, h, 26), c)
 		_wall(Vector3((a + b) * 0.5, h * 0.5, (Stairwell.BACK - 17.0) * 0.5), Vector3(b - a, h, Stairwell.BACK + 17.0), c)
 	else:
-		_wall(Vector3(0, h * 0.5, -4), Vector3(w, h, 26), c)
 		_roof_stuff(Vector3(0, 0, -4), Vector2(w, 26), h, c.darkened(0.25))
 	var cols := rng.randi_range(2, 4)
 	for f in range(1, floors + 1):
@@ -481,7 +489,11 @@ func _flats() -> void:
 		_door(Vector3(0, 0, 9.05), WOOD.darkened(0.3), 1.8)
 	if district != HOMES:
 		_deco(Vector3(-w * 0.28, 3.5, 9.15), Vector3(w * 0.36, 0.8, 0.25), DARK)
-		_sign(_pick(SHOP_NAMES), Vector3(-w * 0.28, 3.5, 9.3), 0.5, Color(1, 0.96, 0.86))
+		var shop: String = _pick(SHOP_NAMES)
+		_sign(shop, Vector3(-w * 0.28, 3.5, 9.3), 0.5, Color(1, 0.96, 0.86))
+		Rooms.shop(self, walls[0], walls[1], c, -w * 0.28, 8.4, 3.0, shop)
+	else:
+		_wall(walls[0], walls[1], c)
 	for i in (0 if home else 2):   # water tanks and washing lines
 		_rod(Vector3(w * (0.3 - 0.5 * i), h + 1.6, -8), 1.2, 2.4, WOOD.darkened(0.2), &"", false)
 	_bench(Vector3(-6, 0, 13.6), 0, [SIT])
@@ -535,12 +547,12 @@ func _club() -> void:
 	_parked(Vector3(-14, 0, 13.4), 90.0)
 
 func _cinema() -> void:
-	_wall(Vector3(0, 7, -4), Vector3(42, 14, 30), Color(0.5, 0.2, 0.22, BLANK))
+	Rooms.lobby(self, Vector3(0, 7, -4), Vector3(42, 14, 30), Color(0.5, 0.2, 0.22, BLANK), 12.0, 7.0, 3.6, "buy something at the counter", "CINEMA FOYER")
+	_use(Vector3(4.2, 0, 6.6), 180, "see the film ($12)", &"cinema", {near = 1.7})
 	_deco(Vector3(0, 5.2, 13.2), Vector3(24, 1.8, 4.0), Color(0.9, 0.85, 0.7))
 	_deco(Vector3(0, 9.6, 11.6), Vector3(3.2, 9, 1.0), Color(0.75, 0.12, 0.14))
 	_sign("ROXY", Vector3(0, 11.5, 12.2), 1.6, Color(1, 0.9, 0.5))
 	_sign("TONIGHT:  THE DOOR", Vector3(0, 5.2, 15.25), 0.9, Color(0.15, 0.1, 0.1))
-	_deco(Vector3(0, 1.8, 11.1), Vector3(12, 3.6, 0.2), Color(0.12, 0.1, 0.1))
 	for i in 4:
 		_deco(Vector3(-16.5 + (i if i < 2 else i + 7) * 3.0, 2.2, 11.15), Vector3(2.0, 2.8, 0.1), [Color(0.2, 0.3, 0.5), Color(0.6, 0.3, 0.1), Color(0.15, 0.4, 0.35), Color(0.45, 0.15, 0.4)][i])
 	for i in 4:
@@ -575,6 +587,7 @@ func _parking() -> void:
 			if i < 12 and rng.randf() < 0.42:
 				_parked(Vector3(-16.5 + i * 3.0, 0, z), 0.0 if rng.randf() < 0.5 else 180.0)
 	_box(Vector3(19.5, 1.3, 19), Vector3(2.2, 2.6, 2.2), Color(0.85, 0.8, 0.3))
+	_use(Vector3(17.5, 0, 19), 90, "help the attendant sort the tickets", &"act", {clip = "documents_check", secs = 8.0, hold = &"note", wage = 4, note = "Four dollars, and a boiled sweet"})
 	_rod(Vector3(-20, 2.6, 20.5), 0.08, 5.2, STEEL)
 	_deco(Vector3(-20, 5.4, 20.5), Vector3(1.6, 1.6, 0.14), Color(0.1, 0.25, 0.65))
 	_sign("P", Vector3(-20, 5.4, 20.6), 1.3)
@@ -593,6 +606,7 @@ func _fuel() -> void:
 		for z: float in [3.0, 7.0]:
 			_box(Vector3(x, 1.0, z), Vector3(0.8, 1.8, 0.6), RED)
 			_deco(Vector3(x, 1.35, z), Vector3(0.84, 0.5, 0.4), DARK)
+			_use(Vector3(x - 1.0, 0, z), 90, "fill up the car ($8)", &"fuel", {near = 1.6})
 	_rod(Vector3(18, 3.6, 18), 0.15, 7.2, STEEL)
 	_deco(Vector3(18, 7.4, 18), Vector3(3.2, 2.6, 0.3), RED)
 	_sign("FUEL", Vector3(18, 7.4, 18.2), 1.2)
@@ -612,16 +626,16 @@ func _fire_station() -> void:
 	_sign("FIRE STATION", Vector3(-3.5, 6.0, 8.15), 1.2, Color(1, 0.95, 0.85))
 	_parked(Vector3(-12, 0, 14), 0.0, &"truck")
 	_two(Vector3(-2, 0, 12.5), &"builder")
+	_use(Vector3(-9.8, 0, 13), 270, "help wash the fire engine", &"act", {clip = "work_mid", secs = 9.0, wage = 5, stat = &"body", gain = 3, note = "It shines. They let him sound the horn", sfx = &"car_horn"})
 	_spot(Vector3(5, 0, 11.5), 0, ["drink_idle", "drink_drinking"], &"builder", {hold = &"cup"})
 
 func _records() -> void:
 	var c := Color(0.55, 0.52, 0.47, GRID)
-	_wall(Vector3(0, 8, -5), Vector3(40, 16, 28), c)
+	Rooms.lobby(self, Vector3(0, 8, -5), Vector3(40, 16, 28), c, 14.0, 7.0, 3.6, "ask at the desk", "RECORDS OFFICE")
 	_roof_edge(Vector3(0, 16, -5), Vector2(40, 28), c.darkened(0.25))
 	for i in 4:
 		_rod(Vector3(-6 + i * 4, 3, 11), 0.4, 6, c.lightened(0.2))
 	_deco(Vector3(0, 6.3, 10.4), Vector3(15, 0.8, 3.2), c.lightened(0.1))
-	_deco(Vector3(0, 2, 9.1), Vector3(3.6, 4, 0.2), WOOD.darkened(0.4))
 	_sign("RECORDS OFFICE", Vector3(0, 6.35, 12.1), 0.7, Color(0.15, 0.12, 0.1))
 	_bench(Vector3(11, 0, 13), 0, [SIT_WAIT, SIT_WAIT])
 	_spot(Vector3(-9, 0, 13), 0, ["documents_check", "idle_nervous_01"], &"business", {hold = &"note"})
@@ -674,6 +688,7 @@ func _home(c: Color, big: bool) -> void:
 	for s: float in [-2.8, 2.8]:
 		_rod(Vector3(x + s, 1.4, front + 2.6), 0.08, 2.6, WHITE)
 	_deco(Vector3(x, 2.75, front + 1.4), Vector3(6.4, 0.16, 3.2), roof)
+	_use(Vector3(x, 0, front + 0.8), 180, "knock", &"knock", {near = 1.4, quiet = true})
 	_deco(Vector3(x, 1.1, front + 0.05), Vector3(1.1, 2.2, 0.12), _pick([Color(0.5, 0.1, 0.1), Color(0.1, 0.25, 0.4), Color(0.12, 0.32, 0.2), WHITE]))
 	# garage and drive on the street side
 	var g := x + street * (w * 0.5 + 3.2)
@@ -694,16 +709,18 @@ func _home(c: Color, big: bool) -> void:
 		0:   # a pool
 			_ground(Vector3(-street * 13, 0, -15), Vector2(9, 5.6), WHITE, 0.07)
 			_ground(Vector3(-street * 13, 0, -15), Vector2(8, 4.6), Color(0.2, 0.55, 0.68), 0.09)
+			_use(Vector3(-street * 13, 0, -11.9), 180, "cool down at the pool", &"act", {clip = "crouch_idle", secs = 6.0, calm = 1.0, heal = 8, note = "Nobody saw him"})
 		1:   # a swing
 			for s: float in [-1.6, 1.6]:
 				_rod(Vector3(-street * 14 + s, 1.2, 4), 0.05, 2.4, RED)
 			_rod(Vector3(-street * 14, 2.4, 4), 0.05, 3.4, RED, &"x", false)
-			_deco(Vector3(-street * 14, 0.5, 4), Vector3(0.6, 0.05, 0.25), WOOD)
+			_swing_seat(Vector3(-street * 14, 2.4, 4))
 		2:   # a vegetable patch and somebody in it
 			for i in 3:
 				_box(Vector3(-street * (11 + i * 2.6), 0.12, 6), Vector3(1.8, 0.24, 5), WOOD.darkened(0.3), false)
 				_deco(Vector3(-street * (11 + i * 2.6), 0.32, 6), Vector3(1.4, 0.2, 4.6), LEAF)
 			_spot(Vector3(-street * 12.3, 0, 9.4), 180, ["crouch_idle", "work_mid"], &"gardener")
+			_use(Vector3(-street * 14.9, 0, 9.4), 180, "help in the garden", &"act", {clip = "crouch_idle", secs = 7.0, calm = 1.5, heal = 10, note = "He gets a carrot for it"})
 	if rng.randf() < 0.5:
 		_alone(Vector3(x + 1.6, 0.0, front + 4.6), rng.randf_range(-40, 40))
 
@@ -716,6 +733,7 @@ func _garden() -> void:
 		_tree(p, rng.randf_range(5.0, 8.5), rng.randi() % 3)
 	_rod(Vector3(0, 1.2, 0), 0.7, 2.4, Color(0.6, 0.58, 0.54))
 	_ball(Vector3(0, 2.9, 0), Vector3(1.1, 1.3, 1.1), Color(0.6, 0.58, 0.54))
+	_use(Vector3(0, 0, 1.8), 180, "read what's on the statue", &"act", {clip = "idle_look_around_01", secs = 5.0, calm = 0.5, note = "'To whoever it was'"})
 	_bench(Vector3(3, 0, 6), 270, [SIT, SIT])
 	_bench(Vector3(-3, 0, -8), 90, [SIT])
 	_bench(Vector3(-3, 0, 10), 90, [["sit_chair_idle_relaxed_01"]])
@@ -730,15 +748,24 @@ func _playground() -> void:
 			_rod(Vector3(x, 1.7, z), 0.08, 3.4, RED)
 	_box(Vector3(-4.8, 1.6, -2), Vector3(2.6, 0.12, 2.6), Color(0.9, 0.7, 0.1))
 	_roof(Vector3(-4.8, 3.9, -2), Vector3(3.0, 1.2, 3.0), Color(0.15, 0.35, 0.65))
-	for i in 6:
-		_deco(Vector3(-3.0 + i * 0.55, 1.45 - i * 0.26, -2), Vector3(0.6, 0.08, 0.9), Color(0.9, 0.7, 0.1))
+	for i in 6:   # the ladder
+		_rod(Vector3(-6.25, 0.25 + i * 0.27, -2), 0.03, 0.8, RED, &"z", false)
+	for z: float in [-2.4, -1.6]:
+		_rod(Vector3(-6.25, 0.9, z), 0.035, 1.8, RED, &"", false)
+	for i in 26:
+		_deco(Vector3(-3.4 + i * 0.125, 1.58 - i * 0.055, -2), Vector3(0.13, 0.1, 0.8), Color(0.9, 0.7, 0.1))
+	for s: float in [-0.42, 0.42]:
+		for i in 13:
+			_deco(Vector3(-3.35 + i * 0.25, 1.68 - i * 0.11, -2 + s), Vector3(0.26, 0.2, 0.05), Color(0.8, 0.5, 0.1))
 	for s: float in [3.0, 8.0]:
 		_rod(Vector3(s, 1.3, 3), 0.07, 2.6, Color(0.15, 0.35, 0.65))
 	_rod(Vector3(5.5, 2.6, 3), 0.06, 5.2, Color(0.15, 0.35, 0.65), &"x", false)
 	for s: float in [4.4, 6.6]:
-		_deco(Vector3(s, 0.5, 3), Vector3(0.6, 0.05, 0.3), DARK)
-		for k: float in [-0.25, 0.25]:
-			_rod(Vector3(s + k, 1.55, 3), 0.012, 2.1, STEEL, &"", false)
+		_swing_seat(Vector3(s, 2.6, 3))
+	_use(Vector3(-6.7, 0, -2), 90, "go down the slide", &"path", {near = 1.7, calm = 1.0, note = "Again?",
+		path = [Vector3(-6.7, 0, -2), Vector3(-6.45, 1.7, -2), Vector3(-3.6, 1.66, -2), Vector3(-3.2, 1.08, -2), Vector3(-0.4, -0.22, -2), Vector3(0.6, 0, -2)],
+		times = [1.5, 1.3, 0.7, 0.8, 0.9], clips = ["walk_neutral_01", "walk_neutral_01", "sit_chair_idle_relaxed_01", "sit_chair_idle_relaxed_01", "idle_neutral_01"]})
+	_use(Vector3(3.7, 0, -6.2), 180, "sit on the see-saw", &"sit", {seat = Vector3(3.7, 0.02, -7), clips = SIT, near = 1.4})
 	_box(Vector3(2, 0.45, -7), Vector3(4.2, 0.1, 0.35), RED, false)
 	_box(Vector3(2, 0.2, -7), Vector3(0.4, 0.4, 0.4), STEEL, false)
 	_bench(Vector3(0, 0, 14), 180, [SIT, ["sit_chair_idle_look_around"]])
@@ -786,6 +813,7 @@ func _chapel() -> void:
 	for p: Vector3 in [Vector3(-16, 0, 15), Vector3(16, 0, 15), Vector3(16, 0, -4), Vector3(16, 0, -16)]:
 		_tree(p, 8.0, 2)
 	_spot(Vector3(6, 0, 13), 160, ["idle_look_around_01", "idle_neutral_01"])
+	_use(Vector3(-13.6, 0, -12.9), 180, "read the old gravestones", &"act", {clip = "crouch_idle", secs = 6.0, calm = 1.0, note = "'She laughed at everything', says one"})
 
 func _cemetery() -> void:
 	_ground(Vector3.ZERO, Vector2(43, 43), GRASS.darkened(0.25), 0.05)
@@ -823,6 +851,7 @@ func _warehouse() -> void:
 	_parked(Vector3(-3, 0, 14.4), 180.0, &"truck" if rng.randf() < 0.6 else &"van")
 	_pallets(Vector3(13, 0, 13))
 	_spot(Vector3(10.6, 0, 13), 90, ["work_mid", "work_table"], &"builder")
+	_use(Vector3(11.7, 0, 11.3), 0, "help with the boxes", &"act", {clip = "work_mid", secs = 9.0, wage = 6, stat = &"body", gain = 3, note = "An honest hour's work"})
 	_two(Vector3(-13, 0, 14), &"builder")
 
 func _pallets(p: Vector3) -> void:
@@ -848,6 +877,7 @@ func _factory() -> void:
 	_sign(_pick(TRADES), Vector3(-6, 10.6, 8.15), 1.6, Color(0.96, 0.94, 0.88))
 	_parked(Vector3(-14, 0, 14), 90.0, &"van")
 	_two(Vector3(-4, 0, 13), &"builder")
+	_use(Vector3(-9.6, 0, 14), 270, "help unload the van", &"act", {clip = "work_table", secs = 9.0, wage = 6, stat = &"body", gain = 3, note = "An honest hour's work"})
 
 func _yard() -> void:
 	for i in 9:
@@ -870,4 +900,5 @@ func _yard() -> void:
 	_parked(Vector3(-8, 0, 13), 90.0, &"truck")
 	_parked(Vector3(8, 0, 14), 90.0, &"pickup")
 	_two(Vector3(1, 0, 11), &"builder")
+	_use(Vector3(-2, 0, 13), 0, "count the containers for them", &"act", {clip = "documents_check", secs = 8.0, hold = &"note", wage = 5, note = "Seventeen. Or eighteen"})
 	_spot(Vector3(14, 0, 9.6), 180, ["documents_check", "documents_note"], &"builder", {hold = &"note"})

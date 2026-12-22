@@ -53,6 +53,9 @@ var cars: Array[Dictionary] = []        ## {pos, yaw, kind, paint}: parked here,
 var labels: Array[Dictionary] = []      ## {text, pos, yaw}: shop signs, kept at run time too (PastimePlaces)
 var seats: Array[Dictionary] = []       ## {pos, yaw}: every place on a bench or café chair
 var stops: Array[Dictionary] = []       ## {pos, yaw}: bus stops
+var rooms: Array[Dictionary] = []       ## {pos, size}: rooms open to the street (Rooms), lit at night
+var uses: Array[Array] = []            ## [place, degrees, text, what, more]: what can be done here (PastimePlaces)
+var swings: Array[Vector3] = []         ## the seats of swings, hanging still (Swing)
 var spots: Array[Dictionary] = []       ## {pos, yaw, clips, role, hold, who, laps, venue}
 
 static var baking := false      ## the city builder is asking: lots (CityLots) lay out their walls too
@@ -125,6 +128,10 @@ func _spot(p: Vector3, deg: float, clips: Array, role: StringName = &"street", m
 	var s := {pos = at(p), yaw = yaw(deg), clips = clips, role = role, venue = kind}
 	s.merge(more)
 	spots.append(s)
+
+## Something he can do here: a pastime (Pastimes) at p, looking towards `deg`.
+func _use(p: Vector3, deg: float, text: String, what: StringName, more := {}) -> void:
+	uses.append([p, deg, text, what, more])
 
 # --- furniture ---------------------------------------------------------------------------------
 
@@ -212,6 +219,8 @@ func _park() -> void:
 		for i in 6:
 			_ball(Vector3(x - 1.4 + i * 0.56, 0.42, -20 + 0.3 * sin(i * 2.0)), Vector3.ONE * 0.42, [Color(0.8, 0.2, 0.3), Color(0.9, 0.75, 0.2), Color(0.6, 0.35, 0.75)][i % 3])
 	_spot(Vector3(16, 0, -18.7), 180, ["crouch_idle", "work_mid"], &"gardener")
+	_use(Vector3(22, 0, -18.6), 180, "smell the flowers", &"act", {clip = "crouch_idle", secs = 5.0, calm = 1.0, note = "Roses. He'd forgotten that one"})
+	_use(Vector3(0, 0, 4.9), 180, "wash your face in the fountain", &"act", {clip = "crouch_idle", secs = 4.0, calm = 0.5, heal = 5, note = "Cold, and very awake"})
 	# joggers on the ring path
 	var ring := PackedVector3Array()
 	for c: Vector3 in [Vector3(46, 0, 46), Vector3(46, 0, -46), Vector3(-46, 0, -46), Vector3(-46, 0, 46)]:
@@ -299,6 +308,7 @@ func _hospital() -> void:
 	_spot(Vector3(9.4, 0, 4.4), 90, ["work_mid", "documents_check"], &"medical")
 	_spot(Vector3(12.6, 0, 10), 270, ["gestic_talk_neutral_02", "gestic_talk_neutral_01"], &"medical")
 	_spot(Vector3(11.1, 0, 10), 90, ["gestic_listen_neutral_02", "documents_note"], &"medical", {hold = &"note"})
+	_use(Vector3(-5.6, 0, 12.0), 0, "keep somebody company for a while", &"act", {clip = "idle_neutral_01", secs = 7.0, calm = 2.0, note = "They only wanted somebody to stand there"})
 	# outside: ambulance and crew, people waiting, a smoker's break
 	_car(Vector3(27, 0, 11), &"ambulance")
 	_spot(Vector3(23.4, 0, 12.4), 60, ["documents_note", "gestic_talk_relaxed_01"], &"medical", {who = ["medical_male_02", "medical_male_03"]})
@@ -387,10 +397,12 @@ func _cafe() -> void:
 
 func _police() -> void:
 	_ground(Vector3.ZERO, Vector2(44, 44), Color(0.36, 0.37, 0.39))
-	_wall(Vector3(0, 8, -8), Vector3(38, 16, 26), Color(0.4, 0.5, 0.64))
+	Rooms.lobby(self, Vector3(0, 8, -8), Vector3(38, 16, 26), Color(0.4, 0.5, 0.64), 13.0, 7.0, 3.4, "talk to the officer at the desk", "POLICE DESK", &"police")
+	_use(Vector3(-5.6, 0, 0.6), 270, "read the missing persons board", &"act", {clip = "idle_look_around_01", secs = 7.0, calm = 0.5, note = "Two hundred and six photographs"})
+	for i in 24:
+		_box(Vector3(-6.4, 1.2 + 0.36 * (i % 4), -0.6 + (i / 4) * 0.42), Vector3(0.04, 0.28, 0.3), WHITE.darkened(0.06 * (i % 3)), false)
 	_sign("POLICE", Vector3(0, 5.6, 5.6), 2.0, WHITE)
 	_box(Vector3(0, 5.6, 5.3), Vector3(11, 2.6, 0.3), Color(0.08, 0.14, 0.32))
-	_box(Vector3(0, 1.4, 5.1), Vector3(3.0, 2.8, 0.2), DARK)
 	_box(Vector3(0, 3.6, 6.4), Vector3(6, 0.25, 3.0), Color(0.08, 0.14, 0.32))
 	for x: float in [-2.7, 2.7]:
 		_rod(Vector3(x, 1.75, 7.6), 0.12, 3.5, WHITE)
@@ -433,6 +445,8 @@ func _site() -> void:
 	_rod(Vector3(7, 0.9, 13), 0.6, 1.1, Color(0.9, 0.45, 0.1), &"x")
 	_box(Vector3(7, 0.25, 13), Vector3(1.4, 0.5, 0.9), STEEL)
 	_spot(Vector3(12, 0, 9.2), 180, ["work_mid", "work_table"], &"builder")
+	_use(Vector3(14.2, 0, 9.3), 180, "help with the bricks", &"act", {clip = "work_mid", secs = 9.0, wage = 6, stat = &"body", gain = 3, note = "An honest hour's work"})
+	_use(Vector3(-17, 0, 10.4), 180, "help with the planks", &"act", {clip = "work_table", secs = 9.0, wage = 6, stat = &"body", gain = 3, note = "An honest hour's work"})
 	_spot(Vector3(7, 0, 14.4), 180, ["work_mid"], &"builder")
 	_spot(Vector3(-15, 0, 10.4), 180, ["work_table", "work_mid"], &"builder")
 	_spot(Vector3(0, 0, 9), 90, ["documents_check", "gestic_presentation_left_01"], &"business", {hold = &"note"})

@@ -7,6 +7,7 @@ extends Node
 ##   do KIND N WORD...              the N-th place whose text holds WORD..., done for a while (KIND names the picture)
 ##   watch ID STEP N EVERY          a mission from STEP on, a picture every EVERY frames, whatever happens
 ##   fly FROM TO                    the camera's way over the roofs from one place to another
+##   menu PAGE MISSION              a page of the menu, with the story done up to MISSION
 ##   date WHO                       the bench in the park with her, at night
 
 var main: Node
@@ -41,6 +42,7 @@ func _go() -> void:
 			"scene": await _scene(st, w)
 			"look": await _look(st, w)
 			"date": await _date(st, w)
+			"menu": await _menu(st, w)
 			"stairs": await _stairs()
 			"do": await _do(st, w)
 			"fly": await _fly(st, w)
@@ -53,6 +55,18 @@ func _go_to(st: Story, at: StringName) -> void:
 	if main.rig != null:
 		main.rig.yaw = Places.yaw(at)
 		main.rig.cut()
+
+func _menu(st: Story, w: PackedStringArray) -> void:
+	for m: Dictionary in StoryBook.main():
+		st.profile.done[m.id] = true
+		if m.id == w[2]:
+			break
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	main.menu.open_pause()
+	main.menu.show_page(w[1])
+	await _frames(8)
+	await _shot("menu_" + w[1])
+	main.menu.close()
 
 func _look(st: Story, w: PackedStringArray) -> void:
 	st.daylight.set_mood(w[2], 0.01)
@@ -91,6 +105,8 @@ func _do(st: Story, w: PackedStringArray) -> void:
 		_go_to(st, &"flat")
 		await _frames(5)
 		found = st.pastimes._at_home(st.player.global_position).filter(func(e: Dictionary) -> bool: return e.text.contains(word))
+	if found.size() > 1:   # the nearest to the middle of the city: always the same one
+		found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pos.length() < b.pos.length())
 	if found.is_empty():
 		push_error("nothing: " + word)
 		return
@@ -99,6 +115,10 @@ func _do(st: Story, w: PackedStringArray) -> void:
 	if main.streamer != null:
 		main.streamer.prime()
 	await _frames(25)
+	main.rig.yaw = e.yaw
+	main.rig.pitch = -0.1
+	await _frames(12)
+	await _shot("do_%s_before" % w[1])
 	if e.do == &"order":
 		var t: Dictionary = PastimePlaces.menus()[e.menu].things[1]
 		st.pastimes._buy(e, t)
@@ -109,8 +129,8 @@ func _do(st: Story, w: PackedStringArray) -> void:
 		await _frames(1)
 		if st.pastimes.phase == &"do":
 			break
-	for i in 6:
-		main.rig.yaw = st.player.rotation.y + 0.5 + i * 0.5
+	for i in 9 if e.do == &"path" else 6:
+		main.rig.yaw = st.player.rotation.y + (0.9 if e.do == &"path" else 0.5 + i * 0.5)
 		main.rig.pitch = -0.12
 		await _frames(6)
 		st.pastimes.hit()

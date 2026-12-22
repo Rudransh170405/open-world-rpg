@@ -1,13 +1,13 @@
 === s1 | A hat on the grass | stage
-? Zara's dancers are on their break. The lawn's free.
+? Zara's dancers are on a break, so the lawn is free. Do some tricks with fire, and people throw money.
 $ 40
 * ZARA
-ZARA: Rule one: smile. Rule two: never the same trick twice. Rule three: that isn't a smile, babe, that's a hostage photo.
+ZARA: Rule one: smile. Rule two: never the same trick twice. Rule three: that isn't a smile, babe. You look like a passport photo.
 > show 3 at stage | Show them three different powers
 * ZARA
 ZARA: There's a button in the hat, and a sweet, and TWELVE dollars! You're in show business!
 === s2 | The heckler | stage
-? 'It's all done with mirrors!'
+? A man in the crowd shouts that it's all done with mirrors.
 $ 80
 * RACER
 RACER: It's MIRRORS! It's always mirrors! My cousin's got a book about it!
@@ -19,18 +19,18 @@ RACER: It's MIRRORS! It's always mirrors! My cousin's got a book about it!
 * RACER
 RACER: I looked everywhere. There aren't any mirrors. There aren't any MIRRORS! ...Do you need an assistant?
 === s3 | One in the back row | stage
-? One of the audience is very tall, and very cold.
+? There's a Shade in the back row. It's only watching.
 $ 100
 * 
--- He's standing at the back, behind the pushchairs. No one has noticed him. He's got his head to one side. When the others clap, he puts his hands together, much too slowly, without a sound.
+-- A Shade was standing at the back, behind the pushchairs. Nobody had noticed it. When the others clapped, it put its hands together too, much too slowly, and without a sound.
 - (go on playing, for him) {hum+4}
-  -- You do the one with the light. Only the light. He watches it as if somebody were telling him about home. When you look up again, there's just a patch of frost there, and on it a coin.
+  -- Cole did a trick with nothing but light, and the Shade watched like a child. When he looked up again, it had gone. There was a patch of frost on the grass, and on it a coin. It had paid.
 - (get the people away) {hum+1}
-  -- 'Ladies and gentlemen, the interval!' They complain. They live.
+  -- 'Ladies and gentlemen, a short break!' They complained all the way across the lawn. But they were safe.
 > show 4 at stage | Finish the performance
 > fight bbb at stage | The others weren't here for the show
 === s4 | The Great Cole | old_fountain
-? Posters. Actual posters. With a moustache that you haven't got.
+? Zara has printed posters: 'The Great Cole', with a moustache that he hasn't got. The house is full.
 $ 220
 * ZARA
 ZARA: Two hundred seats, sold out, and the mayor's wife in the front row. She faints easily, so it's worth it.
@@ -38,6 +38,6 @@ ZARA: Two hundred seats, sold out, and the mayor's wife in the front row. She fa
 * ZARA
 ZARA: She fainted! TWICE! Do you hear that? They're still clapping. Take it in, babe. This is what it's like when they're not afraid of you.
 === s5 | Matinee | stage
-? The hat's hungry.
+? An afternoon show on the lawn.
 $ 90
 > show 5 at stage | Five different powers

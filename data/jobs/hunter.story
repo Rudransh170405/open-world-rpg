@@ -1,46 +1,46 @@
 === x1 | Pin forty-two | east_station
-? The East Station pays cash.
+? The police at the East Station pay cash for every crack that Cole sews shut.
 $ 90
 * SERGEANT
-SERGEANT: Sign here. And here. This one says that we never met. Behind the Harbour School there's a small one. The children have given it a name. It's called Gerald.
+SERGEANT: Sign here. And here. And this one says that we never met. There's a small crack behind the Harbour School. It's harmless so far, but it's growing. The children have given it a name. It's called Gerald.
 > seal 1 at harbour_school | Sew Gerald shut
 * SERGEANT
-SERGEANT: That was quick. The children have complained. There's a petition.
+SERGEANT: That was quick. The children are angry with us. They've written a petition. They want Gerald back.
 === x2 | The one that moves | east_station
-? It's never where the report says.
+? One crack keeps moving. It's never where the report says.
 $ 130
 * SERGEANT
-SERGEANT: Four reports, four streets, one hour. Either there are four of them, or it's going for a walk.
+SERGEANT: Four reports from four streets, all in one hour. Cracks don't move. This one does. Find out why.
 > find 3 at corner_north | Find out where it's walking to
-+ Frost, in footprints. It isn't walking. Somebody's carrying it with them.
-+ A bus ticket, the 14. That stops at the cemetery.
-+ Flowers, frozen through. They're a year old today, according to the card.
-> fight bb,bba at cemetery | It has stopped at a grave
++ Frozen footprints. The crack isn't moving by itself. It's following somebody.
++ A bus ticket. Whoever it is, they took the bus to the cemetery.
++ Frozen flowers, with a card: 'One year today.' Somebody's grieving. That's what the crack's following.
+> fight bb,bba at cemetery | The crack has stopped at a grave. Fight what comes out
 > seal 1 at cemetery | Sew it shut, very gently
 * 
--- A man's sitting on the bench with his hat in his hands. 'It followed me home from the funeral,' he says. 'I thought, if I just keep walking.'
+-- A man was sitting on the bench with his hat in his hands. 'It's followed me since my wife's funeral,' he said. 'I thought, if I just keep walking, it can't open.'
 - Sit with him a while. {hum+4}
-  -- You don't say anything. After an hour he puts on his hat. 'She'd have liked you,' he says. 'She liked quiet people. I was a great disappointment.'
+  -- They didn't say anything. After an hour the man put on his hat. 'She'd have liked you,' he said. 'She liked quiet people. I was a great disappointment to her.' It was the first time he'd smiled in a year.
 - You can go home now. {hum+2}
-  -- 'Yes,' he says. 'That was the other thing I was afraid of.'
+  -- 'Yes,' the man said. 'Home. That's the other thing I'm afraid of.' But he went.
 === x3 | The nest | east_station
-? Three at once. That isn't a coincidence.
+? Three cracks have opened round the same trees, on the same night.
 $ 200
 > seal 3 at old_trees | Three cracks round the old trees
-> boss SHADE 260 at old_trees | What they'd all been guarding
+> boss SHADE 260 at old_trees | Something big came through. Stop it
 * SERGEANT
-SERGEANT: My people counted eleven flashes from the roof. Then we had a whip-round. It's in the envelope. There's a button in it, too, that was Kowalski, he means well.
+SERGEANT: We watched it all from the roof. Afterwards we passed a hat round for you. It's in the envelope. There's a button in it, too. That was Kowalski. He means well.
 === x4 | The old one | east_station
-? It's been there since before there were reports.
+? The oldest crack in the city, behind the church, has come open again. Hedda closed it once, long ago.
 $ 320
 * HEDDA
-HEDDA: I sewed that one shut when I was twenty-six. With a red thread, I had nothing else. It's come open. Threads get old. So do I.
+HEDDA: I sewed that one shut when I was twenty-six, long before anybody had heard of cracks. Now it's come open again. Threads get old. So do I. You'll have to do it for me.
 HIM: What's in it?
-HEDDA: The first one. The very first who ever went in. He's forgotten so much that he's forgotten how to stop.
+HEDDA: The first man who ever fell into a crack. He's been in there for forty years. He's forgotten his name, his wife, everything. There's only the cold left.
 > boss SHADE 480 at church | The first one
 * HEDDA
-HEDDA: He was a baker. I looked it up once. Lindqvist, or Lundqvist. He made good bread, they say. ...Now somebody knows it again. That's all that you can do for them. It isn't little.
+HEDDA: His name was Anton Holm. He was a baker. I looked it up. They say he made very good bread. ...Now there are two of us who know that. He can rest.
 === x5 | Another pin | east_station
-? There's always another pin.
+? Two more cracks at the east end, for the usual money.
 $ 140
 > seal 2 at corner_east | Two cracks at the east end

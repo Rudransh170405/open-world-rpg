@@ -21,7 +21,7 @@ var _shade: ColorRect
 var _head: Label
 var _sub: Label
 var _side: Control
-var _back := "main"
+var _told: ScrollContainer        ## the page "The story so far"
 var _shot: MenuShot
 var _was_mouse := Input.MOUSE_MODE_VISIBLE
 
@@ -87,6 +87,11 @@ func close() -> void:
 		game.rig.glide(3.0)
 		_shot.queue_free()
 
+## Arrows (or the stick) scroll the story, whatever has the focus.
+func _process(delta: float) -> void:
+	if visible and page == "story" and is_instance_valid(_told):
+		_told.scroll_vertical += int(Input.get_axis("ui_up", "ui_down") * 900.0 * delta)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("pause"):
 		return
@@ -107,7 +112,9 @@ func show_page(p: String) -> void:
 	_shade.color = Color(0.03, 0.02, 0.05, 0.3 if at_title and p == "main" else 0.72)
 	for c in _box.get_children():
 		c.queue_free()
-	_head = _label(TITLE if p == "main" else {"settings": "SETTINGS", "keys": "CONTROLS", "new": "START AGAIN?"}[p], 50 if p == "main" else 34, Color(0.97, 0.93, 0.88))
+	if is_instance_valid(_told):
+		_told.queue_free()
+	_head = _label(TITLE if p == "main" else {"settings": "SETTINGS", "keys": "CONTROLS", "new": "START AGAIN?", "story": "THE STORY SO FAR"}[p], 50 if p == "main" else 34, Color(0.97, 0.93, 0.88))
 	if p == "main":
 		_label(UNDER if at_title else "paused", 16, Color(1, 0.75, 0.82))
 	_gap(18)
@@ -121,6 +128,9 @@ func show_page(p: String) -> void:
 			_button("No, go back", show_page.bind("main"))
 		"keys":
 			_button("Back", show_page.bind("main"))
+		"story":
+			_button("Back", show_page.bind("main"))
+			_recap()
 	_side.queue_redraw()
 	for c in _box.get_children():
 		if c is Button and not c.is_queued_for_deletion():
@@ -137,6 +147,8 @@ func _main() -> void:
 			_button("Skip the ordinary day", _begin.bind(true))
 	else:
 		_button("Go on", close)
+	if story != null and not recaps(story.profile).is_empty():
+		_button("The story so far", show_page.bind("story"))
 	_button("Settings", show_page.bind("settings"))
 	_button("Controls", show_page.bind("keys"))
 	_button("Quit" if at_title else "Save and quit", _quit)
@@ -144,6 +156,50 @@ func _main() -> void:
 		_gap(10)
 		var m := story.next_mission()
 		_label("Next: %s" % m.title if not m.is_empty() else "The story is told. The city is still there.", 15, GOLD)
+
+## What has happened, for somebody who comes back after a week: [title, what happened], the newest last.
+static func recaps(p: Profile) -> Array:
+	var out: Array = []
+	for m: Dictionary in StoryBook.main():
+		if p.done.has(m.id):
+			var t := PackedStringArray()
+			for r: Dictionary in m.recap:
+				if r.when == "" or p.allows(r.when):
+					t.append(r.text)
+			out.append([m.title, " ".join(t)])
+	return out
+
+func _recap() -> void:
+	_told = ScrollContainer.new()
+	_told.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_told.offset_left = 470
+	_told.offset_top = 50
+	_told.offset_right = -50
+	_told.offset_bottom = -40
+	_told.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_told.follow_focus = true
+	add_child(_told)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 4)
+	_told.add_child(list)
+	var next := story.next_mission()
+	for r: Array in recaps(story.profile) + ([] if next.is_empty() else [["Next: " + next.title, next.about]]):
+		for i in 2:
+			var l := Label.new()
+			l.text = r[i]
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			l.add_theme_font_size_override("font_size", 20 if i == 0 else 17)
+			l.add_theme_color_override("font_color", GOLD if i == 0 else Color.WHITE)
+			list.add_child(l)
+		var g := Control.new()
+		g.custom_minimum_size.y = 10
+		list.add_child(g)
+	await get_tree().process_frame   # the newest is what he wants to read
+	await get_tree().process_frame
+	if is_instance_valid(_told):
+		_told.scroll_vertical = 1000000
 
 func _settings() -> void:
 	_slider("Sound", "volume", 0.0, 1.0, 0.05, "%d%%", 100.0)

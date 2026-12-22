@@ -101,6 +101,34 @@ func test_menu_pages() -> bool:
 	await done()
 	return true
 
+## Whoever comes back after a week can read what has happened, as it happened to him.
+func test_the_story_so_far() -> bool:
+	await setup()
+	var menu := GameMenu.new()
+	menu.story = st
+	scene.add_child(menu)
+	assert_true(GameMenu.recaps(st.profile).is_empty(), "nothing has happened yet")
+	for m: Dictionary in StoryBook.main():
+		st.profile.done[m.id] = true
+		if m.id == "m14":
+			break
+	st.profile.set_flag("mirror_whole")
+	st.profile.set_flag("took_truck")
+	var told := GameMenu.recaps(st.profile)
+	assert_true(told.size() > 15 and told.all(func(r: Array) -> bool: return r[1] != ""), "every part has its words")
+	assert_true(told[-1][1].contains("whole again") and not told[-1][1].contains("killed"), "and only what he did: %s" % told[-1][1])
+	menu.open_pause()
+	menu.show_page("story")
+	for i in 5:
+		await tree.process_frame
+	assert_true(menu._told.get_child(0).get_child_count() >= told.size() * 3, "the page shows it")
+	menu.show_page("main")
+	await tree.process_frame
+	assert_true(not is_instance_valid(menu._told), "and goes away")
+	menu.close()
+	await done()
+	return true
+
 func test_he_says_what_he_picks() -> bool:
 	assert_eq(Stage.aloud("(take her hand) Come."), "Come.", "words")
 	assert_eq(Stage.aloud("(push her away)"), "", "deeds are not said")

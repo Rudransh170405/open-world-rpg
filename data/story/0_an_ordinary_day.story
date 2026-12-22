@@ -5,6 +5,7 @@
 === p01 | Saturday morning | flat
 ? An ordinary Saturday. Get up, and buy the onions for Mum's soup.
 $ 0
+= Cole woke from a bad dream about his sister Lena and a tear in the air. It was their mother's birthday. Every year they cook her onion soup, so he had to buy six onions and be at the 18:40 tram.
 ~ crack
 > put harbour_stop | ...
 * LENA
@@ -72,6 +73,7 @@ HIM: Fine. First the market, then the park.
 === p02 | Six onions | market
 ? Buy six onions for Mum's soup. The market's just up the road.
 $ 0
+= At the market Vassil gave him six onions. A polite man with a map asked who takes the 18:40 from Harbour Street, and wrote the answer down. A girl let a coin hang in the air.
 > go market | Walk to the market
 + HIM: Six onions. Not garlic. Six onions.
 + NARRATOR: It was a five-minute walk. Cole had done it a thousand times. Nobody remembers their last normal walk to the shops, so I'll remember it for him.
@@ -100,11 +102,12 @@ MAPMAN: It's only a survey. For the trams.
   MAPMAN: Is she? Then I'll write that down as well.
 -- He drew a small cross on his map, and he said thank you twice. Cole thought he was a polite man with a boring job. He was only right about the first part.
 ( look NIA )
--- And by the wall behind them stood a girl with a coin. She let go of it, and it didn't fall. When Cole looked again, she'd put it away. You'll meet her later.
+-- And by the wall behind them stood a girl with a coin. She let go of it, and it didn't fall. When Cole looked again, she'd put it away. We'll meet her again.
 
 === p03 | Pull-ups | gym
 ? Your best friend Jonas is waiting at the open gym in the park. The loser buys coffee.
 $ 20
+= Cole beat his best friend Jonas, a policeman, at pull-ups. Jonas told him what the news doesn't say: the air tears open in this city, and whoever stands there is gone. People call them cracks.
 > go gym | Meet Jonas at the open gym in the park
 + NARRATOR: Jonas Reik. Policeman. Cole's best friend since school, and the worst loser in the whole city.
 * JONAS OTTO
@@ -152,6 +155,7 @@ JONAS: Then I'll order. And say hello to Lena from me. But not in a weird way.
 === p04 | A walk with Lena | cafe
 ? Lena has half an hour before work. Meet her at Café Rosa.
 $ 0
+= Lena told him not to wait for life, but to do something small, today. When he was six he fell into the harbour, and she pulled him out by the hand.
 > go cafe | Meet your sister at Café Rosa
 + NARRATOR: Lena's seven years older than Cole. When their mother was ill, she looked after him. She's never quite stopped.
 * LENA
@@ -190,6 +194,7 @@ LENA: My coat's been at your place since Easter. Leave it there. Then I've alway
 === p05 | Something small | club
 ? You've got time until six. Lena said: do something small, today. There's a dance club on the corner.
 $ 15
+= So he danced with a stranger, at the Velvet. Her name's Ines, she's learning to be a nurse, and she was taking the same tram.
 > go club | Have a look at the Velvet, the dance club
 + HIM: Something small. Today. All right, Lena.
 + NARRATOR: The Velvet opens in the afternoon. Cole had walked past it a hundred times, and he'd never once gone in.
@@ -243,6 +248,7 @@ INES: Then I'll see you there, onion man!
 === p06 | The 18:40 | station_yard
 ? Pick up Lena at the station yard, and be at Harbour Street in time for the tram.
 $ 0
+= Eleven people were waiting for the 18:40, Lena and Ines among them. At 18:41 a crack opened at the stop. Lena took Cole's hand, and it pulled them all in.
 > go station_yard | Pick up Lena at the station yard
 + NARRATOR: For once in his life, Cole was early.
 ~ dusk
@@ -315,6 +321,7 @@ LENA: Don't let go! Whatever you do...
 === p07 | The other side | harbour_stop
 ? The crack pulled you all through. Lena's in here somewhere. Find her.
 $ 0
+= On the other side, people were forgetting their own names. A Shade touched Cole, and its cold turned into fire in his hands. He found Lena. Then he came out of a wall, alone.
 ~ other
 *
 ( rain off )

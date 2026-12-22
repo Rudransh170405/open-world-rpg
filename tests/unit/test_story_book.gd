@@ -9,7 +9,7 @@ func test_scripts_are_sound() -> bool:
 	for file: String in ["phone", "strolls", "side", "chats"]:
 		for b in StoryBook.check(StoryBook.talk(file)):
 			assert_true(false, "%s: %s" % [file, b])
-	for b in StoryBook.check(StoryBook.main()):
+	for b in StoryBook.check(StoryBook.main(), true):
 		assert_true(false, b)
 	for id: StringName in Careers.ALL:
 		assert_eq(StoryBook.jobs(id).size(), 5, "jobs of %s" % id)

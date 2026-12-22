@@ -21,7 +21,7 @@ func test_layout() -> bool:
 					assert_true(PedAnimator.LIB.has_animation("m_" + c) or PedAnimator.LIB.has_animation("f_" + c), "clip " + c)
 			for b in v.buildings:   # nobody stands inside a wall
 				var d: Vector3 = (s.pos - b.centre).abs()
-				assert_true(d.x > b.size.x * 0.5 or d.z > b.size.z * 0.5, "%s: %s not in a wall" % [v.kind, s.clips[0]])
+				assert_true(d.x > b.size.x * 0.5 or d.z > b.size.z * 0.5 or b.centre.y - b.size.y * 0.5 > s.pos.y + 2.0, "%s: %s not in a wall" % [v.kind, s.clips[0]])
 		for b in v.buildings:
 			assert_true(absf(b.centre.x - v.origin.x) + b.size.x * 0.5 <= v.half.x + 0.1, "%s wall inside its lot" % v.kind)
 	for k in [&"park", &"hospital", &"school", &"cafe", &"police", &"site"]:
@@ -52,7 +52,7 @@ func test_lots() -> bool:
 				assert_true(PedAnimator.LIB.has_animation("m_" + c) or PedAnimator.LIB.has_animation("f_" + c), "clip " + c)
 			for b in l.buildings:
 				var d: Vector3 = (s.pos - b.centre).abs()
-				assert_true(d.x > b.size.x * 0.5 or d.z > b.size.z * 0.5, "%s %s: %s not in a wall" % [l.kind, l.lot, s.clips[0]])
+				assert_true(d.x > b.size.x * 0.5 or d.z > b.size.z * 0.5 or b.centre.y - b.size.y * 0.5 > s.pos.y + 2.0, "%s %s: %s not in a wall" % [l.kind, l.lot, s.clips[0]])
 		for k in l.cars:
 			for b in l.buildings:
 				var d: Vector3 = (k.pos - b.centre).abs()
@@ -66,6 +66,36 @@ func test_lots() -> bool:
 	print("METRIC lots: %s" % kinds)
 	assert_eq(fixed.size(), CityLots.FIXED.size(), "no fixed place under a venue: %s" % [CityLots.FIXED.keys().filter(func(k) -> bool: return not fixed.has(k))])
 	assert_true(kinds.size() >= 22, "many kinds of places (%d)" % kinds.size())
+	return true
+
+## Who walks up to a shop or a desk finds somebody behind it, even with his eyes on it all the way.
+func test_somebody_keeps_the_shop() -> bool:
+	var main := _city()
+	var pm: PopulationManager = main.population
+	for i in 300:
+		await tree.physics_frame
+	var here: Vector3 = main.player.global_position
+	var rooms: Array = []
+	for v in CityLots.everywhere():
+		for s in v.spots:
+			if s.get("keeper", false) and s.pos.distance_to(here) > 150.0:
+				rooms.append([v.kind, s])
+	for k: StringName in [&"police", &"shops", &"cinema", &"library"]:
+		var s: Dictionary = rooms.filter(func(r: Array) -> bool: return r[0] == k)[0][1]
+		var out := Vector3.FORWARD.rotated(Vector3.UP, s.yaw)
+		main.player.teleport(s.pos + out * 45.0 + Vector3.UP * 0.1, s.yaw + PI)
+		main.rig.yaw = s.yaw + PI
+		main.streamer.prime()
+		var there := false
+		for i in 900:   # no longer than he needs to walk there
+			await tree.physics_frame
+			there = there or pm.peds.any(func(p: CharacterPawn) -> bool: return is_instance_valid(p) and p.global_position.distance_to(s.pos) < 0.3)
+			if there:
+				break
+		assert_true(there, "%s: somebody stands behind the counter" % k)
+	main.free()
+	InputContexts.switch_to(InputContexts.Context.ON_FOOT)
+	WorldState.clear()
 	return true
 
 func test_people_do_their_jobs() -> bool:

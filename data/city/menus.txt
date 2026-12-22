@@ -1,6 +1,6 @@
 # What can be had where. NAME | what the narrator says when he looks in (once per visit).
 # Then one line for each thing:  - what | price | how (eat, drink, read, keep) | effects (heal+N, hum+N, a flag)
-BAKERY | They bake at four in the morning. By noon only the honest bread is left.
+BAKERY | They bake at four in the morning. By noon it's nearly all gone.
 - a poppy seed roll | 3 | eat | heal+15
 - apple cake, still warm | 6 | eat | heal+20,hum+1
 BOOKS | The owner reads behind the counter and hates to be interrupted by customers.
@@ -55,7 +55,7 @@ TATTOO | The needle hums. Somebody in the back is being very brave.
 PAWN SHOP | Everybody's bad week, arranged on shelves.
 - a wedding ring, to give back to its owner | 30 | keep | hum+6
 - a harmonica | 6 | keep | hum+1
-FISH & CHIPS | Wrapped in yesterday's bad news.
+FISH & CHIPS | They wrap it in yesterday's newspaper. The news was bad, but the fish is good.
 - fish and chips | 8 | eat | heal+35
 - only the chips | 3 | eat | heal+15
 CAMERAS | The man behind the counter takes his picture before he can say no.
@@ -108,3 +108,22 @@ SHOP 24H | The light never goes out, and neither does the boy at the till.
 - coffee from the machine | 1 | drink | heal+6
 HOSPITAL | The nurse looks up. She's seen worse. Not today, but she has.
 - be patched up | 15 | keep | heal+100
+RECEPTION | The lady at the desk asks who he's here to see. He says, nobody. She says, that's a pity, they're all in.
+- a glass of water | 0 | drink | heal+5
+- the visitors' newspaper | 0 | read | hum+1
+CITY HALL | There's a number to pull, and nobody waiting. It takes twenty minutes anyway.
+- a map of the city | 0 | read | hum+1
+- give something for the families of the missing | 10 | keep | hum+4
+RECORDS OFFICE | Everybody who was ever born here is in this building, on paper.
+- look up his mother's card | 0 | read | hum+3
+- pay an old library fine | 3 | keep | hum+1
+POLICE DESK | The officer at the desk has had a long week. It's Monday.
+- a cup of police coffee | 0 | drink | heal+5
+- the reports from last night | 0 | read | hum+1
+- give something to the officers' children's fund | 5 | keep | hum+2
+GRAND HOTEL | The carpet's so thick that he can't hear his own feet.
+- a very small, very good coffee | 6 | drink | heal+10,hum+1
+- cake from the trolley | 7 | eat | heal+20,hum+1
+CINEMA FOYER | It smells of popcorn and old velvet.
+- popcorn, large | 4 | eat | heal+10,hum+1
+- lemonade | 2 | drink | heal+5

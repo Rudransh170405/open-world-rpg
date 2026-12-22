@@ -16,7 +16,8 @@ func test_what_the_city_offers() -> bool:
 		if e.do == &"order":
 			assert_true(PastimePlaces.menus().has(e.menu), "a menu for %s" % e.menu)
 	for t: String in ["do pull-ups", "order something", "dance", "join the dancers", "sit down", "wait for the bus", "throw a few hoops", "order a drink", "buy an ice cream",
-			"light a candle", "borrow a book and read", "hit the bag", "lift the barbell", "Bakery: look inside"]:
+			"light a candle", "ask for a book", "hit the bag", "lift the barbell", "Bakery: buy something", "swing", "go down the slide", "fill up the car ($8)", "knock", "read the posters",
+			"talk to the officer at the desk", "take a room ($60)", "see the film ($12)", "help with the boxes"]:
 		assert_true(int(kinds.get(t, 0)) >= 1, "somewhere he can: %s" % t)
 	assert_true(kinds.size() >= 45, "%d different things to do" % kinds.size())
 	for m: Dictionary in PastimePlaces.menus().values():
@@ -28,7 +29,7 @@ func test_each_one_works() -> bool:
 	var done_ := {}
 	for e in PastimePlaces.all():
 		var what := "%s %s" % [e.do, e.text]
-		if done_.has(what) or e.do in [&"order", &"ride", &"cinema", &"hotel"]:
+		if done_.has(what) or e.do in [&"order", &"ride", &"cinema", &"hotel", &"fuel"]:
 			continue
 		done_[what] = true
 		player.teleport(e.pos + Vector3.UP * 0.05, 0.0)
@@ -44,6 +45,42 @@ func test_each_one_works() -> bool:
 		st.pastimes.leave()
 		assert_true(await _until(func() -> bool: return not st.pastimes.active()), "%s: he can stop" % what)
 		assert_true(not player.pinned and InputContexts.current() == InputContexts.Context.ON_FOOT, "%s: and is free again" % what)
+	await done()
+	return true
+
+## Not one lot of the city is only scenery: on each there is something he can do.
+func test_every_lot_has_something() -> bool:
+	var things := PastimePlaces.all()
+	var bare := {}
+	for v in CityLots.everywhere():
+		var n := 0
+		for e in things:
+			if absf(e.pos.x - v.origin.x) <= v.half.x + 4.0 and absf(e.pos.z - v.origin.z) <= v.half.y + 4.0:
+				n += 1
+		if n == 0:
+			bare[v.kind] = int(bare.get(v.kind, 0)) + 1
+	assert_true(bare.is_empty(), "nothing to do at: %s" % bare)
+	return true
+
+func test_the_pump_and_the_pay() -> bool:
+	await setup()
+	var e: Dictionary = PastimePlaces.all().filter(func(x: Dictionary) -> bool: return x.do == &"fuel")[0]
+	player.teleport(e.pos + Vector3.UP * 0.05)
+	st.profile.money = 20
+	await ticks(2)
+	st.pastimes.begin(e)
+	assert_true(not st.pastimes.active() and st.profile.money == 20, "no car, no bill")
+	var car := (load("res://actors/vehicle/sedan.tscn") as PackedScene).instantiate() as Node3D
+	scene.add_child(car)
+	car.global_position = e.pos + Vector3(3, 0.6, 0)
+	st.pastimes.begin(e)
+	assert_true(st.pastimes.active() and st.profile.money == 12, "a car: he pays and fills it up")
+	st.pastimes.quit()
+	var w: Dictionary = PastimePlaces.all().filter(func(x: Dictionary) -> bool: return x.has("wage"))[0]
+	st.pastimes._worked = Pastimes.SHIFTS
+	st.pastimes._work_day = st.profile.day
+	st.pastimes.begin(w)
+	assert_true(not st.pastimes.active(), "the work of a day comes to an end")
 	await done()
 	return true
 

@@ -1,18 +1,18 @@
 === b1 | The first round | gym
-? Tibor needs somebody nobody has heard of.
+? Tibor runs boxing matches at the open gym. He needs a fighter nobody has heard of.
 $ 60
 * TIBOR
-TIBOR: You've got the shoulders. Have you got the face? I need a face that people will bet against. Turn round. Perfect. Hopeless.
+TIBOR: You've got the shoulders. But I need somebody who looks like he'll lose, so that people bet against him. Turn round. Perfect! You look hopeless.
 HIM: What are the rules?
-TIBOR: Fists. No magic, I've got a nose for it. When he lies down it's over. When you lie down it's over as well, only cheaper.
+TIBOR: Fists only. No fire, no magic. When he lies down, you've won. When you lie down, I've lost my money, so please don't.
 > box FOE 120 at gym | Win with your fists alone
 * TIBOR
-TIBOR: Who ARE you? Don't tell me. If I know, then they'll know, and there goes my margin. Come back tomorrow. Eat meat.
+TIBOR: Who ARE you? No, don't tell me. If people know you're good, nobody bets against you, and I don't earn anything. Come back tomorrow. Eat meat.
 === b2 | The man who laughs | gym
-? The next one laughs when he's hit. It unsettles people.
+? The next one laughs every time he's hit. It makes people nervous.
 $ 110
 * TIBOR FOE
-FOE: He's got a funny walk. Ha! I like him. I'm going to feel terrible about this.
+FOE: Ha! Look at him! I like him. I'm going to feel terrible when I knock him out.
 TIBOR: He does that. He laughs. He laughed at his own divorce. Don't listen to it.
 - I'll give him something to laugh about.
   FOE: HA! Good! That's good!
@@ -22,30 +22,30 @@ TIBOR: He does that. He laughs. He laughed at his own divorce. Don't listen to i
 * FOE
 FOE: Ha. Ow. Ha ha. Ow! Don't make me... You've got a left like a tram, mate. Come to supper some time. My mum'll want to meet you.
 === b3 | Take the fall | gym
-? A great deal of money says that you'll lose in the third.
+? Somebody has bet a lot of money that Cole loses his next fight.
 $ 90
 * TIBOR
-TIBOR: It's delicate. There's a gentleman who'd like you to be tired tonight. Around the third round. He'd like it four hundred dollars' worth.
-- Tell him I slept very well. {hum+2, box_clean}
+TIBOR: It's a bit delicate. There's a gentleman who has bet against you. He'll give you four hundred dollars if you lose on purpose.
+- No. I don't lose on purpose. {hum+2, box_clean}
   TIBOR: I was afraid of that. All right. All right! I'll put my own money on you, then, God help my wife.
 - Give me the money. {money+400, hum-4, box_bent}
-  TIBOR: Sensible. ...I'd thought, for a moment. Never mind. Win or lose, then, it's all the same. But make it look pretty.
+  TIBOR: Sensible. ...I'd hoped you'd say no. Never mind. Go on, then, and make it look real.
 > box FOE 210 at gym | Fight, whatever you've promised
 * TIBOR
-TIBOR[box_clean]: I'm rich! I'm rich, and there's a gentleman looking for both of us! I've never been so happy!
-TIBOR[box_bent]: You forgot to lose. You took his money, and then you forgot! ...I've never seen anybody make so many people so angry with so few punches. Marvellous.
+TIBOR[box_clean]: You won! I bet everything on you! I'm rich, and there's a very angry gentleman looking for both of us! I've never been so happy!
+TIBOR[box_bent]: You took his money to lose, and then you WON! He's furious! Everybody's furious! ...I've never enjoyed an evening so much.
 === b4 | The belt | gym
-? The champion of the east side. Undefeated, unloved.
+? The champion of the east side has never lost a fight. Nobody likes him.
 $ 260
 * TIBOR FOE
-FOE: They say you're the one who throws fire. Throw it. Go on. Everybody'd understand.
-HIM: Not in here.
-FOE: Then you're a fool. I'd have thrown it.
+FOE: They say you're the one who throws fire. Go on, then. Throw it. I would.
+HIM: Not in here. Just fists.
+FOE: Then you're a fool, and you'll lose.
 > box FOE 290 at gym | The title fight
 * TIBOR FOE
-FOE: You didn't. All that time, you could have, and you didn't. ...Here. It's heavy, and it pinches. Good luck with it.
+FOE: You could have burned me, the whole time. And you didn't. That's a real win. ...Here's the belt. It's heavy, and it pinches. Look after it.
 TIBOR: LADIES AND GENTLEMEN! From nowhere! For nothing! The CHAMPION!
 === b5 | Defend the belt | gym
-? There's always somebody who wants it.
+? There's always somebody who wants the champion's belt.
 $ 200
 > box FOE 310 at gym | Defend the belt

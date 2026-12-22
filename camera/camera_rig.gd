@@ -23,6 +23,8 @@ var _noise := FastNoiseLite.new()
 var _shake_t := 0.0
 var _last_target := Vector3.INF
 var _cut := true
+var _shown := Transform3D.IDENTITY   ## where the camera was in the last picture
+var _seen := false
 var _left := 0.0                  ## s of a glide still to go
 var _long := 1.0
 var _was := Transform3D.IDENTITY  ## where the glide began
@@ -84,7 +86,7 @@ func cut() -> void:
 ## and no black screen between two places, two scenes, a scene and the game. `via` = points on the
 ## way (out through a window).
 func glide(secs: float, via := PackedVector3Array()) -> void:
-	_was = camera.global_transform
+	_was = _shown if _seen else camera.global_transform   # (between two pictures the arm has moved the camera to its end)
 	_was_fov = camera.fov
 	_long = maxf(secs, 0.01)
 	_left = _long
@@ -149,3 +151,5 @@ func _process(delta: float) -> void:
 		arm.force_update_transform()
 	_cut = false
 	_apply_glide(delta)
+	_shown = camera.global_transform
+	_seen = true

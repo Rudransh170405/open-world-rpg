@@ -69,10 +69,8 @@ static func _build() -> void:
 		for s: Dictionary in v.seats:
 			var f := Vector3.FORWARD.rotated(Vector3.UP, s.yaw)
 			_put({pos = s.pos + f * 0.55, seat = s.pos, yaw = s.yaw, text = "sit down", do = &"sit", near = 1.3, quiet = true, clips = Venues.SIT})
-		for l: Dictionary in v.labels:
-			if menus().has(l.text) and v.kind in [&"shops", &"flats"]:
-				var out := Vector3.FORWARD.rotated(Vector3.UP, l.yaw)
-				_put({pos = Vector3(l.pos.x, 0, l.pos.z) + out * 1.1, yaw = l.yaw + PI, text = "%s: look inside" % String(l.text).capitalize(), do = &"order", menu = l.text, near = 2.6})
+		for u: Array in v.uses:
+			_add(v, u[0], u[1], u[2], u[3], u[4])
 		for b: Dictionary in v.stops:
 			_put({pos = b.pos, yaw = b.yaw, text = "wait for the bus", do = &"ride", near = 1.7})
 		match v.kind:
@@ -90,14 +88,11 @@ static func _build() -> void:
 				_coin(v, 6.2)
 				_add(v, Vector3(-10.7, 0, 15.9), 180, "buy an ice cream", &"order", {menu = "ICE CREAM"})
 			&"market": _market(v)
-			&"fuel": _add(v, Vector3(2, 0, -7.0), 180, "the night shop: look inside", &"order", {menu = "SHOP 24H"})
-			&"cinema": _add(v, Vector3(0, 0, 12.4), 180, "go to the pictures ($12)", &"cinema", {near = 2.6})
-			&"hotel": _add(v, Vector3(0, 0, 16.9), 180, "take a room ($60)", &"hotel", {near = 2.4})
-			&"library": _add(v, Vector3(-1.2, 0, 10.4), 180, "borrow a book and read", &"act", {clip = "newspaper_hand_idle", secs = 9.0, hold = &"paper", turn = PI, calm = 2.0, stat = &"spirit", gain = 6, note = "An hour goes by"})
+			&"fuel": _add(v, Vector3(2, 0, -7.0), 180, "the night shop: buy something", &"order", {menu = "SHOP 24H"})
 			&"chapel": _add(v, Vector3(0, 0, 10.2), 180, "light a candle", &"act", {clip = "crouch_idle", secs = 6.0, prop = &"candle", calm = 3.0, note = "For somebody"})
 			&"cemetery":
 				for x: float in [3.6, -10.4]:
-					_add(v, Vector3(x, 0, -0.6), 180, "stand here a while", &"act", {clip = "idle_neutral_01", secs = 7.0, calm = 2.0, note = "You read the name out"})
+					_add(v, Vector3(x, 0, -0.6), 180, "stand here a while", &"act", {clip = "idle_neutral_01", secs = 7.0, calm = 2.0, note = "He read the name out loud"})
 
 static func _hoop(v: Venues, ring: Vector3, stand: Vector3, deg: float) -> void:
 	_add(v, stand, deg, "throw a few hoops", &"hoop", {ring = ring, near = 2.6, stat = &"body"})
@@ -105,7 +100,7 @@ static func _hoop(v: Venues, ring: Vector3, stand: Vector3, deg: float) -> void:
 static func _coin(v: Venues, r: float) -> void:
 	for a in 4:
 		var d := Vector3(0, 0, 1).rotated(Vector3.UP, a * PI * 0.5 + PI * 0.25)
-		_add(v, d * r, rad_to_deg(atan2(-d.x, -d.z)), "throw a coin in ($1)", &"act", {clip = "wave_01", secs = 2.6, price = 1, calm = 1.0, prop = &"coin", near = 1.6, note = "You don't tell anybody what you wished for"})
+		_add(v, d * r, rad_to_deg(atan2(-d.x, -d.z)), "throw a coin in ($1)", &"act", {clip = "wave_01", secs = 2.6, price = 1, calm = 1.0, prop = &"coin", near = 1.6, note = "He told nobody what he wished for"})
 
 static func _club(v: Venues) -> void:
 	clubs.append(v.at(Vector3(-5.5, 0, 1)))

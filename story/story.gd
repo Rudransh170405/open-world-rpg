@@ -46,22 +46,22 @@ var _chatter := 0.0
 ## Things the narrator says once, when they happen for the first time.
 const REMARKS := {
 	&"car": "He'd want me to say that he was only borrowing it.",
-	&"run_over": "He told me he didn't see them. I let it stand. You decide what you believe.",
+	&"run_over": "He told me he didn't see them. I'm not sure I believed him.",
 	&"fly": "And then there was the flying. He was dreadful at it at first. He'll deny that.",
 	&"roof": "He liked it up there. Nobody up there wants anything from you.",
 	&"rich": "Five hundred. He'd never had five hundred at one time in his life. He bought a better umbrella. He lost it.",
-	&"hollow": "He'd begun to be polite to people the way you're polite to furniture. He didn't notice. I did.",
-	&"whole": "He laughed that day. Out loud, in the street. Somebody turned round. I think it was him.",
+	&"hollow": "He'd begun to look at people as if they were furniture. That's what the fire does. He didn't notice. I did.",
+	&"whole": "He laughed that day, out loud, in the middle of the street. He'd nearly forgotten how.",
 	&"idle": "Take your time. I've got the whole bench.",
 	&"free": "You can go straight on, of course. Or you can look round a bit. He did.",
-	&"night": "He slept. I'm told that it's harder than the flying.",
+	&"night": "He hadn't slept that well for weeks.",
 	&"love": "I'm not going to describe that. There are things that a gentleman looks at the ducks for.",
 	&"traffic": "They stop for him, have you noticed? They never used to. It's the look on his face.",
 	&"dance": "I've seen storks land with more grace. But he went back. That's the thing about him. He went back.",
 }
 ## What the narrator says outside the scripts: the flat, the trainer.
-const TOLD := ["Two rooms, one window. The kettle still works.", "You sleep. For once nobody whispers.", "You wake when the lamps come on.",
-	"You sweat, you swear, you get better.", "There is nothing left to teach you here.", "You can't pay for that yet.", "The trainer looks you up and down. Money first, he says."]
+const TOLD := ["Two rooms, one window, and a kettle that still works.", "He slept. For once nobody whispered.", "He woke when the lamps came on.",
+	"He sweated, he swore, and he got better.", "There was nothing left that they could teach him here.", "He couldn't pay for that yet.", "The trainer looked him up and down. Money first, he said."]
 const CALL := "Who do you want to call?"
 const AGAIN := ["No, no. That's not how it went. Let me go back a bit.", "And that would have been the end of it. But it wasn't. Again.", "He says that he slipped. We'll say that he slipped."]
 
@@ -109,6 +109,10 @@ func _ready() -> void:
 	pastimes.name = "Pastimes"
 	pastimes.story = self
 	add_child(pastimes)
+	pastimes.bits = CityBits.new()
+	pastimes.bits.name = "CityBits"
+	pastimes.bits.focus = func() -> Vector3: return player.global_position
+	add_child(pastimes.bits)
 	romance.story = self
 	romance.scene_finished.connect(func(id: StringName, i: int) -> void:
 		profile.feel(3.0)
@@ -368,7 +372,7 @@ func _look_for_offers() -> void:
 
 func side_open(id: String) -> bool:
 	match id:
-		"jonas": return profile.done.has("m05") and not profile.has("jonas_lost")
+		"jonas": return profile.done.has("m05") and not profile.done.has("m10")   # what he did comes out in m10
 		"bench": return profile.done.has("m20")
 	return true
 
@@ -463,7 +467,7 @@ func _come() -> void:
 
 ## At home: sleep until morning or until night.
 func rest() -> void:
-	var lines := StoryBook.parse("=== home | Home | home\n*\n-- Two rooms, one window. The kettle still works.\n- (sleep until morning)\n  ( fade )\n  ( light day )\n  -- You sleep. For once nobody whispers.\n- (sleep until dark)\n  ( fade )\n  ( light night )\n  -- You wake when the lamps come on.\n- (not now)")[0].steps[0].lines as Array
+	var lines := StoryBook.parse("=== home | Home | home\n*\n-- Two rooms, one window, and a kettle that still works.\n- (sleep until morning)\n  ( fade )\n  ( light day )\n  -- He slept. For once nobody whispered.\n- (sleep until dark)\n  ( fade )\n  ( light night )\n  -- He woke when the lamps came on.\n- (not now)")[0].steps[0].lines as Array
 	lines[1].options[0].act = _slept
 	lines[1].options[1].act = _slept
 	remark.call_deferred(&"night")
@@ -484,7 +488,7 @@ func train() -> void:
 		var full := lv >= Profile.STAT_MAX
 		var can := not full and profile.money >= profile.price(s)
 		opts.append({text = "(%s %d/%d   %s   %s)" % [Profile.STATS[s], lv, Profile.STAT_MAX, what, "as far as it goes" if full else "$%d" % profile.price(s)], when = "", fx = "",
-				lines = [{kind = &"tell", text = "You sweat, you swear, you get better." if can else ("There is nothing left to teach you here." if full else "You can't pay for that yet."), when = ""}],
+				lines = [{kind = &"tell", text = TOLD[3] if can else (TOLD[4] if full else TOLD[5]), when = ""}],
 				act = profile.train.bind(s)})
 	opts.append({text = "(leave it)", when = "", fx = "", lines = []})
 	stage.play([{kind = &"tell", text = TOLD[6], when = ""}, {kind = &"choice", options = opts}], {})

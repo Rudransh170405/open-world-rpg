@@ -12,6 +12,11 @@ extends Node
 ##   act     one thing that takes secs: clip, hold, prop, price
 ##   hoop    throw at `ring` when the mark is in the middle
 ##   order   menu: what the place has (data/city/menus.txt); a café has a table for it
+##           wage: he gets paid for it (four times a day)
+##   swing   bar: the swing hangs from it (CityBits); E pushes it higher
+##   path    path, times, clips: down a slide
+##   knock, poster   somebody opens, or doesn't; something to read
+##   fuel    fills up the car that stands at the pump
 ##   ride, cinema, hotel
 
 const DANCES := ["dancing_neutral", "dancing_cool", "dancing_silly", "avatar/Hip Hop Dancing"]
@@ -30,6 +35,25 @@ const RESULTS := {
 	&"bench": "He sat down for no reason at all. I've always said that's the best one.",
 }
 const RIDES := [[&"market", "the market"], [&"gym", "the park and the open gym"], [&"night_cafe", "the Night Café"], [&"club", "the Velvet"], [&"harbour_school", "Harbour School"], [&"home", "home"]]
+const SHIFTS := 4                 ## so often a day there is work for him, unasked
+const KNOCKS := [
+	"Nobody was at home. But the curtain moved.",
+	"A lady opened. She thought that he was the plumber, and she was so disappointed that he looked at her tap anyway.",
+	"A little boy opened the door and said that his mother says there's nobody at home.",
+	"A man in a dressing gown said thank you, but they already had a religion.",
+	"Behind the door a dog barked, and somebody said, 'Quiet, Princess.' It didn't sound like a Princess.",
+	"An old lady gave him a biscuit through the gap in the door. She didn't ask who he was. She said he looked thin.",
+	"Nobody opened. There were three locks on that door, and two of them were new.",
+	"Somebody was practising the trumpet in there. They couldn't have heard him. Nobody could hear anything.",
+]
+const POSTERS := [
+	"'Missing since March: Emil Adler, twenty-four. Please call Ruth or Henrik, at any hour.'",
+	"'Meridian. We keep your lights on.' Somebody had written under it: 'Ask them how.'",
+	"'The Velvet. Open from the afternoon. No experience necessary.'",
+	"'If the air looks strange, walk away. Do not film it. Your city police.'",
+	"'Lost: a cat. He answers to Professor. Please look up.'",
+	"'Boxing at the open gym. Fists only. Ask for Tibor.'",
+]
 const WALKS := 1.5                ## s without a key before a step ends it
 
 var story: Story
@@ -55,6 +79,12 @@ var _ball: MeshInstance3D
 var _throw := {}
 var _calm_day := 0
 var _calm_left := CALM_A_DAY
+var bits: CityBits
+var _swing: CityBits.Swing
+var _high := 0.0                  ## how far it swings
+var _worked := 0
+var _work_day := 0
+var _told := {}                   ## what he has heard of KNOCKS and POSTERS
 var _mine := false                ## the club's music is on because of me
 
 func active() -> bool:
@@ -142,8 +172,16 @@ func begin(e: Dictionary) -> void:
 	match e.do:
 		&"order": return _order(e)
 		&"ride": return _bus(e)
-		&"cinema": return _night_out(e, 12, "( fade )\n  ( light night )\n  -- It was about a door. He didn't like how it ended, and he stayed for the music.", "You can't pay for that yet.")
-		&"hotel": return _night_out(e, 60, "( fade )\n  ( light day )\n  -- Clean sheets, and a chocolate on the pillow. He slept nine hours.", "You can't pay for that yet.")
+		&"cinema": return _night_out(e, 12, "( fade )\n  ( light night )\n  -- It was about a door. He didn't like how it ended, and he stayed for the music.", Story.TOLD[5])
+		&"hotel": return _night_out(e, 60, "( fade )\n  ( light day )\n  -- Clean sheets, and a chocolate on the pillow. He slept nine hours.", Story.TOLD[5])
+	if e.has("wage") and _work_day == story.profile.day and _worked >= SHIFTS:
+		story.romance.ui.note("There's nothing left to do here today")
+		return
+	if e.do == &"fuel":
+		if _car_near(e.pos) == null:
+			story.romance.ui.note("There's no car at the pump")
+			return
+		e = e.merged({do = &"act", clip = "work_mid", secs = 6.0, price = 8, calm = 0.5, note = "Full. It would get to the sea and back"}, true)
 	if e.has("price"):
 		if story.profile.money < int(e.price):
 			story.romance.ui.note("You can't pay for that")
@@ -195,6 +233,18 @@ func _arrive() -> void:
 			if now.get("look") == &"dance" and story.music != null and story.music.special == "":
 				story.music.special = "club"
 				_mine = true
+		&"swing":
+			_swing = bits.swing_at(now.bar)
+			if _swing == null:
+				quit()
+				return
+			_high = 0.12
+			_anim.play("sit_chair_idle_neutral_01", -1.0, 0.3)
+			_reach.grip = 0.9
+		&"path":
+			_i = -1
+		&"knock", &"poster":
+			_anim.play("idle_neutral_01" if now.do == &"knock" else "idle_look_around_01", -1.0, 0.3)
 		&"act":
 			_anim.play(now.clip, -1.0, 0.4)
 			if now.has("prop"):
@@ -209,8 +259,14 @@ func _arrive() -> void:
 func leave() -> void:
 	if not active() or phase == &"leave":
 		return
-	if phase == &"do" and now.has("seat"):
+	if phase == &"do" and now.do == &"swing" and _high > 0.05:
+		_i = -1   # it swings out first
+		return
+	if phase == &"do" and now.do == &"path":
+		return
+	if phase == &"do" and (now.has("seat") or now.do == &"swing"):
 		phase = &"leave"
+		_let_go()
 		_clear()
 		_reach.rest()
 		_walk = WalkTo.make(story.player, _anim, [now.get("out", now.pos)], now.yaw, "")
@@ -224,6 +280,9 @@ func quit() -> void:
 	var p := story.player
 	if phase == &"do" and (now.has("bar") or now.has("dips")):
 		p.global_position = _base
+	if phase == &"do" and now.do == &"path":
+		p.global_position = now.path[-1]
+	_let_go()
 	_clear()
 	now = {}
 	phase = &""
@@ -237,6 +296,11 @@ func quit() -> void:
 		story.music.special = ""
 		_mine = false
 	story.save()
+
+func _let_go() -> void:
+	if _swing != null and is_instance_valid(_swing):
+		_swing.set_angle(0.0)
+	_swing = null
 
 func _clear() -> void:
 	for n in _props:
@@ -287,12 +351,16 @@ func _hint() -> String:
 		&"reps": return ("E   once more      %d %s%s" % [count, now.unit, "" if count == 1 else "s"] if count > 0 else "E   " + String(now.unit)) + enough
 		&"flow": return ("E   hit harder" if now.get("hit", false) else "E   another step") + enough
 		&"sit": return "E   sit another way      W A S D   get up"
+		&"swing": return "E   higher" + enough
+		&"path": return ""
 		&"hoop": return "E   throw when the ball is highest" + enough
 		&"eat": return ("E   another bite" if now.how == &"eat" else "E   another sip") + enough
 	return "W A S D   enough"
 
 ## E while he is at it.
 func hit() -> void:
+	if phase != &"do":
+		return
 	match now.do:
 		&"reps", &"eat":
 			if _k < 0.0:
@@ -308,6 +376,10 @@ func hit() -> void:
 		&"sit":
 			_i += 1
 			_anim.play(now.clips[_i % now.clips.size()], -1.0, 0.6)
+		&"swing":
+			if _i >= 0:
+				_high = minf(_high + 0.12, 0.75)
+				count += 1
 		&"hoop":
 			_shoot()
 
@@ -414,9 +486,83 @@ func _do_act(delta: float) -> void:
 	if _t >= float(now.secs):
 		_soothe(now.get("calm", 0.0))
 		_sweat(float(now.get("gain", 0)))
+		if now.has("wage"):
+			_worked = _worked + 1 if _work_day == story.profile.day else 1
+			_work_day = story.profile.day
+			story.profile.pay(int(now.wage))
+		if now.has("heal"):
+			_heal(float(now.heal))
+		if now.has("sfx"):
+			Sfx.play(story.player, now.sfx, _front(3.0, 1.0), -8.0, 0.0)
 		if now.get("note", "") != "":
 			story.romance.ui.note(now.note)
 		leave()
+
+## On the swing: his hands on the ropes, his weight in the seat.
+func _do_swing(delta: float) -> void:
+	if not is_instance_valid(_swing):
+		quit()
+		return
+	var p := story.player
+	if _i < 0:
+		_high = move_toward(_high, 0.0, delta * 0.7)
+	_rise = move_toward(_rise, 1.0, delta * 2.5)
+	_swing.set_angle(_high * sin(_t * sqrt(9.8 / _swing.long)))
+	p.global_position = _base.lerp(_swing.seat() - Vector3.UP * Venues.SEAT, smoothstep(0.0, 1.0, _rise))
+	var right := p.global_basis.x
+	var hold := _swing.global_position.lerp(_swing.seat(), 1.0 - 0.62 / _swing.long)
+	_reach.palm = &"front"
+	_reach.both(hold - right * 0.25, hold + right * 0.25, _rise)
+	if fposmod(_t, 9.0) < delta:
+		_soothe(now.get("calm", 0.0))
+	if _i < 0 and _high <= 0.05:
+		leave()
+
+## Up the ladder and down the slide.
+func _do_path(_delta: float) -> void:
+	var t := _t
+	for i in now.times.size():
+		if t < now.times[i]:
+			if i != _i:
+				_i = i
+				_anim.play(now.clips[i], -1.0, 0.25)
+			var a: Vector3 = now.path[i]
+			var b: Vector3 = now.path[i + 1]
+			var k: float = t / now.times[i]
+			story.player.global_position = a.lerp(b, k * k if i == 3 else k)
+			return
+		t -= now.times[i]
+	_soothe(now.get("calm", 0.0))
+	story.romance.ui.note(now.note)
+	quit()
+
+func _do_knock(delta: float) -> void:
+	for at: float in [0.35, 0.6, 0.85]:
+		if _t >= at and _t - delta < at:
+			Sfx.play(story.player, &"shield_block", _front(0.7, 1.4), -16.0, 0.08)
+	var k := smoothstep(0.0, 0.3, _t) - smoothstep(1.0, 1.4, _t)
+	_reach.palm = &"front"
+	_reach.grip = 0.9
+	_reach.one("Right", _front(0.5 + 0.06 * sin(_t * TAU * 4.0), 1.42) + story.player.global_basis.x * 0.15, k)
+	if _t > 2.4:
+		_hear(&"knock", KNOCKS)
+
+func _do_poster(_delta: float) -> void:
+	if _t > 1.2:
+		_hear(&"poster", POSTERS)
+
+## The next line of `lines` that he hasn't heard; then he goes on.
+func _hear(id: StringName, lines: Array) -> void:
+	var n: int = _told.get(id, randi() % lines.size())
+	_told[id] = n + 1
+	story.narrate(lines[n % lines.size()])
+	quit()
+
+func _car_near(p: Vector3) -> VehiclePawn:
+	for c in story.player.get_parent().get_children():
+		if c is VehiclePawn and c.global_position.distance_to(p) < 7.0:
+			return c
+	return null
 
 func _soothe(by: float) -> void:
 	if _calm_day != story.profile.day:
@@ -618,7 +764,7 @@ func _night_out(e: Dictionary, price: int, what: String, no: String) -> void:
 
 ## What the narrator says here, for the recordings.
 static func spoken() -> Array:
-	var out: Array = [THINK, BUS, "It was about a door. He didn't like how it ended, and he stayed for the music.", "Clean sheets, and a chocolate on the pillow. He slept nine hours."] + RESULTS.values()
+	var out: Array = [THINK, BUS, "It was about a door. He didn't like how it ended, and he stayed for the music.", "Clean sheets, and a chocolate on the pillow. He slept nine hours."] + RESULTS.values() + KNOCKS + POSTERS
 	for m: Dictionary in PastimePlaces.menus().values():
 		out.append(m.told)
 	return out

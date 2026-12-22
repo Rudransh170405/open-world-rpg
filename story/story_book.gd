@@ -5,6 +5,7 @@ extends RefCounted
 ##   === id | Title | place it starts at        a mission; it opens when the one before is done
 ##   ? what the journal says about it
 ##   $ 120                                       pay
+##   = what happened                             for "The story so far"; =[condition] for one branch of it
 ##   ~ night                                     the light: day, dusk, night, crack, other (the other side: nobody is there)
 ##   > go PLACE | what to do                     steps (see STEPS), optionally >[condition]
 ##   + a clue, or a line for each thing found    belongs to the step above
@@ -69,10 +70,13 @@ static func parse(text: String) -> Array:
 			continue
 		if line.begins_with("==="):
 			var p := _parts(line.substr(3))
-			m = {id = p[0], title = p[1], place = StringName(p[2]), about = "", pay = 0, steps = []}
+			m = {id = p[0], title = p[1], place = StringName(p[2]), about = "", pay = 0, recap = [], steps = []}
 			out.append(m)
 			scene = {}
 			option = {}
+		elif line.begins_with("="):
+			var c := _condition(line.substr(1))
+			m.recap.append({when = c[0], text = c[1]})
 		elif line.begins_with("? "):
 			m.about = line.substr(2)
 		elif line.begins_with("$ "):
@@ -152,10 +156,12 @@ static func _condition(s: String) -> Array:
 		return [t.substr(1, i - 1), t.substr(i + 1).strip_edges()]
 	return ["", t]
 
-## Everything wrong with these missions.
-static func check(missions: Array) -> PackedStringArray:
+## Everything wrong with these missions. `main` = the story: whoever comes back must be able to catch up.
+static func check(missions: Array, main := false) -> PackedStringArray:
 	var bad := PackedStringArray()
 	for m: Dictionary in missions:
+		if main and (m.recap.is_empty() or m.about.length() < 20):
+			bad.append("%s: no recap (=) or nothing in the journal (?)" % m.id)
 		if not Places.has(m.place):
 			bad.append("%s: no place %s" % [m.id, m.place])
 		for s: Dictionary in m.steps:

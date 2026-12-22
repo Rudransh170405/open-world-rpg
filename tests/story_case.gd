@@ -9,12 +9,13 @@ var player: CharacterPawn
 var pop: PopulationManager
 var ro: Romance
 var st: Story
+var excuse := 0     ## frames in which the robot's own teleports may move the camera
 
 func ticks(n: int) -> void:
 	for i in n:
 		await tree.physics_frame
 
-func setup() -> void:
+func setup(rig: CameraRig = null) -> void:
 	await ticks(1)
 	scene = Node3D.new()
 	tree.root.add_child(scene)
@@ -44,6 +45,11 @@ func setup() -> void:
 	st.player = player
 	st.population = pop
 	st.romance = ro
+	if rig != null:
+		scene.add_child(rig)
+		rig.target = player
+		ro.rig = rig
+		st.rig = rig
 	scene.add_child(st)
 	await ticks(5)
 
@@ -66,6 +72,8 @@ func play_through(pick := 0) -> bool:
 			continue
 		if r.phase != &"scene":
 			Voice.hush()
+		if r.phase == &"travel" or r.phase == &"play" and r._step.kind in [&"race", &"carry", &"escort", &"tail"]:
+			excuse = 12
 		if r.phase == &"travel":
 			player.teleport(r.here() + Vector3.UP * 0.05)
 			continue

@@ -18,6 +18,7 @@ const ALARM_RADIUS := 18.0
 const PER_TICK := 2
 const SPOT_SHARE := 0.6
 const SPOT_RANGE := 90.0
+const KEEPER := 45.0              ## m, by so much sooner a shopkeeper comes than anybody else
 
 @export var max_peds := 40            ## adjustable: --peds=N on the command line
 var empty := false: set = _set_empty   ## nobody about (the other side of a crack)
@@ -162,8 +163,9 @@ func _fill_spots() -> void:
 			i += 1
 			var d := (s.pos as Vector3).distance_to(here)
 			if d < SPOT_RANGE and not _at_spot.has(i) and _age >= float(_free_at.get(i, 0.0)) and streamer.is_active(WorldGrid.cell_of(s.pos)):
-				if _age <= 4.0 or (d >= 14.0 and not _seen(s.pos)):
-					open.append([d, i, s])
+				var keeps: bool = s.get("keeper", false)   # behind a counter: a shop he walks into isn't empty
+				if _age <= 4.0 or (d >= (5.0 if keeps else 14.0) and not _seen(s.pos)) or keeps and (d > 30.0 or d > 5.0 and _behind_walls(s.pos)):
+					open.append([d - (KEEPER if keeps else 0.0), i, s])
 	var quota := int(max_peds * SPOT_SHARE) - used
 	_kept = clampi(open.size(), 0, maxi(quota, 0))   # the street leaves them these places
 	if open.is_empty():
@@ -280,6 +282,11 @@ func _seen(p: Vector3) -> bool:
 	if to.length() > 70.0:
 		return false
 	return (-camera.global_basis.z).dot(to.normalized()) > 0.2
+
+## A wall is between the camera and p.
+func _behind_walls(p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(camera.global_position, p + Vector3.UP * 1.5, Layers.WORLD_STATIC)
+	return not player.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 ## How many of each person are about (id -> count).
 func _taken() -> Dictionary:

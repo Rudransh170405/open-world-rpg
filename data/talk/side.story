@@ -28,7 +28,7 @@ VIC: Well! That was... a lot of elbow.
 ? He'll order. He won't cook.
 $ 0
 * JONAS
-JONAS: I didn't cook.
+JONAS: Thursday! Dinner! I didn't cook.
 HIM: Thank God.
 JONAS: I nearly cooked. I had a pan in my hand. Then I remembered the fire brigade knows me by name.
 ( stroll )
@@ -38,7 +38,7 @@ JONAS: You know. When the worst thing that could happen was me beating you at pu
 - That never happened, Jonas. {hum+2}
   JONAS: It happened in my heart.
 - Every day. {hum+2}
-  JONAS: Yeah. ...Me too. I'd take the cold as well. The long one.
+  JONAS: Yeah. ...Me too. I'd even take that cold back, the one I had since January.
 JONAS: I still buy three tickets, you know. For the match. Then I stand there with one too many.
 HIM: Who sits in it?
 JONAS: My coat. It's a very quiet fan.
@@ -57,20 +57,20 @@ JONAS: Tactically.
 -- That's how it goes, on a Thursday. Nothing happens. I've noticed that those are the ones people ask me to tell again.
 
 === bench | The man who tells it | park
-? There's an old man on a bench in the park. You know his voice.
+? There's an old man on a bench in the park, and Cole knows his voice.
 $ 0
 * OTTO
 ( OTTO sit_chair_idle_relaxed_01 )
 OTTO: Ah. There you are. Sit down, sit down. Where had we got to?
 HIM: It was you. The whole time. The voice.
-OTTO: Somebody's got to tell it. You can't tell a story from the inside, there's no room for your elbows.
+OTTO: Somebody's got to tell your story. You can't do it yourself, you've forgotten half of it.
 HIM: But you know things. What I thought. What I dreamed. How could you know what I dreamed?
 OTTO: Because you told me, young man. Here. On this bench. Every Thursday since it ended.
 - I've never told you anything. {hum+2}
   OTTO: No. You say that every Thursday, too.
 - ...I don't remember that. {hum+2}
   OTTO: I know. It cost you a good deal, all that fire. There are holes in it. So I keep it for you, and when you come, I give it back.
--- He says it quite kindly. There's a second cup on the bench. It's been there a while. It's how you take it.
+-- I'd put a second cup on the bench for him. I always do. Black, no sugar. He's forgotten that he takes it like that, but he likes it every time.
 OTTO: I went for a newspaper, you see. At 18:39. I've always thought that somebody who misses a tram like that ought to make himself useful.
 HIM: Then tell it again.
 OTTO: From the beginning?
