@@ -23,6 +23,7 @@ var _steer := 0.0
 var _wheels: Array[VehicleWheel3D] = []
 var audio: VehicleAudio
 var kind := &"sedan"
+var cruise := -1.0             ## m/s while Traffic drives it, below 0 = nobody does
 var _hit_at := {}              # instance id -> s since start, who was hit when
 var _clock := 0.0
 var _sweep := BoxShape3D.new()
@@ -34,7 +35,7 @@ func _ready() -> void:
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = def.centre_of_mass
 	collision_layer = Layers.VEHICLE
-	# People don't stop a car: it goes on and _hit_people() deals with them. (They do collide with
+	# People don't stop a car: it goes on and hit_people() deals with them. (They do collide with
 	# it: their own mask has the vehicle layer.)
 	collision_mask = Layers.WORLD_STATIC | Layers.TERRAIN | Layers.WORLD_DYNAMIC | Layers.VEHICLE
 	audio = VehicleAudio.new()
@@ -105,7 +106,7 @@ func _physics_process(delta: float) -> void:
 		camera_reset_requested.emit()
 	intent.clear_edges()
 
-	_hit_people(delta)
+	hit_people(delta, linear_velocity)
 	if driver != null:
 		driver.global_transform = ($Seat as Node3D).global_transform
 
@@ -121,11 +122,23 @@ func set_parked(far: bool) -> void:
 		for w in _wheels:
 			w.visible = not far
 
+## Traffic: near ones have their own turning wheels, far ones are one piece. `by` = m rolled.
+func show_wheels(near: bool, by: float) -> void:
+	var far := get_node(^"Far") as Node3D
+	if far.visible == near:
+		far.visible = not near
+		(get_node(^"Body") as Node3D).visible = near
+		for w in _wheels:
+			w.visible = near
+			w.position.y = def.wheel_radius - CarModel.GROUND
+	if near:
+		for w in _wheels:
+			(w.get_node(^"Mesh") as Node3D).rotate_x(by / def.wheel_radius)
+
 ## Whoever is in the way is thrown off the car: dead at any real speed, hurt at a crawl. The car
 ## barely slows. Lamp posts and bins break off.
-func _hit_people(delta: float) -> void:
+func hit_people(delta: float, v: Vector3) -> void:
 	_clock += delta
-	var v := linear_velocity
 	var flat := Vector3(v.x, 0, v.z)
 	if flat.length() < HIT_SPEED:
 		return
@@ -160,6 +173,8 @@ func _run_over(who: Node3D, health: HealthComponent, flat: Vector3, to: Vector3)
 	var amount := speed * 6.0
 	if speed >= KILL_SPEED:
 		amount = 5000.0 if health.max_health <= TOUGH else speed * 12.0
+	if driver == null and who.is_in_group(&"player"):   # traffic hurts him, it doesn't end him
+		amount = speed * 3.0
 	var at := who.global_position + Vector3.UP
 	health.apply_damage(DamageEvent.make(amount, DamageEvent.Type.VEHICLE, driver, at, dir * mass * 0.1))
 	Sfx.play(self, "car_hit_body", at, clampf(speed - 12.0, -8.0, 4.0), 0.1)

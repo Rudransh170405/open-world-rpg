@@ -191,6 +191,15 @@ const ALL := {
 },
 }
 
+## On the phone: he asks, she comes.
+const COME := {
+	&"rosa": ["Shut the café and come for a walk.", "Give me two minutes. And I'm bringing something you'll eat."],
+	&"maya": ["Are you off yet? Come and find me.", "I've been off for an hour, I just hadn't told anyone. Stay there."],
+	&"kira": ["Fancy a walk? There might be trouble.", "You had me at trouble. Don't move."],
+	&"elena": ["Put the red pen down. Come out.", "It's down. I threw it. Tomas will find it. Two minutes!"],
+	&"zara": ["The street needs a song. Come down.", "Baby, I'm already round the corner. I was going to surprise you."],
+}
+
 ## Women in the street who like the look of him: her line, his answers and what she says to them.
 const STREET := [
 	["Excuse me. Do you have the time? No, wait. Do you have some time?", [["For you? A minute.", "I'll take the minute. ...You've got a nice minute."], ["I'm in a hurry, sorry.", "They always are, the good ones."]]],

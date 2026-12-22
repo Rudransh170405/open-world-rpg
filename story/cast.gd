@@ -22,6 +22,11 @@ const ALL := {
 	&"ROSA": {name = "Rosa Marin", body = "female_adult_05", pitch = 1.1, rate = 1.0},
 	&"KIRA": {name = "Kira Novak", body = "sports_female_02", pitch = 1.15, rate = 1.1},
 	&"ZARA": {name = "Zara Bell", body = "female_party_02", pitch = 1.2, rate = 1.05},
+	&"NARRATOR": {name = "", body = "", pitch = 0.8, rate = 0.85},   # Otto Falk, who tells it (m17)
+	&"INES": {name = "Ines", body = "female_adult_08", pitch = 1.15, rate = 1.05},
+	&"VASSIL": {name = "Vassil", body = "male_adult_12", pitch = 0.8, rate = 1.05},
+	&"VIC": {name = "Vic, behind the bar", body = "female_adult_14", pitch = 0.95, rate = 1.05},
+	&"MAPMAN": {name = "Man with a map", body = "business_male_02", pitch = 1.0, rate = 1.05},   # Kess (m14b)
 	&"SHADE": {name = "Shade", body = "", pitch = 0.4, rate = 0.7},
 	&"MIRROR": {name = "?", body = "", pitch = 0.5, rate = 0.8},
 	&"GUARD": {name = "Meridian guard", body = "police_male_03", pitch = 0.85, rate = 1.05},
@@ -47,6 +52,6 @@ static func body(id: StringName) -> String:
 ## Bodies that belong to one person only: not to be met twice in the crowd.
 static func bodies() -> Array[String]:
 	var out: Array[String] = []
-	for id: StringName in [&"BRANDT", &"JONAS", &"WEIR", &"RUTH", &"HENRIK", &"NIA", &"LORNE", &"OTTO", &"HEDDA", &"LENA"]:
+	for id: StringName in [&"BRANDT", &"JONAS", &"WEIR", &"RUTH", &"HENRIK", &"NIA", &"LORNE", &"OTTO", &"HEDDA", &"LENA", &"INES", &"VASSIL"]:
 		out.append(ALL[id].body)
 	return out

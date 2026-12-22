@@ -247,7 +247,38 @@ def tense():
     finish("city_tense", x, bar, bars)
 
 
+def club():
+    """The Velvet: a warm house loop, the bass between the kicks, chords on the off-beat."""
+    bpm = 118
+    beat = 60 / bpm
+    bar = beat * 4
+    bars = 8
+    x = np.zeros(int((bar * bars + 1.5) * SR))
+    prog = [([57, 60, 64, 67], 33), ([53, 57, 60, 64], 29), ([55, 59, 62, 65], 31), ([52, 55, 59, 62], 28)]
+    for b in range(bars):
+        chord, root = prog[b % 4]
+        t0 = b * bar
+        for k in range(4):
+            add(x, t0 + k * beat, kick(0.95))
+            add(x, t0 + (k + 0.5) * beat, hat(0.16, open_=True))
+            sig = tone(midi(root + 12 + (12 if k == 3 else 0)), beat * 0.45, BASS) * adsr(int(beat * 0.45 * SR), 0.005, 0.12, 0.6, 0.06)
+            add(x, t0 + (k + 0.5) * beat, sig * 0.5)
+        for off in (1, 3):
+            add(x, t0 + off * beat, snare(0.3))
+        for k in range(16):
+            add(x, t0 + k * beat / 4, hat(0.05))
+        for hit in (0.75, 1.5, 2.75, 3.5):
+            for m in chord:
+                sig = tone(midi(m + 12), beat * 0.5, PLUCK, detune=0.003) * adsr(int(beat * 0.5 * SR), 0.004, 0.16, 0.25, 0.1)
+                add(x, t0 + hit * beat, sig * 0.06)
+        for i, m in enumerate([chord[3] + 12, chord[2] + 12, chord[1] + 24, chord[2] + 12] if b % 2 else []):
+            sig = tone(midi(m), beat * 0.6, PLUCK, vib=0.02) * adsr(int(beat * 0.6 * SR), 0.01, 0.2, 0.4, 0.2)
+            add(x, t0 + i * beat, sig * 0.07)
+    finish("club", reverb(x, 1.0, 0.14), bar, bars)
+
+
 if __name__ == "__main__":
+    club()
     calm()
     tense()
     tender()

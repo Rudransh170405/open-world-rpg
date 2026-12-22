@@ -65,7 +65,11 @@ static func everyone() -> PackedStringArray:
 ## People with a story of their own (Lovers): never just someone in the crowd.
 static func _crowd(ids: Array) -> Array:
 	var special := Lovers.people() + Cast.bodies()
-	return ids.filter(func(id: String) -> bool: return not id in special)
+	var out := ids.filter(func(id: String) -> bool: return not id in special)
+	if out.is_empty() and not ids.is_empty():   # only story people: somebody else of that sex
+		var her := is_female(ids[0])
+		out = Array(everyone()).filter(func(id: String) -> bool: return not id in special and is_female(id) == her)
+	return out
 
 static func is_female(id: String) -> bool:
 	return id.contains("female")

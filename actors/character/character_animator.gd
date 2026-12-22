@@ -231,7 +231,7 @@ func _process(delta: float) -> void:
 		twist.twist = -leg_yaw
 	if not airborne:
 		_air_dodged = false
-	var mode := &"crouch" if motor.crouched else (&"guard" if motor.guarding else &"plain")
+	var mode := &"crouch" if motor.crouched else (&"guard" if motor.guarding or motor.strafing else &"plain")
 	for m: StringName in [&"plain", &"guard", &"crouch"]:
 		set("parameters/base/conditions/" + m, m == mode and not airborne)
 	set("parameters/base/conditions/airborne", airborne)
@@ -398,6 +398,8 @@ func _tick_emote(delta: float, speed: float, airborne: bool) -> void:
 		_still = 0.0
 		_crowd_wait = CROWD_AGAIN
 		play_emote(pick(CROWD_TALK))
+	elif fight.in_fight and motor.strafing:
+		_still = 0.0   # locked on: he watches him, no flourishes
 	elif fight.in_fight and _still >= FIGHT_STILL:
 		_still = 0.0
 		play_emote(pick(FIGHT_FLOURISHES))

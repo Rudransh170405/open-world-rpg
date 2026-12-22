@@ -20,6 +20,7 @@ var mission := ""               ## the main mission under way
 var step := 0
 var day := 1
 var voices := true
+var love_gain := 0.0            ## what a walk with somebody did ("love+4" in a script), taken by whoever started it
 
 func set_flag(f: String, on := true) -> void:
 	if on:
@@ -88,6 +89,8 @@ func apply(effects: String) -> void:
 		var e := part.strip_edges()
 		if e.begins_with("hum"):
 			feel(e.substr(3).to_float())
+		elif e.begins_with("love"):
+			love_gain += e.substr(4).to_float()
 		elif e.begins_with("money"):
 			pay(int(e.substr(5).to_float()))
 		elif e.begins_with("-"):

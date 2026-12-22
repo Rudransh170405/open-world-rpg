@@ -31,7 +31,37 @@ var trouble: Trouble
 var job := &""                     ## the career whose job is on, "" = the main story or nothing
 var pinned_job := &""              ## the career marked in the journal
 
+var phone := false                ## a call is on
+var on_hold := false              ## the menu is open: nothing begins by itself yet
+var auto := false                 ## the first day runs from one thing to the next (not in tests)
+var tram_stop: TramStop
 var _offer := {}
+var _calls := {}
+var _car_seen := false
+var _idle := 0.0
+var _calm := 9.0
+var _chatter := 0.0
+
+## Things the narrator says once, when they happen for the first time.
+const REMARKS := {
+	&"car": "He'd want me to say that he was only borrowing it.",
+	&"run_over": "He told me he didn't see them. I let it stand. You decide what you believe.",
+	&"fly": "And then there was the flying. He was dreadful at it at first. He'll deny that.",
+	&"roof": "He liked it up there. Nobody up there wants anything from you.",
+	&"rich": "Five hundred. He'd never had five hundred at one time in his life. He bought a better umbrella. He lost it.",
+	&"hollow": "He'd begun to be polite to people the way you're polite to furniture. He didn't notice. I did.",
+	&"whole": "He laughed that day. Out loud, in the street. Somebody turned round. I think it was him.",
+	&"idle": "Take your time. I've got the whole bench.",
+	&"free": "You can go straight on, of course. Or you can look round a bit. He did.",
+	&"night": "He slept. I'm told that it's harder than the flying.",
+	&"love": "I'm not going to describe that. There are things that a gentleman looks at the ducks for.",
+	&"traffic": "They stop for him, have you noticed? They never used to. It's the look on his face.",
+	&"dance": "I've seen storks land with more grace. But he went back. That's the thing about him. He went back.",
+}
+## What the narrator says outside the scripts: the flat, the trainer.
+const TOLD := ["Two rooms, one window. The kettle still works.", "You sleep. For once nobody whispers.", "You wake when the lamps come on.",
+	"You sweat, you swear, you get better.", "There is nothing left to teach you here.", "You can't pay for that yet.", "The trainer looks you up and down. Money first, he says."]
+const AGAIN := ["No, no. That's not how it went. Let me go back a bit.", "And that would have been the end of it. But it wasn't. Again.", "He says that he slipped. We'll say that he slipped."]
 
 func _ready() -> void:
 	daylight = Daylight.new()
@@ -54,6 +84,9 @@ func _ready() -> void:
 	stage.daylight = daylight
 	add_child(stage)
 	stage.setup()
+	if population != null:
+		stage.streamer = population.streamer
+	_build_places()
 	runner = MissionRunner.new()
 	runner.name = "MissionRunner"
 	for k: String in ["player", "population", "controller", "romance", "stage", "hud", "profile", "daylight"]:
@@ -78,11 +111,66 @@ func _ready() -> void:
 	player.powers.used.connect(func(id: StringName) -> void: profile.feel(-float(COST.get(id, COST_ANY))))
 	player.ultimate.struck.connect(func() -> void: profile.feel(-COST_ULTIMATE))
 	Events.damaged.connect(_on_damaged)
+	stage.ended.connect(func() -> void:
+		stage.on_phone = false
+		if _coming != &"":
+			_come())
 	profile.changed.connect(apply_body)
 	if save_path != "" and profile.read(save_path):
-		_resume()
+		_catch_up()
+		if not on_hold:
+			_resume()
 	Voice.enabled = profile.voices
 	apply_body()
+
+## His flat on the roof, and the tram stop on Harbour Street.
+func _build_places() -> void:
+	var where: Node = world if world != null else player.get_parent()
+	where.add_child(Flat.new())
+	tram_stop = TramStop.new()
+	where.add_child(tram_stop)
+
+## A story begun before there was a first day: that day is behind him.
+func _catch_up() -> void:
+	if (profile.done.keys() + [profile.mission]).any(func(k: String) -> bool: return k.begins_with("m")):
+		_skip_day()
+
+func _skip_day() -> void:
+	for m: Dictionary in StoryBook.main():
+		if m.id.begins_with("p"):
+			profile.done[m.id] = true
+	profile.set_flag("ordinary", false)
+	profile.set_flag("rift")
+
+func started() -> bool:
+	return not profile.done.is_empty() or profile.mission != ""
+
+func go_on() -> void:
+	on_hold = false
+	_resume()
+
+## From the beginning: the first morning, or the day he comes back.
+func start_new(skip_day: bool) -> void:
+	on_hold = false
+	runner.abort()
+	if romance.with_him != &"":
+		romance.part()
+	if save_path != "":
+		for p: String in [save_path, romance.save_path]:
+			if FileAccess.file_exists(p):
+				DirAccess.copy_absolute(p, p + ".old")
+	job = &""
+	romance.forget()
+	var keep := profile.voices
+	profile.from_dict(Profile.new().to_dict())
+	profile.voices = keep
+	if skip_day:
+		_skip_day()
+		daylight.set_mood("day")
+	else:
+		profile.set_flag("ordinary")
+		begin(next_mission())
+	save()
 
 func _exit_tree() -> void:
 	Voice.hush()
@@ -94,6 +182,11 @@ func save() -> void:
 
 ## His training shows: more health, more energy, harder hits.
 func apply_body() -> void:
+	player.ordinary = profile.has("ordinary")
+	if player.ordinary and player.weapons.index != 0:
+		player.weapons.equip(0)
+	if tram_stop != null:
+		tram_stop.broken = profile.done.has("p07") and not (profile.done.has("m20") and not profile.has("end_king"))
 	if player.health.max_health != profile.max_health():
 		var share := player.health.fraction()
 		player.health.max_health = profile.max_health()
@@ -148,6 +241,14 @@ func _on_step(i: int) -> void:
 		save()
 
 func _on_finished(m: Dictionary) -> void:
+	if job == &"side":
+		job = &""
+		if m.id == "velvet":
+			remark(&"dance")
+		profile.feel(1.0)
+		save()
+		mission_done.emit(m.id)
+		return
 	profile.pay(m.pay)
 	Sfx.play(player, "mission_done", player.global_position + Vector3.UP * 1.5, -3.0, 0.0)
 	if job != &"":
@@ -160,7 +261,12 @@ func _on_finished(m: Dictionary) -> void:
 		profile.done[m.id] = true
 		profile.mission = ""
 		profile.step = 0
-		romance.ui.note("%s   +$%d" % [m.title, m.pay])
+		romance.ui.note("%s   +$%d" % [m.title, m.pay] if m.pay > 0 else m.title)
+		apply_body()
+	if m.id.begins_with("p") and auto:
+		begin.call_deferred(next_mission())
+	elif m.id == "m01":
+		remark.call_deferred(&"free")
 	if daylight.mood != "day" and next_mission().is_empty():
 		daylight.set_mood("day")
 	save()
@@ -171,15 +277,22 @@ func busy() -> bool:
 	return stage.playing or romance.talking != &"" or player.health.dead or runner.phase == &"failed"
 
 func on_respawn() -> void:
+	narrate(AGAIN.pick_random())
 	if runner.active():
 		runner.retry()
 
 # --- every frame ------------------------------------------------------------------------------
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_watch(delta)
 	hud.hidden = stage.playing or romance.talking != &""
+	_calm += delta
 	if busy():
+		_calm = 0.0   # the E that ended a talk begins nothing new
 		romance.claimed = stage.playing or player.health.dead
+		return
+	if Input.is_action_just_pressed("phone") and hud.journal.is_empty() and InputContexts.is_active(InputContexts.Context.ON_FOOT):
+		call_somebody()
 		return
 	if Input.is_action_just_pressed("journal"):
 		toggle_journal()
@@ -192,7 +305,7 @@ func _process(_delta: float) -> void:
 		romance.ui.prompt = runner.prompt
 	elif not _offer.is_empty():
 		romance.ui.prompt = "E   " + _offer.text
-		if Input.is_action_just_pressed("interact") and InputContexts.is_active(InputContexts.Context.ON_FOOT):
+		if _calm > 0.8 and Input.is_action_just_pressed("interact") and InputContexts.is_active(InputContexts.Context.ON_FOOT):
 			(_offer.act as Callable).call()
 
 ## What can be started: the next mission, the careers, his flat and the trainer.
@@ -205,7 +318,14 @@ func offers() -> Array:
 		for id: StringName in Careers.ALL:
 			var j := Careers.next_job(id, profile.rank(id))
 			out.append({pos = Places.pos(j.place), text = "%s: %s" % [Careers.ALL[id].name, j.title], act = begin.bind(j, id), color = StoryHud.VIOLET, far = id == pinned_job})
-		out.append({pos = Places.pos(&"home"), text = "go home and rest", act = rest, color = Color(0.7, 0.9, 1), far = false})
+		out.append({pos = Places.pos(&"home"), text = "go up to your flat", act = travel.bind(&"flat"), color = Color(0.7, 0.9, 1), far = false})
+		if Flat.inside(player.global_position):
+			out = [{pos = Places.pos(&"flat_door"), text = "go down to the street", act = travel.bind(&"home"), color = Color(0.7, 0.9, 1), far = false, near = 1.5},
+				{pos = Flat.ORIGIN + Vector3(-2.3, 0, -1.7), text = "lie down", act = rest, color = Color(0.7, 0.9, 1), far = false, near = 1.4}]
+			return out
+		for m2: Dictionary in StoryBook.talk("side"):
+			if side_open(m2.id):
+				out.append({pos = Places.pos(m2.place) + Vector3(2.5, 0, 0), text = m2.title, act = begin.bind(m2, &"side"), color = Color(1, 0.6, 0.8), far = false})
 	out.append({pos = Places.pos(&"gym") + Vector3(3.5, 0, 0), text = "train", act = train, color = Color(0.6, 1, 0.7), far = false})
 	return out
 
@@ -217,15 +337,123 @@ func _look_for_offers() -> void:
 		var d := player.global_position.distance_to(o.pos)
 		if o.far or d < 90.0:
 			hud.offers.append([o.pos, o.text, o.color, true] if o.far else [o.pos, o.text, o.color])
-		if d < best and runner._on_foot() and not romance._enemies_near(18.0):
+		if d < minf(best, o.get("near", OFFER_RANGE)) and runner._on_foot() and not romance._enemies_near(18.0):
 			best = d
 			_offer = o
+
+func side_open(id: String) -> bool:
+	match id:
+		"jonas": return profile.done.has("m05") and not profile.has("jonas_lost")
+		"bench": return profile.done.has("m20")
+	return true
+
+## Up to his flat or down again.
+func travel(to: StringName) -> void:
+	romance.ui.fade(1.0)
+	await get_tree().create_timer(0.5).timeout
+	if not is_instance_valid(player):
+		return
+	player.teleport(Places.pos(to) + Vector3.UP * 0.05, PI if to == &"flat" else Places.yaw(to))
+	if rig != null:
+		rig.yaw = player.rotation.y
+		rig.cut()
+	romance.ui.fade(0.0)
+
+# --- the narrator ---------------------------------------------------------------------------------
+
+## Says something once in this story.
+func remark(id: StringName) -> void:
+	if stage.playing or on_hold or romance.talking != &"" or Voice.speaking() or profile.has("said_%s" % id):
+		return
+	profile.flags["said_%s" % id] = true
+	narrate(REMARKS[id])
+
+func narrate(line: String) -> void:
+	romance.ui.caption("", line, 2.0 + line.length() * 0.065)
+	Voice.play(Voice.NARRATOR, line)
+
+func _watch(delta: float) -> void:
+	_chatter -= delta
+	if _chatter > 0.0 or on_hold or stage.playing or runner.active() and runner.mission.id.begins_with("p"):
+		return
+	_chatter = 1.0
+	if controller != null and controller.vehicle != null:
+		remark(&"car")
+	elif player.motor.flying():
+		remark(&"fly" if player.global_position.y < 40.0 else &"roof")
+	elif player.velocity.length() < 0.1:
+		_idle += 1.0
+		if _idle > 45.0:
+			remark(&"idle")
+	else:
+		_idle = 0.0
+	if profile.money >= 500:
+		remark(&"rich")
+	if profile.humanity < 28.0:
+		remark(&"hollow")
+	elif profile.humanity > 82.0:
+		remark(&"whole")
+
+# --- the phone --------------------------------------------------------------------------------------
+
+func contacts() -> Array:
+	var out: Array = [[&"JONAS", "Jonas"], [&"LENA", "Lena"]]
+	for id in Lovers.IDS:
+		if romance.rel(id).scene >= 1 and not romance.rel(id).apart:
+			out.append([StringName(String(id).to_upper()), Lovers.of(id).name.get_slice(" ", 0)])
+	return out
+
+## P: whom he can ring up.
+func call_somebody() -> void:
+	var opts: Array = []
+	for c: Array in contacts().slice(0, 6):
+		opts.append({text = "(call %s)" % c[1], when = "", fx = "", lines = [{kind = &"do", words = ["sfx", "phone_ring"], when = ""}, {kind = &"do", words = ["wait", "1.1"], when = ""}] + _call(c[0])})
+	opts.append({text = "(put it away)", when = "", fx = "", lines = []})
+	stage.on_phone = true
+	stage.play([{kind = &"choice", options = opts}], {})
+
+func _call(who: StringName) -> Array:
+	var n: int = _calls.get(who, 0)
+	_calls[who] = n + 1
+	if who == &"JONAS" or who == &"LENA":
+		var m := StoryBook.talk_of("phone", String(who).to_lower())
+		var open: Array = m.steps.filter(func(s: Dictionary) -> bool: return s.when == "" or profile.allows(s.when))
+		return open[n % open.size()].lines.duplicate()
+	var id := StringName(String(who).to_lower())
+	var r := romance.rel(id)
+	var say := func(w: StringName, t: String) -> Dictionary: return {kind = &"say", who = w, text = t, when = ""}
+	var d := Lovers.of(id)
+	var a: Array = d.flirt[n % d.flirt.size()]
+	var b: Array = d.flirt[(n + 1) % d.flirt.size()]
+	var opts: Array = [{text = a[0], when = "", fx = "", lines = [say.call(who, a[1])]}, {text = b[0], when = "", fx = "", lines = [say.call(who, b[1])]}]
+	if r.scene >= Romance.COMPANION_FROM and romance.with_him != id and not runner.active():
+		opts.append({text = Lovers.COME[id][0], when = "", fx = "", lines = [say.call(who, Lovers.COME[id][1])], act = func() -> void: _coming = id})
+	var hello: String = Lovers.DEAR[id][n % Lovers.DEAR[id].size()] if r.dating() else d.hello[n % d.hello.size()]
+	return [say.call(who, hello), {kind = &"choice", options = opts}]
+
+var _coming := &""
+
+## She said she'd come: round the next corner she is.
+func _come() -> void:
+	var id := _coming
+	_coming = &""
+	var p := romance.her_pawn(id)
+	if p == null or p.global_position.distance_to(player.global_position) > 30.0:
+		if p != null:
+			p.queue_free()
+			romance.women.erase(id)
+		var back := -player.global_basis.z * -7.0
+		p = romance.appear(id, {pos = stage.floor_at(player.global_position + back) + Vector3.UP * 0.05, yaw = player.rotation.y, clips = ["idle_neutral_01"], role = &"", hold = &""})
+	romance.invite(id)
+
+# --- sleep and training -------------------------------------------------------------------------------
 
 ## At home: sleep until morning or until night.
 func rest() -> void:
 	var lines := StoryBook.parse("=== home | Home | home\n*\n-- Two rooms, one window. The kettle still works.\n- (sleep until morning)\n  ( fade )\n  ( light day )\n  -- You sleep. For once nobody whispers.\n- (sleep until dark)\n  ( fade )\n  ( light night )\n  -- You wake when the lamps come on.\n- (not now)")[0].steps[0].lines as Array
 	lines[1].options[0].act = _slept
 	lines[1].options[1].act = _slept
+	remark.call_deferred(&"night")
 	stage.play(lines, {})
 
 func _slept() -> void:
@@ -246,7 +474,7 @@ func train() -> void:
 				lines = [{kind = &"tell", text = "You sweat, you swear, you get better." if can else ("There is nothing left to teach you here." if full else "You can't pay for that yet."), when = ""}],
 				act = profile.train.bind(s)})
 	opts.append({text = "Leave it", when = "", fx = "", lines = []})
-	stage.play([{kind = &"tell", text = "The trainer looks you up and down. You have $%d." % profile.money, when = ""}, {kind = &"choice", options = opts}], {})
+	stage.play([{kind = &"tell", text = TOLD[6], when = ""}, {kind = &"choice", options = opts}], {})
 
 # --- the journal --------------------------------------------------------------------------------
 
@@ -275,7 +503,7 @@ func journal() -> Array:
 	for s: StringName in Profile.STATS:
 		st.append("%s %d" % [Profile.STATS[s], int(profile.stats[s])])
 	out.append(["Day %d.  $%d.  You are %s." % [profile.day, profile.money, profile.mood()], ", ".join(st) + ".  Train at the open gym, rest at your flat.", Color.WHITE, &""])
-	out.append(["Spoken lines: %s" % ("on" if profile.voices else "off"), "Uses the computer's own voices.", Color.WHITE, &"voices"])
+	out.append(["Spoken lines: %s" % ("on" if profile.voices else "off"), "Everybody's voice, and the narrator's.", Color.WHITE, &"voices"])
 	return out
 
 func _journal_keys() -> void:

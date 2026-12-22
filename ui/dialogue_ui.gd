@@ -26,6 +26,7 @@ var target_text := ""        ## where to go on a date
 var _shown := 0.0
 var _bubbles: Array = []     ## [who (Node3D), name, text, s left]
 var _note := ""
+var _caption: Array = []     ## [name, text, s left]: said while he plays on
 var _note_left := 0.0
 var _bars := 0.0
 var _fade := 0.0
@@ -66,13 +67,19 @@ func end() -> void:
 	options = []
 	text = ""
 
-func bubble(who: Node3D, name: String, line: String, secs := 4.5) -> void:
+## `voice` = whose recording says it, from that person's mouth. True when it is spoken.
+func bubble(who: Node3D, name: String, line: String, secs := 4.5, voice := "") -> bool:
 	_bubbles = _bubbles.filter(func(b: Array) -> bool: return b[0] != who)
 	_bubbles.append([who, name, line, secs])
+	return voice != "" and not open and Voice.play(StringName(voice), line, who)
 
 func note(t: String) -> void:
 	_note = t
 	_note_left = 4.0
+
+## Said while the game goes on: the narrator, or somebody who walks or drives with him.
+func caption(name: String, line: String, secs: float) -> void:
+	_caption = [name, line, secs]
 
 func fade(to: float) -> void:
 	_fade_to = to
@@ -83,6 +90,10 @@ func _process(delta: float) -> void:
 	_note_left = maxf(0.0, _note_left - delta)
 	_bars = move_toward(_bars, 1.0 if open else 0.0, delta * 4.0)
 	_fade = move_toward(_fade, _fade_to, delta * 2.5)
+	if not _caption.is_empty():
+		_caption[2] -= delta
+		if _caption[2] <= 0.0:
+			_caption = []
 	for b: Array in _bubbles:
 		b[3] -= delta
 	_bubbles = _bubbles.filter(func(b: Array) -> bool: return b[3] > 0.0 and is_instance_valid(b[0]))
@@ -210,6 +221,15 @@ func _draw() -> void:
 			_heart(cam.unproject_position(target_at), 14.0, 1.0)
 		if not journal.is_empty():
 			_draw_journal(s)
+	if not _caption.is_empty() and not open:
+		var line: String = (_caption[0] + ":  " if _caption[0] != "" else "") + _caption[1]
+		var wide := minf(s.x - 120.0, 760.0)
+		var size := font.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_CENTER, wide, 19)
+		var a := clampf(_caption[2] / 0.4, 0.0, 1.0)
+		var box := Rect2((s.x - size.x) * 0.5 - 14, s.y * 0.8 - size.y, size.x + 28, size.y + 14)
+		_canvas.draw_rect(box, Color(0.03, 0.02, 0.04, 0.6 * a))
+		_canvas.draw_multiline_string(font, Vector2((s.x - wide) * 0.5, box.position.y + 23), line, HORIZONTAL_ALIGNMENT_CENTER, wide, 19, -1,
+				Color(1.0, 0.95, 0.82, a) if _caption[0] == "" else Color(1, 1, 1, a))
 	if _note_left > 0.0:
 		var nw2 := font.get_string_size(_note, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		_text(Vector2((s.x - nw2) * 0.5, s.y * 0.16), _note, 18, Color(1, 0.75, 0.82, clampf(_note_left, 0.0, 1.0)))

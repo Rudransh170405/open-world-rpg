@@ -273,7 +273,8 @@ KESS: So now I have to do this. And I have to mean it. I'm sorry. I'm really qui
 KESS: Well. That's the suit gone. Go on, then. You're allowed. I've got it all in my head, forty-one openings, two hundred and six people. I rang ahead for every one. I even picked the tram stop.
 -- Harbour Street. The umbrella. Her hand.
 HIM: You picked it.
-KESS: I had a map. And a pencil. It was raining.
+KESS: I had a map. And a pencil. I asked a young man at the market how busy it gets of an evening. He was buying onions. He was very helpful.
+-- Once will do, he'd said. One does hope.
 - (end him) {hum-10, kess_dead}
   -- It takes no strength at all. He says a name at the end, a girl's name. You make yourself remember it, because now there's nobody else who will.
 - Say it to a judge. All forty-one. {hum+4, kess_alive, kess_witness}

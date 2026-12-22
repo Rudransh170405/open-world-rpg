@@ -50,6 +50,8 @@ func _initialize() -> void:
 	_action("weapon_prev", [_mouse(MOUSE_BUTTON_WHEEL_UP), _button(JOY_BUTTON_DPAD_LEFT)])
 	_action("kick", [_key(KEY_X), _mouse(MOUSE_BUTTON_XBUTTON2), _button(JOY_BUTTON_RIGHT_SHOULDER)])
 	_action("block", [_mouse(MOUSE_BUTTON_MIDDLE), _button(JOY_BUTTON_LEFT_SHOULDER)])
+	_action("walk", [_key(KEY_N)])
+	_action("phone", [_key(KEY_P)])
 	_action("dodge", [_key(KEY_SPACE), _key(KEY_ALT), _mouse(MOUSE_BUTTON_XBUTTON1), _button(JOY_BUTTON_B)])
 	_action("cast_power", [_key(KEY_Q)])
 	_action("quick_menu", [_key(KEY_TAB)])

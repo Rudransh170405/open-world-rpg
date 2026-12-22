@@ -99,6 +99,8 @@ BRANDT: They're coming on three sides. The church, the school, and here. Buy me 
 * MAYA BRANDT
 MAYA: You're at five beats. Five. You can't sew another one. I'm serious. There's nothing left to pull the thread from.
 MAYA[shades_in]: But look at this. LOOK at it. Bed twelve. We read her the list, and at the hundred and fourth name she put up her hand. Like at school. Her name's Ines. She wants her shoes.
+-- Ines. Bare feet, glitter on her nose, the 18:40. You said you'd bring nothing round.
+MAYA[shades_in]: She says you owe her a dinner. She says it's STILL tomorrow.
 MAYA[!shades_in]: They're still standing out there. They haven't knocked again. I almost wish they would.
 BRANDT: Somebody's on my line for you. He says he's got a violin and no patience.
 - Give it to me. {hum+0}
@@ -149,7 +151,9 @@ ZARA[love_zara]: And one of them's in love with you. No idea who. Terrible taste
 * OTTO
 OTTO: Young man. Young man! I've been sitting on this bench since 1961, and in all that time I've been asked for help twice. Both times it was a dog.
 HIM: You should go home, sir.
-OTTO: I'm Otto Falk. I built the tram stop on Harbour Street. I designed it myself. The little roof. I'd like to come along, if I may. I can't do anything. I'd just like to stand there.
+OTTO: I'm Otto Falk. I built the tram stop on Harbour Street. I designed it myself. The little roof. I was there, that Saturday. I went across the road for a newspaper. At 18:39.
+-- You know that voice. You know it very well. You can't for the life of you think where from.
+OTTO: I've had some time to think about that newspaper. I'd like to come along, if I may. I can't do anything. I'd just like to stand there.
 - Take my arm, Mr Falk. {hum+4}
   OTTO: That's very kind. My knees are from 1938.
 - It'll be dangerous. {hum+1}

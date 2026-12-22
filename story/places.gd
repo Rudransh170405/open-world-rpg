@@ -31,6 +31,12 @@ const AT := {
 	&"east_cafe": [&"cafe", 1, Vector3(0, 0, 11), "the Harbour Café"],
 	&"night_cafe": [&"cafe", 2, Vector3(0, 0, 11), "the Night Café"],
 	&"last_cafe": [&"cafe", 3, Vector3(0, 0, 11), "the Last Stop Café"],
+	&"flat": [Flat.ORIGIN, 0.0, "your flat"],
+	&"flat_door": [Flat.ORIGIN + Vector3(3.0, 0, -2.5), 0.0, "the door"],
+	&"harbour_stop": [Vector3(587.0, 0, 140.0), PI * 0.5, "Harbour Street"],
+	&"harbour_far": [Vector4i(5, 0, -1, -1), "the voices"],
+	&"market": [&"lot", Vector4i(-3, 0, -1, 1), Vector3(0, 0, 15.5), "the market"],
+	&"club": [&"lot", Vector4i(-2, 1, 1, -1), Vector3(-6, 0, 10.5), "the Velvet"],
 	&"home": [Vector4i(-3, 1, -1, 1), "Cole's flat"],
 	&"adler": [Vector4i(-1, -2, 1, 1), "the Adlers' house"],
 	&"hedda": [Vector4i(-2, -4, 1, -1), "Hedda's corner"],
@@ -56,6 +62,10 @@ static func pos(id: StringName) -> Vector3:
 	var a: Array = AT[id]
 	if a[0] is Vector4i:
 		return Sidewalks.pos(a[0])
+	if a[0] is Vector3:
+		return a[0]
+	if a[0] == &"lot":
+		return _lot(a[1], a[2])
 	return _venue(a[0], a[1]).at(a[2])
 
 ## Which way somebody there looks (away from the building, to the street).
@@ -64,7 +74,20 @@ static func yaw(id: StringName) -> float:
 	if a[0] is Vector4i:
 		var n: Vector4i = a[0]
 		return atan2(-float(n.z), -float(n.w))
+	if a[0] is Vector3:
+		return a[1]
+	if a[0] == &"lot":
+		return atan2(0.0, -float((a[1] as Vector4i).w))
 	return _venue(a[0], a[1]).yaw(0)
+
+## A point in the frame of a lot (CityLots).
+static func _lot(l: Vector4i, p: Vector3) -> Vector3:
+	var f := float(l.w)
+	return Vector3(l.x * CityLayout.ROAD_PITCH + l.z * CityLayout.LOT_OFFSET + p.x * f, p.y, l.y * CityLayout.ROAD_PITCH + l.w * CityLayout.LOT_OFFSET + p.z * f)
+
+## How close is there.
+static func near(id: StringName) -> float:
+	return 1.3 if id == &"flat_door" else 7.0
 
 static func _venue(kind: StringName, nth: int) -> Venues:
 	var i := 0

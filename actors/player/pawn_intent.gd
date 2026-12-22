@@ -6,6 +6,8 @@ extends RefCounted
 ## On foot: world-space horizontal direction, length 0..1 (1 = full stick / key).
 var move := Vector3.ZERO
 var sprint := false
+var strafe := false         # locked on: faces `face_direction` and steps round it
+var pace := 0.0             # m/s at most when not sprinting (walking, hand in hand); 0 = no limit
 var jump_pressed := false   # edge: true only on the tick the button went down
 var jump_held := false
 var interact_pressed := false
@@ -49,6 +51,23 @@ var steer := 0.0
 var handbrake := false
 var horn_pressed := false
 var camera_reset_pressed := false
+
+## A man without powers and weapons: nothing of that gets through.
+func only_human() -> void:
+	power_next = false
+	power_prev = false
+	cast_pressed = false
+	rift_blink = false
+	rift_swap = false
+	rift_select = false
+	rift_confirm = false
+	rift_slow = false
+	ultimate_pressed = false
+	focus_pressed = false
+	fly_pressed = false
+	switch_weapon = 0
+	select_weapon = -1
+	aim = false
 
 func clear_edges() -> void:
 	jump_pressed = false

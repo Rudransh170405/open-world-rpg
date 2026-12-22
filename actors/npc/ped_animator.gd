@@ -44,6 +44,8 @@ func rest() -> void:
 
 ## The player in a conversation: his own body, borrowed until wake().
 static func borrow(p: CharacterPawn) -> PedAnimator:
+	if p.weapons != null:
+		p.weapons.break_off()
 	var a := PedAnimator.new()
 	a.name = "PedAnimator"
 	p.add_child(a)

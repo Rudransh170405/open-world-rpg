@@ -22,9 +22,9 @@ const WORLDS := {
 	"city": "res://world/city/city_core.tscn",
 	"m1": "res://world/m1/m1_greybox.tscn",
 }
-const HINT_SHORT := "F1  all controls      M  journal      E  talk, begin"
+const HINT_SHORT := "F1  all controls      M  journal      E  talk, begin      P  phone      Esc  menu"
 const HINTS := {
-	"city": "City: WASD move, Shift sprint, C jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight (The Witcher 3 layout): left click (or Ctrl) fast attack, Shift + left click (or X, mouse thumb 2) strong attack, middle click block, Space (or Alt, mouse thumb 1) dodge and roll, Z crouch, T taunt, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs, mouse wheel to switch, hold right click (or R) to aim\nPowers: Q casts the selected power at the nearest enemy ahead (any weapon); with bare hands, hold right click to aim and left click fires; hold Tab for the radial menu (time slows, point and let go) or G / wheel while aiming to pick: fireball, laser eyes, energy blast, telekinesis, shockwave, magic shield\nRift Eye: hold Caps Lock (time slows), right click selects the enemy, person or prop under the crosshair, left click swaps places with it; V blinks ahead (they spend the purple rift bar, which refills)\nOne punch: when the rage bar is full, U unleashes one punch that hits everything around you\nFocus: landing hits and dodging at the last moment fill the focus bar; Y when it is full starts Ultra Instinct (about 20 s): attacks on you are dodged on their own and attacking right after a dodge counters\nFlight: H (or jump again in the air) takes off; WASD flies where the camera looks, C rises, Z sinks, Shift boosts; H drops you into a hero landing (it knocks enemies back), or just fly into the ground\nStory: walk to the gold marker and press E to begin; M opens the journal (the story, your jobs, money, training); Backspace skips talk\nPeople: E talks to anybody (answers: 1-7, mouse or arrows and E); L shows who you know and how close you are; a partner walks, drives and fights beside you\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
+	"city": "City: WASD move, Shift sprint, C jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc menu\nFight (The Witcher 3 layout): left click (or Ctrl) fast attack, Shift + left click (or X, mouse thumb 2) strong attack, middle click block, Space (or Alt, mouse thumb 1) dodge and roll, Z crouch, T taunt, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs, mouse wheel to switch, hold right click (or R) to aim\nPowers: Q casts the selected power at the nearest enemy ahead (any weapon); with bare hands, hold right click to aim and left click fires; hold Tab for the radial menu (time slows, point and let go) or G / wheel while aiming to pick: fireball, laser eyes, energy blast, telekinesis, shockwave, magic shield\nRift Eye: hold Caps Lock (time slows), right click selects the enemy, person or prop under the crosshair, left click swaps places with it; V blinks ahead (they spend the purple rift bar, which refills)\nOne punch: when the rage bar is full, U unleashes one punch that hits everything around you\nFocus: landing hits and dodging at the last moment fill the focus bar; Y when it is full starts Ultra Instinct (about 20 s): attacks on you are dodged on their own and attacking right after a dodge counters\nFlight: H (or jump again in the air) takes off; WASD flies where the camera looks, C rises, Z sinks, Shift boosts; H drops you into a hero landing (it knocks enemies back), or just fly into the ground\nStory: walk to the gold marker and press E to begin; M opens the journal (the story, your jobs, money, training); Backspace skips talk; P calls somebody\nPeople: E talks to anybody (answers: 1-7, mouse or arrows and E); L shows who you know and how close you are; a partner walks, drives and fights beside you\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
 	"m1": "M1: WASD move, Shift sprint, C jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse",
 }
 
@@ -45,8 +45,10 @@ var hit_feel: HitFeel
 var music: MusicPlayer
 var population: PopulationManager
 var car_park: CarPark
+var traffic: Traffic
 var romance: Romance
 var story: Story
+var menu: GameMenu
 var targets: Array[TargetDummy] = []
 var course: ParkourCourse
 var enemies: Array[CharacterPawn] = []
@@ -128,6 +130,7 @@ func _ready() -> void:
 		population.streamer = streamer
 		population.actors = world.get_node("Actors")
 		population.camera = rig.camera if rig != null else null
+		population.max_peds = int(Settings.get_value("people"))
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--peds="):
 				population.max_peds = int(a.substr(7))
@@ -140,9 +143,14 @@ func _ready() -> void:
 		car_park.own = [car]
 		car_park.focus = func() -> Node3D: return controller.pawn as Node3D
 		add_child(car_park)
+		_start_traffic(actors)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--smoke="):
 			_smoke(float(a.trim_prefix("--smoke=")))
+		elif a.begins_with("--monkey="):   # a robot that presses everything (tools/dev/monkey.gd)
+			var robot := (load("res://tools/dev/monkey.gd") as GDScript).new() as Node
+			robot.name = "Monkey"
+			add_child(robot)
 	music = MusicPlayer.new()
 	music.name = "Music"
 	music.target = player
@@ -211,6 +219,9 @@ func _ready() -> void:
 		overlay.visible = true
 	elif DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Settings.apply()
+	if streamer != null and not perf_run():
+		_open_menu()
 
 ## A perf route drives by itself: nothing may get in its way.
 static func perf_run() -> bool:
@@ -219,6 +230,26 @@ static func perf_run() -> bool:
 			return true
 	return false
 
+## Cars that drive, and the lights they stop at.
+func _start_traffic(actors: Node3D) -> void:
+	var lights := Signals.new()
+	lights.name = "Signals"
+	lights.focus = car_park.focus
+	add_child(lights)
+	traffic = Traffic.new()
+	traffic.name = "Traffic"
+	for k: String in ["streamer", "camera", "focus"]:
+		traffic.set(k, car_park.get(k))
+	traffic.actors = actors
+	traffic.population = population
+	traffic.car_park = car_park
+	traffic.ring = not perf_run()
+	traffic.max_cars = int(Settings.get_value("cars"))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--traffic="):
+			traffic.max_cars = int(a.substr(10))
+	add_child(traffic)
+
 func _start_story() -> void:
 	story = Story.new()
 	story.name = "Story"
@@ -226,7 +257,43 @@ func _start_story() -> void:
 		story.set(k, get(k))
 	if not romance.save_path.is_empty():
 		story.save_path = "user://story.json"
+		story.auto = true
+		story.on_hold = _wants_menu()
 	add_child(story)
+
+## The title screen comes first when somebody plays (not in tests, perf and smoke runs).
+func _wants_menu() -> bool:
+	if DisplayServer.get_name() == "headless" or get_tree().current_scene != self or perf_run():
+		return false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--smoke=") or a == "--no-menu":
+			return false
+	return true
+
+func _open_menu() -> void:
+	menu = GameMenu.new()
+	menu.name = "GameMenu"
+	menu.game = self
+	menu.story = story
+	add_child(menu)
+	if _wants_menu():
+		menu.title()
+
+## What the menu changed.
+func apply_settings() -> void:
+	if population != null:
+		population.max_peds = int(Settings.get_value("people"))
+	if traffic != null:
+		traffic.max_cars = int(Settings.get_value("cars"))
+
+var _parts := true
+
+func show_hud_parts(on: bool) -> void:
+	_parts = on
+	_show_hud(on)
+	if story != null:
+		story.hud.visible = on
+		story.romance.ui.visible = on
 
 ## Bars, crosshair and key help step aside for a conversation.
 func _show_hud(on: bool) -> void:
@@ -264,8 +331,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if story != null:
-		_show_hud(not (story.stage.playing or romance.talking != &"" or not story.hud.journal.is_empty()))
-	if Input.is_action_just_pressed("spawn_enemies") and not InputContexts.is_active(InputContexts.Context.MENU):
+		_show_hud(_parts and not (story.stage.playing or romance.talking != &"" or not story.hud.journal.is_empty()))
+	if Input.is_action_just_pressed("spawn_enemies") and not player.ordinary and not InputContexts.is_active(InputContexts.Context.MENU):
 		spawn_enemies()
 	if _respawn_left >= 0.0:
 		_respawn_left -= delta

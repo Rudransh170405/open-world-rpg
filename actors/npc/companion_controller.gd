@@ -26,6 +26,8 @@ var vehicle: Callable          ## () -> the VehiclePawn he drives, or null
 var state := State.FOLLOW
 var staying := false           ## he asked her to wait here
 var offended: Callable         ## he hit her
+var hand := false              ## she may take his hand
+var _close: Array[Closeness] = []
 var held := false              ## a conversation has her
 var foe: CharacterPawn
 var rng := RandomNumberGenerator.new()
@@ -70,6 +72,32 @@ func _soften(e: DamageEvent) -> float:
 		return 0.0
 	return 1.0
 
+## Hand in hand right now.
+func holding() -> bool:
+	return not _close.is_empty() and _close[0].kind == Closeness.Kind.HANDS
+
+func _take_hand(on: bool) -> void:
+	if on == holding():
+		return
+	if on:
+		_close = Closeness.pair(leader, pawn)
+		_close[0].right_hand = true
+		_close[1].right_hand = false
+		_side = 1.0
+		pawn.add_collision_exception_with(leader)
+	for c in _close:
+		if is_instance_valid(c):
+			c.kind = Closeness.Kind.HANDS if on else Closeness.Kind.NONE
+	if not on:
+		_close.clear()
+		if is_instance_valid(leader):
+			pawn.remove_collision_exception_with(leader)
+
+func _exit_tree() -> void:
+	for c in _close:
+		if is_instance_valid(c):
+			c.kind = Closeness.Kind.NONE
+
 func help_up() -> void:
 	if state == State.DOWN:
 		_down_t = 0.0
@@ -103,6 +131,8 @@ func _physics_process(delta: float) -> void:
 	it.sprint = false
 	it.block = false
 	it.face_direction = Vector3.ZERO
+	if held or state != State.FOLLOW or staying or _riding or not hand or leader.motor.state != CharacterMotor.State.GROUNDED or leader.motor.horizontal_speed() > 2.6:
+		_take_hand(false)
 	if held:
 		return
 	var car: Node3D = vehicle.call() if vehicle.is_valid() else null
@@ -200,6 +230,20 @@ func _follow(delta: float) -> void:
 		it.face_direction = (leader.global_position - pawn.global_position).slide(Vector3.UP).normalized()
 		anim.play("idle_look_around_01")
 		return
+	if hand and leader.motor.state == CharacterMotor.State.GROUNDED and leader.motor.horizontal_speed() < 2.6 and not leader.has_node(^"PedAnimator"):
+		var right := (-leader.global_basis.z).cross(Vector3.UP).normalized()
+		gap = (leader.global_position + right * 0.6 - pawn.global_position) * Vector3(1, 0, 1)
+		far = gap.length()
+		if far < 1.3 and not holding():
+			_take_hand(true)
+		if holding():
+			if far > 1.6:
+				_take_hand(false)
+			else:
+				_beside(gap, lv)
+				return
+	else:
+		_take_hand(false)
 	var speed := clampf(lv.length() + (far - 0.3) * 1.3, 0.0, 8.2)
 	if (lv.length() < 0.5 and far < 1.1) or speed < 0.4:
 		_stand(delta)
@@ -215,6 +259,21 @@ func _follow(delta: float) -> void:
 	pawn.motor.def.walk_speed = speed
 	anim.play("walk_neutral_01" if v < 1.9 else ("run_slow_01" if v < 3.6 else "run_fast_01"), -1.0, 0.25)
 	anim.match_speed(v)
+
+## At his side, step for step.
+func _beside(gap: Vector3, lv: Vector3) -> void:
+	var it := pawn.intent
+	var v := lv + gap * 4.0
+	it.face_direction = -leader.global_basis.z
+	if v.length() > 0.25:
+		it.move = v.normalized() * 0.4
+		pawn.motor.def.walk_speed = minf(v.length(), 3.0)
+	var s := Vector2(pawn.velocity.x, pawn.velocity.z).length()
+	if s > 0.4:
+		anim.play("walk_neutral_01", -1.0, 0.25)
+		anim.match_speed(s)
+	else:
+		anim.play("idle_neutral_01", -1.0, 0.3)
 
 func _stand(delta: float) -> void:
 	_idle_t -= delta

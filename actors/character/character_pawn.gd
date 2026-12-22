@@ -28,6 +28,8 @@ var focus: Focus       ## the Focus affinity: meter, Ultra Instinct auto-dodge a
 var powers: Powers     ## supernatural powers on an energy meter (hold R, attack; G picks)
 var bystander := false ## a calm pedestrian: only walks (no fighting parts run)
 var pinned := false    ## a calm person at a fixed place (on a chair, on a bar): not moved at all
+var _dodge_wait := 0.0
+var ordinary := false             ## no powers, no weapons yet (the story's first day)
 var suspended := false ## held in the air by a power (telekinesis): no motor, no fighting
 
 func _ready() -> void:
@@ -126,6 +128,8 @@ func _physics_process(delta: float) -> void:
 		motor.tick(delta, intent)
 		intent.clear_edges()
 		return
+	if ordinary:
+		intent.only_human()
 	parkour.tick(delta)
 	if parkour.active:   # the move drives the body
 		intent.clear_edges()
@@ -136,7 +140,18 @@ func _physics_process(delta: float) -> void:
 	var saved_face := intent.face_direction
 	var saved_sprint := intent.sprint
 	var down := animator != null and animator.input_locked()
+	motor.strafing = intent.strafe and not intent.sprint and intent.face_direction != Vector3.ZERO
 	var swinging := weapons != null and weapons.is_swinging()
+	_dodge_wait = maxf(_dodge_wait - delta, 0.0)
+	if weapons != null and weapons.buffer > 0.0:   # a dodge breaks off the rush in, or comes right after the blow
+		if intent.dodge_pressed and weapons.approaching():
+			weapons.break_off()
+			swinging = false
+		elif intent.dodge_pressed and swinging:
+			_dodge_wait = weapons.buffer
+		elif _dodge_wait > 0.0 and not swinging:
+			_dodge_wait = 0.0
+			intent.dodge_pressed = true
 	if animator != null and not down:
 		_actions(swinging)
 		down = animator.input_locked()
@@ -181,7 +196,7 @@ func _physics_process(delta: float) -> void:
 func _actions(swinging: bool) -> void:
 	var airborne := motor.state != CharacterMotor.State.GROUNDED
 	# flight (step 2e-3): H takes off or drops; jumping again in the air takes off too
-	if (intent.fly_pressed or (intent.jump_pressed and motor.state == CharacterMotor.State.AIRBORNE \
+	if not ordinary and (intent.fly_pressed or (intent.jump_pressed and motor.state == CharacterMotor.State.AIRBORNE \
 			and not motor.coyote())) and not carry.holding():
 		if motor.flying():
 			motor.stop_flight()
@@ -208,7 +223,7 @@ func _actions(swinging: bool) -> void:
 	if intent.sprint and motor.crouched and intent.move.length() > 0.2 and motor.set_crouched(false):
 		animator.on_crouch(false)
 	motor.guarding = intent.block and not airborne and not swinging
-	var target: Node3D = nearest_target(GUARD_FACE_RANGE) if motor.guarding else null
+	var target: Node3D = nearest_target(GUARD_FACE_RANGE) if motor.guarding and not motor.strafing else null
 	if target != null:
 		var to := target.global_position - global_position
 		to.y = 0.0
@@ -216,14 +231,14 @@ func _actions(swinging: bool) -> void:
 			intent.face_direction = to.normalized()
 	if intent.dodge_pressed and not swinging:
 		var face := Vector3.ZERO
-		var t := nearest_target(GUARD_FACE_RANGE)
+		var t: Node3D = weapons.lock_target if weapons != null and is_instance_valid(weapons.lock_target) else nearest_target(GUARD_FACE_RANGE)
 		if t != null:
 			face = t.global_position - global_position
 		if animator.dodge(intent.move, face):
 			return
 	# turn clips: reversing the move direction, or the guard turning to a target (not while
 	# aiming a gun: then he strafes and backpedals facing the aim)
-	if not swinging and not cover.active and (target != null or intent.face_direction == Vector3.ZERO):
+	if not swinging and not cover.active and not motor.strafing and (target != null or intent.face_direction == Vector3.ZERO):
 		var want_dir := intent.face_direction if target != null else intent.move
 		animator.try_turn(want_dir)
 

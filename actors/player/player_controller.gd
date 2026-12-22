@@ -18,6 +18,12 @@ var character: CharacterPawn = null
 var vehicle: VehiclePawn = null
 var _saved_layers := Vector2i.ZERO
 var _f7_was := false
+var lock: LockOn = null         ## the enemy he has picked (tap Tab)
+var walking := false            ## N: walk instead of jog
+var pace := 0.0                 ## somebody holds his hand: this slow (m/s)
+
+const WALK_PACE := 1.7
+const BUFFER := 0.32
 
 func possess(new_pawn: Node) -> void:
 	if pawn != null and pawn.has_method("release"):
@@ -25,6 +31,10 @@ func possess(new_pawn: Node) -> void:
 	pawn = new_pawn
 	if pawn is CharacterPawn:
 		character = pawn
+		if lock == null or lock.pawn != character:
+			lock = LockOn.new(character)
+		if character.weapons != null:
+			character.weapons.buffer = BUFFER
 		var w := character.weapons
 		if w != null and not w.recoil.is_connected(_on_recoil):
 			w.recoil.connect(_on_recoil)
@@ -98,7 +108,12 @@ func _physics_process(delta: float) -> void:
 			var f7 := Input.is_physical_key_pressed(KEY_F7)
 			intent.browse_clip_pressed = intent.browse_clip_pressed or (f7 and not _f7_was)
 			_f7_was = f7
+			if Input.is_action_just_pressed("walk"):
+				walking = not walking
+			intent.pace = pace if pace > 0.0 else (WALK_PACE if walking else 0.0)
+			_tick_lock(delta, intent)
 			update_aim(intent)
+			_face_lock(intent)
 			if Input.is_action_just_pressed("enter_exit_vehicle"):
 				try_enter_vehicle()
 		InputContexts.Context.VEHICLE:
@@ -127,13 +142,40 @@ func update_aim(intent: PawnIntent) -> void:
 		intent.aim_origin = origin + dir * maxf(ahead, 0.0)
 		intent.aim_direction = dir
 		var gun_aim := intent.aim and ((w != null and w.aim_move() != null) or _carrying())
-		var want := rig.behaviour_named("AimShoulder" if gun_aim else "OrbitFollow")
+		var locked := lock != null and lock.on()
+		var want := rig.behaviour_named("AimShoulder" if gun_aim and not locked else ("LockFollow" if locked else "OrbitFollow"))
+		if want is LockFollow:
+			(want as LockFollow).lock = lock
 		if want != null and rig.behaviour != want and rig.target == character:
 			rig.set_behaviour(want)
 	# Turn to the camera only with a gun up; punches pick their own direction (WeaponHolder).
 	var face := (intent.aim and _carrying()) or w != null and ((intent.aim and w.aim_move() != null) or \
 			(w.current() != null and not w.current().is_melee() and (intent.aim or w.gun_raised())))
 	intent.face_direction = intent.aim_direction if face else Vector3.ZERO
+
+func _tick_lock(delta: float, _intent: PawnIntent) -> void:
+	if lock == null:
+		return
+	if character.health != null and character.health.dead:
+		lock.drop()
+	lock.tick(delta)
+	if character.weapons != null:
+		character.weapons.lock_target = lock.target if lock.on() else null
+
+## Tap Tab: takes the enemy in the middle of the picture, or lets him go.
+func toggle_lock() -> void:
+	if lock != null and character != null and vehicle == null:
+		lock.toggle(-view.global_basis.z.slide(Vector3.UP).normalized() if view != null else -character.global_basis.z)
+
+## Locked on: he faces him, and what he aims goes there.
+func _face_lock(intent: PawnIntent) -> void:
+	intent.strafe = lock != null and lock.on() and not character.motor.flying()
+	if lock == null or not lock.on():
+		return
+	if not intent.sprint and not character.motor.flying() or intent.aim:
+		intent.face_direction = lock.dir()
+	if intent.aim_origin != Vector3.ZERO or rig != null:
+		intent.aim_direction = (lock.point() - intent.aim_origin).normalized()
 
 func _carrying() -> bool:
 	return character != null and character.carry != null and character.carry.holding()
@@ -159,7 +201,7 @@ func find_vehicle() -> VehiclePawn:
 	var best_d := INF
 	for hit in character.get_world_3d().direct_space_state.intersect_shape(q, 8):
 		var v := (hit.collider as Node).get_parent() as VehiclePawn
-		if v != null and v.driver == null:
+		if v != null and v.driver == null and v.cruise < Traffic.TAKE_SPEED:
 			var d := v.global_position.distance_to(character.global_position)
 			if d < best_d:
 				best = v

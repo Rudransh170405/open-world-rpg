@@ -169,7 +169,7 @@ func test_date_and_kiss() -> bool:
 		ro.choose(0)
 	assert_eq(ro.phase, &"embrace", "it ends in a kiss")
 	await _ticks(50)
-	assert_eq(String((p.get_node("PedAnimator") as PedAnimator).clip), "kiss", "as it should")
+	assert_true(Closeness.on(p).kind == Closeness.Kind.KISS and Closeness.on(p).weight > 0.5, "lips to lips (test_closeness measures them)")
 	var gap := player.global_position.distance_to(p.global_position)
 	assert_true(gap < 0.6, "close (%.2f m)" % gap)
 	await _play_on()

@@ -51,6 +51,17 @@ static func engine_pitch(speed: float, top_speed: float, throttle: float) -> flo
 	var base := lerpf(IDLE_PITCH, TOP_PITCH, 0.35 * in_gear + 0.65 * f)
 	return base + 0.12 * throttle
 
+## The engine of a car that Traffic drives.
+func hum(on: bool, speed: float, throttle: float) -> void:
+	if not on:
+		if _engine.playing:
+			_engine.stop()
+		return
+	_engine.pitch_scale = engine_pitch(speed, car.def.top_speed * 0.5, throttle)
+	_engine.volume_db = lerpf(-15.0, -7.0, clampf(throttle * 0.5 + speed / 14.0, 0.0, 1.0))
+	if not _engine.playing:
+		_engine.play(randf() * 0.5)
+
 func _physics_process(delta: float) -> void:
 	if car == null:
 		return

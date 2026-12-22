@@ -30,6 +30,7 @@ var _rising_from_jump := false
 var _radius := 0.35
 var stepped_up := false   # true on the tick a step-up happened (debug/tests)
 var crouched := false     ## capsule lowered, slow (set_crouched)
+var strafing := false      ## locked on to somebody: steps round him, facing him
 var guarding := false     ## set by the pawn each tick while the guard is up: guard speeds
 var _burst := Vector3.ZERO     ## forced horizontal velocity (a dodge), for _burst_left s
 var _burst_left := 0.0
@@ -177,6 +178,10 @@ func tick(delta: float, intent: PawnIntent) -> void:
 			target_speed = def.walk_speed
 		else:
 			target_speed = def.run_speed
+		if intent.pace > 0.0 and not intent.sprint:
+			target_speed = minf(target_speed, intent.pace)
+		if intent.strafe and not intent.sprint:
+			target_speed = minf(target_speed, def.guard_run_speed)
 		if intent.aim:
 			target_speed = minf(target_speed, def.aim_speed)
 		if guarding:

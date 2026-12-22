@@ -164,7 +164,7 @@ func _draw_hud() -> void:
 			_canvas.draw_string_outline(font, pd, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, 10, Color(0, 0, 0, 0.9))
 			_canvas.draw_string(font, pd, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color(0.9, 0.15, 0.12))
 	# rage, under health (fills from hits dealt and taken; glows when full)
-	if c.rage != null:
+	if c.rage != null and not c.ordinary:
 		var rr := Rect2(24, size.y - 22, 220, 10)
 		var f := c.rage.fraction()
 		var full := f >= 1.0
@@ -175,7 +175,7 @@ func _draw_hud() -> void:
 		_canvas.draw_string_outline(font, rr.position + Vector2(rr.size.x + 10, 10), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		_canvas.draw_string(font, rr.position + Vector2(rr.size.x + 10, 10), rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.6, 0.35) if not full else Color(1, 0.85, 0.5))
 	# rift (the Rift Eye): blink V; hold Caps Lock, right click selects, left click swaps
-	if c.rift != null:
+	if c.rift != null and not c.ordinary:
 		var rr2 := Rect2(24, size.y - 110, 220, 10)
 		var rf := c.rift.fraction()
 		_canvas.draw_rect(rr2.grow(2), Color(0, 0, 0, 0.6))
@@ -186,7 +186,7 @@ func _draw_hud() -> void:
 		if c.rift.slowing:
 			_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(0.6, 0.2, 0.9, 0.07))
 	# focus, above the rift: fills from hits and last-moment dodges; Y when full
-	if c.focus != null:
+	if c.focus != null and not c.ordinary:
 		var fr := Rect2(24, size.y - 132, 220, 10)
 		var ff := c.focus.fraction()
 		var on := c.focus.active or c.focus.cinematic
@@ -200,7 +200,7 @@ func _draw_hud() -> void:
 		if on:   # a faint silver wash over the whole screen
 			_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(0.8, 0.9, 1.0, 0.05 + 0.03 * sin(Time.get_ticks_msec() * 0.009)))
 	# energy (the powers) and the selected power, while the powers are what aiming fires
-	if c.powers != null:
+	if c.powers != null and not c.ordinary:
 		var er := Rect2(24, size.y - 66, 220, 10)
 		var cur := c.powers.moves.get(c.powers.current()) as MeleeMove
 		var low := cur != null and c.powers.energy < cur.energy
@@ -215,7 +215,31 @@ func _draw_hud() -> void:
 			var lp := er.position + Vector2(0, -12)
 			_canvas.draw_string_outline(font, lp, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.85))
 			_canvas.draw_string(font, lp, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.75, 0.88, 1.0) if not low else Color(0.6, 0.6, 0.7))
+	_draw_lock(c, font)
 	_draw_enemy_bars(c)
+
+## The ring round the enemy he is locked on to (its open part is the health he has lost).
+func _draw_lock(c: CharacterPawn, font: Font) -> void:
+	var cam := _canvas.get_viewport().get_camera_3d()
+	if controller == null or controller.lock == null or cam == null:
+		return
+	var l := controller.lock
+	if not l.on():
+		if c.fight != null and c.fight._target_near:
+			var t := "Tab  lock on"
+			var at := Vector2(_canvas.size.x * 0.5 - 45, _canvas.size.y * 0.78)
+			_canvas.draw_string_outline(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 6, Color(0, 0, 0, 0.7))
+			_canvas.draw_string(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 0.9, 0.75, 0.85))
+		return
+	if cam.is_position_behind(l.point()):
+		return
+	var p := cam.unproject_position(l.point())
+	var h := l.target.get_node_or_null(^"Health") as HealthComponent
+	var left := h.fraction() if h != null else 1.0
+	var r := clampf(110.0 / maxf(cam.global_position.distance_to(l.point()), 1.0), 13.0, 34.0)
+	_canvas.draw_arc(p, r, 0.0, TAU, 40, Color(0, 0, 0, 0.35), 5.0)
+	_canvas.draw_arc(p, r, -PI * 0.5, -PI * 0.5 + TAU * left, 40, Color(1.0, 0.36, 0.28, 0.95), 2.5)
+	_canvas.draw_circle(p, 3.0, Color(1.0, 0.36, 0.28))
 
 const ENEMY_BAR_RANGE := 40.0   ## m: enemy health bars show this close
 

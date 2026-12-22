@@ -12,6 +12,7 @@ enum { DOWNTOWN, SHOPS, OLD_TOWN, HOMES, INDUSTRY, HARBOUR }
 
 ## Lots with a fixed purpose: block x, z, corner x, z -> what.
 const FIXED := {
+	Vector4i(-2, 1, 1, -1): &"club",        # the Velvet
 	Vector4i(-3, 1, -1, 1): &"flats",        # Cole's flat
 	Vector4i(-1, -2, 1, 1): &"house",        # the Adlers
 	Vector4i(-2, -4, 1, -1): &"terrace",     # Hedda
@@ -223,7 +224,7 @@ func _signal(p: Vector3, out: Vector3, along: Vector3) -> void:
 		_deco(c, Vector3(0.32, 0.95, 0.32), Color(0.1, 0.1, 0.1))
 		for i in 3:
 			_deco(c + Vector3(0, 0.3 - i * 0.3, 0) - face * 0.17, Vector3(0.2, 0.2, 0.2) - face.abs() * 0.16,
-				[Color(1.0, 0.15, 0.1), Color(0.5, 0.35, 0.05), Color(0.05, 0.3, 0.12)][i] if (face == along) else [Color(0.35, 0.05, 0.05), Color(0.5, 0.35, 0.05), Color(0.2, 1.0, 0.4)][i])
+				[Color(0.25, 0.05, 0.05), Color(0.26, 0.18, 0.04), Color(0.04, 0.2, 0.09)][i])   # Signals lights them
 
 func _pick(list: Array) -> Variant:
 	return list[rng.randi() % list.size()]
@@ -454,12 +455,15 @@ func _shops() -> void:
 
 func _flats() -> void:
 	var floors := rng.randi_range(4, 8)
-	var h := 4.0 + floors * 3.5
 	var home := lot == Vector4i(-3, 1, -1, 1)
+	if home:
+		floors = 5   # Flat stands on this roof
+	var h := 4.0 + floors * 3.5
 	var c := _tint(_pick(PLASTER + BRICKS), SHOPFRONT if district != HOMES else GRID)
 	var w := rng.randf_range(34.0, 41.0)
 	_wall(Vector3(0, h * 0.5, -4), Vector3(w, h, 26), c)
-	_roof_stuff(Vector3(0, 0, -4), Vector2(w, 26), h, c.darkened(0.25))
+	if not home:
+		_roof_stuff(Vector3(0, 0, -4), Vector2(w, 26), h, c.darkened(0.25))
 	var cols := rng.randi_range(2, 4)
 	for f in range(1, floors + 1):
 		for i in cols:
@@ -470,7 +474,7 @@ func _flats() -> void:
 	if district != HOMES:
 		_deco(Vector3(-w * 0.28, 3.5, 9.15), Vector3(w * 0.36, 0.8, 0.25), DARK)
 		_sign(_pick(SHOP_NAMES), Vector3(-w * 0.28, 3.5, 9.3), 0.5, Color(1, 0.96, 0.86))
-	for i in 2:   # water tanks and washing lines
+	for i in (0 if home else 2):   # water tanks and washing lines
 		_rod(Vector3(w * (0.3 - 0.5 * i), h + 1.6, -8), 1.2, 2.4, WOOD.darkened(0.2), &"", false)
 	_bench(Vector3(-6, 0, 13.6), 0, [SIT])
 	for x: float in [-15.0, 0.0, 15.0]:
@@ -478,6 +482,49 @@ func _flats() -> void:
 	if rng.randf() < 0.7:
 		_two(Vector3(4, 0, 13))
 	_parked(Vector3(12, 0, 13.4), 90.0)
+
+## The Velvet: a bar and a dance floor open to the street, with a small stage.
+func _club() -> void:
+	var plum := Color(0.2, 0.09, 0.2, BLANK)
+	_wall(Vector3(0, 6, -13), Vector3(40, 12, 16), plum)
+	_wall(Vector3(14, 6, 1), Vector3(12, 12, 12), plum)
+	_open_hall(-5.5, 26.0, -5.0, 7.0, 4.2, Color(0.22, 0.1, 0.22), Color(0.13, 0.08, 0.15))
+	_deco(Vector3(-5.5, 5.4, 7.6), Vector3(15, 2.0, 0.3), Color(0.1, 0.05, 0.1))
+	_sign("THE VELVET", Vector3(-5.5, 5.4, 7.8), 1.5, Color(1.0, 0.35, 0.7))
+	_sign("DANCE  *  DRINKS  *  FROM NOON", Vector3(-5.5, 4.55, 7.8), 0.36, Color(0.6, 0.9, 1.0))
+	for i in 6:   # the floor lights up in squares
+		for j in 4:
+			var glow := Color.from_hsv(fposmod(0.78 + 0.07 * ((i * 5 + j * 3) % 5), 1.0), 0.65, 0.75 if (i + j) % 2 == 0 else 0.4)
+			_ground(Vector3(-11.0 + i * 1.7, 0, -0.9 + j * 1.7), Vector2(1.6, 1.6), glow, 0.07)
+	# the stage at the back, two dancers and the one at the desk
+	_box(Vector3(-6.8, 0.3, -3.8), Vector3(12, 0.6, 2.2), Color(0.3, 0.12, 0.28))
+	_box(Vector3(-6.8, 1.1, -3.3), Vector3(2.2, 1.0, 0.7), DARK)
+	for x: float in [-13.2, -0.4]:
+		_box(Vector3(x, 1.5, -4.2), Vector3(0.9, 1.8, 0.8), Color(0.08, 0.08, 0.09))
+	for x: float in [-11.0, -2.6]:
+		_deco(Vector3(x, 2.4, -4.8), Vector3(0.12, 3.4, 0.08), Color(1.0, 0.3, 0.75))
+		_deco(Vector3(x + 1.2, 2.4, -4.8), Vector3(0.12, 3.4, 0.08), Color(0.3, 0.8, 1.0))
+	_spot(Vector3(-6.8, 0.6, -4.2), 0, ["work_table", "dancing_neutral"], &"street")
+	_spot(Vector3(-10.4, 0.6, -3.6), 0, ["dancing_cool", "dancing_neutral"], &"street")
+	_spot(Vector3(-3.2, 0.6, -3.6), 0, ["dancing_neutral", "dancing_cool"], &"street")
+	for row: Array in [[-10.6, 0.8, 40, "dancing_silly"], [-8.8, 3.2, 200, "dancing_cool"], [-7.4, 1.0, 300, "dancing_neutral"], [-4.6, 2.9, 120, "dancing_cool"]]:
+		_spot(Vector3(row[0], 0, row[1]), row[2], [row[3], "dancing_neutral"])
+	# the bar on the right
+	_box(Vector3(3.6, 0.55, 1.0), Vector3(0.8, 1.1, 7.0), WOOD.darkened(0.25))
+	_deco(Vector3(3.6, 1.12, 1.0), Vector3(0.95, 0.06, 7.2), Color(0.55, 0.2, 0.45))
+	_deco(Vector3(6.9, 2.0, 1.0), Vector3(0.3, 1.6, 6.0), Color(0.16, 0.12, 0.2))
+	for i in 14:
+		_deco(Vector3(6.65, 1.75 + 0.6 * (i % 2), -1.7 + i * 0.4), Vector3(0.1, 0.3, 0.1), Color.from_hsv(fposmod(i * 0.21, 1.0), 0.6, 0.8))
+	_spot(Vector3(5.0, 0, 0.6), 270, ["work_table", "gestic_talk_relaxed_01"], &"chef")
+	_spot(Vector3(2.5, 0, 3.0), 90, ["drink_idle", "drink_drinking"], &"street", {hold = &"cup"})
+	_spot(Vector3(2.5, 0, -1.2), 90, ["idle_waiting_01", "cell_phone_textmessage"])
+	# the door, such as it is
+	_spot(Vector3(8.6, 0, 9.4), 0, ["idle_neutral_01", "idle_look_around_01"], &"police")
+	for x: float in [6.6, 10.6]:
+		_rod(Vector3(x, 0.5, 10.4), 0.05, 1.0, Color(0.8, 0.65, 0.3))
+	_deco(Vector3(8.6, 0.85, 10.4), Vector3(4.0, 0.07, 0.07), Color(0.6, 0.1, 0.2))
+	_two(Vector3(12, 0, 14))
+	_parked(Vector3(-14, 0, 13.4), 90.0)
 
 func _cinema() -> void:
 	_wall(Vector3(0, 7, -4), Vector3(42, 14, 30), Color(0.5, 0.2, 0.22, BLANK))

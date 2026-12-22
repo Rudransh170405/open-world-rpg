@@ -42,6 +42,9 @@ var _guarded := {}
 var _who: CharacterPawn
 var _used := {}
 var _close_t := 0.0
+var _say_i := 0                   ## the talk on the way
+var _say_t := 0.0
+var _dance: Array[PedAnimator] = []   ## bodies borrowed for a dance or pull-ups
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -95,6 +98,11 @@ func _begin_step() -> void:
 	_misses = 0
 	hud.clear()
 	hud.task = _step.text
+	_say_i = 0
+	_say_t = 2.5
+	if _step.kind == &"put":   # cut to another place
+		_put(_step.at if _step.at != &"" else StringName(_step.args[0]))
+		return
 	if _step.kind == &"light":
 		if daylight != null:
 			daylight.set_mood(_step.light)
@@ -122,6 +130,43 @@ func fail(why: String) -> void:
 	_clean()
 	_t = 2.2
 
+func _put(at: StringName) -> void:
+	phase = &"put"
+	stage.ui.fade(1.0)
+	_t = 0.0
+
+func _do_put() -> void:
+	if _t < 0.55:
+		return
+	var at := StringName(_step.args[0])
+	stage.bring(Places.pos(at))
+	player.teleport(stage.floor_at(Places.pos(at)) + Vector3.UP * 0.05, Places.yaw(at))
+	if stage.rig != null:
+		stage.rig.yaw = Places.yaw(at)
+		stage.rig.cut()
+	phase = &"play"
+	_t = 0.0
+	stage.ui.fade(0.0)
+	_advance()
+
+## People talk while he walks or drives ("+ NAME: words" under a step).
+func _on_the_way(delta: float) -> void:
+	if _step.kind == &"find" or _say_i >= _step.notes.size() or phase == &"failed" or not foes.is_empty():
+		return
+	_say_t -= delta
+	if _say_t > 0.0 or Voice.speaking():
+		return
+	var line: String = _step.notes[_say_i]
+	var i := line.find(":")
+	var who := StringName(line.left(i))
+	var words := line.substr(i + 1).strip_edges()
+	_say_i += 1
+	var secs := maxf(2.5, words.length() * 0.065)
+	_say_t = secs + 0.4
+	stage.ui.caption(Cast.shown(who), words, secs + 0.6)
+	if Voice.play(who, words):
+		_say_t = 0.5
+
 static func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
@@ -137,6 +182,11 @@ func _process(delta: float) -> void:
 	prompt = ""
 	claims_e = false
 	if not active() or phase == &"scene":
+		return
+	_on_the_way(delta)
+	if phase == &"put":
+		_t += delta
+		_do_put()
 		return
 	if phase == &"failed":
 		if player.health.dead:
@@ -159,7 +209,7 @@ func _travel() -> void:
 	if hud.task == "":
 		hud.task = "Go to %s" % Places.shown(_step.at)
 	hud.detail = Places.shown(_step.at)
-	if d < NEAR:
+	if d < Places.near(_step.at):
 		if controller != null and controller.vehicle != null:
 			hud.detail = "Get out of the car (F)"
 		elif player.motor.state != CharacterMotor.State.GROUNDED:
@@ -178,12 +228,23 @@ func _done() -> void:
 	if phase != &"play":
 		return
 	Sfx.play(player, "task_done", player.global_position + Vector3.UP * 1.5, -5.0, 0.0)
+	if _step.kind != &"escort":
+		_say_i = 99
 	for n: String in _notes:
 		stage.ui.note(n)
 	_advance()
 
 ## Takes the step's things out of the world.
 func _clean() -> void:
+	for a in _dance:
+		if is_instance_valid(a):
+			if a.pawn == player:
+				a.wake()
+				a.queue_free()
+				player.pinned = false
+			else:
+				a.play("idle_neutral_01")
+	_dance.clear()
 	for c in _cracks:
 		if is_instance_valid(c):
 			c.close()
@@ -477,7 +538,8 @@ func _start_find() -> void:
 		m.albedo_color = Color(0.85, 0.6, 1.0)
 		g.material_override = m
 		_parent().add_child(g)
-		g.global_position = _spot(here(), 5.0 + 4.5 * i) + Vector3.UP * 0.5
+		g.global_position = _spot(here(), 5.0 + 4.5 * i) + Vector3.UP * 0.5 if _step.at != &"flat" else Flat.ORIGIN + Flat.CLUES[i]
+		g.scale = Vector3.ONE * (0.4 if _step.at == &"flat" else 1.0)
 		_clues.append(g)
 		_own.append(g)
 
@@ -485,9 +547,9 @@ func _do_find(_d: float) -> void:
 	hud.points = []
 	hud.detail = "%d of %d" % [_count, int(_step.args[0])]
 	for c in _clues:
-		c.scale = Vector3.ONE * (1.0 + 0.25 * sin(_t * 5.0))
+		c.scale = Vector3.ONE * (1.0 + 0.25 * sin(_t * 5.0)) * (0.4 if _step.at == &"flat" else 1.0)
 		hud.points.append(c.global_position + Vector3.UP * 0.6)
-		if _flat(c.global_position, player.global_position) < 2.2:
+		if _flat(c.global_position, player.global_position) < (1.3 if _step.at == &"flat" else 2.2):
 			claims_e = true
 			prompt = "E   look closer"
 			if Input.is_action_just_pressed("interact") and _on_foot():
@@ -499,7 +561,7 @@ func look_closer(c: Node3D) -> void:
 	c.queue_free()
 	if _count < _step.notes.size():
 		stage.ui.bubble(player, "Cole", _step.notes[_count], 6.0)
-		Voice.say(_step.notes[_count], false, 0.75, 0.95)
+		Voice.play(&"HIM", _step.notes[_count])
 	Sfx.play(player, "clue", player.global_position + Vector3.UP, -4.0)
 	_count += 1
 	if _clues.is_empty():
@@ -531,7 +593,7 @@ func _do_escort(_d: float) -> void:
 	hud.target = to
 	hud.detail = "%s follows you" % Cast.shown(StringName(_step.args[0]))
 	var d := _flat(player.global_position, to)
-	if _count == 0 and _t > 20.0 and _on_foot() and d > 40.0:
+	if _count == 0 and _t > 20.0 and _on_foot() and d > 40.0 and not "calm" in _step.args:
 		_count = 1
 		_wave("bb", player.global_position)
 	if d < NEAR and foes.is_empty() and _on_foot():
@@ -620,6 +682,19 @@ func _do_show(_d: float) -> void:
 func _start_play() -> void:
 	_misses = 0
 	_count = 0
+	if "dance" in _step.args or "pull" in _step.args:
+		var a := PedAnimator.borrow(player)
+		player.pinned = true
+		player.velocity = Vector3.ZERO
+		_dance.append(a)
+		a.play("dancing_neutral" if "dance" in _step.args else "pullup")
+		for id: StringName in actors:
+			if is_instance_valid(actors[id]) and (id == &"JONAS" or String(id) in _step.args):
+				var b := (actors[id] as CharacterPawn).get_node(^"PedAnimator") as PedAnimator
+				_dance.append(b)
+				b.play("dancing_cool" if "dance" in _step.args else "pullup", 0.4)
+		if "dance" in _step.args and stage.music != null:
+			stage.music.special = "club"
 
 func _do_play(_d: float) -> void:
 	claims_e = true
@@ -637,9 +712,11 @@ func press(ring: float) -> void:
 		Sfx.play(player, "clue", player.global_position + Vector3.UP, -4.0)
 	else:
 		_misses += 1
+		if not _dance.is_empty() and "dance" in _step.args:
+			_dance[0].play("dancing_silly")
 		Sfx.play(player, "task_fail", player.global_position + Vector3.UP, -8.0)
 	_t = 0.0
 	if _count >= int(_step.args[0]):
 		_done()
 	elif _misses > 3:
-		fail("Your hands shake.")
+		fail("Your hands shake." if _dance.is_empty() else "Two left feet." if "dance" in _step.args else "He's winning!")

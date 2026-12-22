@@ -426,6 +426,28 @@ def main():
         blow_top = band(rng.standard_normal(len(tt)), 250, 1800) * np.exp(-tt / 0.03)
         dent = sum(np.sin(2 * np.pi * f * (1 + 0.03 * i) * tt) * np.exp(-tt / d) for f, d in ((310, 0.12), (505, 0.09), (790, 0.06)))
         save("car_hit_body" if i == 0 else f"car_hit_body_{i + 1}", blow_low + 0.7 * blow_top / np.max(np.abs(blow_top)) + 0.18 * dent, gain=0.85)
+    # phone: a buzz on wood, a ring; his slow heart; rain (a loop)
+    tt = t(0.9)
+    save("phone_buzz", np.sign(np.sin(2 * np.pi * 158 * tt)) * (np.sin(2 * np.pi * 26 * tt) * 0.3 + 0.7) * ((tt < 0.34) | ((tt > 0.5) & (tt < 0.84))) + 0.3 * lowpass(rng.standard_normal(len(tt)), 500) * (tt < 0.84), gain=0.35)
+    tt = t(1.6)
+    gate = ((tt % 0.8) < 0.42).astype(float)
+    save("phone_ring", (np.sin(2 * np.pi * 1046 * tt) + 0.8 * np.sin(2 * np.pi * 1318 * tt) + 0.3 * np.sin(2 * np.pi * 2093 * tt)) * gate * np.exp(-(tt % 0.8) / 0.25), gain=0.3)
+    tt = t(3.2)
+    slow = np.zeros(len(tt))
+    for k, at_ in enumerate((0.05, 0.3, 2.1, 2.4)):
+        d = np.maximum(tt - at_, 0)
+        slow += (tt >= at_) * np.sin(2 * np.pi * (46 + 26 * np.exp(-d / 0.05)) * d) * np.exp(-d / 0.13) * (1.0 if k % 2 == 0 else 0.7)
+    save("heart_slow", slow, gain=0.85)
+    n = int(SR * 4)
+    drops = np.zeros(n)
+    for _ in range(1500):
+        a = rng.integers(0, n)
+        m = int(SR * rng.uniform(0.002, 0.006))
+        drops[(a + np.arange(m)) % n] += rng.standard_normal(m) * np.hanning(m) * rng.uniform(0.2, 1.0) ** 2
+    spec = np.fft.rfft(rng.standard_normal(n))
+    f = np.fft.rfftfreq(n, 1 / SR)
+    hiss = np.fft.irfft(spec * np.exp(-((np.log(f + 1) - np.log(3200)) ** 2) / 1.6), n)
+    save("rain_loop", hiss / np.max(np.abs(hiss)) + 0.5 * drops / np.max(np.abs(drops)), gain=0.6, loop=True)
 
 
 if __name__ == "__main__":

@@ -44,6 +44,12 @@ var index := -1
 var damage_scale := 1.0         ## multiplies everything this holder deals (enemies hit softer)
 var mag := PackedInt32Array()
 var reserve := PackedInt32Array()
+var buffer := 0.0               ## s a press waits for the running move to end (the player's)
+var lock_target: Node3D = null  ## whom the player has locked on to: every blow goes there
+var _waiting := 0              ## the press that waits: 1 fast, 2 strong
+var _wait_left := 0.0
+var _last_foe: Node3D = null    ## whom he hit at last: the next blow prefers him
+var _last_foe_left := 0.0
 var aiming := false             ## aim held with a weapon (or power) that fires at the crosshair
 var aim_point := Vector3.ZERO    ## where the crosshair ray lands (world, a wall or a body)
 var aim_hit: Hurtbox = null      ## the hurtbox under the crosshair, if any
@@ -56,6 +62,8 @@ var forced_aim_move: MeleeMove
 var aim_gate: Callable
 var _aim_shot := false           ## the current move was fired at the crosshair
 var _shot_charge := 0.0
+const LOCK_RUSH := 4.8          ## m: how far off a locked enemy is rushed at
+const STAY := 1.6               ## s after a blow in which the next one prefers the same enemy
 const AIM_MASK := Layers.WORLD_STATIC | Layers.TERRAIN | Layers.WORLD_DYNAMIC | Layers.VEHICLE | Layers.HURTBOX
 var rng := RandomNumberGenerator.new()
 var shots := 0                 ## total shots fired (tests, perf)
@@ -108,8 +116,20 @@ func style() -> MeleeSet:
 func forget_gone() -> void:
 	if not is_instance_valid(swing_target):
 		swing_target = null
+	if not is_instance_valid(lock_target):
+		lock_target = null
+	if not is_instance_valid(_last_foe):
+		_last_foe = null
 	if not is_instance_valid(aim_hit):
 		aim_hit = null
+
+## Breaks off whatever move is on (a talk or a cut scene begins).
+func break_off() -> void:
+	_swing_t = -1.0
+	_approach_left = -1.0
+	_combo_left = 0.0
+	swing_target = null
+	_swing_hits.clear()
 
 func pawn() -> Node3D:
 	return get_parent() as Node3D
@@ -200,10 +220,23 @@ func tick(delta: float, intent: PawnIntent) -> void:
 		_tick_swing(delta)
 
 	var ready := _cooldown <= COOLDOWN_EPS and not is_reloading() and not is_swinging()
-	if intent.kick_pressed and ready and style() != null:
+	_wait_left -= delta
+	_last_foe_left -= delta
+	var fast := intent.fire_pressed
+	var strong := intent.kick_pressed
+	if buffer > 0.0 and not (aiming and am != null):
+		if (fast or strong) and not ready:
+			_waiting = 2 if strong else 1
+			_wait_left = buffer
+		elif ready and _wait_left > 0.0 and not fast and not strong:
+			fast = _waiting == 1
+			strong = _waiting == 2
+		if ready:
+			_wait_left = 0.0
+	if strong and ready and style() != null:
 		_start_swing(intent, MeleeMove.Kind.KICK)
 		return
-	var wants := intent.fire_pressed or (w.automatic and intent.fire_held)
+	var wants := fast or (w.automatic and intent.fire_held)
 	if wants and ready and aiming and am != null:
 		if not aim_gate.is_valid() or aim_gate.call(am):
 			_fire_aimed(intent, am)
@@ -334,11 +367,15 @@ func _start_swing(intent: PawnIntent, kind: MeleeMove.Kind) -> void:
 		want = Vector3(intent.aim_direction.x, 0, intent.aim_direction.z)
 	if want.length_squared() < 0.01:
 		want = -p.global_basis.z
+	if lock_target != null:
+		want = _flat_dir_to(lock_target)
 	want.y = 0.0
 	swing_dir = want.normalized()
 	swing_target = find_melee_target(swing_dir)
 	var clinch := false
 	if swing_target != null:
+		_last_foe = swing_target
+		_last_foe_left = STAY
 		swing_dir = _flat_dir_to(swing_target)
 		clinch = _flat_distance(swing_target) <= style().clinch_range
 	var sprinting := intent.sprint and Vector2(intent.move.x, intent.move.z).length() > 0.5
@@ -358,7 +395,7 @@ func _start_swing(intent: PawnIntent, kind: MeleeMove.Kind) -> void:
 	_swing_hits.clear()
 	# Out of range of a locked target: rush in first, then play the move (Architecture §3.7).
 	if swing_target != null and swing_move.ranged <= 0.0 and _flat_distance(swing_target) > swing_move.contact + 0.05:
-		_approach_left = style().approach_time
+		_approach_left = maxf(style().approach_time, (_flat_distance(swing_target) - swing_move.contact) / 6.5 + 0.12)
 		_combo_left = _approach_left + swing_move.recover + style().combo_window
 	else:
 		_begin_move()
@@ -477,6 +514,8 @@ func find_melee_target(dir: Vector3, range := -1.0) -> Node3D:
 		return null
 	var reach := st.lock_range if range <= 0.0 else range
 	var p := pawn()
+	if lock_target != null and _flat_distance(lock_target) <= maxf(reach, LOCK_RUSH):
+		return lock_target
 	var q := PhysicsShapeQueryParameters3D.new()
 	var sphere := SphereShape3D.new()
 	sphere.radius = reach
@@ -505,6 +544,10 @@ func find_melee_target(dir: Vector3, range := -1.0) -> Node3D:
 		if c < cos_max:
 			continue
 		var score := d * (2.0 - c)   # near and straight ahead wins
+		if actor == _last_foe and _last_foe_left > 0.0:
+			score *= 0.5   # stays with the one he is on
+		if actor.get(&"faction") == &"civilian":
+			score += 100.0   # a bystander only when nobody else is there
 		if score < best_score:
 			best_score = score
 			best = actor

@@ -51,5 +51,15 @@ func tick(delta: float) -> void:
 			c = "gestic_laugh_low"
 		_clips[members[i]] = c
 
+## He or she has the word now.
+func speaks(p: PedController) -> void:
+	var i := members.find(p)
+	if i < 0:
+		return
+	_speaker = i
+	_turn = 6.0
+	for m in members:
+		_clips[m] = TALK[_rng.randi() % 3] if m == p else LISTEN[_rng.randi() % LISTEN.size()]
+
 func clip_for(p: PedController) -> String:
 	return _clips.get(p, LISTEN[0])

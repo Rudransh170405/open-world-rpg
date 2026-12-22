@@ -6,6 +6,7 @@ extends CanvasLayer
 const SLOW := 0.25
 const RADIUS := 190.0
 const INNER := 70.0
+const HOLD := 0.17
 const DEAD := 30.0               ## px of mouse travel before a slice is pointed at
 
 var controller: PlayerController
@@ -13,6 +14,7 @@ var target: CharacterPawn        ## the pawn it acts on when there's no controll
 var open := false
 var slices: Array = []           ## [{kind: "power"/"weapon", id, label}]
 var hover := -1
+var _held := -1.0                ## s Tab has been down: a tap locks on, holding opens the menu
 
 var _drag := Vector2.ZERO
 var _canvas: Control
@@ -32,9 +34,19 @@ func pawn() -> CharacterPawn:
 		return controller.character
 	return target
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not open and Input.is_action_just_pressed("quick_menu") and InputContexts.is_active(InputContexts.Context.ON_FOOT):
-		show_menu()
+		_held = 0.0
+	elif not open and _held >= 0.0:
+		_held += delta / maxf(Engine.time_scale, 0.05)
+		if not Input.is_action_pressed("quick_menu"):
+			_held = -1.0
+			if controller != null:
+				controller.toggle_lock()
+		elif _held >= HOLD:
+			_held = -1.0
+			if pawn() != null and not pawn().ordinary:
+				show_menu()
 	elif open and not Input.is_action_pressed("quick_menu"):
 		close_menu(true)
 	if open:

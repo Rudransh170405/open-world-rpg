@@ -19,3 +19,5 @@
 *.dll filter=lfs diff=lfs merge=lfs -text
 *.dylib filter=lfs diff=lfs merge=lfs -text
 *.zip filter=lfs diff=lfs merge=lfs -text
+# the spoken lines: thousands of tiny files, kept out of LFS so that a plain pull brings them
+assets/audio/voice/*.ogg -filter -diff -merge -text

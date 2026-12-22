@@ -6,6 +6,12 @@ extends Node
 
 const GAP := Vector2(100.0, 190.0)
 
+const CRIES: Array[String] = ["Help! HELP! It's opening!", "Please... somebody. My leg."]
+const THIEF := "Out of my way!"
+const CAUGHT := "All right, all right! Take it. It's hers anyway."
+const THANKS: Array[String] = ["I thought that was it. I thought... thank you.", "My children won't believe me. I hardly do.",
+	"It's warm. It stopped hurting. What ARE you?", "God. You just... Thank you. Thank you."]
+
 var story: Story
 var kind := &""                 ## what is going on
 var who: CharacterPawn
@@ -25,6 +31,8 @@ func _process(delta: float) -> void:
 		if kind != &"":
 			_over()
 		return
+	if s.on_hold or s.player.ordinary:
+		return
 	if s.busy() or not s.hud.journal.is_empty():
 		return
 	if kind == &"":
@@ -43,10 +51,10 @@ func _process(delta: float) -> void:
 	match kind:
 		&"crack":
 			if foes.is_empty():
-				_thanks(["I thought that was it. I thought... thank you.", "My children won't believe me. I hardly do."].pick_random(), 25, 1.5)
+				_thanks(THANKS.slice(0, 2).pick_random(), 25, 1.5)
 		&"thief":
 			if who.health.dead or who.health.fraction() < 0.98:
-				_thanks("All right, all right! Take it. It's hers anyway.", 30, 0.5)
+				_thanks(CAUGHT, 30, 0.5)
 		&"hurt":
 			if who.global_position.distance_to(s.player.global_position) < 2.4:
 				s.romance.claimed = true
@@ -56,7 +64,7 @@ func _process(delta: float) -> void:
 					s.hud.progress = _heal / 3.0
 					if _heal >= 3.0:
 						s.player.powers.energy = maxf(0.0, s.player.powers.energy - 25.0)
-						_thanks(["It's warm. It stopped hurting. What ARE you?", "God. You just... Thank you. Thank you."].pick_random(), 0, 2.5)
+						_thanks(THANKS.slice(2).pick_random(), 0, 2.5)
 				else:
 					_heal = 0.0
 					s.hud.progress = -1.0
@@ -88,19 +96,22 @@ func start(k: StringName) -> bool:
 				var e := Shades.spawn(who.get_parent(), EnemyController.Kind.BRAWLER, story.runner._spot(at, 6.0), 0.0)
 				foes.append(e)
 			brain.scare(crack.global_position, 5.0)
-			story.romance.ui.bubble(who, "", "Help! HELP! It's opening!", 5.0)
+			story.romance.ui.bubble(who, "", CRIES[0], 5.0, _key())
 		&"hurt":
 			brain.notice(story.player, 100.0, "crouch_idle")
-			story.romance.ui.bubble(who, "", "Please... somebody. My leg.", 6.0)
+			story.romance.ui.bubble(who, "", CRIES[1], 6.0, _key())
 		&"thief":
 			brain.scare(story.player.global_position, 60.0)
-			story.romance.ui.bubble(who, "", "Out of my way!", 4.0)
+			story.romance.ui.bubble(who, "", THIEF, 4.0, "m_sour" if _key() == "m_scared" else "f_sour")
 	Sfx.play(who, "ped_scream" if who.get_meta(&"female", false) else "ped_yell", at + Vector3.UP * 1.5)
 	return true
 
+func _key() -> String:
+	return "f_scared" if who.get_meta(&"female", false) else "m_scared"
+
 func _thanks(line: String, money: int, soul: float) -> void:
 	if is_instance_valid(who):
-		story.romance.ui.bubble(who, "", line, 6.0)
+		story.romance.ui.bubble(who, "", line, 6.0, _key() if line != CAUGHT else ("m_sour" if _key() == "m_scared" else "f_sour"))
 		var b := who.get_node_or_null(^"Brain") as PedController
 		if b != null and not who.health.dead:
 			b.notice(story.player, 6.0, "gestic_talk_relaxed_01")

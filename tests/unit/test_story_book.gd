@@ -5,7 +5,10 @@ const BRANCH_GOOD := "suspects emil_free emil_saved nia_friend act2 truth_known 
 const BRANCH_DARK := "emil_dead act2 truth_known jonas_lost took_truck kess_dead mirror_dead lorne_lost end_king heart_none"
 
 func test_scripts_are_sound() -> bool:
-	assert_eq(StoryBook.main().size(), 23, "missions of the main story")
+	assert_eq(StoryBook.main().size(), 30, "missions of the main story, the first day too")
+	for file: String in ["phone", "strolls", "side", "chats"]:
+		for b in StoryBook.check(StoryBook.talk(file)):
+			assert_true(false, "%s: %s" % [file, b])
 	for b in StoryBook.check(StoryBook.main()):
 		assert_true(false, b)
 	for id: StringName in Careers.ALL:
@@ -24,7 +27,7 @@ func test_three_hours() -> bool:
 		var who := Profile.new()
 		for f in branch.split(" "):
 			who.flags[f] = true
-		var at := &"hospital"
+		var at := &"flat"
 		var sum := 0.0
 		for m: Dictionary in StoryBook.main():
 			var t := StoryBook.minutes(m, at, who)

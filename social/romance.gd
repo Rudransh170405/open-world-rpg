@@ -18,7 +18,8 @@ const HUG_FROM := 2
 const NIGHT_FROM := 4            ## a couple: she asks him to stay
 const SAVE_EVERY := 20.0
 const DATE_ARRIVE := 7.0
-const EMBRACE_GAP := {&"hug": 0.36, &"kiss": 0.315}
+const HAND_IN_HAND := 2           ## scenes played before they hold hands
+const HAND_PACE := 1.4            ## m/s, walking hand in hand
 const PLACES := {&"cafe": "the café", &"park": "the park"}
 const MAKE_UP := 50.0
 
@@ -57,6 +58,12 @@ var _next: Callable
 var _him: PedAnimator
 var _shot: TalkShot
 var _mouse := Input.MOUSE_MODE_VISIBLE
+var aloud := DisplayServer.get_name() != "headless"   ## he says what he picks
+var _his := Callable()             ## after his words
+var _her_name := ""
+var _spoken := false
+var _quiet := 0.0
+var _two: Array[Closeness] = []
 var _greeted := {}              ## id -> when she last spoke first
 var _flirt_t := 25.0
 var _passer: CharacterPawn
@@ -71,8 +78,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
-	for id in Lovers.IDS:
-		relations[id] = Relationship.new(id)
+	forget()
 	ui = DialogueUi.new()
 	ui.name = "DialogueUi"
 	add_child(ui)
@@ -87,6 +93,11 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	save_game()
+
+## Everything between them from the beginning.
+func forget() -> void:
+	for id in Lovers.IDS:
+		relations[id] = Relationship.new(id)
 
 func rel(id: StringName) -> Relationship:
 	return relations[id]
@@ -112,6 +123,12 @@ func _process(delta: float) -> void:
 	if _save_t <= 0.0:
 		_save_t = SAVE_EVERY
 		save_game()
+	if talking != &"" and _spoken:   # spoken lines go on by themselves
+		_quiet = 0.0 if Voice.speaking() else _quiet + delta
+		if _quiet > 0.5:
+			_spoken = false
+			if ui.options.is_empty() and (_his.is_valid() or phase in [&"reply", &"last"]):
+				choose(0)
 	_look_t -= delta
 	if _look_t <= 0.0:
 		_look_t = 0.25
@@ -185,7 +202,7 @@ func interact() -> void:
 	if id == with_him and companion.state == CompanionController.State.DOWN:
 		companion.help_up()
 		_feel(id, 3.0)
-		ui.bubble(her_pawn(id), _name(id), "I'm fine. I'm fine! ...Don't let go yet.")
+		ui.bubble(her_pawn(id), _name(id), "I'm fine. I'm fine! ...Don't let go yet.", 4.5, String(id).to_upper())
 		return
 	start_talk(id)
 
@@ -244,7 +261,7 @@ func _offend(id: StringName) -> void:
 	stop_talk()
 	rel(id).change(-10.0)
 	var p := her_pawn(id)
-	ui.bubble(p, _name(id), "Hey! What is WRONG with you?")
+	ui.bubble(p, _name(id), "Hey! What is WRONG with you?", 4.5, String(id).to_upper())
 	Sfx.play(p, "pain_grunt_f", p.global_position + Vector3.UP * 1.5)
 	ui.note("%s won't forget that" % _name(id))
 
@@ -260,7 +277,7 @@ func _speak_first() -> void:
 		if d > 7.5 or _driving() or _now - float(_greeted.get(id, -INF)) < 75.0:
 			continue
 		_greeted[id] = _now
-		ui.bubble(p, _name(id) if rel(id).scene > 0 else "", _hello(id))
+		ui.bubble(p, _name(id) if rel(id).scene > 0 else "", _hello(id), 4.5, String(id).to_upper())
 		_voice(p, "talk_f")
 
 func _hello(id: StringName) -> String:
@@ -296,8 +313,8 @@ func flirt_from(p: CharacterPawn) -> void:
 	_passer_line = Lovers.STREET.pick_random()
 	_flirt_t = _rng.randf_range(70.0, 130.0)
 	(p.get_node(^"Brain") as PedController).notice(player, 8.0, "wave_01")
-	ui.bubble(p, "", _passer_line[0], 6.5)
-	_voice(p, "giggle_f")
+	if not ui.bubble(p, "", _passer_line[0], 6.5, "STRANGER"):
+		_voice(p, "giggle_f")
 
 func _release_passer() -> void:
 	_passer = null
@@ -378,9 +395,19 @@ func part() -> void:
 		var n := Sidewalks.nearest(p.global_position)
 		b.start_walk(n, n)
 
+## Close enough for that, and nothing between them.
+func holds_hands(id: StringName) -> bool:
+	return rel(id).scene >= HAND_IN_HAND and not rel(id).apart
+
 func _together(dt: float) -> void:
+	if controller != null:
+		controller.pace = 0.0
 	if with_him == &"":
 		return
+	if is_instance_valid(companion):
+		companion.hand = holds_hands(with_him) and talking == &"" and not (player.has_node(^"PedAnimator")) and not player.motor.guarding and not player.weapons.is_swinging()
+		if companion.holding() and controller != null:
+			controller.pace = HAND_PACE   # hand in hand nobody jogs (Shift still runs, and lets go)
 	var id := with_him
 	var p := her_pawn(id)
 	if p == null:
@@ -429,8 +456,8 @@ func _banter(kind: String) -> void:
 	var p := her_pawn(with_him)
 	if p == null or talking != &"":
 		return
-	ui.bubble(p, _name(with_him), Lovers.of(with_him).banter[kind].pick_random())
-	_voice(p, "talk_f")
+	if not ui.bubble(p, _name(with_him), Lovers.of(with_him).banter[kind].pick_random(), 4.5, String(with_him).to_upper()):
+		_voice(p, "talk_f")
 
 # --- a date ---------------------------------------------------------------------------------------
 
@@ -556,6 +583,10 @@ func stop_talk() -> void:
 	talking = &""
 	phase = &""
 	_timer = -1.0
+	_his = Callable()
+	_spoken = false
+	_let_go()
+	Voice.hush()
 	ui.end()
 	ui.fade(0.0)
 	if music != null:
@@ -597,7 +628,7 @@ func _physics_process(delta: float) -> void:
 	her.rotation.y = lerp_angle(her.rotation.y, atan2(dir.x, dir.z), k)
 	var want := clampf(d, 0.95, 1.3)
 	if phase == &"embrace":
-		want = EMBRACE_GAP[_scene.end]
+		want = Closeness.GAP[Closeness.Kind.KISS if _scene.end == "kiss" else Closeness.Kind.HUG]
 	player.global_position += dir * (d - want) * (1.0 - exp(-4.0 * delta))
 
 func _after(secs: float, what: Callable) -> void:
@@ -622,7 +653,10 @@ func _voice(p: Node3D, sound: String) -> void:
 
 func _say(line: String, answers: Array[String], mood := "talk") -> void:
 	ui.ask(ui.speaker, line, answers)
-	_voice(her, "talk_f" if mood != "laugh" else "giggle_f")
+	_spoken = Voice.play(&"STRANGER" if talking == &"stranger" else StringName(String(talking).to_upper()), line)
+	_quiet = 0.0
+	if not _spoken:
+		_voice(her, "talk_f" if mood != "laugh" else "giggle_f")
 	if _seated:
 		_her_anim().play("sit_table_gestic_thoughtful" if date.where == &"cafe" else "sit_chair_gestic_thoughtful")
 		return
@@ -651,6 +685,8 @@ func topics() -> Array:
 	out.append([&"small", "How are you today?"])
 	if not r.apart:
 		out.append([&"flirt", "(flirt)"])
+		if r.scene >= 1 and story != null and not _driving():
+			out.append([&"walk", "Walk with me a bit."])
 		if r.scene >= HUG_FROM:
 			out.append([&"hug", "Come here.  (hug)"])
 		if r.dating():
@@ -676,6 +712,34 @@ func _menu(line: String, mood := "talk") -> void:
 
 ## His answer (from the screen, or a test).
 func choose(i: int) -> void:
+	if _his.is_valid():
+		var then := _his
+		_his = Callable()
+		ui.speaker = _her_name
+		if _shot != null and not _seated:
+			_shot.setup(player, her)
+		then.call()
+		return
+	if aloud and phase in [&"menu", &"ask"] and i >= 0 and i < ui.options.size():
+		var line := Stage.aloud(ui.options[i])
+		if line != "":
+			_his = _chosen.bind(i)
+			_her_name = ui.speaker
+			var none: Array[String] = []
+			ui.ask("Cole", line, none)
+			_spoken = Voice.play(&"HIM", line)
+			_quiet = 0.0
+			if not _spoken:
+				_voice(player, "talk_m")
+			if not _seated:
+				_him.play(["gestic_talk_relaxed_01", "gestic_talk_neutral_01", "gestic_talk_neutral_02"].pick_random(), -1.0, 0.4)
+				_her_anim().play("gestic_listen_relaxed_01", -1.0, 0.5)
+				if _shot != null:
+					_shot.setup(her, player)
+			return
+	_chosen(i)
+
+func _chosen(i: int) -> void:
 	match phase:
 		&"menu":
 			if i < _acts.size():
@@ -805,6 +869,9 @@ func _do(act: StringName) -> void:
 			_beats = [["Mm? You have that look again.", [[f[0], 4, f[1]], [other[0], 3, other[1]], ["Nothing. I just like looking at you.", 3, "Then look. I'm not charging. Yet."]]]]
 			_beat = 0
 			_ask()
+		&"walk":
+			stop_talk()
+			walk(id)
 		&"hug", &"kiss":
 			_scene = {end = String(act)}
 			if r.counts(act, _now, 90.0):
@@ -857,6 +924,32 @@ func _do(act: StringName) -> void:
 		_:
 			stop_talk()
 
+## The two of them down the street, side by side, talking about nothing and everything.
+func walk(id: StringName) -> void:
+	var p := her_pawn(id)
+	var n := 1 if not story.profile.has("walked_%s_1" % id) else (2 if not story.profile.has("walked_%s_2" % id) else 1 + int(_now) % 2)
+	var m := StoryBook.talk_of("strolls", "%s_%d" % [id, n])
+	if p == null or m.is_empty():
+		return
+	story.profile.love_gain = 0.0
+	story.stage.hands = holds_hands(id)
+	story.stage.play(m.steps[0].lines, {StringName(String(id).to_upper()): p}, func() -> void:
+		var first: bool = not story.profile.has("walked_%s_%d" % [id, n])
+		story.profile.set_flag("walked_%s_%d" % [id, n])
+		_feel(id, story.profile.love_gain * (1.0 if first else 0.25))
+		story.profile.feel(1.0)
+		if id != with_him and is_instance_valid(p):   # she strolls home from there
+			with_him = id
+			companion = CompanionController.new()
+			p.add_child(companion)
+			part())
+
+func _let_go() -> void:
+	for c in _two:
+		if is_instance_valid(c):
+			c.kind = Closeness.Kind.NONE
+	_two.clear()
+
 ## The door closes behind them; the next thing we see is the morning.
 func _night() -> void:
 	var id := talking
@@ -865,6 +958,7 @@ func _night() -> void:
 	ui.options = []
 	ui.fade(1.0)
 	Sfx.play(player, "heartbeat", player.global_position + Vector3.UP * 1.3, -6.0, 0.0)
+	story.remark.call_deferred(&"love")
 	_after(3.0, func() -> void:
 		story.profile.day += 1
 		story.profile.feel(4.0)
@@ -887,13 +981,21 @@ func _embrace(kind: StringName) -> void:
 		music.tender = true
 	if _shot != null:
 		_shot.side_on = true
-	_him.play(String(kind), 0.0, 0.9)
-	_her_anim().play(String(kind), 0.0, 0.9)
+	_him.play("idle_neutral_01", 0.0, 0.9)
+	_her_anim().play("idle_neutral_01", 0.0, 0.9)
+	_two = Closeness.pair(player, her)
+	_close(kind)
+
+## They have stepped up to each other: now the arms, and the lips.
+func _close(kind: StringName) -> void:
+	for c in _two:
+		c.kind = Closeness.Kind.KISS if kind == &"kiss" else Closeness.Kind.HUG
 	_after(1.0, func() -> void:
 		Sfx.play(player, "heartbeat", player.global_position + Vector3.UP * 1.3, -6.0, 0.0)
 		if kind == &"kiss":
 			Sfx.play(player, "kiss", player.global_position + Vector3.UP * 1.6, -8.0, 0.05)
-		_after(3.6, func() -> void:
+		_after(4.4, func() -> void:
+			_let_go()
 			if _shot != null:
 				_shot.side_on = false
 			_menu(["...Hi.", "Stay a little longer.", "Mm. I needed that."].pick_random(), "soft")))

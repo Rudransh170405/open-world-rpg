@@ -12,12 +12,15 @@ extends RefCounted
 ##   NAME: words                                 a line; NAME[condition]: words; HIM is Cole
 ##   -- words                                    the narrator (with a condition: --[flag] words)
 ##   ## words                                    a title card
+##   + NAME: words                             on the way (escort, go, race): said while he walks or drives
 ##   ( crack / shake / fade / wait 2 / wide / look NAME / NAME clip / sfx name / light night )
+##   ( rain on / off / still, stroll / stroll off, mark NAME spot, shot x y z x y z = eye and aim
+##     from the place (x right, y up, z back), music club / off )
 ##   - what Cole says {flag, hum+5}              a choice; the indented lines after it are the answer
 ##
 ## check() finds unknown names, places, clips and steps, so a typo can't stop the story.
 
-const STEPS := ["go", "fight", "boss", "find", "hold", "seal", "escort", "tail", "race", "show", "play", "box", "carry", "wait"]
+const STEPS := ["go", "fight", "boss", "find", "hold", "seal", "escort", "tail", "race", "show", "play", "box", "carry", "wait", "put"]
 const DIR := "res://data/story/"
 const JOBS := "res://data/jobs/"
 
@@ -32,6 +35,20 @@ static func main() -> Array:
 		for f: String in files:
 			_main.append_array(parse(FileAccess.get_file_as_string(DIR + f)))
 	return _main
+
+static var _talk := {}
+
+## Scenes that aren't missions of the story: phone, strolls, side, chats (data/talk).
+static func talk(file: String) -> Array:
+	if not _talk.has(file):
+		_talk[file] = parse(FileAccess.get_file_as_string("res://data/talk/%s.story" % file))
+	return _talk[file]
+
+static func talk_of(file: String, id: String) -> Dictionary:
+	for m: Dictionary in talk(file):
+		if m.id == id:
+			return m
+	return {}
 
 ## The jobs of one career, in order.
 static func jobs(id: StringName) -> Array:
@@ -142,7 +159,7 @@ static func check(missions: Array) -> PackedStringArray:
 				if s.lines.is_empty():
 					bad.append(where + ": an empty scene")
 				for w: StringName in s.who:
-					if not Cast.has(w):
+					if not Cast.has(w) and w != &"PED":
 						bad.append("%s: nobody called %s" % [where, w])
 				_check_lines(s.lines, s.who, where, bad)
 			elif s.kind != &"light":
@@ -166,6 +183,9 @@ static func _check_lines(lines: Array, who: Array, where: String, bad: PackedStr
 				_check_lines(o.lines, who, where, bad)
 			if not free or l.options.size() > 5:
 				bad.append(where + ": a choice needs an option that is always open, five at most")
+		elif l.kind == &"do" and l.words[0] == "mark":
+			if not Flat.MARKS.has(StringName(l.words[2])):
+				bad.append("%s: no mark %s" % [where, l.words[2]])
 		elif l.kind == &"do" and Cast.has(StringName(l.words[0])):
 			if l.words[0] != "HIM" and not StringName(l.words[0]) in who:
 				bad.append("%s: %s acts but isn't there" % [where, l.words[0]])

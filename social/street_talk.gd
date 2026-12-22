@@ -11,7 +11,18 @@ const TEMPERS: Array[StringName] = [&"warm", &"sour", &"scared", &"bold"]
 const NAMES_F := ["Marta", "Ilona", "Greta", "Sofia", "Anneke", "Dina", "Petra", "Hanna", "Nadia", "Vera", "Clara", "Judith"]
 const NAMES_M := ["Pavel", "Emil", "Marcus", "Tomas", "Aldo", "Reza", "Felix", "Anton", "Victor", "Hugo", "Samir", "Leon"]
 
+const OVERHEARD := "res://data/talk/overheard.talk"
+## Cole's side of it.
+const GREET := ["Hey. Got a minute?", "Morning. Or whatever it is.", "Hi. Sorry to bother you.", "Evening."]
+const ASKS := {
+	life = ["How's your day?", "You all right?", "Busy?"],
+	cracks = ["What do you make of the cracks?", "Seen any cracks round here?", "Aren't you scared of them?"],
+	rumour = ["Heard anything?", "Anything going on?", "What's the word on the street?"],
+}
+const LEAVE := ["I'll let you go.", "Take care.", "Nothing. Have a good one."]
+
 static var _rows: Array = []
+static var _heard: Array = []
 
 var story: Story
 var near: CharacterPawn
@@ -30,6 +41,18 @@ static func rows() -> Array:
 			var when := p[1].strip_edges()
 			_rows.append([StringName(p[0].strip_edges()), StringName(when.get_slice("[", 0)), when.get_slice("[", 1).trim_suffix("]") if when.contains("[") else "", p[2].strip_edges()])
 	return _rows
+
+## Little exchanges between two people: [first, second, first ...]
+static func overheard() -> Array:
+	if _heard.is_empty():
+		for l in FileAccess.get_file_as_string(OVERHEARD).split("\n"):
+			if not l.begins_with("#") and l.contains(" / "):
+				_heard.append(l.split(" / "))
+	return _heard
+
+## Whose recordings speak for this person.
+static func key(p: CharacterPawn) -> String:
+	return ("f_" if p.get_meta(&"female", false) else "m_") + String(person(p).temper)
 
 func _ready() -> void:
 	_rng.randomize()
@@ -65,6 +88,7 @@ func words(who: Dictionary, topic: StringName, turn := 0) -> String:
 	return from[(int(who.seed) + turn) % from.size()] if not from.is_empty() else "..."
 
 func _process(delta: float) -> void:
+	_exchange(delta)
 	_look -= delta
 	if _look <= 0.0:
 		_look = 0.2
@@ -100,9 +124,53 @@ func _say_in_passing(dt: float) -> void:
 	_bark = _rng.randf_range(12.0, 26.0)
 	for p in story.population.peds:
 		if is_instance_valid(p) and p.get_node_or_null(^"Brain") is PedController and p.global_position.distance_to(story.player.global_position) < 9.0:
-			story.romance.ui.bubble(p, "", words(person(p), &"bark", _rng.randi() % 7), 4.5)
-			Sfx.play(p, "talk_f" if p.get_meta(&"female", false) else "talk_m", p.global_position + Vector3.UP * 1.5, -9.0, 0.08)
+			var b := p.get_node(^"Brain") as PedController
+			if b.chat != null and b.chat.members.size() > 1:   # two who stand talking: he hears a bit of it
+				_two = b.chat.members.slice(0, 2)
+				_lines = overheard()[_rng.randi() % overheard().size()]
+				_i = 0
+				_t = 0.0
+				return
+			if not story.romance.ui.bubble(p, "", words(person(p), &"bark", _rng.randi() % 7), 4.5, key(p)):
+				Sfx.play(p, "talk_f" if p.get_meta(&"female", false) else "talk_m", p.global_position + Vector3.UP * 1.5, -9.0, 0.08)
 			return
+
+var _two: Array = []            ## the two he overhears, and where they are in it
+var _lines := PackedStringArray()
+var _i := 0
+var _t := 0.0
+
+func _exchange(delta: float) -> void:
+	if _two.is_empty():
+		return
+	_t -= delta
+	if _t > 0.0 or Voice.speaking():
+		return
+	var ok := _i < _lines.size() and not story.busy()
+	for b: Variant in _two:
+		ok = ok and is_instance_valid(b) and b.chat != null and is_instance_valid(b.pawn) and b.pawn.global_position.distance_to(story.player.global_position) < 14.0
+	if not ok:
+		_two = []
+		return
+	var who := (_two[_i % 2] as PedController).pawn
+	(_two[0] as PedController).chat.speaks(_two[_i % 2])
+	var line := _lines[_i]
+	var secs := maxf(2.2, line.length() * 0.065)
+	_t = 0.35 if story.romance.ui.bubble(who, "", line, secs + 1.0, ("f_" if who.get_meta(&"female", false) else "m_") + ("one" if _i % 2 == 0 else "two")) else secs
+	_i += 1
+
+## A little scene for this temper that he hasn't heard yet; nothing when he has heard them all.
+func little_scene(p: CharacterPawn, who: Dictionary) -> Array:
+	var kinds := ["f", who.temper] if p.get_meta(&"female", false) and story.romance.with_him == &"" and int(who.seed) % 3 == 0 else [who.temper]
+	for k: String in kinds:
+		var fresh := StoryBook.talk("chats").filter(func(m: Dictionary) -> bool: return String(m.id).begins_with(k + "_") and not _told.has(m.id))
+		if not fresh.is_empty():
+			var m: Dictionary = fresh[int(who.seed) % fresh.size()]
+			_told[m.id] = true
+			return m.steps[0].lines
+	return []
+
+var _told := {}
 
 func start(p: CharacterPawn) -> void:
 	var who := person(p)
@@ -116,18 +184,26 @@ func start(p: CharacterPawn) -> void:
 	story.stage.names = {&"PED": who.name}
 	var say := func(t: String) -> Dictionary: return {kind = &"say", who = &"PED", text = t, when = ""}
 	var opt := func(t: String, answer: String, when := "", fx := "") -> Dictionary: return {text = t, when = when, fx = fx, lines = [say.call(answer)]}
-	var ask := [opt.call("How are you?", words(who, &"life", turn)), opt.call("What do you make of the cracks?", words(who, &"cracks", turn)),
-			opt.call("Heard anything?", words(who, &"rumour", turn + 1))]
+	var r := int(who.seed) + turn
+	var pick := func(a: Array) -> String: return a[r % a.size()]
+	var ask := [opt.call(pick.call(ASKS.life), words(who, &"life", turn)), opt.call(pick.call(ASKS.cracks), words(who, &"cracks", turn)),
+			opt.call(pick.call(ASKS.rumour), words(who, &"rumour", turn + 1))]
 	var again := ask.duplicate()
 	if story.profile.money >= 10 and turn == 0:
 		again.append(opt.call("(give $10)", words(who, &"thanks", 0), "", "money-10,hum+1"))
 	for o: Dictionary in ask:   # after one answer, one more question if he likes
 		o.lines.append({kind = &"choice", options = again.filter(func(a: Dictionary) -> bool: return a.text != o.text).map(func(a: Dictionary) -> Dictionary:
-			return {text = a.text, when = "", fx = a.fx, lines = [a.lines[0], say.call(words(who, &"bye"))]}) + [{text = "I'll let you go.", when = "", fx = "", lines = [say.call(words(who, &"bye"))]}]})
-	story.stage.play([say.call(words(who, &"hello", turn)), {kind = &"choice", options = ask + [{text = "Nothing. Good day.", when = "", fx = "", lines = []}]}], {&"PED": p}, _over)
+			return {text = a.text, when = "", fx = a.fx, lines = [a.lines[0], say.call(words(who, &"bye"))]}) + [{text = pick.call(LEAVE), when = "", fx = "", lines = [say.call(words(who, &"bye"))]}]})
+	var voice := key(p)
+	story.stage.voice_of = func(n: StringName) -> StringName: return StringName(voice) if n == &"PED" else n
+	var scene_: Array = little_scene(p, who) if turn == 0 else []
+	if scene_.is_empty():
+		scene_ = [{kind = &"say", who = &"HIM", text = pick.call(GREET), when = ""}, say.call(words(who, &"hello", turn)), {kind = &"choice", options = ask + [{text = pick.call(LEAVE), when = "", fx = "", lines = []}]}]
+	story.stage.play(scene_, {&"PED": p}, _over)
 
 func _over() -> void:
 	story.stage.names = {}
+	story.stage.voice_of = Callable()
 	if is_instance_valid(with):
 		with.remove_meta(&"seated")
 		var b := with.get_node_or_null(^"Brain") as PedController

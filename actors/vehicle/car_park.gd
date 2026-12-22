@@ -58,9 +58,16 @@ func _update(here: Vector3, me: Node3D) -> void:
 		_wake(car, d, fast)
 		if d > NEAR * 2.0 and not _moved.has(k) and car.global_position.distance_to(spot.pos) > 2.5:
 			_moved[k] = true   # knocked away: it stays there
-	for car in own:
-		if is_instance_valid(car):
-			_wake(car, car.global_position.distance_to(here), fast)
+	for car: Variant in own.duplicate():
+		if not is_instance_valid(car):
+			own.erase(car)
+			continue
+		var d := (car as VehiclePawn).global_position.distance_to(here)
+		if d > FORGET and car.driver == null and own.find(car) > 0:   # taken from the traffic; the first one is his
+			own.erase(car)
+			car.queue_free()
+			continue
+		_wake(car, d, fast)
 
 ## A driven car needs the ones ahead awake earlier, so they give way when he hits them.
 func _wake(car: VehiclePawn, d: float, fast: bool) -> void:

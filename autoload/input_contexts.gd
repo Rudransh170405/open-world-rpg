@@ -53,7 +53,7 @@ static func shape_stick(raw: Vector2) -> Vector2:
 ## Look delta in radians for this frame (x = yaw, y = pitch). Mouse is consumed once.
 func take_look(delta: float) -> Vector2:
 	var stick := shape_stick(Input.get_vector("look_left", "look_right", "look_up", "look_down", 0.0))
-	var look := -_mouse_delta * mouse_sensitivity + Vector2(-stick.x, -stick.y) * LOOK_STICK_SPEED * delta
+	var look := -_mouse_delta * mouse_sensitivity * float(Settings.get_value("mouse")) + Vector2(-stick.x, -stick.y) * LOOK_STICK_SPEED * delta
 	_mouse_delta = Vector2.ZERO
 	if invert_y:
 		look.y = -look.y
@@ -62,7 +62,7 @@ func take_look(delta: float) -> Vector2:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_mouse_delta += (event as InputEventMouseMotion).screen_relative
-	elif event.is_action_pressed("pause"):
+	elif event.is_action_pressed("pause"):   # GameMenu, where there is one, takes it first
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED \
 			and current() != Context.MENU:
