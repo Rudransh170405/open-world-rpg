@@ -37,6 +37,9 @@ const ALL := {
 	&"SERGEANT": {name = "Sergeant Pohl", body = "security_female_01", pitch = 0.95, rate = 1.0},
 	&"CLIENT": {name = "Client", body = "business_male_07", pitch = 0.95, rate = 1.0},
 	&"WITNESS": {name = "Witness", body = "female_adult_09", pitch = 1.0, rate = 1.0},
+	&"MILO": {name = "Milo", body = "construction_male_04", pitch = 1.1, rate = 1.0},
+	&"EMIL": {name = "Emil Adler", body = "male_adult_10", pitch = 1.0, rate = 0.95},
+	&"MOURNER": {name = "Man with a hat", body = "male_adult_05", pitch = 0.9, rate = 0.9},
 	&"FOE": {name = "Opponent", body = "sports_male_04", pitch = 0.8, rate = 1.0},
 }
 

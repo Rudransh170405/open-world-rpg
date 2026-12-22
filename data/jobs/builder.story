@@ -21,7 +21,10 @@ $ 130
 * BRAM
 BRAM: It knocks on the wall down there, every day at four o'clock. That's when my men go home. I don't believe in ghosts, but I can't pay men who won't go downstairs. Have a look, will you?
 > fight bbb,ba at site_pit | See who's knocking
-* 
+* SHADE
+( SHADE hold trowel )
+( SHADE touch photo )
+( wide )
 -- The last Shade was wearing a builder's helmet. It didn't attack. It held out a trowel to Cole, handle first, the way you'd do it for a colleague.
 - (take it, and finish the wall together) {hum+4}
   -- They laid eleven bricks together. The Shade was much better at it than Cole. When the wall was finished it nodded, and it was gone. It had only wanted to finish its last day's work.

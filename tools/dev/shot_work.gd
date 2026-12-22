@@ -5,6 +5,7 @@ extends Node
 ##   look PLACE MOOD                the place as he sees it in that light (day dusk night crack other)
 ##   stairs                         the way from his flat down to the street, step by step
 ##   do KIND N WORD...              the N-th place whose text holds WORD..., done for a while (KIND names the picture)
+##   told MISSION STEP              what is seen while the narrator speaks there: three pictures a line
 ##   watch ID STEP N EVERY          a mission from STEP on, a picture every EVERY frames, whatever happens
 ##   fly FROM TO                    the camera's way over the roofs from one place to another
 ##   menu PAGE MISSION              a page of the menu, with the story done up to MISSION
@@ -43,6 +44,7 @@ func _go() -> void:
 			"look": await _look(st, w)
 			"date": await _date(st, w)
 			"menu": await _menu(st, w)
+			"told": await _told(st, w)
 			"stairs": await _stairs()
 			"do": await _do(st, w)
 			"fly": await _fly(st, w)
@@ -159,6 +161,31 @@ func _scene(st: Story, w: PackedStringArray) -> void:
 		if not st.stage.playing:
 			break
 		st.stage.choose(0)
+	st.runner.abort()
+
+func _told(st: Story, w: PackedStringArray) -> void:
+	var m: Dictionary = StoryBook.main().filter(func(x: Dictionary) -> bool: return x.id == w[1])[0]
+	st.profile.flags.erase("ordinary")
+	for f in w.slice(3):
+		st.profile.set_flag(f)
+	_go_to(st, MissionRunner._place_before(m, int(w[2])))
+	st.runner.start(m, int(w[2]))
+	var n := 0
+	for i in 40:
+		await _until(func() -> bool: return not st.runner.active() or st.stage.playing and st.stage._wait < 0.0 and st.romance.ui.text != "")
+		if not st.stage.playing:
+			break
+		if st.romance.ui.speaker == "":
+			var line := st.romance.ui.text
+			st.stage._spoken = false   # the voice runs in real time, the pictures don't
+			for t: int in [22, 60, 60]:
+				if st.romance.ui.text == line:
+					await _frames(t)
+					_n += 1
+					await _shot("%s_%s_%d_%03d" % [w[1], w[2], n, _n])
+			n += 1
+		st.stage.choose(0)
+		await _frames(2)
 	st.runner.abort()
 
 func _watch(st: Story, w: PackedStringArray) -> void:

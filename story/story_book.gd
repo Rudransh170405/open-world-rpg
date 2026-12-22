@@ -201,9 +201,20 @@ static func _check_lines(lines: Array, who: Array, where: String, bad: PackedStr
 		elif l.kind == &"do" and l.words[0] == "mark":
 			if not Flat.MARKS.has(StringName(l.words[2])):
 				bad.append("%s: no mark %s" % [where, l.words[2]])
+		elif l.kind == &"do" and l.words[0] in ["see", "rope"]:
+			for n: String in l.words.slice(1):
+				if n != "HIM" and not StringName(n) in who:
+					bad.append("%s: %s is to be seen but isn't there" % [where, n])
+		elif l.kind == &"do" and l.words[0] == "put":
+			if not l.words[1] in StageBits.THINGS or l.words.size() != 4:
+				bad.append("%s: put what, where? %s" % [where, " ".join(l.words)])
 		elif l.kind == &"do" and Cast.has(StringName(l.words[0])):
 			if l.words[0] != "HIM" and not StringName(l.words[0]) in who:
 				bad.append("%s: %s acts but isn't there" % [where, l.words[0]])
+			if l.words.size() > 1 and l.words[1] in StageBits.VERBS:
+				if l.words[1] == "becomes":
+					who.append(StringName(l.words[2]))
+				continue
 			var clip := " ".join(l.words.slice(1))
 			if not clip.contains("/") and not PedAnimator.LIB.has_animation("m_" + clip) and not PedAnimator.LIB.has_animation("f_" + clip):
 				bad.append("%s: no clip %s" % [where, clip])

@@ -56,3 +56,9 @@ func test_places_are_free() -> bool:
 				var d := (p - (s.centre as Vector3)).abs() - (s.size as Vector3) * 0.5
 				assert_true(d.x > 0.35 or d.z > 0.35, "%s is inside something at %s" % [id, s.centre])
 	return true
+
+func test_everybody_has_a_body() -> bool:
+	for id: StringName in Cast.ALL:
+		var b := Cast.body(id)
+		assert_true(b == "" or ResourceLoader.exists(PedCast.path(b)), "%s: no body %s" % [id, b])
+	return true

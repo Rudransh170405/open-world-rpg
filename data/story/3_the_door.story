@@ -26,6 +26,7 @@ HEDDA: All this time. Go inside the house. Remember her, as much as you can. She
 * LENA
 ( light crack )
 ( tender )
+( lamp on )
 -- The light in the kitchen went on. There hadn't been a bulb in that lamp for years.
 LENA: You've got thin.
 HIM: Lena? Lena!
@@ -42,13 +43,18 @@ LENA: If he opens a door, I can't hold this one. Then it won't be one street. It
 HIM: How long have we got?
 LENA: He needs somebody who can come in here and still know who they are. He wanted you. You said no. So he's found somebody else. The girl with the coin!
 HIM: Nia!
+( lamp off )
 -- The light went out. For a second the whole kitchen smelled of onions.
 ( light night )
 > race 120 at corner_east | Get to Nia before Meridian does!
 > fight bbb,bbb human at corner_east | Meridian's men are outside her house
 * 
+( put jacket 0.1 -1.6 )
+( put coin 0.1 -1.55 )
+( shot 0.5 1.25 -0.2 0.1 0.05 -1.6 )
 -- He was too late. Her jacket was lying on the pavement, and on the jacket lay her coin. It wasn't floating. It was just a coin.
 HIM: Lorne.
+( shot 0.3 1.7 1.8 -0.5 3.2 -9 )
 -- And all over the east side, the lights grew brighter.
 
 === m15b | Three grey boxes | corner_mid
@@ -88,6 +94,7 @@ GUARD: My daughter goes to Harbour School. She drew a picture of you. You've got
 -- The relay stopped, and all the lights on the east side went out. Cole had forgotten how many stars there are.
 -- For about a minute he thought that he'd done it. Then the lights in Meridian Tower came on again. All of them.
 HIM: He's got a fourth one. In the Tower.
+( HIM idle_shake_arms_01 )
 -- And then the hand that Lena had held began to hurt. It was pulling him towards the hospital.
 
 === m16 | The long night | hospital
@@ -175,6 +182,7 @@ OTTO: I've thought about that newspaper every day. I'm eighty-seven, I can't fig
   OTTO: Thank you. That's very kind.
 - All right. But stay close to the others. {hum+1}
   OTTO: I will. And I can hum. I know a great many old songs.
+( see OTTO )
 -- Yes, that was me. I thought you'd recognised my voice by now. I told you to remember the old man on the bench, didn't I?
 
 === m18 | Midnight at the Tower | corner_east
@@ -185,6 +193,8 @@ $ 250
 * BRAM BRANDT
 BRANDT: I want everybody to know that this is against the law.
 BRAM: Noted! Start the digger!
+( crowd 9 people )
+( wide )
 -- There were nearly three hundred of us. Builders, waiters, dancers, nurses. We began to hum. We weren't all humming the same song, but it helped. The Shades kept away from us.
 BRANDT: That'll keep the Shades off. It won't stop Lorne's men. That's your job, and mine.
 BRANDT[kess_witness]: Kess has written down all the door codes for us. He's even drawn a map.
@@ -192,11 +202,14 @@ BRANDT[kess_witness]: Kess has written down all the door codes for us. He's even
 > play 8 locks at tower | Open the gate to the pit: E when the rings meet
 > fight bbb,bbba,bbb at tower_pit | Get down into the pit
 * LORNE NIA
+( NIA at -2.0 -2.7 )
+( rope LORNE NIA )
 ( crack )
 LORNE: Stop there, please. If you come closer, I might drop the rope.
 NIA: Cole! I'm fine! I'm tied to a mad millionaire, but I'm fine!
 LORNE: It's open. Do you see it? It's a real door. Margarethe's right behind it. I can hear her calling me.
 HIM: That isn't her, Lorne. My sister's in there, and she's seen her. Margarethe forgot your name in the spring.
+( shot 1.5 1.5 -0.4 -1.0 1.1 -2.0 )
 -- He didn't move. But the rope in his hand was shaking.
 LORNE: That's a cruel thing to say.
 - It's true. I'm so sorry. {hum+4, lorne_told}
@@ -204,6 +217,7 @@ LORNE: That's a cruel thing to say.
 - You know it's true. {hum-1}
   LORNE: No! I hear her voice! I hear it every night!
 LORNE: If she's gone, then I did it all for nothing. The machines. The cracks. Two hundred and six people! It can't have been for nothing. It HAS to be her!
+( LORNE into )
 -- He let go of the rope, and he put his hand through the door. It took him in one second. The thing that turned round was still wearing his suit.
 > boss LORNE 520 shade at tower_pit | Lorne has become a Shade
 * LORNE NIA
@@ -216,6 +230,9 @@ NIA: Don't go near him, Cole!
   -- Cole knew the name. He could have said it, it was only two words. He didn't. After a while Lorne stopped asking.
 NIA: Cole? The door. It isn't closing. Why isn't it closing?
 HIM: Because somebody's in the way. Look. There's a hand.
+( crack )
+( put hand 1.5 -6 )
+( shot 2.3 1.55 -4.3 1.95 1.4 -6 )
 -- It was a woman's hand, holding on to the edge from the inside. There was a scar on the thumb.
 
 === m19 | The other side | tower_pit
@@ -242,7 +259,11 @@ HEDDA[mirror_dead]: And you killed the part of you that could have helped. You'l
 > [mirror_whole] boss SHADE 460 at tower_pit | The oldest Shade of all
 * LENA
 ( tender )
+( door )
+( LENA at 0 -3.4 )
+( see LENA )
 -- She was at the tram stop. She was standing with her back against a door that was as wide as the sky, and her heels had dug two holes in the pavement.
+( LENA at 0 -1.6 )
 LENA: You came. I told you not to come! ...I'm so glad you came.
 HIM: Let me help you. Move over.
 LENA: Put your shoulder there. Now push. Oh! Oh, that's better. I can feel my arms again!
@@ -283,10 +304,18 @@ HIM: You told me to do something. So I did something.
   LENA: What? No! Cole, look at me! This isn't you! What have I been holding this for?
 > [end_king] boss SHADE 640 at tower_pit | One Shade won't obey him
 > [!end_king] fight bbb,bbbb,bbbb at tower_pit | One last time: hold the door!
-* [end_stay] NIA
+* [end_stay] NIA LENA
+( HIM hidden )
+( NIA at -1.9 -2.2 )
+( LENA at 0.2 -1.5 )
+( LENA kneel )
+( LENA hold umbrella )
 ( light day )
+( see LENA )
 -- The door closed at 5:52 in the morning, and the sun came up. In the pit lay a woman with a scar on her thumb. She was holding a black umbrella with one broken rib.
 NIA: Lena? You're Lena! Where's Cole? Where is he?
+( LENA hold nothing )
+( LENA coin 1.5 )
 -- Lena couldn't speak. She opened her hand. There was Nia's coin, and it was floating.
 NIA: He's holding it. From the other side. He's still there! He's holding it!
 -- We repaired the tram stop. I drew the new roof myself. Sometimes, when it rains, it feels as if somebody's sitting next to you there. Lena talks to him. She says he still can't say 'umbrella'.
@@ -294,6 +323,8 @@ NIA: He's holding it. From the other side. He's still there! He's holding it!
 * [end_together&hum>45] LENA NIA
 ( light day )
 -- Lena shouted her name, and Cole shouted his. And outside, three hundred people shouted back. They shouted Cole, and Lena, and then all the others. Emil. Margarethe. Two hundred and six names, one after the other.
+( crowd 8 hands )
+( wide )
 -- And on the other side, in the dark, the Shades began to put up their hands. Like at school. They came to the door, and they pushed with them.
 -- The door closed at 5:52 in the morning. Nobody had to stay behind.
 NIA: One. Two. There are two of you! There are TWO of you! I held on! I didn't let go!
@@ -305,8 +336,11 @@ LENA: Take me home, Cole. I want a bath, and I want onion soup. We've still got 
 ( light day )
 -- Lena shouted her name. Then it was Cole's turn. He opened his mouth, and nothing came. He'd used too much of himself. He didn't know his own name any more.
 -- Lena saw it. She said, 'Oh, Cole.' And then she opened his fingers, one by one, and she pushed him out. Just like the first time.
+( HIM lie )
+( high )
 -- The door closed at 5:52 in the morning. He was lying in the pit, alone.
 NIA: Cole? Cole! You're back! Where's Lena?
+( HIM up )
 HIM: Who's Lena?
 -- We told him, of course. We tell him every week. He goes to the yellow house, and he doesn't know why he's sad there. But he stays a little longer every time.
 * [end_leave] NIA
@@ -314,9 +348,13 @@ HIM: Who's Lena?
 -- The door closed at 5:52 in the morning. Cole was on the right side of it.
 NIA: You did it! You're out! Where's Lena?
 HIM: Somebody had to stay.
+( NIA coin 5 falls )
 -- Nia looked at him for a long time. She took out her coin and let go of it. It fell on the ground, and she didn't pick it up. She walked away.
+( NIA away )
 -- They put a picture of him on the new tram stop. A hero. He never takes that tram.
 * [end_king] MIRROR
+( crowd 9 kneel )
+( high )
 -- The sky over the harbour opened. Thousands of Shades came out, and they didn't attack him. They knelt down in front of him.
 MIRROR: Well. Now nobody can hurt you. Is it what you wanted?
 HIM: I don't feel anything.

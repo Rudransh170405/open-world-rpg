@@ -116,7 +116,8 @@ func match_speed(speed: float) -> void:
 	if s > 0.1 and not awake:
 		_player.speed_scale = clampf(speed / s, 0.5, 1.6)
 
-## Puts a thing in the right hand: phone, cup, note (a clipboard), paper, or nothing.
+## Puts a thing in the right hand: phone, cup, note (a clipboard), box, photo, umbrella,
+## trowel, hat, or nothing.
 func hold(kind: StringName) -> void:
 	if kind == _held_kind:
 		return
@@ -132,9 +133,42 @@ func hold(kind: StringName) -> void:
 	var att := BoneAttachment3D.new()
 	att.bone_name = "RightHand"
 	(sks[0] as Skeleton3D).add_child(att)
+	var mi := thing(kind)
+	mi.position = Vector3(0.0, 0.09, 0.035)   # in the palm (the hand bone points along the fingers)
+	att.add_child(mi)
+	_held = att
+
+static func thing(kind: StringName) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var mat := StandardMaterial3D.new()
 	match kind:
+		&"box":
+			var b := BoxMesh.new()
+			b.size = Vector3(0.3, 0.18, 0.22)
+			mi.mesh = b
+			mat.albedo_color = Color(0.72, 0.56, 0.36)
+		&"photo":
+			var b := BoxMesh.new()
+			b.size = Vector3(0.1, 0.14, 0.004)
+			mi.mesh = b
+			mat.albedo_color = Color(0.92, 0.88, 0.78)
+		&"umbrella":
+			var c := CylinderMesh.new()
+			c.top_radius = 0.012; c.bottom_radius = 0.05; c.height = 0.62
+			c.radial_segments = 8; c.rings = 1
+			mi.mesh = c
+			mat.albedo_color = Color(0.05, 0.05, 0.06)
+		&"trowel":
+			var b := PrismMesh.new()
+			b.size = Vector3(0.11, 0.2, 0.012)
+			mi.mesh = b
+			mat.albedo_color = Color(0.7, 0.72, 0.75)
+			mat.metallic = 0.6
+		&"hat":
+			var c := CylinderMesh.new()
+			c.top_radius = 0.09; c.bottom_radius = 0.15; c.height = 0.11
+			mi.mesh = c
+			mat.albedo_color = Color(0.2, 0.17, 0.15)
 		&"cup":
 			var c := CylinderMesh.new()
 			c.top_radius = 0.042; c.bottom_radius = 0.032; c.height = 0.12
@@ -153,6 +187,4 @@ func hold(kind: StringName) -> void:
 			mat.albedo_color = Color(0.05, 0.05, 0.06)
 			mat.roughness = 0.2
 	mi.material_override = mat
-	mi.position = Vector3(0.0, 0.09, 0.035)   # in the palm (the hand bone points along the fingers)
-	att.add_child(mi)
-	_held = att
+	return mi

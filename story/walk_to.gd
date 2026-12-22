@@ -49,7 +49,7 @@ func step(delta: float) -> bool:
 		var dir := to / d
 		pawn.global_position += dir * speed * delta + Vector3.UP * clampf(rise, -1.0, 1.0) * minf(1.0, speed * delta / d)
 		pawn.rotation.y = lerp_angle(pawn.rotation.y, atan2(-dir.x, -dir.z), 1.0 - exp(-10.0 * delta))
-		anim.play("walk_neutral_01" if speed < 2.1 else "run_slow_01", -1.0, 0.25)
+		anim.play("walk_neutral_01" if speed < 2.1 else ("run_slow_01" if speed < 4.0 else "run_fast_01"), -1.0, 0.25)
 		anim.match_speed(speed)
 		return false
 	pawn.rotation.y = lerp_angle(pawn.rotation.y, yaw, 1.0 - exp(-9.0 * delta))

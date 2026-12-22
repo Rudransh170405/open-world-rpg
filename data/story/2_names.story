@@ -54,6 +54,8 @@ WEIR: They know that you're here. They've switched on the machine! It'll open a 
 * MAYA
 MAYA: Seven. We got seven of them out. Milo's safe. He asked me where his wife was!
 HIM: They were people, Maya. The whole time.
+( MAYA touch wrist )
+( wide )
 -- She didn't say that it was all right. She took his wrist and counted.
 MAYA: Seven beats. You're down to seven. ...You didn't know, Cole. But now you do.
 - From now on, I'll try to help them. {hum+3, truth_known, act2, vow_names}
@@ -85,26 +87,42 @@ HENRIK[!emil_free]: You killed him, didn't you? No, don't say it. You couldn't h
 > fight bb,bba at park_edge | Shades under the trees
 * [emil_free] SHADE
 ( light crack )
+( SHADE at 0.6 -5 )
+( see SHADE )
 -- When the others had gone, it came out from behind the last tree. It was humming.
 SHADE: ...Em... il?
 HIM: Yes. Your name's Emil. Emil Adler. You're Ruth and Henrik's son. You always climbed in through the cellar window. In March you went out to buy light bulbs.
+( SHADE at 0 -1.4 )
+( SHADE hold box )
+( see SHADE )
 -- It took the box. It opened it, and it looked at the bulbs for a long time.
 SHADE: ...The change. I forgot... the change. She gave me a ten.
 HIM: She doesn't mind about the change, Emil.
 SHADE: Is it... still March?
 - Come home. Your mother's waiting for you. {hum+8, emil_saved}
+  ( SHADE becomes EMIL )
+  ( EMIL hold box )
+  ( see EMIL )
   -- And then the dark ran off him, like water. Under it was a man of about thirty, in a thin jacket. He was shaking and crying, and he was holding a box of light bulbs.
 - No. But I'll walk home with you. {hum+8, emil_saved}
+  ( SHADE becomes EMIL )
+  ( EMIL hold box )
+  ( see EMIL )
   -- And then the dark ran off him, like water. Under it was a man of about thirty, in a thin jacket. He held on to Cole's arm so tightly that it hurt.
 * [!emil_free] 
 ( light crack )
+( put box 0.1 -1.3 )
+( shot 0.7 1.3 0.9 0.1 0.2 -1.3 )
 -- Nobody else came. Cole put the box down between the roots of the biggest tree.
 HIM: Emil Adler. I'm sorry. I didn't know your name when I met you. I know it now.
 -- He stayed there until it was dark.
 ( light night )
 > go adler | Go back to the Adlers
-* [emil_saved] RUTH HENRIK
+* [emil_saved] RUTH HENRIK EMIL
+( EMIL at 0.3 1.7 )
 RUTH: Who is it? Henrik, who's at the door at this time of...
+( HIM at -1.4 0.3 )
+( see EMIL )
 -- Cole stepped to one side, so that she could see who was behind him.
 RUTH: Emil. Emil! You're so late! Your dinner's cold!
 HENRIK: Ruth. Ruth, let the boy breathe.
@@ -151,17 +169,24 @@ HIM: Jonas, come here. There's something behind you. Come here, now!
 -- Hedda had said it: a crack opens when somebody loses more than they can bear. This one belonged to Jonas.
 > fight bbb,bba,bbb at corner_mid | Shades! They're coming out of Jonas's crack
 * JONAS
+( crack )
+( JONAS kneel )
+( see JONAS )
 -- Jonas was on his knees in front of it. He wasn't trying to get away. He was leaning towards it.
 JONAS: It's quiet in there. They'd make me forget it, wouldn't they? I'd forget what I did.
 - (pull him out) I forgive you, Jonas. {hum+6, jonas_forgiven, jonas_alive}
   JONAS: You can't. Nobody could.
   HIM: Not today, maybe. But I will. Give me your hand.
+  ( JONAS up )
   -- Cole pulled him out with both hands.
 - (pull him out) No. You're going to live with it. {hum+0, jonas_alive}
   JONAS: That's worse.
   HIM: I know. Get up.
+  ( JONAS up )
   -- Cole pulled him out with both hands.
 - (let him go) {hum-10, jonas_lost}
+  ( JONAS up )
+  ( JONAS into )
   -- Cole didn't move. Jonas looked back at him once, and he nodded, as if that was fair. Then he went in, and the crack closed behind him.
 * [jonas_alive] JONAS
 JONAS: What do I do now?
@@ -171,6 +196,8 @@ JONAS: What do I do now?
 - Go away. I don't want to see you again. {hum-3}
   JONAS: ...All right. There's a new plant in your flat, by the window. I didn't know if you'd seen it.
 * [jonas_lost] 
+( put radio 0.1 -1.2 )
+( shot 0.5 1.0 0.2 0.1 0.05 -1.2 )
 -- His radio was lying in the road. 'Jonas?' said Brandt's voice. 'Jonas, where are you?' Cole didn't answer her.
 > seal 2 at corner_mid | Sew the last cracks shut
 
@@ -325,6 +352,8 @@ NIA: He's over there, in the old trees. I'll wait here. If only one of you comes
 + A piece of paper. It's a song. It's MY song, the one I lost. He still knows all the words.
 * MIRROR
 ( light crack )
+( MIRROR kneel )
+( see MIRROR )
 -- He was sitting under the biggest tree. He had Cole's face, and Cole's hands, and Cole's old jacket.
 MIRROR: You took your time.
 HIM: What are you?
@@ -336,10 +365,13 @@ MIRROR: I'm you. When you came out of that crack, you didn't come out whole. You
 MIRROR: And every time you use your fire, it burns one of our memories. I can feel them go. Yesterday it was Mum's kitchen. I could smell it, and then you lit up a street, and it was gone.
 HIM: I saved people in that street.
 MIRROR: I know. I was so happy about it. You weren't.
+( MIRROR up )
 MIRROR: There's only one Cole, and there are two of us. I want to live. I'd be better at it than you, and you know it. I'm sorry. Get up.
 > boss MIRROR 420 at old_fountain | Fight your other half
 * MIRROR
 MIRROR: You always start with the left. Mum used to laugh about that.
+( MIRROR kneel )
+( see MIRROR )
 -- He couldn't get up any more. He was bleeding light. It was warm, and it was the first warm thing that Cole had felt for weeks.
 - (kill him) {hum-12, mirror_dead}
   MIRROR: Oh. All right. Then... look after the plant.
@@ -396,6 +428,8 @@ ROSA: I'm so angry with you. I had a quiet life. Now I hear a door, and I turn r
 MAYA: I'm off work. I just told them I was going home, and I went. I've never done that before!
 HIM: How does it feel?
 MAYA: Like stealing. It's wonderful.
+( MAYA touch wrist )
+( wide )
 -- She took his wrist, as always. This time she didn't count. She just held it.
 MAYA: I know everything that can happen to a body. I've got all the Latin words for it. Tonight I don't want to think of a single one. I only want to think of you.
 - Take me home, Maya. {hum+6}
@@ -416,6 +450,8 @@ KIRA: I hate losing. And I'd lose to you every day, if we could stay like this. 
 ELENA: I've been marking the same essay for an hour. It's about courage. I can't concentrate, because I keep looking at the door.
 HIM: What does it say?
 ELENA: 'Courage is when you're scared and you go anyway.' She's nine years old. I gave her a star.
+( ELENA idle_touch_face_01 )
+( see ELENA )
 -- She took off her glasses, folded them, and put them away.
 ELENA: You know that I always read the last page of a book first. I have to know how it ends. Tonight I don't want to know. Tonight I just want you.
 - Then come here. {hum+6}
@@ -426,6 +462,8 @@ ELENA: You know that I always read the last page of a book first. I have to know
 ( tender )
 ZARA: There's no music, have you noticed? I turned it off. I wanted to know whether you'd stay when it's quiet.
 HIM: I'm still here.
+( ZARA embrace )
+( wide )
 -- She put her arms round his neck, and they danced a little, without any music.
 ZARA: Everybody wants Zara from the stage. Nobody's ever wanted to see what comes after. When I take off my shoes, and I'm tired, and I'm not funny. I'd like to show you. I'm more scared of that than of the Shades.
 - Take off your shoes, Zara. {hum+6}

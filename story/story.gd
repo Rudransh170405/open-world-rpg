@@ -89,12 +89,14 @@ func _ready() -> void:
 	stage.setup()
 	if population != null:
 		stage.streamer = population.streamer
+		stage.bits.population = population
 	_build_places()
 	runner = MissionRunner.new()
 	runner.name = "MissionRunner"
 	for k: String in ["player", "population", "controller", "romance", "stage", "hud", "profile", "daylight"]:
 		runner.set(k, get(k))
 	add_child(runner)
+	stage.bits.person = runner.actor
 	runner.finished.connect(_on_finished)
 	runner.step_started.connect(_on_step)
 	talk = StreetTalk.new()

@@ -93,6 +93,8 @@ HIM: What do I owe you?
 VASSIL: For your mother's birthday? Nothing. Tell your sister to cook them slowly, in butter.
 * MAPMAN NIA
 ( NIA idle_waiting_01 )
+( NIA at 2.4 -3.6 )
+( MAPMAN hold note )
 MAPMAN: Excuse me, do you live around here? The tram stop on Harbour Street. Is it busy in the evening?
 HIM: On a Saturday? Maybe ten people. I'm taking the 18:40 myself. Why?
 MAPMAN: It's only a survey. For the trams.
@@ -100,8 +102,10 @@ MAPMAN: It's only a survey. For the trams.
   MAPMAN: Safety. We like to know who's going to be there. Just in case.
 - My sister's coming too. {hum+1}
   MAPMAN: Is she? Then I'll write that down as well.
+( MAPMAN documents_note )
 -- He drew a small cross on his map, and he said thank you twice. Cole thought he was a polite man with a boring job. He was only right about the first part.
-( look NIA )
+( MAPMAN hold nothing )
+( NIA coin 3.4 8 )
 -- And by the wall behind them stood a girl with a coin. She let go of it, and it didn't fall. When Cole looked again, she'd put it away. We'll meet her again.
 
 === p03 | Pull-ups | gym
@@ -150,6 +154,7 @@ JONAS: Then I'll order. And say hello to Lena from me. But not in a weird way.
   JONAS: I will. Next week. There's no rush, is there?
 - I'll say it in the weirdest way I can. {hum+1}
   JONAS: You're a terrible friend. See you Thursday!
+( JONAS away )
 -- He left the door open behind him. Jonas always leaves doors open, and Lena always shouts at him for it.
 
 === p04 | A walk with Lena | cafe
@@ -189,6 +194,7 @@ LENA: So. How's Jonas?
 LENA: I have to go. I finish at six. Pick me up at the station yard, then we'll take the tram to Mum's house.
 HIM: Bring a coat. It gets cold in that kitchen.
 LENA: My coat's been at your place since Easter. Leave it there. Then I've always got a reason to visit.
+( LENA away back )
 -- She walked away backwards, waving, until she nearly hit a lamp post. That's how I'd like you to remember her.
 
 === p05 | Something small | club
@@ -243,6 +249,7 @@ INES: Yes. Why?
 HIM: Because that's my tram.
 INES: Then I'll see you there, onion man!
 ( stroll off )
+( INES away run )
 -- She ran ahead, barefoot, with her shoes in her hand and glitter on her nose. She looked back twice. Her name's Ines. Please remember it. It'll matter.
 
 === p06 | The 18:40 | station_yard
@@ -271,6 +278,7 @@ HIM: Jonas owes me one! It's nearly legal!
 + LENA: Mum would've loved today.
 * LENA INES OTTO
 ( rain on )
+( OTTO at 2.7 -3.6 )
 ( wide )
 LENA: Rain! You said it was going to stay dry.
 HIM: It's fine. I've got my umberella.
@@ -283,18 +291,22 @@ HIM: Um... ber... ella. What? That's the word!
 LENA: It's umbrella, Cole! Umbrella! You've been saying it wrong for twenty-nine years!
 HIM: And nobody told me?
 LENA: Mum and I had a deal! We never wanted you to stop!
-( shot 1.8 0.95 -1.9 0 0.8 0 )
+( shot 1.75 1.15 -0.5 -0.1 0.8 -1.4 )
+( LENA kneel )
 -- She laughed so hard that she had to sit down on the kerb, in the rain. If you ever get to keep one minute of your life, keep one like that.
 - I hate this family. {hum+3}
   LENA: There are only two of us!
   HIM: And I hate us both.
 - Umbrella. No. That sounds completely wrong. {hum+3}
   LENA: Stop, stop, I can't breathe!
+( LENA up )
 ( look INES )
 INES: Is that your sister? I like her already!
 LENA: Is that Ines? Cole, she's far too good for you!
-( look OTTO )
+( crowd 8 people )
+( shot -2.6 2.1 2.4 1.0 1.0 -3.2 )
 -- Eleven people were waiting at that stop. A nurse with her shoes in her hand. A father with two boys. A woman with a cello. And an old man in a good coat.
+( OTTO away )
 -- At 18:39, the old man crossed the road to buy a newspaper. He's thought about that every day since.
 ( wait 1 )
 LENA: Do you hear that?
@@ -338,6 +350,8 @@ SHADE: Cold. So cold. What was I called?
 HIM: I don't know. I'm sorry. Please, stay back!
 SHADE: Then give me... your name.
 ( shake )
+( SHADE touch chest )
+( wide )
 -- It put its hand on his chest, and his heart slowed down. Forty beats a minute. Twenty. Eleven.
 -- It should have killed him. But some of that cold stayed inside him, and there it turned into something else.
 ( sfx crack_open )

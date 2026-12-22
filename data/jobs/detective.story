@@ -49,6 +49,8 @@ RUTH: I don't want to be nosy, dear. But every Tuesday there are fresh flowers a
 + The card's wet, and it hasn't rained. It says: 'Sorry I took so long.'
 > tail MIRROR at corner_east | Someone's leaving, and he walks exactly like Cole. Follow him.
 * 
+( put umbrella 0.4 -1.5 )
+( shot 0.9 1.3 0.4 0.4 0.4 -1.5 )
 -- The man turned the corner, and when Cole got there, the street was empty. An umbrella was leaning on the wall, with one broken rib. Cole's own umbrella. The handle was still warm.
 === d5 | Lost and found | records
 ? People lose things. Cole finds them and takes them to the records office.

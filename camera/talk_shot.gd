@@ -102,7 +102,7 @@ func update_rig(rig: CameraRig, delta: float, _look: Vector2) -> void:
 		rig.yaw = atan2(-d.x, -d.z)
 		rig.pitch = atan2(d.y, flat)
 		rig.cut()
-		rig.move_pivot(_clear + Vector3(-d.z, 0, d.x).normalized() * _drift * 0.12, 6.0, delta)
+		rig.move_pivot(_clear + Vector3(-d.z, 0, d.x).normalized() * _drift * minf(0.12, d.length() * 0.02), 6.0, delta)
 		rig.set_arm(0.05, 50.0, delta)
 		return
 	_drift = 0.0
@@ -115,7 +115,8 @@ func update_rig(rig: CameraRig, delta: float, _look: Vector2) -> void:
 	var dir := b - a
 	dir.y = 0.0
 	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
-	var eye_h := 1.18 if low else clampf(head(to, 1.62) - 0.1, 1.3, 1.6)
+	var tall := head(to, 1.62)
+	var eye_h := 1.18 if low else (clampf(tall - 0.22, 0.65, 1.1) if tall < 1.15 else clampf(tall - 0.1, 1.3, 1.6))   # on his knees: the picture goes down with him
 	var k := 1.0 if snap else 1.0 - exp(-5.0 * delta)
 	snap = false
 	if solo:

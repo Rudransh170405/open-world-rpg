@@ -17,7 +17,10 @@ SERGEANT: Four reports from four streets, all in one hour. Cracks don't move. Th
 + Frozen flowers, with a card: 'One year today.' Somebody's grieving. That's what the crack's following.
 > fight bb,bba at cemetery | The crack has stopped at a grave. Fight what comes out
 > seal 1 at cemetery | Sew it shut, very gently
-* 
+* MOURNER
+( MOURNER kneel )
+( MOURNER hold hat )
+( see MOURNER )
 -- A man was sitting on the bench with his hat in his hands. 'It's followed me since my wife's funeral,' he said. 'I thought, if I just keep walking, it can't open.'
 - Sit with him a while. {hum+4}
   -- They didn't say anything. After an hour the man put on his hat. 'She'd have liked you,' he said. 'She liked quiet people. I was a great disappointment to her.' It was the first time he'd smiled in a year.

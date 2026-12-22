@@ -69,6 +69,7 @@ HIM: Leave it there. She'll want it.
 JONAS: My captain would like to talk to you. Brandt. She's in charge of the cracks now. She's strict, but you can trust her.
 HIM: Tomorrow.
 JONAS: Tomorrow. And Cole? When you burned those Shades today, you were smiling. I don't think you noticed.
+( JONAS away )
 -- Jonas went home. He left the door open behind him, as always. This time nobody was there to shout at him for it.
 
 === m02 | The crack desk | station
@@ -96,8 +97,13 @@ BRANDT: At the north crossing. There was a crack there three hours ago. Have a l
 + There's a handprint in the frost on this wall. It's a normal hand. Somebody leaned here for a long time.
 + A photograph of a man and his dog. It's freezing cold. A Shade was carrying this!
 > fight bbb,ba at corner_north | The Shades have come back for the photograph
-* 
+* SHADE
+( HIM hold photo )
+( SHADE touch photo )
+( wide )
 -- The last Shade didn't attack him. It reached past him, for the photograph. It got one finger on it, and then it was gone.
+( gone SHADE )
+( HIM hold nothing )
 HIM: Jonas? Are you on the radio? It didn't want me. It wanted the picture.
 -- Jonas didn't answer for a moment. Then he said, 'Come back to the station, Cole. Tell her that.'
 > go station_yard | Tell Brandt what you've found
@@ -198,8 +204,12 @@ HIM: No. Get back!
 ( crack )
 > fight bba,bbb at site_pit | Shades in the pit
 > play 6 lift slab at site_pit | Milo's under the last slab: E when the rings meet
-* BRAM
+* BRAM MILO
+( MILO at 0.9 -1.7 )
+( MILO lie )
+( shot -0.9 1.7 0.9 0.6 0.5 -1.6 )
 BRAM: He's breathing! Milo! Milo, you idiot, say something!
+( shot -0.3 1.35 -0.2 0.9 0.2 -1.8 )
 -- The young man opened his eyes. He looked at Bram politely, the way you look at a stranger. 'I'm sorry,' he said. 'Do I know you?'
 ( BRAM idle_touch_face_01 )
 BRAM: It's me. It's Bram! I danced at your wedding, six weeks ago!
@@ -225,15 +235,19 @@ BRANDT: You be careful. You've just become a problem for some very rich people.
 $ 70
 = Nia was inside a crack for four seconds, and since then she can make things float. Meridian has a list of people like her and Cole, who came out and still know their own names. A man called Kess looks after that list. He looked at his watch, and then a crack opened.
 ~ day
-* 
+* NIA
+( NIA at 1.5 -10 )
+( shot 0.9 1.7 1.9 0.9 1.2 -9 )
 -- She was across the street, in a dark jacket. It was the third time that day. She was looking at everything except him.
 HIM: Hey! You can come over, you know!
--- She ran. At the corner she took three steps up a wall, as if that was normal.
+( NIA away run )
+-- She ran. She was faster than anybody he'd ever seen.
 > tail NIA at corner_north | Follow her without being seen
 * NIA
 NIA: Okay, okay! You've got me. How did you do that? Nobody ever gets me!
 HIM: Why are you following me?
 NIA: Because of this.
+( NIA coin 2.6 11 )
 -- She took a coin out of her pocket and let go of it. It didn't fall. Cole had seen that before, at the market, on his last ordinary day.
 NIA: I'm Nia. I used to be a bike courier. In January a crack opened right in front of me, and I was inside it for four seconds. Somebody pulled me out by my hood. Since then I can do that.
 - So I'm not the only one. {hum+3, nia_friend}
@@ -260,6 +274,8 @@ KESS: In my head. It's safer there.
 - (grab him by the collar) {hum-2, kess_angry}
   KESS: Careful, that's silk. ...Do you know that your eyes go completely black when you're angry?
 KESS: Mr Lorne would like to meet you. You'll get an invitation. And now I'd turn round, if I were you.
+( see KESS )
+( KESS watch )
 -- He looked at his watch. He nodded. And then the crack opened.
 ( crack )
 > fight bbb,bba at corner_south | Shades! Kess knew they were coming

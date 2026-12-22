@@ -21,7 +21,11 @@ RACER: I looked everywhere. There aren't any mirrors. There aren't any MIRRORS! 
 === s3 | One in the back row | stage
 ? There's a Shade in the back row. It's only watching.
 $ 100
-* 
+* SHADE
+( SHADE at 0.8 -6 )
+( crowd 6 people )
+( SHADE claphands_01 )
+( see SHADE )
 -- A Shade was standing at the back, behind the pushchairs. Nobody had noticed it. When the others clapped, it put its hands together too, much too slowly, and without a sound.
 - (go on playing, for him) {hum+4}
   -- Cole did a trick with nothing but light, and the Shade watched like a child. When he looked up again, it had gone. There was a patch of frost on the grass, and on it a coin. It had paid.

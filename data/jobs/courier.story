@@ -27,7 +27,9 @@ CLIENT: Don't open it, don't shake it, don't ask. And if it stops ticking, run.
 - What's in it? {hum+1}
   CLIENT: I said, don't ask.
 > race 95 at cemetery | Off with it, and quickly
-* 
+* MOURNER
+( MOURNER hold box )
+( see MOURNER )
 -- An old watchmaker was waiting by a grave. He opened the box, and in it was a cuckoo clock. 'It was my wife's,' he said. 'It's never stopped, not once. I wanted her to hear it today. It's our anniversary.'
 === c4 | Insulin | night_cafe
 ? Forty people are cut off by cracks at the far corner, and a boy among them needs his insulin.

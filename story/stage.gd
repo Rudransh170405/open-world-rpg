@@ -46,10 +46,15 @@ var _walks: Array[WalkTo] = []  ## who is still on the way to his mark
 var _sky: SkyFlight
 var _flight := {}               ## he is on his way across the city: {at, yaw, then, phase, t}
 var streamer: WorldStreamer
+var bits: StageBits             ## coins, crowds, somebody who walks off: what the narrator tells, shown
 
 func setup() -> void:
 	ui.answered.connect(choose)
 	ui.skipped.connect(skip)
+	bits = StageBits.new()
+	bits.name = "StageBits"
+	bits.stage = self
+	add_child(bits)
 	if rig != null:
 		_shot = TalkShot.new()
 		_shot.name = "StageShot"
@@ -407,13 +412,15 @@ func _gesture(who: StringName, text: String) -> void:
 		_him.hold(&"phone")
 		_him.play("cell_phone_talk_01" if who == &"HIM" else "cell_phone_listen_01", -1.0, 0.4)
 		return
-	if who == &"HIM":
+	if bits.low.has(player):
+		pass
+	elif who == &"HIM":
 		_him.play(talk, -1.0, 0.5)
 	elif not _busy_clip(_him.clip):
 		_him.play("gestic_listen_neutral_01", -1.0, 0.5)
 	for n: StringName in actors:
 		var p: CharacterPawn = actors[n]
-		if not is_instance_valid(p) or p.has_meta(&"seated"):
+		if not is_instance_valid(p) or p.has_meta(&"seated") or bits.low.has(p):
 			continue
 		var a := p.get_node_or_null(^"PedAnimator") as PedAnimator
 		if a == null or (n != who and _busy_clip(a.clip)):
@@ -558,6 +565,12 @@ func _act(w: Array) -> bool:
 				p.queue_free()
 			actors.erase(StringName(w[1]))
 		_:
+			if String(w[0]) in StageBits.WORDS:
+				bits.word(PackedStringArray(w))
+				return false
+			if w.size() > 1 and String(w[1]) in StageBits.VERBS:
+				bits.does(w[0], w[1], PackedStringArray(w.slice(2)))
+				return false
 			var id := StringName(w[0])
 			var clip := " ".join(w.slice(1))
 			if id == &"HIM":
@@ -679,6 +692,7 @@ func _end() -> void:
 func stop() -> void:
 	if not playing:
 		return
+	bits.clear()
 	_end_stroll()
 	hands = false
 	on_phone = false
