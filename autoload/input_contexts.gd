@@ -5,7 +5,7 @@ extends Node
 
 signal context_changed(context: Context)
 
-enum Context { ON_FOOT, VEHICLE, MENU }
+enum Context { ON_FOOT, VEHICLE, MENU, PASTIME }   ## PASTIME: he is busy (Pastimes), the camera is free
 
 const STICK_DEADZONE := 0.2
 const STICK_CURVE := 1.5          # response exponent: fine aim near centre, full speed at the edge

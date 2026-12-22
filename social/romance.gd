@@ -526,20 +526,32 @@ func _sit_down() -> void:
 	var d := date
 	_open(d.id)
 	phase = &"wait"
-	ui.fade(1.0)
-	_after(0.6, func() -> void:
-		player.teleport(d.seats[0].pos, d.seats[0].yaw)
-		her.teleport(d.seats[1].pos, d.seats[1].yaw)
+	if _shot != null:
+		_shot.low = true
+		_shot.side_on = d.where == &"park"
+		rig.glide(2.2)
+	# they walk up to their seats and sit down
+	var i := 0
+	for p: CharacterPawn in [player, her]:
+		var s: Dictionary = d.seats[i]
+		var before: Vector3 = s.pos + Vector3.FORWARD.rotated(Vector3.UP, s.yaw) * 0.55 if d.where == &"park" else s.pos
+		_walks.append(WalkTo.make(p, _him if p == player else _her_anim(), [before, s.pos], s.yaw, s.clip))
+		i += 1
+	_arrived = func() -> void:
 		_seated = true
-		if _shot != null:
-			_shot.low = true
-			_shot.side_on = d.where == &"park"
-		if rig != null:
-			rig.cut()
-		_him.play(d.seats[0].clip, 0.0, 0.0)
-		_her_anim().play(d.seats[1].clip, 0.3, 0.0)
-		ui.fade(0.0)
-		_after(0.8, play_scene))
+		_after(0.8, play_scene)
+
+var _walks: Array[WalkTo] = []
+var _arrived := Callable()
+
+func _tick_walks(delta: float) -> void:
+	if _walks.is_empty():
+		return
+	_walks = _walks.filter(func(w: WalkTo) -> bool: return not w.step(delta))
+	if _walks.is_empty() and _arrived.is_valid():
+		var f := _arrived
+		_arrived = Callable()
+		f.call()
 
 func _stand_up() -> void:
 	var c: Vector3 = date.seats[2]
@@ -549,10 +561,9 @@ func _stand_up() -> void:
 	_seated = false
 	if _shot != null:
 		_shot.low = false
-	if rig != null:
-		rig.cut()
-	_him.play("idle_neutral_01", 0.0, 0.0)
-	_her_anim().play("idle_neutral_01", 0.0, 0.0)
+		rig.glide(1.0)
+	_him.play("idle_neutral_01", 0.0, 0.4)
+	_her_anim().play("idle_neutral_01", 0.0, 0.4)
 
 # --- the talk ---------------------------------------------------------------------------------------
 
@@ -575,7 +586,13 @@ func _open(id: StringName) -> void:
 	talking = id
 	her = her_pawn(id)
 	_greeted[id] = _now
+	if story != null and story.pastimes != null:
+		story.pastimes.quit()
 	_begin()
+	if story != null and story.profile.has("flowers"):   # bought in a shop, for her
+		story.profile.set_flag("flowers", false)
+		_feel(id, 4.0)
+		ui.note("You give her the flowers")
 	ui.speaker = Lovers.of(id).name
 	_show_love()
 
@@ -603,6 +620,7 @@ func _begin() -> void:
 	if rig != null:
 		_shot.setup(player, her)
 		rig.set_behaviour(_shot)
+		rig.glide(0.9)
 	if DisplayServer.get_name() != "headless":
 		_mouse = Input.mouse_mode
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -618,12 +636,13 @@ func stop_talk() -> void:
 	talking = &""
 	phase = &""
 	_timer = -1.0
+	_walks.clear()
+	_arrived = Callable()
 	_his = Callable()
 	_spoken = false
 	_let_go()
 	Voice.hush()
 	ui.end()
-	ui.fade(0.0)
 	if music != null:
 		music.tender = false
 	InputContexts.pop()
@@ -631,8 +650,10 @@ func stop_talk() -> void:
 		_him.wake()
 		_him.queue_free()
 	player.pinned = false
+	player.visible = true
 	player.intent = PawnIntent.new()
 	if is_instance_valid(her):
+		her.visible = true
 		var b := her.get_node_or_null(^"Brain")
 		if b != null:
 			b.set_physics_process(true)
@@ -643,6 +664,7 @@ func stop_talk() -> void:
 			her.pinned = (b as PedController).state == PedController.State.TASK
 	if rig != null:
 		rig.set_behaviour(rig.behaviour_named("OrbitFollow"))
+		rig.glide(1.0)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = _mouse
 	if id == &"stranger":
@@ -652,6 +674,7 @@ func stop_talk() -> void:
 
 ## They turn to each other and stand at a good distance (closer for a hug or a kiss).
 func _physics_process(delta: float) -> void:
+	_tick_walks(delta)
 	if talking == &"" or _seated or phase == &"wait" or not is_instance_valid(her):
 		return
 	var to := her.global_position - player.global_position
@@ -1018,27 +1041,36 @@ func _kiss_at_the_door() -> void:
 		_let_go()
 		_close_the_door())
 
-## The door closes behind them; the next thing we see is the morning.
+## The door closes behind them. The camera stays outside: it goes up over the roofs, the night
+## passes over the city, and it comes down again in the morning.
 func _close_the_door() -> void:
 	var id := talking
 	phase = &"wait"
 	ui.text = ""
 	ui.options = []
-	ui.fade(1.0)
+	story.stage.lift(2.6, -6.0)
 	Sfx.play(player, "heartbeat", player.global_position + Vector3.UP * 1.3, -6.0, 0.0)
 	story.remark.call_deferred(&"love")
-	_after(3.0, func() -> void:
-		story.profile.day += 1
-		story.profile.feel(4.0)
-		story.daylight.set_mood("day", 0.1)
-		player.health.reset()
-		story.save()
-		ui.note("The next morning")
-		ui.fade(0.0)
-		_scene = {counts = &"morning"}
-		_beats = [Nights.MORNING[id][story.profile.day % Nights.MORNING[id].size()]]
-		_beat = 0
-		_ask())
+	_after(2.6, func() -> void:
+		player.visible = false
+		her.visible = false
+		story.daylight.set_mood("day", 3.5)
+		_after(4.2, _the_morning.bind(id)))
+
+func _the_morning(id: StringName) -> void:
+	player.visible = true
+	her.visible = true
+	story.profile.day += 1
+	story.profile.feel(4.0)
+	player.health.reset()
+	story.save()
+	ui.note("The next morning")
+	if rig != null:
+		story.stage.come_down(_shot, 2.6)
+	_scene = {counts = &"morning"}
+	_beats = [Nights.MORNING[id][story.profile.day % Nights.MORNING[id].size()]]
+	_beat = 0
+	_after(2.0 if rig != null else 0.05, _ask)
 
 func _embrace(kind: StringName) -> void:
 	phase = &"embrace"

@@ -5,6 +5,7 @@ extends Node
 ## choices. One line leads to the next on E; Backspace skips to the next choice or the end. Also
 ## used for a talk with anyone in the street (stay = nobody is moved).
 
+signal starting                  ## a scene or a flight takes him now
 signal ended
 
 var player: CharacterPawn
@@ -40,7 +41,10 @@ var _stroll: Stroll
 var _rain: Rain
 var _spoken := false            ## a recording or voice is speaking this line
 var _quiet := 0.0              ## s since it ended
-var _black := false            ## after ( fade ): the narrator speaks over a black screen
+var _aloft := false            ## after ( fade ): the camera is over the roofs while the narrator speaks
+var _walks: Array[WalkTo] = []  ## who is still on the way to his mark
+var _sky: SkyFlight
+var _flight := {}               ## he is on his way across the city: {at, yaw, then, phase, t}
 var streamer: WorldStreamer
 
 func setup() -> void:
@@ -50,11 +54,108 @@ func setup() -> void:
 		_shot = TalkShot.new()
 		_shot.name = "StageShot"
 		rig.add_child(_shot)
+		_sky = SkyFlight.new()
+		_sky.name = "SkyFlight"
+		rig.add_child(_sky)
+
+# --- from one place to the next, without a cut --------------------------------------------------------
+
+const HIGH := 48.0              ## m over him, at least
+
+## The way out of a room for the camera: through the window.
+func _window(p: Vector3, out: bool) -> PackedVector3Array:
+	if not Flat.inside(p):
+		return []
+	var way := PackedVector3Array([Flat.ORIGIN + Vector3(1.8, 1.6, 2.6), Flat.ORIGIN + Vector3(1.8, 2.6, 11.0)])
+	if not out:
+		way.reverse()
+	return way
+
+## The camera leaves him and waits over the roofs (time passes, the narrator speaks).
+func lift(secs := 2.2, tilt := -15.0) -> void:
+	if rig == null:
+		return
+	var way := _window(rig.camera.global_position, true)
+	var yaw := rig.camera.global_rotation.y if way.is_empty() else PI
+	_sky.look_from(player.global_position + Vector3.UP * HIGH + Vector3.FORWARD.rotated(Vector3.UP, yaw) * (0.0 if way.is_empty() else 26.0), yaw, deg_to_rad(tilt))
+	rig.set_behaviour(_sky)
+	rig.glide(secs, way)
+
+func aloft() -> bool:
+	return rig != null and rig.behaviour == _sky
+
+## Down again, to whatever the camera shows next (`b`, or him).
+func come_down(b: CameraBehaviour = null, secs := 2.0) -> void:
+	if rig == null:
+		return
+	rig.set_behaviour(b if b != null else rig.behaviour_named("OrbitFollow"))
+	rig.glide(secs, _window(player.global_position, false))
+
+## The next picture is reached in a smooth move of at least `secs`.
+func ease_to(secs: float) -> void:
+	if rig != null and rig.gliding() < secs:
+		rig.glide(secs)
+
+func flying() -> bool:
+	return not _flight.is_empty()
+
+## Across the city: the camera rises over the roofs, travels to `at` and comes down there, where
+## he is. `then` runs as it begins to come down: what it sets up is what the camera arrives at.
+func fly(at: Vector3, yaw: float, then := Callable()) -> void:
+	starting.emit()
+	if rig == null:
+		bring(at)
+		player.teleport(floor_at(at) + Vector3.UP * 0.05, yaw)
+		if then.is_valid():
+			then.call()
+		return
+	var to := at - player.global_position
+	to.y = 0.0
+	var far := to.length()
+	_flight = {at = at, yaw = yaw, then = then, phase = &"up", t = 0.0, far = far, pinned = player.pinned, safe = player.health.invulnerable}
+	player.pinned = true
+	player.velocity = Vector3.ZERO
+	player.intent = PawnIntent.new()
+	player.health.invulnerable = true
+	InputContexts.push(InputContexts.Context.MENU)
+	_flight.high = clampf(far * 0.25, HIGH, 130.0)
+	if rig.behaviour != _sky:
+		var way := _window(rig.camera.global_position, true)
+		var head := atan2(-to.x, -to.z) if far > 5.0 else rig.camera.global_rotation.y
+		_sky.look_from(player.global_position + Vector3.UP * _flight.high + (Vector3.ZERO if way.is_empty() else Vector3(0, 0, 26)), head, deg_to_rad(-28.0))
+		rig.set_behaviour(_sky)
+		rig.glide(1.7, way)
+
+func _fly(delta: float) -> void:
+	var f := _flight
+	f.t += delta
+	if f.phase == &"up" and rig.gliding() <= 0.0:
+		f.phase = &"over"
+		f.t = 0.0
+		player.teleport(f.at + Vector3.UP * 0.1, f.yaw)   # the streets there load while the camera is on its way
+		var back := Vector3.BACK.rotated(Vector3.UP, f.yaw)
+		_sky.look_from(f.at + Vector3.UP * f.high + back * f.high * 0.45, f.yaw, deg_to_rad(-52.0))
+		rig.glide(clampf(f.far / 240.0, 0.9, 3.0))
+	elif f.phase == &"over" and rig.gliding() <= 0.0 and f.t > 0.5 and (streamer == null or streamer.is_settled() or f.t > 9.0):
+		if streamer != null and f.t > 9.0:
+			streamer.prime()
+		_flight = {}
+		player.teleport(floor_at(f.at) + Vector3.UP * 0.05, f.yaw)
+		player.pinned = f.pinned
+		player.health.invulnerable = f.safe
+		InputContexts.pop()
+		rig.yaw = f.yaw
+		rig.pitch = deg_to_rad(-12.0)
+		come_down()
+		if (f.then as Callable).is_valid():
+			(f.then as Callable).call()
+		rig.glide(2.0, _window(player.global_position, false))   # to whatever `then` has set up
 
 ## Starts a scene. `who` = NAME -> pawn. With `at`, everybody is put in place there first.
 func play(lines: Array, who: Dictionary, done := Callable(), at := Vector3.INF, yaw := 0.0) -> void:
 	if playing:
 		return
+	starting.emit()
 	playing = true
 	actors = who
 	_done = done
@@ -83,20 +184,31 @@ func play(lines: Array, who: Dictionary, done := Callable(), at := Vector3.INF, 
 	if DisplayServer.get_name() != "headless":
 		_mouse = Input.mouse_mode
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if rig != null:
-		var first := _first()
-		_shot.setup(player, first if first != null else player)
-		_shot.solo = first == null
-		_shot.snap = placed
-		rig.set_behaviour(_shot)
-	if placed:
-		_at = at
-		ui.fade(1.0)
+	_walks.clear()
+	_at = at if placed else player.global_position
+	if placed and rig == null:
 		_wait = 0.5
 		_place.call_deferred(at, yaw)
+	elif placed and (aloft() or player.global_position.distance_to(at) > WALK_IN):
+		fly(at, yaw, func() -> void:
+			_place(at, yaw)
+			_open_shot()
+			_next())
 	else:
-		_at = player.global_position
+		if placed:
+			_take_places(at, yaw)
+		if rig != null:
+			_open_shot()
+			ease_to(1.3)
 		_next()
+
+const WALK_IN := 26.0           ## m: from further away he doesn't walk to his mark
+
+func _open_shot() -> void:
+	var first := _first()
+	_shot.setup(player, first if first != null else player)
+	_shot.solo = first == null
+	rig.set_behaviour(_shot)
 
 ## Nobody stands with stiff arms until it is his turn to speak.
 func _stand(p: CharacterPawn) -> void:
@@ -125,7 +237,12 @@ func _hold(p: CharacterPawn, on: bool) -> void:
 	p.velocity = Vector3.ZERO
 	p.pinned = on or (b is PedController and (b as PedController).state == PedController.State.TASK)
 
-## Cole in the middle, the others round him in an arc.
+## Cole in the middle, the others round him in an arc: the place of the `i`th of them and the way
+## he looks.
+static func arc(at: Vector3, yaw: float, i: int) -> Array:
+	var side := deg_to_rad([0.0, 38.0, -38.0, 72.0, -72.0][i % 5])
+	return [at + Vector3.FORWARD.rotated(Vector3.UP, yaw + side) * (1.45 + 0.15 * (i % 2)), yaw + side + PI]
+
 func _place(at: Vector3, yaw: float) -> void:
 	bring(at)
 	player.teleport(floor_at(at), yaw)
@@ -134,12 +251,40 @@ func _place(at: Vector3, yaw: float) -> void:
 		var p: CharacterPawn = actors[n]
 		if not is_instance_valid(p):
 			continue
-		var side := deg_to_rad([0.0, 38.0, -38.0, 72.0, -72.0][i % 5])
-		var off := Vector3.FORWARD.rotated(Vector3.UP, yaw + side) * (1.45 + 0.15 * (i % 2))
-		p.teleport(floor_at(at + off), yaw + side + PI)
+		var a := arc(at, yaw, i)
+		p.teleport(floor_at(a[0]), a[1])
 		i += 1
-	if _shot != null:
-		_shot.snap = true
+
+## The same, but everybody walks there.
+func _take_places(at: Vector3, yaw: float) -> void:
+	_walk(player, floor_at(at), yaw)
+	var i := 0
+	for n: StringName in actors:
+		var p: CharacterPawn = actors[n]
+		if not is_instance_valid(p):
+			continue
+		var a := arc(at, yaw, i)
+		i += 1
+		if p.global_position.distance_to(a[0]) > WALK_IN:
+			p.teleport(floor_at(a[0]), a[1])
+		else:
+			_walk(p, floor_at(a[0]), a[1])
+
+func _walk(p: CharacterPawn, to: Vector3, yaw: float) -> void:
+	var a := _him if p == player else p.get_node_or_null(^"PedAnimator") as PedAnimator
+	if a == null or a.awake:
+		p.teleport(to, yaw)
+		return
+	_walks = _walks.filter(func(w: WalkTo) -> bool: return w.pawn != p)
+	_walks.append(WalkTo.make(p, a, [to], yaw))
+
+## A clip for somebody: now, or as soon as he is where he is going.
+func _does(p: CharacterPawn, a: PedAnimator, clip: String, from := 0.0) -> void:
+	for w in _walks:
+		if w.pawn == p:
+			w.after = clip
+			return
+	a.play(clip, from, 0.4)
 
 ## A long way: the streets there must be loaded before he stands in them.
 func bring(at: Vector3) -> void:
@@ -153,14 +298,15 @@ func floor_at(p: Vector3) -> Vector3:
 	return hit.position if not hit.is_empty() else p
 
 func _process(delta: float) -> void:
+	if flying():
+		_fly(delta)
+		return
 	if not playing:
 		return
 	if _wait >= 0.0:
 		_wait -= delta
 		if _wait < 0.0:
 			ui.title = ""
-			if not _black:
-				ui.fade(0.0)
 			_next()
 	elif _spoken:   # when the line is spoken, the talk goes on by itself
 		_quiet = 0.0 if Voice.speaking() else _quiet + delta
@@ -171,7 +317,10 @@ func _process(delta: float) -> void:
 
 ## Face to face (a street talk moves nobody but turns them).
 func _physics_process(delta: float) -> void:
-	if not playing:
+	if not playing or flying():
+		return
+	if not _walks.is_empty():
+		_walks = _walks.filter(func(w: WalkTo) -> bool: return not w.step(delta))
 		return
 	if _stroll != null:
 		_stroll.step(delta)
@@ -194,9 +343,13 @@ func _next() -> void:
 		var l: Dictionary = _queue.pop_front()
 		if l.get("when", "") != "" and not profile.allows(l.when):
 			continue
-		if _black and (l.kind in [&"say", &"title", &"choice"] or l.kind == &"do" and l.words[0] in ["crack", "stroll"]):
-			_black = false
-			ui.fade(0.0)
+		if _aloft and (l.kind in [&"say", &"title", &"choice"] or l.kind == &"do" and l.words[0] in ["crack", "stroll"]):
+			_aloft = false
+			come_down(_shot)
+		if l.kind in [&"say", &"title", &"choice"] and rig != null and (not _walks.is_empty() or rig.gliding() > 0.5):
+			_queue.push_front(l)   # first everybody is there, the camera too
+			_wait = 0.1
+			return
 		match l.kind:
 			&"say":
 				_say(l.who, l.text)
@@ -321,6 +474,7 @@ func _act(w: Array) -> bool:
 	match String(w[0]):
 		"shot":
 			if _shot != null:
+				ease_to(1.1)
 				var b := Basis(Vector3.UP, _yaw)
 				_shot.fixed = true
 				_shot.eye = _at + b * Vector3(float(w[1]), float(w[2]), float(w[3]))
@@ -329,10 +483,14 @@ func _act(w: Array) -> bool:
 		"phone":
 			on_phone = w[1] == "on"
 			_him.hold(&"phone" if on_phone else &"")
-			_him.play("cell_phone_listen_01" if on_phone else "idle_neutral_01", -1.0, 0.4)
+			_does(player, _him, "cell_phone_listen_01" if on_phone else "idle_neutral_01")
 		"mark":   # to a spot in the flat
 			var m := Flat.mark(StringName(w[2]))
-			(player if w[1] == "HIM" else actors[StringName(w[1])] as CharacterPawn).teleport(m[0], m[1])
+			var who: CharacterPawn = player if w[1] == "HIM" else actors[StringName(w[1])]
+			if rig != null and _count > 0 and who.global_position.distance_to(m[0]) < 9.0:
+				_walk(who, m[0], m[1])
+			else:
+				who.teleport(m[0], m[1])
 		"rain":
 			rain(w[1])
 		"music":
@@ -345,6 +503,7 @@ func _act(w: Array) -> bool:
 			var at := floor_at(_at + ahead * 6.0 + ahead.cross(Vector3.UP) * 1.5)
 			_cracks.append(Crack.open_at(fx, at))
 			if rig != null:
+				ease_to(0.5)
 				rig.add_trauma(0.7)
 				_shot.fixed = true
 				_shot.eye = _at + Vector3.UP * 1.5 + ahead * 2.3 - ahead.cross(Vector3.UP) * 0.8
@@ -362,10 +521,10 @@ func _act(w: Array) -> bool:
 			if rig != null:
 				rig.add_trauma(0.8)
 			Sfx.play(fx, "crack_open", player.global_position)
-		"fade":
-			ui.fade(1.0)
-			_black = true
-			_wait = 0.8
+		"fade":   # time passes: the camera goes up over the roofs
+			lift()
+			_aloft = rig != null
+			_wait = 1.4 if rig != null else 0.4
 			return true
 		"wait":
 			_wait = float(w[1])
@@ -374,11 +533,12 @@ func _act(w: Array) -> bool:
 			if _shot != null and _first() != null:
 				_shot.setup(player, _first())
 				_shot.side_on = true
-				_shot.snap = true
+				ease_to(1.0)
 		"look":
 			_frame(player if w[1] == "HIM" else actors.get(StringName(w[1])))
 		"high":   # from above, looking down on them
 			if _shot != null:
+				ease_to(1.4)
 				var back := Vector3.BACK.rotated(Vector3.UP, player.rotation.y)
 				_shot.fixed = true
 				_shot.eye = _at + Vector3.UP * 5.5 + back * 6.0
@@ -401,9 +561,9 @@ func _act(w: Array) -> bool:
 			var id := StringName(w[0])
 			var clip := " ".join(w.slice(1))
 			if id == &"HIM":
-				_him.play(clip, 0.0, 0.4)
+				_does(player, _him, clip)
 			elif is_instance_valid(actors.get(id)):
-				(actors[id].get_node(^"PedAnimator") as PedAnimator).play(clip, 0.0, 0.4)
+				_does(actors[id], actors[id].get_node(^"PedAnimator") as PedAnimator, clip)
 	return false
 
 func rain(how: String) -> void:
@@ -433,7 +593,7 @@ func _set_stroll(on: bool) -> bool:
 		if _shot != null:
 			_shot.setup(player, _first())
 			_shot.stroll = _stroll
-			_shot.snap = true
+			ease_to(1.2)
 	else:
 		_end_stroll()
 	return false
@@ -457,7 +617,7 @@ func _end_stroll() -> void:
 	if _shot != null:
 		_shot.stroll = null
 		_shot.setup(player, o if o != null else player)
-		_shot.snap = true
+		ease_to(1.0)
 
 ## What he picked he also says: not the things in brackets, those he does.
 static func aloud(t: String) -> String:
@@ -488,10 +648,10 @@ func choose(i: int) -> void:
 func skip() -> void:
 	if not playing or not _options.is_empty():
 		return
+	if flying():   # over the city: it goes on when he is there
+		return
 	_wait = -1.0
-	_black = false
 	ui.title = ""
-	ui.fade(0.0)
 	while not _queue.is_empty():
 		var l: Dictionary = _queue[0]
 		if l.kind == &"choice":
@@ -526,7 +686,13 @@ func stop() -> void:
 	_wait = -1.0
 	_spoken = false
 	_held_shot = false
-	_black = false
+	_walks.clear()
+	var high := _aloft
+	_aloft = false
+	if flying():   # called off on the way
+		player.pinned = _flight.pinned
+		_flight = {}
+		InputContexts.pop()
 	if music != null:
 		music.special = ""
 	Voice.hush()
@@ -536,7 +702,6 @@ func stop() -> void:
 	_cracks.clear()
 	ui.title = ""
 	ui.can_skip = false
-	ui.fade(0.0)
 	ui.end()
 	if music != null:
 		music.tender = false
@@ -550,6 +715,10 @@ func stop() -> void:
 	for n: StringName in actors:
 		_hold(actors[n], false)
 	if rig != null:
-		rig.set_behaviour(rig.behaviour_named("OrbitFollow"))
+		if high:
+			come_down()
+		else:
+			rig.set_behaviour(rig.behaviour_named("OrbitFollow"))
+			ease_to(1.0)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = _mouse

@@ -30,8 +30,6 @@ var _note := ""
 var _caption: Array = []     ## [name, text, s left]: said while he plays on
 var _note_left := 0.0
 var _bars := 0.0
-var _fade := 0.0
-var _fade_to := 0.0
 var _rects: Array[Rect2] = []
 var _canvas: Control
 var _guard := 0.0            ## s before input counts (the key that opened it is still down)
@@ -104,15 +102,11 @@ func note(t: String) -> void:
 func caption(name: String, line: String, secs: float) -> void:
 	_caption = [name, line, secs]
 
-func fade(to: float) -> void:
-	_fade_to = to
-
 func _process(delta: float) -> void:
 	_guard = maxf(0.0, _guard - delta)
 	_shown += delta * TYPE_SPEED
 	_note_left = maxf(0.0, _note_left - delta)
 	_bars = move_toward(_bars, 1.0 if open else 0.0, delta * 4.0)
-	_fade = move_toward(_fade, _fade_to, delta * 2.5)
 	if not _caption.is_empty():
 		_caption[2] -= delta
 		if _caption[2] <= 0.0:
@@ -203,8 +197,6 @@ func _draw() -> void:
 		var h := s.y * 0.09 * _bars
 		_canvas.draw_rect(Rect2(0, 0, s.x, h), Color.BLACK)
 		_canvas.draw_rect(Rect2(0, s.y - h, s.x, h), Color.BLACK)
-	if _fade > 0.0:   # under the words: a voice may speak over a black screen
-		_canvas.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, _fade))
 	if open and not text.is_empty():
 		var w := minf(s.x - 80.0, 860.0)
 		var x := (s.x - w) * 0.5

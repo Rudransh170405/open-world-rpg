@@ -50,7 +50,7 @@ func _story() -> void:
 				else:
 					var i := n.find(":")
 					_add(n.left(i), n.substr(i + 1))
-	for r: String in Story.REMARKS.values() + Story.AGAIN + Story.TOLD + [Story.CALL]:
+	for r: String in Story.REMARKS.values() + Story.AGAIN + Story.TOLD + [Story.CALL] + Pastimes.spoken():
 		_add("NARRATOR", r)
 
 func _lines(lines: Array, ped: Array = []) -> void:
@@ -112,7 +112,7 @@ func _street() -> void:
 	for m: Dictionary in StoryBook.talk("chats"):
 		var t: String = String(m.id).get_slice("_", 0)
 		_lines(m.steps[0].lines, ["f_warm", "f_sour", "f_scared", "f_bold"] if t == "f" else ["f_" + t, "m_" + t])
-	for t: String in StreetTalk.ASKS.life + StreetTalk.ASKS.cracks + StreetTalk.ASKS.rumour + StreetTalk.GREET + StreetTalk.LEAVE:
+	for t: String in StreetTalk.ASKS.life + StreetTalk.ASKS.cracks + StreetTalk.ASKS.rumour + StreetTalk.GREET + StreetTalk.LEAVE + StreetTalk.HAIL + StreetTalk.RUDE:
 		_his(t)
 	for o: PackedStringArray in StreetTalk.overheard():
 		for i in o.size():

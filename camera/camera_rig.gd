@@ -23,6 +23,11 @@ var _noise := FastNoiseLite.new()
 var _shake_t := 0.0
 var _last_target := Vector3.INF
 var _cut := true
+var _left := 0.0                  ## s of a glide still to go
+var _long := 1.0
+var _was := Transform3D.IDENTITY  ## where the glide began
+var _was_fov := 60.0
+var _via := PackedVector3Array()
 
 func _ready() -> void:
 	top_level = true
@@ -75,6 +80,44 @@ func _apply_shake(delta: float) -> void:
 func cut() -> void:
 	_cut = true
 
+## Whatever the camera does from now on, it gets there in one smooth move from where it is: no cut
+## and no black screen between two places, two scenes, a scene and the game. `via` = points on the
+## way (out through a window).
+func glide(secs: float, via := PackedVector3Array()) -> void:
+	_was = camera.global_transform
+	_was_fov = camera.fov
+	_long = maxf(secs, 0.01)
+	_left = _long
+	_via = via
+
+## Seconds until it is there.
+func gliding() -> float:
+	return _left
+
+func _apply_glide(delta: float) -> void:
+	if _left <= 0.0:
+		return
+	_left -= delta
+	var length := arm.get_hit_length()
+	if _left <= 0.0:
+		camera.transform = Transform3D(Basis(), Vector3(0, 0, length))
+		return
+	var e := smoothstep(0.0, 1.0, 1.0 - _left / _long)
+	var to := arm.global_transform * Transform3D(Basis(), Vector3(0, 0, length))
+	var at := _was.origin.lerp(to.origin, e)
+	if not _via.is_empty():
+		var way := Curve3D.new()
+		way.add_point(_was.origin)
+		for i in _via.size():
+			var before := _was.origin if i == 0 else _via[i - 1]
+			var after := to.origin if i == _via.size() - 1 else _via[i + 1]
+			var bend := (after - before).normalized() * minf(_via[i].distance_to(before), _via[i].distance_to(after)) * 0.3
+			way.add_point(_via[i], -bend, bend)
+		way.add_point(to.origin)
+		at = way.sample_baked(e * way.get_baked_length())
+	camera.global_transform = Transform3D(Basis(_was.basis.get_rotation_quaternion().slerp(to.basis.get_rotation_quaternion(), e)), at)
+	camera.fov = lerpf(_was_fov, camera.fov, e)
+
 func target_position() -> Vector3:
 	return target.get_global_transform_interpolated().origin
 
@@ -105,3 +148,4 @@ func _process(delta: float) -> void:
 	if _cut:
 		arm.force_update_transform()
 	_cut = false
+	_apply_glide(delta)

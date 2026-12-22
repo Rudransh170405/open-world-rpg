@@ -198,6 +198,7 @@ func _bus_stop(p: Vector3, out: Vector3, along: Vector3, deg: float) -> void:
 	_box(p - out * 0.32 + Vector3(0, SEAT - 0.03, 0), _dims(along, 2.6, 0.06, 0.4), WOOD)
 	_rod(p + along * 3.2 + out * 0.6 + Vector3(0, 1.5, 0), 0.05, 3.0, STEEL)
 	_deco(p + along * 3.2 + out * 0.6 + Vector3(0, 2.8, 0), _dims(along, 0.7, 0.7, 0.08), Color(0.1, 0.3, 0.6))
+	stops.append({pos = at(p + out * 0.35 + along * 1.4), yaw = yaw(deg)})
 	_sign("BUS", p + along * 3.2 + out * 0.66 + Vector3(0, 2.8, 0), 0.26, Color.WHITE, deg)
 	_spot(p - out * 0.3 + along * 0.6, deg, SIT_WAIT)
 	if rng.randf() < 0.6:
@@ -461,8 +462,14 @@ func _flats() -> void:
 	var h := 4.0 + floors * 3.5
 	var c := _tint(_pick(PLASTER + BRICKS), SHOPFRONT if district != HOMES else GRID)
 	var w := rng.randf_range(34.0, 41.0)
-	_wall(Vector3(0, h * 0.5, -4), Vector3(w, h, 26), c)
-	if not home:
+	if home:   # his house has a real staircase (Stairwell): the walls leave it room
+		var a := Stairwell.LEFT
+		var b := Stairwell.RIGHT
+		_wall(Vector3((a - w * 0.5) * 0.5, h * 0.5, -4), Vector3(a + w * 0.5, h, 26), c)
+		_wall(Vector3((b + w * 0.5) * 0.5, h * 0.5, -4), Vector3(w * 0.5 - b, h, 26), c)
+		_wall(Vector3((a + b) * 0.5, h * 0.5, (Stairwell.BACK - 17.0) * 0.5), Vector3(b - a, h, Stairwell.BACK + 17.0), c)
+	else:
+		_wall(Vector3(0, h * 0.5, -4), Vector3(w, h, 26), c)
 		_roof_stuff(Vector3(0, 0, -4), Vector2(w, 26), h, c.darkened(0.25))
 	var cols := rng.randi_range(2, 4)
 	for f in range(1, floors + 1):
@@ -470,7 +477,8 @@ func _flats() -> void:
 			var x := (float(i) - (cols - 1) * 0.5) * w / cols
 			_deco(Vector3(x, 0.4 + f * 3.5, 9.7), Vector3(4.2, 0.16, 1.5), c.darkened(0.3))
 			_deco(Vector3(x, 0.95 + f * 3.5, 10.4), Vector3(4.2, 0.9, 0.07), c.lightened(0.2) if (f + i) % 3 != 0 else STEEL)
-	_door(Vector3(0, 0, 9.05), Color(0.35, 0.12, 0.1) if home else WOOD.darkened(0.3), 1.8)
+	if not home:
+		_door(Vector3(0, 0, 9.05), WOOD.darkened(0.3), 1.8)
 	if district != HOMES:
 		_deco(Vector3(-w * 0.28, 3.5, 9.15), Vector3(w * 0.36, 0.8, 0.25), DARK)
 		_sign(_pick(SHOP_NAMES), Vector3(-w * 0.28, 3.5, 9.3), 0.5, Color(1, 0.96, 0.86))

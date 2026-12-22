@@ -7,6 +7,7 @@ extends Node
 
 const FILE := "res://data/talk/street.talk"
 const RANGE := 2.3
+const HAIL_RANGE := 9.0
 const TEMPERS: Array[StringName] = [&"warm", &"sour", &"scared", &"bold"]
 const NAMES_F := ["Marta", "Ilona", "Greta", "Sofia", "Anneke", "Dina", "Petra", "Hanna", "Nadia", "Vera", "Clara", "Judith"]
 const NAMES_M := ["Pavel", "Emil", "Marcus", "Tomas", "Aldo", "Reza", "Felix", "Anton", "Victor", "Hugo", "Samir", "Leon"]
@@ -19,6 +20,9 @@ const ASKS := {
 	cracks = ["What do you make of the cracks?", "Seen any cracks round here?", "Aren't you scared of them?"],
 	rumour = ["Heard anything?", "Anything going on?", "What's the word on the street?"],
 }
+## O: a word in passing, kind or not, without stopping (Shift+O: not).
+const HAIL := ["Morning.", "Evening.", "Hey there.", "Nice day for it.", "Mind how you go."]
+const RUDE := ["What are you looking at?", "Out of my way.", "Nobody asked you.", "Did you lose a bet with that hat?"]
 const LEAVE := ["I'll let you go.", "Take care.", "Nothing. Have a good one."]
 
 static var _rows: Array = []
@@ -89,6 +93,9 @@ func words(who: Dictionary, topic: StringName, turn := 0) -> String:
 
 func _process(delta: float) -> void:
 	_exchange(delta)
+	_wave(delta)
+	if Input.is_action_just_pressed("greet") and InputContexts.is_active(InputContexts.Context.ON_FOOT):
+		greet(Input.is_key_pressed(KEY_SHIFT))
 	_look -= delta
 	if _look <= 0.0:
 		_look = 0.2
@@ -100,12 +107,50 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("interact") and InputContexts.is_active(InputContexts.Context.ON_FOOT):
 		start(near)
 
-func _nearest() -> CharacterPawn:
+var _hand: Reach
+var _hand_t := 0.0
+
+## He says a word to whoever is in front of him, raises a hand, and gets what he gave.
+func greet(rude: bool) -> void:
+	var p := _nearest(HAIL_RANGE)
+	if p == null:
+		return
+	var who := person(p)
+	var line: String = RUDE[_rng.randi() % RUDE.size()] if rude else HAIL[[0, 2, 3, 4][_rng.randi() % 4] if story.daylight.mood == "day" else [1, 2, 4][_rng.randi() % 3]]
+	story.romance.ui.bubble(story.player, "", line, 2.2, "HIM")
+	story.romance.ui.bubble(p, "", words(who, &"rude" if rude else &"hail", _rng.randi() % 60), 3.0, key(p))
+	var b := p.get_node(^"Brain") as PedController
+	if rude:
+		story.profile.feel(-1.0)
+		b.notice(story.player, 4.0, {&"warm": "gestic_shrug_01", &"sour": "gestic_talk_angry_01", &"scared": "idle_nervous_01", &"bold": "gestic_talk_angry_01"}[who.temper])
+	else:
+		if not who.has("hailed"):
+			story.profile.feel(0.5)
+		who.hailed = true
+		b.notice(story.player, 3.0, "wave_01" if who.temper != &"sour" else "idle_neutral_01")
+		if _hand == null:
+			_hand = Reach.of(story.player)
+		_hand.palm = &"front"
+		_hand_t = 1.1
+
+func _wave(delta: float) -> void:
+	if _hand == null:
+		return
+	_hand_t -= delta
+	var p := story.player
+	if _hand_t > 0.0:
+		_hand.one("Right", p.global_position + p.global_basis.x * (0.34 + 0.05 * sin(_hand_t * 14.0)) - p.global_basis.z * 0.22 + Vector3.UP * 1.62)
+	elif _hand_t > -0.4:
+		_hand.rest()
+	else:
+		_hand.queue_free()
+		_hand = null
+
+func _nearest(d := RANGE) -> CharacterPawn:
 	var s := story
 	if s.busy() or not s.runner._on_foot() or s.romance._enemies_near(16.0) or s.player.weapons.is_swinging() or (s.player.carry != null and s.player.carry.holding()):
 		return null
 	var best: CharacterPawn = null
-	var d := RANGE
 	for p in s.population.peds:
 		if not is_instance_valid(p) or p.health.dead or p.has_meta(&"story"):
 			continue

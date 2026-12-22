@@ -37,7 +37,7 @@ const AT := {
 	&"harbour_far": [Vector4i(5, 0, -1, -1), "the voices"],
 	&"market": [&"lot", Vector4i(-3, 0, -1, 1), Vector3(0, 0, 15.5), "the market"],
 	&"club": [&"lot", Vector4i(-2, 1, 1, -1), Vector3(-6, 0, 10.5), "the Velvet"],
-	&"home": [Vector4i(-3, 1, -1, 1), "Cole's flat"],
+	&"home": [&"lot", Vector4i(-3, 1, -1, 1), Vector3(7.6, 0, 11.6), "your house"],
 	&"adler": [Vector4i(-1, -2, 1, 1), "the Adlers' house"],
 	&"hedda": [Vector4i(-2, -4, 1, -1), "Hedda's corner"],
 	&"lena_house": [Vector4i(1, 3, -1, -1), "the yellow house"],
@@ -87,7 +87,7 @@ static func _lot(l: Vector4i, p: Vector3) -> Vector3:
 
 ## How close is there.
 static func near(id: StringName) -> float:
-	return 1.3 if id == &"flat_door" else 7.0
+	return 1.3 if id == &"flat_door" else (3.0 if id == &"home" else 7.0)
 
 static func _venue(kind: StringName, nth: int) -> Venues:
 	var i := 0

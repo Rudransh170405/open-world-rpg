@@ -3,6 +3,10 @@ extends Node
 ##   play N KIND [WHO] at PLACE     a timing-ring step: pictures at three ring sizes and after a hit
 ##   scene MISSION STEP [LINES]     a scene of the story from its step on, one picture per line
 ##   look PLACE MOOD                the place as he sees it in that light (day dusk night crack other)
+##   stairs                         the way from his flat down to the street, step by step
+##   do KIND N WORD...              the N-th place whose text holds WORD..., done for a while (KIND names the picture)
+##   watch ID STEP N EVERY          a mission from STEP on, a picture every EVERY frames, whatever happens
+##   fly FROM TO                    the camera's way over the roofs from one place to another
 ##   date WHO                       the bench in the park with her, at night
 
 var main: Node
@@ -33,9 +37,13 @@ func _go() -> void:
 		var w := a.split(" ")
 		match w[0]:
 			"play": await _play(st, a)
+			"watch": await _watch(st, w)
 			"scene": await _scene(st, w)
 			"look": await _look(st, w)
 			"date": await _date(st, w)
+			"stairs": await _stairs()
+			"do": await _do(st, w)
+			"fly": await _fly(st, w)
 		print("shots: ", a)
 	get_tree().quit()
 
@@ -52,6 +60,72 @@ func _look(st: Story, w: PackedStringArray) -> void:
 	await _frames(30)
 	await _shot("look_%s_%s" % [w[1], w[2]])
 
+func _stairs() -> void:
+	var way := Stairwell.way_down().slice(16)   # the last floors
+	var p: CharacterPawn = main.player
+	_go_to(main.story, &"flat")
+	p.teleport(way[0], 0.0)
+	main.rig.yaw = 0.0
+	main.rig.cut()
+	await _frames(20)
+	await _shot("stairs_00")
+	var a := WalkTo.make(p, PedAnimator.borrow(p), way, 0.0)
+	a.speed = 2.0
+	p.pinned = true
+	var n := 0
+	while not a.step(0.05) and n < 1500:
+		a._t = 0.0
+		n += 1
+		main.rig.yaw = lerp_angle(main.rig.yaw, p.rotation.y, 0.06)
+		await _frames(1)
+		if n % 45 == 0 and n < 700 or n % 200 == 0:
+			await _shot("stairs_%04d" % n)
+	await _shot("stairs_end")
+	a.anim.wake()
+	p.pinned = false
+
+func _do(st: Story, w: PackedStringArray) -> void:
+	var word := " ".join(w.slice(3))
+	var found: Array = PastimePlaces.all().filter(func(e: Dictionary) -> bool: return String(e.text).contains(word))
+	if w[1] == "home":
+		_go_to(st, &"flat")
+		await _frames(5)
+		found = st.pastimes._at_home(st.player.global_position).filter(func(e: Dictionary) -> bool: return e.text.contains(word))
+	if found.is_empty():
+		push_error("nothing: " + word)
+		return
+	var e: Dictionary = found[int(w[2])]
+	st.player.teleport(e.pos + Vector3.UP * 0.05, e.yaw)
+	if main.streamer != null:
+		main.streamer.prime()
+	await _frames(25)
+	if e.do == &"order":
+		var t: Dictionary = PastimePlaces.menus()[e.menu].things[1]
+		st.pastimes._buy(e, t)
+		e = st.pastimes._next
+		st.pastimes._next = {}
+	st.pastimes.begin(e)
+	for i in 400:
+		await _frames(1)
+		if st.pastimes.phase == &"do":
+			break
+	for i in 6:
+		main.rig.yaw = st.player.rotation.y + 0.5 + i * 0.5
+		main.rig.pitch = -0.12
+		await _frames(6)
+		st.pastimes.hit()
+		await _frames(7 + i * 2)
+		await _shot("do_%s_%d" % [w[1], i])
+	st.pastimes.quit()
+
+func _fly(st: Story, w: PackedStringArray) -> void:
+	_go_to(st, StringName(w[1]))
+	await _frames(20)
+	st.stage.fly(Places.pos(StringName(w[2])), Places.yaw(StringName(w[2])))
+	for i in 16:
+		await _frames(9)
+		await _shot("fly_%s_%s_%02d" % [w[1], w[2], i])
+
 func _scene(st: Story, w: PackedStringArray) -> void:
 	var m: Dictionary = StoryBook.main().filter(func(x: Dictionary) -> bool: return x.id == w[1])[0]
 	var from := int(w[2])
@@ -65,6 +139,18 @@ func _scene(st: Story, w: PackedStringArray) -> void:
 		if not st.stage.playing:
 			break
 		st.stage.choose(0)
+	st.runner.abort()
+
+func _watch(st: Story, w: PackedStringArray) -> void:
+	var m: Dictionary = StoryBook.main().filter(func(x: Dictionary) -> bool: return x.id == w[1])[0]
+	_go_to(st, MissionRunner._place_before(m, int(w[2])))
+	st.runner.start(m, int(w[2]))
+	for i in int(w[3]):
+		await _frames(int(w[4]))
+		print("watch %d: %s step %d flying=%s playing=%s glide=%.1f line=%s" % [i, st.runner.phase, st.runner.index, st.stage.flying(), st.stage.playing, main.rig.gliding(), st.romance.ui.text.left(40)])
+		await _shot("%s_%s_%03d" % [w[1], w[2], i])
+		if st.stage.playing and not st.stage._options.is_empty():
+			st.stage.choose(0)
 	st.runner.abort()
 
 func _date(st: Story, w: PackedStringArray) -> void:

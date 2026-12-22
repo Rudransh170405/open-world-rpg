@@ -64,8 +64,10 @@ JONAS: Last week I had a cold!
   JONAS: Then buy your onions and come. My shift starts at noon, I've got time.
 HIM: Fine. First the market, then the park.
 ( phone off )
-> go flat_door | Leave your flat: walk to the door
-> put home | ...
+> go home | Go out: over the roof and down the stairs to the street
++ NARRATOR: He lived on the roof. Six floors, no lift, and a view that he never paid enough rent for.
++ HIM: One day I'll live on the first floor.
++ NARRATOR: Whose bicycle that is at the bottom, nobody knows. It was there before the house, I think.
 
 === p02 | Six onions | market
 ? Buy six onions for Mum's soup. The market's just up the road.

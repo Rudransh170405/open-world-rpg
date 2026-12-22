@@ -20,6 +20,7 @@ var mission := ""               ## the main mission under way
 var step := 0
 var day := 1
 var voices := true
+var sweat := {}                 ## stat -> what he has worked for it on his own (Pastimes)
 var love_gain := 0.0            ## what a walk with somebody did ("love+4" in a script), taken by whoever started it
 
 func set_flag(f: String, on := true) -> void:
@@ -59,6 +60,19 @@ func train(stat: StringName) -> bool:
 	if int(stats[stat]) >= STAT_MAX or money < price(stat):
 		return false
 	money -= price(stat)
+	stats[stat] = int(stats[stat]) + 1
+	changed.emit()
+	return true
+
+## Free exercise: after enough of it the stat grows by itself (more for each step).
+func exercise(stat: StringName, by: float, first: int) -> bool:
+	if int(stats[stat]) >= STAT_MAX or by <= 0.0:
+		return false
+	var k := String(stat)
+	sweat[k] = float(sweat.get(k, 0.0)) + by
+	if sweat[k] < first * (int(stats[stat]) + 1):
+		return false
+	sweat[k] = 0.0
 	stats[stat] = int(stats[stat]) + 1
 	changed.emit()
 	return true
@@ -103,7 +117,7 @@ func to_dict() -> Dictionary:
 	for k: StringName in stats:
 		st[String(k)] = stats[k]
 	return {"version": VERSION, "money": money, "humanity": humanity, "flags": flags.keys(), "stats": st, "jobs": jobs.duplicate(),
-		"done": done.keys(), "mission": mission, "step": step, "day": day, "voices": voices}
+		"done": done.keys(), "mission": mission, "step": step, "day": day, "voices": voices, "sweat": sweat.duplicate()}
 
 func from_dict(d: Dictionary) -> bool:
 	var v := int(d.get("version", 0))
@@ -124,6 +138,10 @@ func from_dict(d: Dictionary) -> bool:
 	done = {}
 	for m: Variant in d.get("done", []):
 		done[String(m)] = true
+	sweat = {}
+	var sw: Dictionary = d.get("sweat", {})
+	for k: Variant in sw:
+		sweat[String(k)] = maxf(0.0, float(sw[k]))
 	mission = String(d.get("mission", ""))
 	step = maxi(0, int(d.get("step", 0)))
 	day = maxi(1, int(d.get("day", 1)))

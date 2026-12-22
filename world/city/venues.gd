@@ -50,6 +50,9 @@ var buildings: Array[Dictionary] = []   ## {centre, size, color}: walls with win
 var shapes: Array[Dictionary] = []      ## {type, centre, size, color, solid, tilt}: everything else
 var signs: Array[Dictionary] = []       ## {text, pos, yaw, size, color}
 var cars: Array[Dictionary] = []        ## {pos, yaw, kind, paint}: parked here, drivable (CarSpots)
+var labels: Array[Dictionary] = []      ## {text, pos, yaw}: shop signs, kept at run time too (PastimePlaces)
+var seats: Array[Dictionary] = []       ## {pos, yaw}: every place on a bench or café chair
+var stops: Array[Dictionary] = []       ## {pos, yaw}: bus stops
 var spots: Array[Dictionary] = []       ## {pos, yaw, clips, role, hold, who, laps, venue}
 
 static var baking := false      ## the city builder is asking: lots (CityLots) lay out their walls too
@@ -113,6 +116,7 @@ func _ball(centre: Vector3, size: Vector3, color: Color) -> void:
 	shapes.append({type = &"ball", centre = at(centre), size = size, color = color, solid = false})
 
 func _sign(text: String, pos: Vector3, size: float, color := Color.WHITE, deg := 0.0) -> void:
+	labels.append({text = text, pos = at(pos), yaw = yaw(deg)})
 	if not baking and self is CityLots:
 		return
 	signs.append({text = text, pos = at(pos), yaw = yaw(deg) + PI, size = size, color = color})
@@ -136,6 +140,8 @@ func _bench(p: Vector3, deg: float, people: Array = [SIT, SIT], role: StringName
 	_box(p - f * 0.25 + Vector3(0, SEAT + 0.28, 0), long + f.abs() * 0.05 + Vector3(0, 0.36, 0), WOOD)
 	for e: float in [-0.7, 0.7]:
 		_box(p + side * e + Vector3(0, SEAT * 0.5 - 0.03, 0), side.abs() * 0.07 + f.abs() * 0.4 + Vector3(0, SEAT - 0.06, 0), STEEL, false)
+	for i in 2:
+		seats.append({pos = at(p + side * (0.42 - 0.84 * i) + f * 0.02), yaw = yaw(deg)})
 	for i in people.size():
 		_spot(p + side * (0.42 - 0.84 * i) + f * 0.02, deg, people[i], role)
 
@@ -367,6 +373,8 @@ func _cafe() -> void:
 		_rod(p + Vector3(0, 1.5, 0), 0.025, 2.0, STEEL, &"", false)
 		_box(p + Vector3(0, 2.5, 0), Vector3(2.4, 0.07, 2.4), [RED, Color(0.85, 0.78, 0.62)][t % 2], false)
 		_rod(p + Vector3(0.15, 0.79, 0.12), 0.035, 0.1, WHITE, &"", false)
+		for e: float in [-1.0, 1.0]:
+			seats.append({pos = at(p + Vector3(0.85 * e, 0, 0)), yaw = yaw(-90 * e)})
 		_chair(p + Vector3(-0.85, 0, 0), 90)
 		_chair(p + Vector3(0.85, 0, 0), 270)
 		if t != 4 and t != 6:   # one table stays free (for the player and a date), one is half taken

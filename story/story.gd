@@ -28,6 +28,7 @@ var runner: MissionRunner
 var daylight: Daylight
 var talk: StreetTalk
 var trouble: Trouble
+var pastimes: Pastimes            ## what he does because he feels like it
 var job := &""                     ## the career whose job is on, "" = the main story or nothing
 var pinned_job := &""              ## the career marked in the journal
 
@@ -104,6 +105,10 @@ func _ready() -> void:
 	trouble.name = "Trouble"
 	trouble.story = self
 	add_child(trouble)
+	pastimes = Pastimes.new()
+	pastimes.name = "Pastimes"
+	pastimes.story = self
+	add_child(pastimes)
 	romance.story = self
 	romance.scene_finished.connect(func(id: StringName, i: int) -> void:
 		profile.feel(3.0)
@@ -129,6 +134,7 @@ func _ready() -> void:
 func _build_places() -> void:
 	var where: Node = world if world != null else player.get_parent()
 	where.add_child(Flat.new())
+	where.add_child(Stairwell.new())
 	tram_stop = TramStop.new()
 	where.add_child(tram_stop)
 
@@ -276,7 +282,7 @@ func _on_finished(m: Dictionary) -> void:
 
 ## Something else has him: no offers, no small talk.
 func busy() -> bool:
-	return stage.playing or romance.talking != &"" or player.health.dead or runner.phase == &"failed"
+	return stage.playing or stage.flying() or pastimes.active() or romance.talking != &"" or player.health.dead or runner.phase == &"failed"
 
 func on_respawn() -> void:
 	narrate(AGAIN.pick_random())
@@ -293,10 +299,13 @@ func _process(delta: float) -> void:
 	_calm += delta
 	if busy():
 		_calm = 0.0   # the E that ended a talk begins nothing new
-		romance.claimed = stage.playing or player.health.dead
+		romance.claimed = stage.playing or pastimes.active() or player.health.dead
 		return
 	if Input.is_action_just_pressed("phone") and hud.journal.is_empty() and InputContexts.is_active(InputContexts.Context.ON_FOOT):
 		call_somebody()
+		return
+	if Input.is_action_just_pressed("ideas") and hud.journal.is_empty() and InputContexts.is_active(InputContexts.Context.ON_FOOT) and runner._on_foot() and not romance._enemies_near(18.0):
+		pastimes.ideas()
 		return
 	if Input.is_action_just_pressed("journal"):
 		toggle_journal()
@@ -322,10 +331,8 @@ func offers() -> Array:
 		for id: StringName in Careers.ALL:
 			var j := Careers.next_job(id, profile.rank(id))
 			out.append({pos = Places.pos(j.place), text = "%s: %s" % [Careers.ALL[id].name, j.title], act = begin.bind(j, id), color = StoryHud.VIOLET, far = id == pinned_job})
-		out.append({pos = Places.pos(&"home"), text = "go up to your flat", act = travel.bind(&"flat"), color = Color(0.7, 0.9, 1), far = false})
 		if Flat.inside(player.global_position):
-			out = [{pos = Places.pos(&"flat_door"), text = "go down to the street", act = travel.bind(&"home"), color = Color(0.7, 0.9, 1), far = false, near = 1.5},
-				{pos = Flat.ORIGIN + Vector3(-2.3, 0, -1.7), text = "lie down", act = rest, color = Color(0.7, 0.9, 1), far = false, near = 1.4}]
+			out = [{pos = Flat.ORIGIN + Vector3(-2.3, 0, -1.7), text = "lie down", act = rest, color = Color(0.7, 0.9, 1), far = false, near = 1.4}]
 			return out
 		for m2: Dictionary in StoryBook.talk("side"):
 			if side_open(m2.id):
@@ -344,24 +351,26 @@ func _look_for_offers() -> void:
 		if d < minf(best, o.get("near", OFFER_RANGE)) and runner._on_foot() and not romance._enemies_near(18.0):
 			best = d
 			_offer = o
+	if _offer.is_empty() and runner._on_foot() and not romance._enemies_near(18.0):   # nothing of the story here: what the place has
+		best = OFFER_RANGE
+		var shown := pastimes.offers()
+		for o: Dictionary in shown:
+			var d := player.global_position.distance_to(o.pos)
+			if d < minf(best, o.near):
+				best = d
+				_offer = o
+		shown = shown.filter(func(o: Dictionary) -> bool: return not o.quiet)
+		shown.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pos.distance_squared_to(player.global_position) < b.pos.distance_squared_to(player.global_position))
+		for o: Dictionary in shown.slice(0, 4):
+			hud.offers.append([o.pos, o.text, o.color])
+	if not runner.active() and player.global_position.y < 4.0 and player.global_position.distance_to(Stairwell.doorstep()) < 90.0:
+		hud.offers.append([Stairwell.doorstep(), "your house: up the stairs", Color(0.7, 0.9, 1)])
 
 func side_open(id: String) -> bool:
 	match id:
 		"jonas": return profile.done.has("m05") and not profile.has("jonas_lost")
 		"bench": return profile.done.has("m20")
 	return true
-
-## Up to his flat or down again.
-func travel(to: StringName) -> void:
-	romance.ui.fade(1.0)
-	await get_tree().create_timer(0.5).timeout
-	if not is_instance_valid(player):
-		return
-	player.teleport(Places.pos(to) + Vector3.UP * 0.05, PI if to == &"flat" else Places.yaw(to))
-	if rig != null:
-		rig.yaw = player.rotation.y
-		rig.cut()
-	romance.ui.fade(0.0)
 
 # --- the narrator ---------------------------------------------------------------------------------
 

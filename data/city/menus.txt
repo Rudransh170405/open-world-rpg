@@ -1,0 +1,110 @@
+# What can be had where. NAME | what the narrator says when he looks in (once per visit).
+# Then one line for each thing:  - what | price | how (eat, drink, read, keep) | effects (heal+N, hum+N, a flag)
+BAKERY | They bake at four in the morning. By noon only the honest bread is left.
+- a poppy seed roll | 3 | eat | heal+15
+- apple cake, still warm | 6 | eat | heal+20,hum+1
+BOOKS | The owner reads behind the counter and hates to be interrupted by customers.
+- a detective story | 8 | read | hum+2
+- a thin book of poems | 6 | read | hum+3
+FLOWERS | Tulips, roses, and something purple that nobody can name.
+- a bunch of tulips, to give away | 12 | keep | flowers
+- one rose, to keep | 4 | keep | hum+1
+PHARMACY | She looks at his knuckles, and puts the big bottle on the counter.
+- bandages and something for the pain | 15 | keep | heal+100
+- a bottle of vitamins | 9 | drink | heal+30
+NOODLES | Six stools, one pot, and the best smell on the street.
+- noodle soup, large | 9 | eat | heal+40,hum+1
+- a cup of green tea | 2 | drink | heal+5
+RECORDS & TAPES | You may listen before you buy. He listened for an hour.
+- a dance record | 10 | keep | hum+2
+- a tape of the sea | 4 | keep | hum+2
+TAILOR | The tailor measures him without asking, and sighs.
+- have a button sewn on | 5 | keep | hum+1
+- a proper shirt for good evenings | 45 | keep | hum+4
+HARDWARE | Everything here is heavy and has a purpose.
+- a good torch | 12 | keep | hum+1
+- a lock for the front door | 18 | keep | hum+2
+BARBER | The barber talks all the time, and never about hair.
+- a haircut | 14 | keep | hum+2
+- a shave with hot towels | 9 | keep | hum+2
+GROCERY | Tins on the left, gossip on the right.
+- an apple | 1 | eat | heal+8
+- bread, cheese and a tomato | 6 | eat | heal+25
+PIZZA | One oven, two brothers, and they aren't speaking today.
+- a slice with everything | 4 | eat | heal+20
+- a whole one, all for himself | 11 | eat | heal+45,hum+1
+OPTICIAN | He reads the bottom line without trying. She checks the chart twice.
+- dark glasses | 16 | keep | hum+2
+TOYS | He goes in for a look, and comes out twenty minutes later.
+- a tin robot | 9 | keep | hum+3
+- a kite | 7 | keep | hum+2
+LAUNDRY | It's warm in there, and the drums go round. People fall asleep.
+- wash everything he has on him | 5 | keep | hum+2
+SHOES | He's worn sandals since spring. The shop assistant has noticed.
+- new laces | 2 | keep | hum+1
+- real running shoes | 40 | keep | hum+3
+BIKES | A bell rings when the door opens. It's a bicycle bell, of course.
+- a repair kit | 6 | keep | hum+1
+ANTIQUES | Nothing in here has a price on it. That's a bad sign.
+- a pocket watch that nearly works | 25 | keep | hum+3
+TEA HOUSE | Forty kinds of tea, and one kind of biscuit.
+- black tea with milk | 3 | drink | heal+10,hum+1
+- smoked tea and the biscuit | 5 | drink | heal+15,hum+1
+TATTOO | The needle hums. Somebody in the back is being very brave.
+- a tiny swallow on the wrist | 50 | keep | hum+3
+PAWN SHOP | Everybody's bad week, arranged on shelves.
+- a wedding ring, to give back to its owner | 30 | keep | hum+6
+- a harmonica | 6 | keep | hum+1
+FISH & CHIPS | Wrapped in yesterday's bad news.
+- fish and chips | 8 | eat | heal+35
+- only the chips | 3 | eat | heal+15
+CAMERAS | The man behind the counter takes his picture before he can say no.
+- a roll of film | 5 | keep | hum+1
+PETS | A parrot tells him to close the door.
+- feed the parrot | 1 | keep | hum+2
+- a bag of seeds for the pigeons | 2 | keep | hum+2
+KEBAB | The knife is very long, and the queue is very polite.
+- a kebab with everything | 7 | eat | heal+35
+SECOND HAND | Other people's coats. One of them fits.
+- a warm scarf | 5 | keep | hum+2
+GUITARS | Somebody is playing the same four chords. Somebody always is.
+- play one for a while | 0 | keep | hum+1
+- a set of strings | 7 | keep | hum+1
+SWEETS | Glass jars up to the ceiling. He's nine years old again.
+- a bag of liquorice | 2 | eat | heal+5,hum+1
+- the big lollipop | 1 | eat | heal+5,hum+1
+WINE | The owner asks what he's cooking. He isn't cooking.
+- a glass of red to taste | 6 | drink | heal+5,hum+1
+- a bottle for a special evening | 18 | keep | flowers
+LOCKSMITH | A wall of keys, and not one of them is his.
+- a spare key for the flat | 4 | keep | hum+1
+COPY SHOP | It smells of warm paper. A student is printing something very late.
+- pay for the student's thesis | 8 | keep | hum+4
+CAFE | Rosa's rule: you order first, and you tell your troubles afterwards.
+- coffee, black | 2 | drink | heal+8,hum+1
+- eggs, toast and coffee | 8 | eat | heal+35,hum+1
+- the soup of the day | 6 | eat | heal+30,hum+1
+- the pancakes, a mountain of them | 9 | eat | heal+40,hum+2
+BAR | The barman has already seen everything. He nods.
+- a cold beer | 4 | drink | heal+5,hum+1
+- something blue with an umbrella in it | 9 | drink | heal+5,hum+2
+- water, and no questions | 0 | drink | heal+5
+ICE CREAM | Eleven flavours. He stands there as if his life depended on it.
+- two scoops of pistachio | 3 | eat | heal+10,hum+1
+- lemon, in a cone | 2 | eat | heal+8,hum+1
+FRUIT STALL | Everything was picked this morning, she says. She says that every evening.
+- a peach | 1 | eat | heal+8
+- a bag of cherries | 3 | eat | heal+12,hum+1
+HOT FOOD STALL | Dumplings, out of a pot as big as a bathtub.
+- six dumplings on a paper plate | 5 | eat | heal+30
+- hot broth in a cup | 2 | drink | heal+15
+CHEESE STALL | You get a taste first. It's how they catch you.
+- a piece of the old one | 4 | eat | heal+18
+ODDS AND ENDS | Buttons, radios, one left glove.
+- a radio that gets one station | 9 | keep | hum+2
+- the left glove | 1 | keep | hum+1
+SHOP 24H | The light never goes out, and neither does the boy at the till.
+- a sandwich in plastic | 4 | eat | heal+18
+- coffee from the machine | 1 | drink | heal+6
+HOSPITAL | The nurse looks up. She's seen worse. Not today, but she has.
+- be patched up | 15 | keep | heal+100

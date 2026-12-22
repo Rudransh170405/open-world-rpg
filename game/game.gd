@@ -22,7 +22,7 @@ const WORLDS := {
 	"city": "res://world/city/city_core.tscn",
 	"m1": "res://world/m1/m1_greybox.tscn",
 }
-const HINT_SHORT := "F1  all controls      M  journal      E  talk, begin      P  phone      Esc  menu"
+const HINT_SHORT := "F1  all controls      M  journal      E  talk, use, begin      I  what now?      P  phone      Esc  menu"
 const HINTS := {
 	"city": "City: WASD move, Shift sprint, C jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc menu\nFight (The Witcher 3 layout): left click (or Ctrl) fast attack, Shift + left click (or X, mouse thumb 2) strong attack, middle click block, Space (or Alt, mouse thumb 1) dodge and roll, Z crouch, T taunt, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs, mouse wheel to switch, hold right click (or R) to aim\nPowers: Q casts the selected power at the nearest enemy ahead (any weapon); with bare hands, hold right click to aim and left click fires; hold Tab for the radial menu (time slows, point and let go) or G / wheel while aiming to pick: fireball, laser eyes, energy blast, telekinesis, shockwave, magic shield\nRift Eye: hold Caps Lock (time slows), right click selects the enemy, person or prop under the crosshair, left click swaps places with it; V blinks ahead (they spend the purple rift bar, which refills)\nOne punch: when the rage bar is full, U unleashes one punch that hits everything around you\nFocus: landing hits and dodging at the last moment fill the focus bar; Y when it is full starts Ultra Instinct (about 20 s): attacks on you are dodged on their own and attacking right after a dodge counters\nFlight: H (or jump again in the air) takes off; WASD flies where the camera looks, C rises, Z sinks, Shift boosts; H drops you into a hero landing (it knocks enemies back), or just fly into the ground\nStory: walk to the gold marker and press E to begin; M opens the journal (the story, your jobs, money, training); Backspace skips talk; P calls somebody\nPeople: E talks to anybody (answers: 1-7, mouse or arrows and E); L shows who you know and how close you are; a partner walks, drives and fights beside you\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
 	"m1": "M1: WASD move, Shift sprint, C jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse",
@@ -385,9 +385,12 @@ func respawn_player() -> void:
 		player.focus.reset()
 	if player.rift != null:
 		player.rift.reset()
-	player.teleport(_spawn.global_position, _spawn.global_rotation.y)
-	if story != null:
+	if story == null:
+		player.teleport(_spawn.global_position, _spawn.global_rotation.y)
+	elif story.runner.active():
 		story.on_respawn()
+	else:   # the camera leaves him, and finds him again at the start
+		story.stage.fly(_spawn.global_position, _spawn.global_rotation.y, story.on_respawn)
 
 ## Crates, barrels and tyres beside the spawn to pick up (E) and throw.
 func _place_props(actors: Node, spawn: Marker3D) -> void:
@@ -416,6 +419,8 @@ func _on_possessed(pawn: Node) -> void:
 	terrain.collision_target = pawn   # dynamic terrain collision follows whatever the player controls
 	if streamer != null:
 		streamer.focus = pawn as Node3D   # and so does cell streaming
+	if rig.is_inside_tree() and rig.target != null:
+		rig.glide(0.7)   # in and out of the car in one move
 	rig.set_target(pawn)
 	if pawn is VehiclePawn:
 		rig.set_behaviour(rig.behaviour_named("VehicleChase"))

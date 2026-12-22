@@ -127,7 +127,11 @@ func test_a_night_together() -> bool:
 			ro.choose(0)
 		await ticks(1)
 	assert_eq(ro.phase, &"wait", "the door closes")
-	await ticks(230)
+	for k in 700:   # the camera goes up over the roofs while the night passes
+		if ro.phase == &"ask":
+			break
+		await ticks(1)
+	assert_true(player.visible and ro.her.visible, "both are there again")
 	assert_eq(st.profile.day, day + 1, "and it is the next morning")
 	assert_eq(ro.phase, &"ask", "she has something to say")
 	ro.stop_talk()

@@ -146,7 +146,7 @@ func update_aim(intent: PawnIntent) -> void:
 		var want := rig.behaviour_named("AimShoulder" if gun_aim and not locked else ("LockFollow" if locked else "OrbitFollow"))
 		if want is LockFollow:
 			(want as LockFollow).lock = lock
-		if want != null and rig.behaviour != want and rig.target == character and not rig.behaviour is TalkShot:   # a scene or the work of his hands has the camera
+		if want != null and rig.behaviour != want and rig.target == character and not (rig.behaviour is TalkShot or rig.behaviour is SkyFlight):   # a scene or the work of his hands has the camera
 			rig.set_behaviour(want)
 	# Turn to the camera only with a gun up; punches pick their own direction (WeaponHolder).
 	var face := (intent.aim and _carrying()) or w != null and ((intent.aim and w.aim_move() != null) or \

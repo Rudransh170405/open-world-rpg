@@ -177,3 +177,25 @@ func test_whisper_and_night_play_through() -> bool:
 		await ticks(3)
 	await done()
 	return true
+
+## A new game, with nobody carrying him about: the dream begins by itself, then his flat.
+func test_a_new_game_begins_by_itself() -> bool:
+	await setup()
+	st.start_new(false)
+	for step: Array in [[&"harbour_stop", "the dream at the tram stop"], [&"flat", "waking up"]]:
+		for i in 600:
+			if st.stage.playing:
+				break
+			await tree.physics_frame
+		assert_true(st.stage.playing, "%s begins without a step from him (phase %s)" % [step[1], st.runner.phase])
+		assert_true(player.global_position.distance_to(Places.pos(step[0])) < 8.0, "%s: in the right place" % step[1])
+		var at := st.runner.index
+		for i in 200:
+			if not st.stage.playing or st.runner.index != at:
+				break
+			st.stage.skip()
+			if not st.stage._options.is_empty():
+				st.stage.choose(0)
+			await tree.physics_frame
+	await done()
+	return true

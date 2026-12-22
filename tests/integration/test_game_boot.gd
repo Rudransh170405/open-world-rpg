@@ -96,6 +96,11 @@ func test_city_enemy_wave_and_respawn() -> bool:
 	for i in int((main.RESPAWN_DELAY + 0.5) * 60.0):
 		await tree.physics_frame
 	assert_true(not p.health.dead and p.health.fraction() > 0.99, "back up with full health")
+	for i in 1200:   # the camera flies there with him
+		if not main.story.stage.flying():
+			break
+		await tree.physics_frame
+	assert_true(not main.story.stage.flying(), "the flight ends")
 	assert_true(p.global_position.distance_to(main._spawn.global_position) < 1.0, "at the spawn")
 	_done(main)
 	return true

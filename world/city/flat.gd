@@ -9,6 +9,7 @@ const LOT := Vector2(-3 * CityLayout.ROAD_PITCH - CityLayout.LOT_OFFSET, CityLay
 const ORIGIN := Vector3(LOT.x, ROOF + 0.12, LOT.y - 4.0)
 const HALF := Vector2(4.5, 3.5)
 const TALL := 2.8
+const DOOR := Vector3(3.0, 0, -3.6)                  ## out to the roof terrace and the stairs (Stairwell)
 ## Where he stands or sits (place, way he looks: 0 = the window, 90 = left of it... in degrees).
 const MARKS := {
 	&"bed": [Vector3(-2.72, 0, -1.7), -90.0],
@@ -34,7 +35,14 @@ func _ready() -> void:
 	_box(Vector3(0, TALL - 0.02, 0), Vector3(w * 2, 0.03, d * 2), Color(0.8, 0.78, 0.74), false)
 	for s: float in [-1.0, 1.0]:
 		_wall(Vector3(s * (w + 0.1), TALL * 0.5, 0), Vector3(0.2, TALL, d * 2 + 0.4))
-	_wall(Vector3(0, TALL * 0.5, -d - 0.1), Vector3(w * 2, TALL, 0.2))
+	# the back wall, with the way out
+	_wall(Vector3((DOOR.x - 0.5 - w) * 0.5, TALL * 0.5, -d - 0.1), Vector3(DOOR.x - 0.5 + w, TALL, 0.2))
+	_wall(Vector3((DOOR.x + 0.5 + w) * 0.5, TALL * 0.5, -d - 0.1), Vector3(w - DOOR.x - 0.5, TALL, 0.2))
+	_wall(Vector3(DOOR.x, (TALL + 2.12) * 0.5, -d - 0.1), Vector3(1.0, TALL - 2.12, 0.2))
+	var door := SwingDoor.new()
+	door.color = Color(0.35, 0.12, 0.1)
+	door.position = DOOR
+	add_child(door)
 	# the window side: a sill, a strip above, and the glass between
 	_wall(Vector3(0, 0.42, d + 0.1), Vector3(w * 2, 0.84, 0.2))
 	_wall(Vector3(0, TALL - 0.2, d + 0.1), Vector3(w * 2, 0.4, 0.2))
@@ -76,8 +84,6 @@ func _ready() -> void:
 	_box(Vector3(0.0, 0.01, -0.6), Vector3(2.8, 0.02, 1.9), Color(0.5, 0.2, 0.18), false)
 	_box(Vector3(-0.2, 1.75, -3.47), Vector3(0.7, 1.0, 0.03), Color(0.82, 0.55, 0.2), false)
 	_box(Vector3(-0.2, 1.85, -3.45), Vector3(0.4, 0.4, 0.02), Color(0.12, 0.15, 0.25), false)
-	_box(Vector3(3.0, 1.05, -3.46), Vector3(0.95, 2.1, 0.06), Color(0.35, 0.12, 0.1), false)
-	_box(Vector3(3.35, 1.05, -3.41), Vector3(0.06, 0.06, 0.06), Color(0.8, 0.7, 0.35), false)
 	_box(Vector3(2.12, 1.32, -3.38), Vector3(0.42, 0.95, 0.12), Color(0.78, 0.62, 0.2), false)
 	_box(Vector3(1.72, 0.95, -3.4), Vector3(0.06, 0.8, 0.06), Color(0.06, 0.06, 0.07), false)
 	for c: Color in _st:

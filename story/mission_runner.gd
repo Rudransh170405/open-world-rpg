@@ -30,6 +30,8 @@ var prompt := ""
 
 var _step := {}
 var _own: Array[Node] = []         ## everything this step put into the world
+var _leavers: Array = []            ## [pawn, s]: people of the last scene on their way home
+var _expected := false              ## the people of the scene ahead are there already
 var _guests := {}                  ## the women of Romance taken along: NAME -> where she stood
 var _checkpoint := Vector3.ZERO
 var _t := 0.0
@@ -105,6 +107,7 @@ func abort() -> void:
 
 func _advance() -> void:
 	_clean()
+	_expected = false
 	_arrived = 0.0
 	index += 1
 	while index < mission.steps.size() and mission.steps[index].when != "" and not profile.allows(mission.steps[index].when):
@@ -127,7 +130,7 @@ func _begin_step() -> void:
 	hud.task = _step.text
 	_say_i = 0
 	_say_t = 2.5
-	if _step.kind == &"put":   # cut to another place
+	if _step.kind == &"put":   # to another place, over the roofs
 		_put(_step.at if _step.at != &"" else StringName(_step.args[0]))
 		return
 	if _step.kind == &"light":
@@ -145,18 +148,20 @@ func _begin_step() -> void:
 		hud.task = "Go to %s" % Places.shown(lead)
 		return
 	var near := FIGHT_NEAR if _step.kind == &"fight" else NEAR   # the next wave finds him where he fought the last
-	if starts_here or _flat(player.global_position, Places.pos(at)) < near and _on_foot():
+	if starts_here or _flat(player.global_position, Places.pos(at)) < near and absf(player.global_position.y - Places.pos(at).y) < 5.0 and _on_foot():
 		_play()
 	elif _step.kind != &"go" and _step.kind != &"scene":   # what to do there he reads when he is there
 		hud.task = "Go to %s" % Places.shown(at)
 
 ## He died or lost: after he is up again, the same step from its start.
 func retry() -> void:
-	if not active():
+	if not active() or phase == &"put":
 		return
 	_clean()
-	player.teleport(_checkpoint + Vector3.UP * 0.1)
-	_begin_step()
+	phase = &"put"
+	stage.fly(_checkpoint + Vector3.UP * 0.05, player.rotation.y, func() -> void:
+		if phase == &"put":
+			_begin_step())
 
 func fail(why: String) -> void:
 	if phase == &"failed":
@@ -169,22 +174,15 @@ func fail(why: String) -> void:
 
 func _put(at: StringName) -> void:
 	phase = &"put"
-	stage.ui.fade(1.0)
+	_lead = &""   # he is brought there: nobody has to find the mission's first address any more
 	_t = 0.0
-
-func _do_put() -> void:
-	if _t < 0.55:
-		return
-	var at := StringName(_step.args[0])
-	stage.bring(Places.pos(at))
-	player.teleport(stage.floor_at(Places.pos(at)) + Vector3.UP * 0.05, Places.yaw(at))
-	if stage.rig != null:
-		stage.rig.yaw = Places.yaw(at)
-		stage.rig.cut()
-	phase = &"play"
-	_t = 0.0
-	stage.ui.fade(0.0)
-	_advance()
+	var i := index
+	stage.fly.call_deferred(Places.pos(at), Places.yaw(at), func() -> void:
+		if phase != &"put" or index != i:   # given up on the way
+			return
+		phase = &"play"
+		_t = 0.0
+		_advance())
 
 ## People talk while he walks or drives ("+ NAME: words" under a step).
 func _on_the_way(delta: float) -> void:
@@ -219,12 +217,12 @@ func here() -> Vector3:
 func _process(delta: float) -> void:
 	prompt = ""
 	claims_e = false
+	if not _leavers.is_empty():
+		_see_off(delta)
 	if not active() or phase == &"scene":
 		return
 	_on_the_way(delta)
 	if phase == &"put":
-		_t += delta
-		_do_put()
 		return
 	if phase == &"failed":
 		if player.health.dead:
@@ -241,9 +239,12 @@ func _process(delta: float) -> void:
 	call("_do_" + String(_step.kind), delta)
 
 func _travel() -> void:
+	_expect()
 	var place: StringName = _lead if _lead != &"" else _step.at
 	var to := Places.pos(place)
 	var d := _flat(player.global_position, to)
+	if absf(player.global_position.y - to.y) > 4.0 and not player.motor.flying():   # right over it, on the stairs
+		d = maxf(d, 40.0)
 	hud.target = to
 	if hud.task == "":
 		hud.task = "Go to %s" % Places.shown(place)
@@ -293,6 +294,7 @@ func _clean() -> void:
 		_work = null
 		if stage.rig != null:
 			stage.rig.set_behaviour(stage.rig.behaviour_named("OrbitFollow"))
+			stage.ease_to(0.9)
 	for c in _cracks:
 		if is_instance_valid(c):
 			c.close()
@@ -322,6 +324,11 @@ func _parent() -> Node:
 func actor(id: StringName, at: Vector3) -> CharacterPawn:
 	if is_instance_valid(actors.get(id)):
 		return actors[id]
+	for l: Array in _leavers:   # he was just leaving
+		if is_instance_valid(l[0]) and l[0].get_meta(&"story", &"") == id:
+			_leavers.erase(l)
+			actors[id] = l[0]
+			return l[0]
 	var p: CharacterPawn
 	var lover := StringName(String(id).to_lower())
 	if romance != null and Lovers.ALL.has(lover) and romance.her_pawn(lover) != null:
@@ -352,9 +359,48 @@ func _dismiss() -> void:
 		elif (p as Node).has_meta(&"lover"):
 			pass   # she came with him and goes on with him
 		else:
-			(p as Node).queue_free()
+			_walk_off(p)
 	actors.clear()
 	_guests.clear()
+
+## Nobody disappears before his eyes: who has said his piece walks off down the street.
+func _walk_off(p: CharacterPawn) -> void:
+	var b := p.get_node_or_null(^"Brain") as PedController
+	if stage.rig == null or b == null or p.health.dead or p.global_position.distance_to(player.global_position) > 60.0:
+		p.queue_free()
+		return
+	stage._hold(p, false)
+	var from := Sidewalks.nearest(p.global_position)
+	b.spot = {}
+	b.start_walk(from, Sidewalks.neighbours(from).pick_random())
+	_leavers.append([p, 45.0])
+
+func _see_off(delta: float) -> void:
+	for l: Array in _leavers:
+		l[1] -= delta
+		if is_instance_valid(l[0]) and (l[0].global_position.distance_to(player.global_position) > 60.0 or l[1] < 0.0 and not population._seen(l[0].global_position)):
+			l[0].queue_free()
+	_leavers = _leavers.filter(func(l: Array) -> bool: return is_instance_valid(l[0]) and not l[0].is_queued_for_deletion())
+
+## The people of the scene ahead stand there and wait for him before he arrives.
+func _expect() -> void:
+	if _step.kind != &"scene" or _step.who.is_empty() or _expected or _lead != &"" or stage.rig == null:
+		return
+	var at := Places.pos(_step.at)
+	if at.distance_to(player.global_position) > 55.0 or absf(at.y - player.global_position.y) > 6.0:
+		return
+	_expected = true
+	var yaw := open_way(at, Places.yaw(_step.at), 2.6)
+	var i := 0
+	for id: StringName in _step.who:
+		var new: bool = not is_instance_valid(actors.get(id))
+		var a := Stage.arc(at, yaw, i)
+		var p := actor(id, a[0])
+		if new and not _guests.has(id) and not p.has_meta(&"lover"):
+			p.teleport(stage.floor_at(a[0]), a[1])
+			stage._hold(p, true)
+			stage._stand(p)
+		i += 1
 
 # --- scenes -----------------------------------------------------------------------------------
 
@@ -377,8 +423,13 @@ func _start_scene() -> void:
 	var yaw: float = Places.yaw(_step.at) if _step.at != &"" else player.rotation.y
 	yaw = open_way(at, yaw, 2.6)
 	var who := {}
+	var here: bool = stage.rig != null and not stage.aloft() and player.global_position.distance_to(at) < Stage.WALK_IN
 	for id: StringName in _step.who:
+		var new: bool = not is_instance_valid(actors.get(id))
 		who[id] = actor(id, at + Vector3.FORWARD.rotated(Vector3.UP, yaw) * 1.5)
+		if new and here and not _guests.has(id) and not who[id].has_meta(&"lover") and not Flat.inside(at):   # he comes up from behind the camera
+			var back := open_way(at, stage.rig.camera.global_rotation.y + PI, 7.5)
+			who[id].teleport(stage.floor_at(at + Vector3.FORWARD.rotated(Vector3.UP, back) * (6.5 + who.size() * 0.7)))
 	_clear_bodies(at)
 	stage.play(_step.lines, who, _scene_over, at if not who.is_empty() else Vector3.INF, yaw)
 

@@ -76,3 +76,19 @@ any | bark[truth_known] | They had names. All of them had names.
 any | bark[act3] | My bags are packed. They've been packed since Tuesday.
 any | thanks | For me? You don't have to... Thank you. I'll pay it on when I can.
 sour | thanks | I'm not a charity. ...I'll take it, though. Thank you.
+warm | hail | Morning, dear! Lovely to be greeted.
+warm | hail | And you! Look after yourself.
+sour | hail | Do I know you?
+sour | hail | Mm.
+scared | hail | Oh! Hello. Hello. Yes.
+scared | hail | You're being kind. That's good. That's good.
+bold | hail | Hey, good-looking.
+bold | hail | There he is!
+warm | rude | Well! Somebody got out of bed on the wrong side.
+warm | rude | I hope your day gets better. I do.
+sour | rude | Say that again. Slowly.
+sour | rude | Manners. They used to teach that.
+scared | rude | Sorry! Sorry. I'm going.
+scared | rude | Please don't. I didn't do anything.
+bold | rude | Ooh, he bites!
+bold | rude | You kiss people with that mouth?

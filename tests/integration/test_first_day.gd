@@ -79,7 +79,7 @@ func test_side_things() -> bool:
 
 func test_flat() -> bool:
 	await setup()
-	await st.travel(&"flat")
+	player.teleport(Places.pos(&"flat") + Vector3.UP * 0.05)
 	await ticks(60)
 	assert_true(Flat.inside(player.global_position) and player.is_on_floor(), "stands in his flat at %s" % player.global_position)
 	await done()
