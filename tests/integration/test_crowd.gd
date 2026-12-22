@@ -212,7 +212,7 @@ func test_city_fills_with_pedestrians() -> bool:
 	for p in pm.peds:
 		if is_instance_valid(p) and (p.get_node("Brain") as PedController).state == PedController.State.WALK:
 			moving += 1
-	assert_true(worst > -4.0, "none left in the void (lowest y %.1f)" % worst)
+	assert_true(worst > -0.3, "nobody falls through the ground (lowest y %.1f)" % worst)
 	assert_true(moving >= 5, "many are walking (%d)" % moving)
 	main.free()
 	InputContexts.switch_to(InputContexts.Context.ON_FOOT)

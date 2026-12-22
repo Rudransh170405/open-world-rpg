@@ -83,7 +83,7 @@ jobs:
       - name: City boot (headless smoke, no error lines)
         # main.tscn boots the city core by default: 600 frames, cells streamed around the spawn.
         run: |
-          timeout 120 ~/godot/godot --headless --path . --quit-after 600 2>&1 | tee city.log
+          timeout 120 ~/godot/godot --headless --path . -- --smoke=15 2>&1 | tee city.log
           grep -q "world=city cells=36 primed=15" city.log
           ! grep -E "^(ERROR|SCRIPT ERROR|WARNING)" city.log
 

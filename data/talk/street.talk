@@ -1,0 +1,73 @@
+# who | when | words.  who: a role of PedCast, a temper (warm, sour, scared, bold), or any.
+# when: hello, life, cracks, rumour, bye, bark, thanks.  A condition may follow: hello[known_hero]
+street | life | Rent went up, my patience went down. The usual.
+street | life | My sister moved out to the coast. She says you can sleep there. Imagine that.
+street | life | I'm on my way home. I've been on my way home for two hours, it's such a nice evening.
+street | life | I'm learning the guitar. The neighbours are learning to forgive.
+street | life | I had a date yesterday. He brought his mother. She was the better company.
+street | life | I count my steps. Eleven thousand today. Nobody chasing me for any of them, that's new.
+business | life | Four meetings today, all about the same meeting. I used to paint.
+business | life | We insure against cracks now. Nobody can afford it, so nobody claims. Brilliant, really.
+business | life | Meridian offered me double. The man who had the job before me doesn't answer his phone.
+medical | life | Twelve hours, two births, one death, no lunch. A good day, by our count.
+medical | life | People come in with nothing wrong and can't remember their own street. We don't have a word for it yet.
+medical | life | If you must get hurt, do it before noon. After that we run out of the nice bandages.
+builder | life | We put it up, they tear a hole in it, we put it up. At least it's steady work.
+builder | life | Concrete's honest. It's hard or it isn't. I can't say that of the people who order it.
+police | life | Keep the pavement clear and don't do anything I have to write down.
+police | life | I joined to help old ladies across the road. Yesterday I shot at a shadow. It didn't mind.
+sport | life | Ten rounds of the park, every day. If they come, I want to be faster than the man beside me.
+sport | life | My knees are fifty, my head is twenty. We argue on the stairs.
+gardener | life | The roses near the far trees grow black this year. Lovely, in a way. I don't cut those.
+chef | life | Everybody wants comfort food since the cracks. I've made nine hundred dumplings this week.
+delivery | life | Third floor, no lift, no tip. You could just fly it up, couldn't you? Don't answer that.
+warm | hello | Oh, hello! Nice to see a face that looks back.
+warm | hello | Good to see you. Have you eaten today? You look like you haven't.
+warm | hello[known_hero] | It's you! You pulled somebody out the other day, the whole street talked about it.
+warm | hello[hum<30] | Hello, dear. ...You're very pale. Is somebody looking after you?
+sour | hello | What do you want?
+sour | hello | If you're selling something, I've already got one.
+sour | hello[known_hero] | The hero. I pay taxes for people to do what you do, and they don't.
+sour | hello[hum<30] | Don't stand so near. You make the air cold.
+scared | hello | Yes? Sorry. You startled me. Everything does, lately.
+scared | hello | You're not... you're a normal person, yes? Good. Good.
+scared | hello[known_hero] | You fight them. Stay a minute, would you? Just stand there. That's enough.
+scared | hello[hum<30] | Your eyes. Please, I don't have anything. Please.
+bold | hello | Well, look who walks about like he owns the night.
+bold | hello | You've got a fighter's shoulders. Who won?
+bold | hello[known_hero] | I saw you fight! Two of them, and you didn't even spill your coffee. Did you have a coffee?
+bold | hello[hum<30] | You look like something that climbed out of one of those things. I like it.
+warm | cracks | I light a candle for whoever went through. It isn't much. It's a candle.
+warm | cracks[truth_known] | They say the Shades were people. I waved at one yesterday. It stopped. It really did.
+sour | cracks | Cracks, floods, elections. There's always something, and always a bill for it.
+sour | cracks[truth_known] | So they were people. And who's paying for that, I ask you? Not Meridian.
+scared | cracks | It whispered my name. From the wall. I've moved the wardrobe in front of it.
+scared | cracks[truth_known] | My brother went missing in March. If they're people... then I've been running from... no. No.
+bold | cracks | I threw a bottle at one. It threw it back. Fair's fair.
+bold | cracks[truth_known] | If I turn into one, tell them I went in on purpose. It sounds better.
+any | rumour | There's an old man called Tibor at the open gym. He pays for fists, and he doesn't ask whose.
+any | rumour | The hospital takes anybody with steady hands, these days. Ask at the ambulance bay.
+any | rumour | At the Night Café they send parcels by air now. By AIR. They're looking for somebody who isn't afraid of heights.
+any | rumour | Do a trick on the dancers' lawn and they'll throw coins. My nephew bought a bicycle like that.
+any | rumour | The East Station pays by the crack. Cash, no form. That tells you how desperate they are.
+any | rumour | Bram Dekker lost his crane to a crack. He'd hire the devil if he could lift.
+any | rumour | At the records office there's a queue of people looking for people. Somebody should help them.
+any | rumour | Lights in the Meridian Clinic at four in the morning. They don't have a night shift. I asked.
+any | rumour[act2] | They drove trucks into the pit under Meridian Tower. Full. They came out light.
+any | rumour | If you're nice to Rosa at the café, she lies about the last piece of cake. In your favour, I mean.
+warm | bye | Take care of yourself. Somebody has to.
+sour | bye | Finally.
+scared | bye | Don't go down the... no, nothing. Goodbye.
+bold | bye | See you in the papers.
+any | bark | Did you hear that? Like glass, but far away.
+any | bark | I said to her, that's not a cat, Marta. Cats have a shadow.
+any | bark | One coffee, and then I'll answer them.
+any | bark | He never called back. In this city that means two different things now.
+any | bark | Lovely weather. Suspiciously lovely.
+any | bark[known_hero] | That's him. Don't stare. ...All right, stare a bit.
+any | bark[known_hero] | Thank you! You don't know me. Thank you anyway!
+any | bark[hum<30] | Cross the road. Now. Don't look at him.
+any | bark[truth_known] | They had names. All of them had names.
+any | bark[act3] | My bags are packed. They've been packed since Tuesday.
+any | thanks | For me? You don't have to... Thank you. I'll pay it on when I can.
+sour | thanks | I'm not a charity. ...I'll take it, though. Thank you.

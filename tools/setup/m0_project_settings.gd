@@ -69,6 +69,7 @@ func _initialize() -> void:
 	_action("horn", [_key(KEY_H), _button(JOY_BUTTON_LEFT_STICK)])
 	_action("camera_reset", [_key(KEY_V), _button(JOY_BUTTON_RIGHT_STICK)])
 	_action("relationships", [_key(KEY_L)])   # who he knows and how close they are
+	_action("journal", [_key(KEY_M)])   # the story, the jobs, money and training
 	_action("spawn_enemies", [_key(KEY_J), _button(JOY_BUTTON_BACK)])
 	_action("power_next", [_key(KEY_G), _button(JOY_BUTTON_DPAD_DOWN)])
 

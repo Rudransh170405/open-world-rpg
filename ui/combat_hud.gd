@@ -174,9 +174,9 @@ func _draw_hud() -> void:
 		_canvas.draw_string(font, rr2.position + Vector2(rr2.size.x + 10, 10), rtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.65, 1.0))
 		if c.rift.slowing:
 			_canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(0.6, 0.2, 0.9, 0.07))
-	# focus, between rage and energy: fills from hits and last-moment dodges; Y when full
+	# focus, above the rift: fills from hits and last-moment dodges; Y when full
 	if c.focus != null:
-		var fr := Rect2(24, size.y - 44, 220, 10)
+		var fr := Rect2(24, size.y - 132, 220, 10)
 		var ff := c.focus.fraction()
 		var on := c.focus.active or c.focus.cinematic
 		var ready := ff >= 1.0 and not on

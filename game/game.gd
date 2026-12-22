@@ -22,8 +22,9 @@ const WORLDS := {
 	"city": "res://world/city/city_core.tscn",
 	"m1": "res://world/m1/m1_greybox.tscn",
 }
+const HINT_SHORT := "F1  all controls      M  journal      E  talk, begin"
 const HINTS := {
-	"city": "City: WASD move, Shift sprint, C jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight (The Witcher 3 layout): left click (or Ctrl) fast attack, Shift + left click (or X, mouse thumb 2) strong attack, middle click block, Space (or Alt, mouse thumb 1) dodge and roll, Z crouch, T taunt, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs, mouse wheel to switch, hold right click (or R) to aim\nPowers: Q casts the selected power at the nearest enemy ahead (any weapon); with bare hands, hold right click to aim and left click fires; hold Tab for the radial menu (time slows, point and let go) or G / wheel while aiming to pick: fireball, laser eyes, energy blast, telekinesis, shockwave, magic shield\nRift Eye: hold Caps Lock (time slows), right click selects the enemy, person or prop under the crosshair, left click swaps places with it; V blinks ahead (they spend the purple rift bar, which refills)\nOne punch: when the rage bar is full, U unleashes one punch that hits everything around you\nFocus: landing hits and dodging at the last moment fill the focus bar; Y when it is full starts Ultra Instinct (about 20 s): attacks on you are dodged on their own and attacking right after a dodge counters\nFlight: H (or jump again in the air) takes off; WASD flies where the camera looks, C rises, Z sinks, Shift boosts; H drops you into a hero landing (it knocks enemies back), or just fly into the ground\nPeople: E talks to someone who catches your eye (answers: 1-7, mouse or arrows and E); L shows who you know and how close you are; a partner walks, drives and fights beside you\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
+	"city": "City: WASD move, Shift sprint, C jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc frees mouse\nFight (The Witcher 3 layout): left click (or Ctrl) fast attack, Shift + left click (or X, mouse thumb 2) strong attack, middle click block, Space (or Alt, mouse thumb 1) dodge and roll, Z crouch, T taunt, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs, mouse wheel to switch, hold right click (or R) to aim\nPowers: Q casts the selected power at the nearest enemy ahead (any weapon); with bare hands, hold right click to aim and left click fires; hold Tab for the radial menu (time slows, point and let go) or G / wheel while aiming to pick: fireball, laser eyes, energy blast, telekinesis, shockwave, magic shield\nRift Eye: hold Caps Lock (time slows), right click selects the enemy, person or prop under the crosshair, left click swaps places with it; V blinks ahead (they spend the purple rift bar, which refills)\nOne punch: when the rage bar is full, U unleashes one punch that hits everything around you\nFocus: landing hits and dodging at the last moment fill the focus bar; Y when it is full starts Ultra Instinct (about 20 s): attacks on you are dodged on their own and attacking right after a dodge counters\nFlight: H (or jump again in the air) takes off; WASD flies where the camera looks, C rises, Z sinks, Shift boosts; H drops you into a hero landing (it knocks enemies back), or just fly into the ground\nStory: walk to the gold marker and press E to begin; M opens the journal (the story, your jobs, money, training); Backspace skips talk\nPeople: E talks to anybody (answers: 1-7, mouse or arrows and E); L shows who you know and how close you are; a partner walks, drives and fights beside you\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
 	"m1": "M1: WASD move, Shift sprint, C jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse",
 }
 
@@ -44,6 +45,7 @@ var hit_feel: HitFeel
 var music: MusicPlayer
 var population: PopulationManager
 var romance: Romance
+var story: Story
 var targets: Array[TargetDummy] = []
 var course: ParkourCourse
 var enemies: Array[CharacterPawn] = []
@@ -53,7 +55,6 @@ var _respawn_left := -1.0
 const ENEMY_WAVE := [EnemyController.Kind.BRAWLER, EnemyController.Kind.BRAWLER, EnemyController.Kind.ARCHER]
 const MAX_ENEMIES := 6
 const RESPAWN_DELAY := 4.0   ## s after he dies before he gets up at the spawn
-const BODY_TIME := 8.0       ## s a dead enemy's body stays
 
 ## The world named on the command line (`--world=NAME`), else m1 for the M1 route, else city.
 static func world_from_args(args: PackedStringArray) -> String:
@@ -76,7 +77,7 @@ func _ready() -> void:
 	streamer = world.get_node_or_null("WorldStreamer") as WorldStreamer
 	var hint := get_node_or_null("UI/Label") as Label
 	if hint != null:
-		hint.text = HINTS.get(world_name, "")
+		hint.text = HINT_SHORT if world_name == "city" else HINTS.get(world_name, "")
 
 	var actors := world.get_node("Actors")
 	var spawn: Marker3D = world.get_node("Markers/PlayerSpawn")
@@ -130,6 +131,9 @@ func _ready() -> void:
 			if a.begins_with("--peds="):
 				population.max_peds = int(a.substr(7))
 		add_child(population)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--smoke="):
+			_smoke(float(a.trim_prefix("--smoke=")))
 	music = MusicPlayer.new()
 	music.name = "Music"
 	music.target = player
@@ -148,6 +152,8 @@ func _ready() -> void:
 		add_child(romance)
 		romance.talk_started.connect(func(_id: StringName) -> void: _show_hud(false))
 		romance.talk_ended.connect(func(_id: StringName) -> void: _show_hud(true))
+		if not perf_run():
+			_start_story()
 	hit_feel = HitFeel.new()
 	hit_feel.name = "HitFeel"
 	hit_feel.rig = rig
@@ -197,12 +203,33 @@ func _ready() -> void:
 	elif DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+## A perf route drives by itself: nothing may get in its way.
+static func perf_run() -> bool:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--perf-"):
+			return true
+	return false
+
+func _start_story() -> void:
+	story = Story.new()
+	story.name = "Story"
+	for k: String in ["player", "population", "controller", "romance", "rig", "music", "world"]:
+		story.set(k, get(k))
+	if not romance.save_path.is_empty():
+		story.save_path = "user://story.json"
+	add_child(story)
+
 ## Bars, crosshair and key help step aside for a conversation.
 func _show_hud(on: bool) -> void:
 	hud.visible = on
 	var hint := get_node_or_null("UI/Label") as Label
 	if hint != null:
-		hint.visible = on
+		hint.visible = on and (hint.text != HINT_SHORT or story == null or not story.runner.active())
+
+## `--smoke=SECS`: runs the game that long and quits cleanly (CI, the leak check).
+func _smoke(secs: float) -> void:
+	await get_tree().create_timer(secs).timeout
+	quit_clean()
 
 ## Quits after silencing everything: a sound still playing when the engine shuts down leaks.
 func quit_clean(code := 0) -> void:
@@ -219,8 +246,17 @@ func quit_clean(code := 0) -> void:
 	await get_tree().create_timer(0.15, true, false, true).timeout   # the audio thread lets go
 	get_tree().quit(code)
 
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k != null and k.pressed and not k.echo and k.physical_keycode == KEY_F1 and world_name == "city":
+		var hint := get_node_or_null("UI/Label") as Label
+		if hint != null:
+			hint.text = HINTS.city if hint.text == HINT_SHORT else HINT_SHORT
+
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("spawn_enemies"):
+	if story != null:
+		_show_hud(not (story.stage.playing or romance.talking != &"" or not story.hud.journal.is_empty()))
+	if Input.is_action_just_pressed("spawn_enemies") and not InputContexts.is_active(InputContexts.Context.MENU):
 		spawn_enemies()
 	if _respawn_left >= 0.0:
 		_respawn_left -= delta
@@ -241,22 +277,7 @@ func spawn_enemies() -> Array[CharacterPawn]:
 			break
 		var ang := base + PI + (float(i) - 1.0) * 0.7   # in front of the camera
 		var at := _open_spot(centre, ang)
-		var e: CharacterPawn = CHARACTER.instantiate()
-		e.name = "Shade%d" % (enemies.size() + out.size())
-		actors.add_child(e)
-		e.teleport(at, ang)
-		var c := EnemyController.new()
-		c.name = "Brain"
-		c.kind = ENEMY_WAVE[i]
-		e.add_child(c)
-		c.possess(e)
-		ShadeLook.apply(e)
-		if e.health != null:
-			e.health.died.connect(func(_ev: DamageEvent) -> void:
-				get_tree().create_timer(BODY_TIME).timeout.connect(func() -> void:
-					if is_instance_valid(e):
-						e.queue_free()))
-		out.append(e)
+		out.append(Shades.spawn(actors, ENEMY_WAVE[i], at, ang))
 	enemies.append_array(out)
 	return out
 
@@ -289,6 +310,8 @@ func respawn_player() -> void:
 	if player.rift != null:
 		player.rift.reset()
 	player.teleport(_spawn.global_position, _spawn.global_rotation.y)
+	if story != null:
+		story.on_respawn()
 
 ## Crates, barrels and tyres beside the spawn to pick up (E) and throw.
 func _place_props(actors: Node, spawn: Marker3D) -> void:

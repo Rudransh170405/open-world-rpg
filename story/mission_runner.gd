@@ -1,0 +1,645 @@
+class_name MissionRunner
+extends Node
+## Plays one mission (StoryBook): step after step, each at its place. It leads him there, puts the
+## enemies, clues, cracks and people into the world, watches whether the step is done or failed,
+## and takes everything away again. A failed step starts over where he began it.
+
+signal finished(mission: Dictionary)
+signal step_started(index: int)
+
+const NEAR := 7.0
+const PRESS := 0.17                ## the timing ring: how far off still counts
+const RING_TIME := 1.35
+
+var player: CharacterPawn
+var population: PopulationManager
+var controller: PlayerController
+var romance: Romance
+var stage: Stage
+var hud: StoryHud
+var profile: Profile
+var daylight: Daylight
+var mission := {}
+var index := -1
+var phase := &""                   ## travel, play, scene, failed
+var claims_e := false              ## E belongs to the step now
+var foes: Array[CharacterPawn] = []
+var actors := {}                   ## NAME -> pawn, people of the story in the world
+var prompt := ""
+
+var _step := {}
+var _own: Array[Node] = []         ## everything this step put into the world
+var _guests := {}                  ## the women of Romance taken along: NAME -> where she stood
+var _checkpoint := Vector3.ZERO
+var _t := 0.0
+var _count := 0
+var _misses := 0
+var _waves: PackedStringArray = []
+var _clues: Array[Node3D] = []
+var _notes: Array = []
+var _cracks: Array[Crack] = []
+var _guarded := {}
+var _who: CharacterPawn
+var _used := {}
+var _close_t := 0.0
+var _rng := RandomNumberGenerator.new()
+
+func _ready() -> void:
+	_rng.randomize()
+	player.powers.used.connect(_on_power)
+	player.health.damaged.connect(_on_hurt)
+	player.health.died.connect(func(_e: DamageEvent) -> void:
+		if active() and phase != &"scene":
+			phase = &"failed")
+
+func active() -> bool:
+	return not mission.is_empty()
+
+func start(m: Dictionary, from := 0) -> void:
+	abort()
+	mission = m
+	index = from - 1
+	hud.title = m.title
+	_advance()
+
+## Ends it where it is; nothing of it stays in the world.
+func abort() -> void:
+	if stage.playing and phase == &"scene":
+		stage.stop()
+	_clean()
+	_dismiss()
+	mission = {}
+	phase = &""
+	index = -1
+	hud.clear()
+	hud.title = ""
+
+func _advance() -> void:
+	_clean()
+	index += 1
+	while index < mission.steps.size() and mission.steps[index].when != "" and not profile.allows(mission.steps[index].when):
+		index += 1
+	if index >= mission.steps.size():
+		var m := mission
+		abort()
+		finished.emit(m)
+		return
+	_step = mission.steps[index]
+	step_started.emit(index)
+	_begin_step()
+
+func _begin_step() -> void:
+	_checkpoint = player.global_position
+	_t = 0.0
+	_count = 0
+	_misses = 0
+	hud.clear()
+	hud.task = _step.text
+	if _step.kind == &"light":
+		if daylight != null:
+			daylight.set_mood(_step.light)
+		_advance()
+		return
+	var at: StringName = _step.get("at", &"")
+	phase = &"travel"
+	if at == &"" or _step.kind in [&"escort", &"tail", &"race", &"carry"] or _flat(player.global_position, Places.pos(at)) < NEAR and _on_foot():
+		_play()
+
+## He died or lost: after he is up again, the same step from its start.
+func retry() -> void:
+	if not active():
+		return
+	_clean()
+	player.teleport(_checkpoint + Vector3.UP * 0.1)
+	_begin_step()
+
+func fail(why: String) -> void:
+	if phase == &"failed":
+		return
+	phase = &"failed"
+	stage.ui.note(why + "  Again.")
+	Sfx.play(player, "task_fail", player.global_position + Vector3.UP * 1.5)
+	_clean()
+	_t = 2.2
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+func _on_foot() -> bool:
+	return (controller == null or controller.vehicle == null) and player.motor.state == CharacterMotor.State.GROUNDED
+
+func here() -> Vector3:
+	return Places.pos(_step.at) if _step.get("at", &"") != &"" else player.global_position
+
+# --- every frame ------------------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	prompt = ""
+	claims_e = false
+	if not active() or phase == &"scene":
+		return
+	if phase == &"failed":
+		if player.health.dead:
+			return   # Game gets him up and calls retry()
+		_t -= delta
+		if _t < 0.0:
+			retry()
+		return
+	if phase == &"travel":
+		_travel()
+		return
+	_t += delta
+	foes = foes.filter(func(f: CharacterPawn) -> bool: return is_instance_valid(f) and not f.health.dead)
+	call("_do_" + String(_step.kind), delta)
+
+func _travel() -> void:
+	var to := here()
+	var d := _flat(player.global_position, to)
+	hud.target = to
+	if hud.task == "":
+		hud.task = "Go to %s" % Places.shown(_step.at)
+	hud.detail = Places.shown(_step.at)
+	if d < NEAR:
+		if controller != null and controller.vehicle != null:
+			hud.detail = "Get out of the car (F)"
+		elif player.motor.state != CharacterMotor.State.GROUNDED:
+			hud.detail = "Land"
+		else:
+			_play()
+
+func _play() -> void:
+	phase = &"play"
+	hud.target = Vector3.INF
+	hud.detail = ""
+	_t = 0.0
+	call("_start_" + String(_step.kind))
+
+func _done() -> void:
+	if phase != &"play":
+		return
+	Sfx.play(player, "task_done", player.global_position + Vector3.UP * 1.5, -5.0, 0.0)
+	for n: String in _notes:
+		stage.ui.note(n)
+	_advance()
+
+## Takes the step's things out of the world.
+func _clean() -> void:
+	for c in _cracks:
+		if is_instance_valid(c):
+			c.close()
+	for n in _own:
+		if not is_instance_valid(n):
+			continue
+		if n is CharacterPawn and (n as CharacterPawn).health.dead:   # a body lies there a while
+			Shades.gone_in(n, 6.0)
+		else:
+			n.queue_free()
+	_own.clear()
+	_cracks.clear()
+	_clues.clear()
+	_notes = []
+	_guarded.clear()
+	_used.clear()
+	_waves = []
+	foes.clear()
+	_who = null
+
+# --- people -----------------------------------------------------------------------------------
+
+func _parent() -> Node:
+	return player.get_parent()
+
+## Somebody of the cast, wherever they are now.
+func actor(id: StringName, at: Vector3) -> CharacterPawn:
+	if is_instance_valid(actors.get(id)):
+		return actors[id]
+	var p: CharacterPawn
+	var lover := StringName(String(id).to_lower())
+	if romance != null and Lovers.ALL.has(lover) and romance.her_pawn(lover) != null:
+		p = romance.her_pawn(lover)   # the one who is there, not a second one
+		if romance.with_him != lover:
+			_guests[id] = p.global_transform
+	elif Cast.body(id) == "":
+		p = Shades.body(_parent(), at, 0.0)
+		PedAnimator.borrow(p)
+	else:
+		p = population.spawn_person(Cast.body(id), at)
+		population.peds.erase(p)
+		p.remove_from_group(&"peds")
+		p.set_meta(&"story", id)
+		p.health.damage_filter = func(_e: DamageEvent) -> float: return 0.0
+	actors[id] = p
+	return p
+
+## The people of the last scene go home.
+func _dismiss() -> void:
+	for id: StringName in actors:
+		var p: Variant = actors[id]
+		if not is_instance_valid(p):
+			continue
+		if _guests.has(id):
+			var t: Transform3D = _guests[id]
+			(p as CharacterPawn).teleport(t.origin, t.basis.get_euler().y)
+		elif (p as Node).has_meta(&"lover"):
+			pass   # she came with him and goes on with him
+		else:
+			(p as Node).queue_free()
+	actors.clear()
+	_guests.clear()
+
+# --- scenes -----------------------------------------------------------------------------------
+
+func _start_scene() -> void:
+	phase = &"scene"
+	var kept := {}
+	for id: StringName in actors.keys():   # who isn't in this scene leaves
+		if id in _step.who:
+			kept[id] = actors[id]
+			actors.erase(id)
+	var guests := _guests.duplicate()
+	for id: StringName in kept:
+		_guests.erase(id)
+	_dismiss()
+	actors = kept
+	for id: StringName in kept:
+		if guests.has(id):
+			_guests[id] = guests[id]
+	var at: Vector3 = Places.pos(_step.at) if _step.at != &"" else player.global_position
+	var yaw: float = Places.yaw(_step.at) if _step.at != &"" else player.rotation.y
+	yaw = open_way(at, yaw, 2.6)
+	var who := {}
+	for id: StringName in _step.who:
+		who[id] = actor(id, at + Vector3.FORWARD.rotated(Vector3.UP, yaw) * 1.5)
+	stage.play(_step.lines, who, _scene_over, at if not who.is_empty() else Vector3.INF, yaw)
+
+func _scene_over() -> void:
+	phase = &"play"
+	_advance()
+
+## A direction near `yaw` with nothing solid within `far` metres.
+func open_way(at: Vector3, yaw: float, far: float) -> float:
+	var space := player.get_world_3d().direct_space_state
+	var eye := at + Vector3.UP * 1.0
+	for i in 12:
+		var a := yaw + (i + 1) / 2 * (1 if i % 2 == 0 else -1) * TAU / 12.0
+		var q := PhysicsRayQueryParameters3D.create(eye, eye + Vector3.FORWARD.rotated(Vector3.UP, a) * far, Layers.WORLD_STATIC | Layers.VEHICLE)
+		if space.intersect_ray(q).is_empty():
+			return a
+	return yaw
+
+func _spot(centre: Vector3, dist: float) -> Vector3:
+	var a := open_way(centre, _rng.randf() * TAU, dist + 0.6)
+	return stage.floor_at(centre + Vector3.FORWARD.rotated(Vector3.UP, a) * dist) + Vector3.UP * 0.05
+
+# --- fighting ---------------------------------------------------------------------------------
+
+func _wave(spec: String, centre: Vector3, people := false) -> void:
+	for ch in spec:
+		var at := _spot(centre, _rng.randf_range(7.0, 11.0) if ch != "a" else 14.0)
+		var to := player.global_position - at
+		var yaw := atan2(-to.x, -to.z)
+		var e: CharacterPawn
+		if people:
+			e = population.spawn_person(Cast.body(&"GUARD"), at, yaw)
+			population.peds.erase(e)
+			Shades.person(e, 90.0)
+		else:
+			e = Shades.spawn(_parent(), EnemyController.Kind.ARCHER if ch == "a" else EnemyController.Kind.BRAWLER, at, yaw)
+			Burst.spawn(_parent(), at + Vector3.UP, 1.4, Color(0.7, 0.3, 1.0))
+		foes.append(e)
+		_own.append(e)
+
+func _start_fight() -> void:
+	_waves = String(_step.args[0]).split(",")
+	if not "human" in _step.args:
+		var c := Crack.open_at(_parent(), _spot(here(), 8.0))
+		_cracks.append(c)
+
+func _do_fight(_d: float) -> void:
+	if foes.is_empty() and _count < _waves.size() and _t > 0.6:
+		_wave(_waves[_count], here() if _flat(player.global_position, here()) < 40.0 else player.global_position, "human" in _step.args)
+		_count += 1
+	hud.detail = "%d left" % foes.size() + ("   more are coming" if _count < _waves.size() else "")
+	_point_at_foes()
+	if foes.is_empty() and _count >= _waves.size():
+		_done()
+
+func _point_at_foes() -> void:
+	hud.points = []
+	if foes.size() <= 2:
+		for f in foes:
+			if _flat(f.global_position, player.global_position) > 12.0:
+				hud.points.append(f.global_position + Vector3.UP * 2.2)
+
+func _start_boss() -> void:
+	var id := StringName(_step.args[0])
+	var hp := float(_step.args[1])
+	var at := _spot(player.global_position, 6.0)
+	var e: CharacterPawn
+	if is_instance_valid(actors.get(id)) and not _guests.has(id):
+		at = (actors[id] as CharacterPawn).global_position
+		(actors[id] as Node).queue_free()
+		actors.erase(id)
+	if Cast.body(id) == "" or "shade" in _step.args:
+		e = Shades.boss(_parent(), at, 0.0, hp)
+		(e.get_node(^"Brain") as BossBrain).calls_help.connect(func() -> void: _wave("bb", player.global_position))
+	else:
+		e = population.spawn_person(Cast.body(id), at)
+		population.peds.erase(e)
+		Shades.person(e, hp)
+	_who = e
+	foes.append(e)
+	_own.append(e)
+	hud.boss = e
+	hud.boss_name = Cast.shown(id) if id != &"SHADE" else "The nameless"
+
+func _do_boss(_d: float) -> void:
+	if not is_instance_valid(_who) or _who.health.dead:
+		if _t > 1.0 and foes.is_empty():
+			_done()
+		else:
+			hud.detail = "%d left" % foes.size()
+
+func _start_box() -> void:
+	_start_boss()
+	player.weapons.equip(0)
+	hud.detail = "Fists only: no weapons, no magic"
+
+func _do_box(_d: float) -> void:
+	if player.weapons.index != 0:
+		player.weapons.equip(0)
+	_do_boss(_d)
+
+func _on_power(id: StringName) -> void:
+	if not active() or phase != &"play":
+		return
+	if _step.kind == &"box":
+		fail("Magic in the ring: the bell rings.")
+	elif _step.kind == &"show":
+		_used[id] = int(_used.get(id, 0)) + 1
+		_count += 1 if _used[id] == 1 else 0
+		if _used[id] > 1:
+			_misses += 1
+			if _misses % 3 == 0:
+				_count += 1
+		Sfx.play(player, "crowd_cheer", player.global_position, -3.0)
+		for p in population.peds:
+			if is_instance_valid(p) and _flat(p.global_position, player.global_position) < 16.0 and p.get_node_or_null(^"Brain") is PedController:
+				(p.get_node(^"Brain") as PedController).notice(player, 4.0, ["cheer_01", "claphands_01", "take_picture"].pick_random())
+
+func _on_hurt(_e: DamageEvent, _d: float) -> void:
+	if active() and phase == &"play" and _step.kind == &"carry":
+		_misses += 1
+		if _misses >= 3:
+			fail("It broke in your arms.")
+
+func _start_hold() -> void:
+	_cracks.append(Crack.open_at(_parent(), _spot(here(), 9.0), 1.3))
+
+func _do_hold(_d: float) -> void:
+	hud.left = maxf(0.0, float(_step.args[0]) - _t)
+	if hud.left <= 0.0:
+		_done()
+		return
+	if _flat(player.global_position, here()) > 35.0:
+		hud.detail = "Go back!"
+		hud.target = here()
+		_close_t += _d
+		if _close_t > 10.0:
+			fail("You left them.")
+		return
+	_close_t = 0.0
+	hud.target = Vector3.INF
+	hud.detail = "%d around you" % foes.size()
+	if foes.size() < 2 and hud.left > 6.0:
+		_wave("bba" if _count % 3 == 2 else "bb", here())
+		_count += 1
+
+func _start_wait() -> void:
+	pass
+
+func _do_wait(_d: float) -> void:
+	hud.left = maxf(0.0, float(_step.args[0]) - _t)
+	if hud.left <= 0.0:
+		_done()
+
+## Cracks round the place: beat what guards each, then hold E beside it to sew it shut.
+func _start_seal() -> void:
+	for i in int(_step.args[0]):
+		var r := Sidewalks.pos(Sidewalks.nearest(here())) if i > 0 else here()
+		var n := Sidewalks.nearest(here())
+		if i > 0:
+			r = Sidewalks.pos(Sidewalks.neighbours(n)[(i - 1) % 3])
+		_cracks.append(Crack.open_at(_parent(), _spot(r, 5.0)))
+	_count = 0
+
+func _do_seal(d: float) -> void:
+	_cracks = _cracks.filter(func(c: Variant) -> bool: return is_instance_valid(c) and not c._closing)
+	hud.points = []
+	hud.progress = -1.0
+	hud.detail = "%d open" % _cracks.size()
+	if _cracks.is_empty():
+		_done()
+		return
+	var best := _cracks[0]
+	for c in _cracks:
+		hud.points.append(c.global_position + Vector3.UP * 4.0)
+		if _flat(c.global_position, player.global_position) < _flat(best.global_position, player.global_position):
+			best = c
+	var dist := _flat(best.global_position, player.global_position)
+	if dist < 14.0 and not _guarded.has(best):
+		_guarded[best] = true
+		_wave("bb", best.global_position)
+	if dist < 3.0 and foes.is_empty():
+		claims_e = true
+		prompt = "hold E   sew it shut"
+		if Input.is_action_pressed("interact"):
+			_close_t += d
+			hud.progress = _close_t / 3.5
+			if _close_t >= 3.5:
+				_close_t = 0.0
+				best.close()
+				profile.feel(-1.0)   # it takes a thread of him each time
+		else:
+			_close_t = 0.0
+
+# --- looking, carrying, following ---------------------------------------------------------------
+
+func _start_find() -> void:
+	for i in int(_step.args[0]):
+		var g := MeshInstance3D.new()
+		var b := SphereMesh.new()
+		b.radius = 0.13
+		b.height = 0.26
+		g.mesh = b
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(0.85, 0.6, 1.0)
+		g.material_override = m
+		_parent().add_child(g)
+		g.global_position = _spot(here(), 5.0 + 4.5 * i) + Vector3.UP * 0.5
+		_clues.append(g)
+		_own.append(g)
+
+func _do_find(_d: float) -> void:
+	hud.points = []
+	hud.detail = "%d of %d" % [_count, int(_step.args[0])]
+	for c in _clues:
+		c.scale = Vector3.ONE * (1.0 + 0.25 * sin(_t * 5.0))
+		hud.points.append(c.global_position + Vector3.UP * 0.6)
+		if _flat(c.global_position, player.global_position) < 2.2:
+			claims_e = true
+			prompt = "E   look closer"
+			if Input.is_action_just_pressed("interact") and _on_foot():
+				look_closer(c)
+				return
+
+func look_closer(c: Node3D) -> void:
+	_clues.erase(c)
+	c.queue_free()
+	if _count < _step.notes.size():
+		stage.ui.bubble(player, "Cole", _step.notes[_count], 6.0)
+		Voice.say(_step.notes[_count], false, 0.75, 0.95)
+	Sfx.play(player, "clue", player.global_position + Vector3.UP, -4.0)
+	_count += 1
+	if _clues.is_empty():
+		_done()
+
+func _start_escort() -> void:
+	var id := StringName(_step.args[0])
+	var p := actor(id, _spot(player.global_position, 2.0))
+	if romance != null and romance.with_him != &"" and romance.her_pawn(romance.with_him) == p:
+		_who = p
+		return
+	var old := p.get_node_or_null(^"Brain")
+	if old != null:
+		old.name = "OldBrain"
+		old.queue_free()
+	if _guests.has(id):   # a woman of Romance: a companion of her own for the walk
+		romance.women.erase(StringName(String(id).to_lower()))
+		_guests.erase(id)
+	var c := CompanionController.new()
+	c.name = "Brain"
+	p.add_child(c)
+	c.vehicle = func() -> Node3D: return controller.vehicle if controller != null else null
+	c.possess(p, p.get_node(^"PedAnimator") as PedAnimator, player)
+	p.pinned = false
+	_who = p
+
+func _do_escort(_d: float) -> void:
+	var to := here()
+	hud.target = to
+	hud.detail = "%s follows you" % Cast.shown(StringName(_step.args[0]))
+	var d := _flat(player.global_position, to)
+	if _count == 0 and _t > 20.0 and _on_foot() and d > 40.0:
+		_count = 1
+		_wave("bb", player.global_position)
+	if d < NEAR and foes.is_empty() and _on_foot():
+		if _flat(_who.global_position, player.global_position) < 14.0:
+			_done()
+		elif _t > 5.0:
+			(_who.get_node(^"Brain") as CompanionController).appear_near()
+
+## Follows somebody unseen: neither too near nor too far.
+func _start_tail() -> void:
+	var id := StringName(_step.args[0])
+	var p := actor(id, _spot(player.global_position, 9.0))
+	var route := Places.route(p.global_position, here())
+	var b := p.get_node_or_null(^"Brain") as PedController
+	if b == null:   # a Shade has nobody walking it yet
+		b = PedController.new()
+		b.name = "Brain"
+		b.anim = p.get_node(^"PedAnimator") as PedAnimator
+		p.add_child(b)
+		b.possess(p)
+	p.teleport(route[0] + Vector3.UP * 0.1)
+	b.start_task({pos = route[0] + Vector3.UP * 0.1, yaw = 0.0, clips = ["walk_fast_01"], laps = route})
+	b._lap = 0
+	b.goal = route[0]
+	p.pinned = false
+	_who = p
+
+func _do_tail(d: float) -> void:
+	var far := _flat(_who.global_position, player.global_position)
+	hud.target = _who.global_position
+	hud.detail = "Too close!" if far < 7.0 else ("You are losing them!" if far > 45.0 else "Good. Stay behind.")
+	_close_t = _close_t + d if far < 7.0 or far > 45.0 else maxf(0.0, _close_t - d)
+	if _t > 8.0 and _close_t > 5.0:
+		_close_t = 0.0
+		fail("They saw you." if far < 7.0 else "You lost them.")
+	elif _flat(_who.global_position, here()) < 6.0:
+		_done()
+
+func _start_race() -> void:
+	pass
+
+func _do_race(_d: float) -> void:
+	hud.target = here()
+	hud.left = float(_step.args[0]) - _t
+	if _flat(player.global_position, here()) < NEAR:
+		if _on_foot():
+			_done()
+		else:
+			hud.detail = "Down, quick!"
+	elif hud.left <= 0.0:
+		fail("Too late.")
+
+func _start_carry() -> void:
+	_misses = 0
+
+func _do_carry(_d: float) -> void:
+	hud.target = here()
+	hud.detail = ["Don't get hit: it breaks easily", "It has a crack. Careful!", "One more knock and it's gone!"][mini(_misses, 2)]
+	if _count == 0 and _t > 15.0 and _on_foot():
+		_count = 1
+		_wave("bb", player.global_position)
+	if _flat(player.global_position, here()) < NEAR and _on_foot():
+		_done()
+
+func _start_go() -> void:
+	_done()
+
+func _do_go(_d: float) -> void:
+	pass
+
+## Magic for people: different powers count, the same one again hardly.
+func _start_show() -> void:
+	_count = 0
+
+func _do_show(_d: float) -> void:
+	hud.left = 75.0 - _t
+	hud.detail = "Different powers: %d of %d   (Q casts, G picks the next)" % [_count, int(_step.args[0])]
+	if _count >= int(_step.args[0]):
+		_done()
+	elif _flat(player.global_position, here()) > 25.0:
+		hud.target = here()
+	elif hud.left <= 0.0:
+		fail("They wander off, yawning.")
+
+## Work that needs a steady hand: E when the ring closes, `n` times, three misses allowed.
+func _start_play() -> void:
+	_misses = 0
+	_count = 0
+
+func _do_play(_d: float) -> void:
+	claims_e = true
+	player.intent.move = Vector3.ZERO
+	var speed := 1.0 + 0.05 * _count
+	hud.ring = 1.0 - fposmod(_t * speed / RING_TIME, 1.0)
+	hud.detail = "%d of %d   press E when the rings meet" % [_count, int(_step.args[0])]
+	if Input.is_action_just_pressed("interact") and _on_foot():
+		press(hud.ring)
+
+func press(ring: float) -> void:
+	if absf(ring - 0.25) <= PRESS:
+		_count += 1
+		hud.ring_flash = 1.0
+		Sfx.play(player, "clue", player.global_position + Vector3.UP, -4.0)
+	else:
+		_misses += 1
+		Sfx.play(player, "task_fail", player.global_position + Vector3.UP, -8.0)
+	_t = 0.0
+	if _count >= int(_step.args[0]):
+		_done()
+	elif _misses > 3:
+		fail("Your hands shake.")

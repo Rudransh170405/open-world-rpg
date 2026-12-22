@@ -10,6 +10,8 @@ const DEFAULT_MOVEMENT := preload("res://actors/character/default_movement.tres"
 const SPAWN_MIN := 35.0
 const SPAWN_MAX := 130.0
 const DESPAWN := 150.0
+const FLOOR_SIZE := 1536.0         # the flat city core
+const FLOOR_DROP := 0.03           # m under the ground, so nobody near the player touches it
 const FULL := 8
 const BODY_TIME := 8.0
 const ALARM_RADIUS := 18.0
@@ -33,11 +35,15 @@ var _crowd: AudioStreamPlayer
 var _city: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
 
+var _kept := 0   # places in the crowd kept free for the venues nearby
+
 func _ready() -> void:
 	_rng.randomize()
 	PedCast.preload_all()
 	_city = _ambient("city_loop", -14.0)
 	_crowd = _ambient("crowd_loop", -40.0)
+	if streamer != null:
+		_lay_floor()
 
 func _exit_tree() -> void:
 	PedCast.collect(true)
@@ -65,6 +71,21 @@ func points() -> PackedVector3Array:
 			_data[c] = d.walk_spawns if d != null else PackedVector3Array()
 		out.append_array(_data[c])
 	return out
+
+## The terrain is only solid near the player (Terrain3D's dynamic collision), but people are about
+## up to DESPAWN away: a floor a hair under the flat city keeps the far ones from falling out of it.
+func _lay_floor() -> void:
+	var body := StaticBody3D.new()
+	body.name = "FarFloor"
+	body.collision_layer = Layers.WORLD_STATIC
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(FLOOR_SIZE, 1.0, FLOOR_SIZE)
+	cs.shape = box
+	cs.position.y = -0.5 - FLOOR_DROP
+	body.add_child(cs)
+	add_child(body)
 
 func _process(delta: float) -> void:
 	_tick -= delta
@@ -116,10 +137,6 @@ func _fill_spots() -> void:
 		if p == null or p.global_position.distance_to(here) > SPAWN_MIN:   # gone or left for good: someone takes over later
 			_free_at[k] = _age + 40.0
 			_at_spot.erase(k)
-	var room := mini(int(max_peds * SPOT_SHARE) - used, max_peds - peds.size())
-	if room <= 0:
-		_release_far_spot()
-		return
 	var open: Array = []
 	var i := -1
 	for v in Venues.all():
@@ -130,15 +147,25 @@ func _fill_spots() -> void:
 			i += 1
 			var d := (s.pos as Vector3).distance_to(here)
 			if d < SPOT_RANGE and not _at_spot.has(i) and _age >= float(_free_at.get(i, 0.0)) and streamer.is_active(WorldGrid.cell_of(s.pos)):
-				open.append([d, i, s])
+				if _age <= 4.0 or (d >= 14.0 and not _seen(s.pos)):
+					open.append([d, i, s])
+	var quota := int(max_peds * SPOT_SHARE) - used
+	_kept = clampi(open.size(), 0, maxi(quota, 0))   # the street leaves them these places
+	if open.is_empty():
+		return
+	var room := mini(quota, max_peds - peds.size())
+	if room <= 0:
+		if quota <= 0:
+			_release_far_spot()
+		else:
+			_release_far_walker()
+		return
 	open.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var made := 0
 	for row: Array in open:
 		if made >= mini(room, 6 if _age < 4.0 else PER_TICK):
 			break
 		var s: Dictionary = row[2]
-		if _age > 4.0 and (row[0] < 14.0 or _seen(s.pos)):
-			continue
 		var id := PedCast.pick_from(s.who, _taken(), _rng) if s.has("who") else PedCast.pick(s.role, _taken(), _rng)
 		if _age > 4.0 and not PedCast.ready_now(id):
 			continue
@@ -168,8 +195,23 @@ func _release_far_spot() -> void:
 	peds.erase(gone)
 	gone.queue_free()
 
+## The crowd is full of passers-by: the furthest one out of sight goes, so a venue can fill.
+func _release_far_walker() -> void:
+	var far := 60.0
+	var gone: CharacterPawn = null
+	for p in peds:
+		if not is_instance_valid(p) or _hostile(p) or p.health.dead or not p.get_node_or_null("Brain") is PedController:
+			continue
+		var d := p.global_position.distance_to(player.global_position)
+		if d > far and (p.get_node("Brain") as PedController).spot.is_empty() and not _seen(p.global_position):
+			far = d
+			gone = p
+	if gone != null:
+		peds.erase(gone)
+		gone.queue_free()
+
 func _spawn() -> void:
-	var n := peds.size()
+	var n := peds.size() + _kept
 	if n >= max_peds:
 		return
 	if streamer == null:
@@ -259,9 +301,7 @@ func spawn_person(id: String, at: Vector3, yaw := INF) -> CharacterPawn:
 	if e.health != null:
 		e.health.damaged.connect(func(ev: DamageEvent, _d: float) -> void: _on_hurt(e, ev))
 		e.health.died.connect(func(_ev: DamageEvent) -> void:
-			get_tree().create_timer(BODY_TIME).timeout.connect(func() -> void:
-				if is_instance_valid(e):
-					e.queue_free()))
+			Shades.gone_in(e, BODY_TIME))
 	peds.append(e)
 	return e
 

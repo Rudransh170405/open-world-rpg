@@ -369,6 +369,55 @@ def main():
     for i, f0 in enumerate([330, 300]):
         parts = [voice(0.12, [f0 * (1.1 - 0.06 * k), f0 * (0.95 - 0.06 * k)], "ah", breath=0.6, fry=0.0, attack=0.02, decay=0.05, tract=1.17) * (1 - 0.15 * k) for k in range(4)]
         save("giggle_f" if i == 0 else f"giggle_f_{i + 1}", np.concatenate([np.concatenate([q, np.zeros(int(SR * 0.04))]) for q in parts]), gain=0.55)
+    # story: a crack tearing open, its hum, its closing; a boss gathering; titles, tasks and voices
+    sec = 1.6
+    n = int(SR * sec)
+    tt = t(sec)
+    tear = band(rng.standard_normal(n), 300, 5000) * np.exp(-tt / 0.35) * (1 + 0.8 * np.sign(np.sin(2 * np.pi * 37 * tt)))
+    low = np.sin(2 * np.pi * np.cumsum(90 * np.exp(-tt / 0.6) + 28) / SR) * np.exp(-tt / 0.7)
+    save("crack_open", tear / np.max(np.abs(tear)) * 0.6 + low, gain=0.8)
+    sec = 6.0
+    tt = t(sec)
+    hum = sum(a * np.sin(2 * np.pi * f * tt) for f, a in ((55, 1.0), (58, 0.8), (82.5, 0.4), (117, 0.25)))   # whole cycles in 6 s
+    whisper = periodic_noise(sec, 1500, 4200)
+    save("crack_loop", hum + 0.7 * whisper / np.max(np.abs(whisper)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.5 * tt)), gain=0.5, loop=True)
+    sec = 0.9
+    tt = t(sec)
+    y = np.sin(2 * np.pi * np.cumsum(120 + 700 * tt / sec) / SR) * (tt / sec) ** 2
+    y += 0.4 * band(rng.standard_normal(len(tt)), 800, 6000) * (tt / sec) ** 3
+    y[-int(SR * 0.02):] *= np.linspace(1, 0, int(SR * 0.02))
+    save("crack_close", y, gain=0.6)
+    sec = 1.2
+    tt = t(sec)
+    save("grief_charge", np.sin(2 * np.pi * np.cumsum(70 + 160 * (tt / sec) ** 2) / SR) * (tt / sec) * (0.7 + 0.3 * np.sin(2 * np.pi * 14 * tt)) * np.minimum((sec - tt) / 0.03, 1), gain=0.7)
+    sec = 3.0
+    tt = t(sec)
+    save("title_hit", (np.sin(2 * np.pi * 41 * tt) + 0.6 * np.sin(2 * np.pi * 61.7 * tt) + 0.25 * np.sin(2 * np.pi * 123.5 * tt)) * np.exp(-tt / 0.9) * np.minimum(tt / 0.004, 1), gain=0.8)
+    def bells(notes, gap, ring, sec):
+        out = np.zeros(int(SR * sec))
+        for k, f in enumerate(notes):
+            n0 = int(SR * gap * k)
+            u = t(sec)[:len(out) - n0]
+            out[n0:] += (np.sin(2 * np.pi * f * u) + 0.25 * np.sin(4.01 * np.pi * f * u)) * np.exp(-u / ring) * np.minimum(u / 0.005, 1)
+        return out
+    save("task_done", bells([392, 587.3], 0.11, 0.25, 0.9), gain=0.45)
+    save("task_fail", bells([233.1, 174.6], 0.16, 0.22, 0.9), gain=0.5)
+    save("clue", bells([880, 1318.5], 0.06, 0.12, 0.5), gain=0.35)
+    save("mission_done", bells([293.7, 440, 587.3, 740], 0.16, 0.7, 2.6), gain=0.5)
+    for i, (f0, up, vow) in enumerate([(108, 1.12, "uh"), (116, 0.88, "oh"), (102, 1.04, "ah")]):
+        save("talk_m" if i == 0 else f"talk_m_{i + 1}", voice(0.32 + 0.05 * i, [f0, f0 * 1.05, f0 * up], vow, breath=0.3, fry=0.25, attack=0.04, decay=0.14), gain=0.6)
+    for i, f0 in enumerate([52, 47]):
+        save("shade_talk" if i == 0 else f"shade_talk_{i + 1}", voice(1.1, [f0 * 1.2, f0, f0 * 0.9], "oh", breath=0.9, fry=0.8, attack=0.2, decay=0.5, wobble=5.0), gain=0.6)
+    sec = 2.0
+    n = int(SR * sec)
+    tt = t(sec)
+    claps = np.zeros(n)
+    for _ in range(140):
+        a = int(rng.uniform(0, 1.6) * SR)
+        m = int(SR * 0.012)
+        claps[a:a + m] += rng.standard_normal(m) * np.exp(-np.arange(m) / (m / 4)) * rng.uniform(0.3, 1)
+    cheer = band(rng.standard_normal(n), 500, 2200) * np.minimum(tt / 0.2, 1) * np.exp(-tt / 0.8)
+    save("crowd_cheer", claps / np.max(np.abs(claps)) + 0.5 * cheer / np.max(np.abs(cheer)), gain=0.5)
 
 
 if __name__ == "__main__":

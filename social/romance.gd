@@ -15,6 +15,7 @@ const SPAWN_RANGE := 95.0
 const GONE_RANGE := 150.0
 const COMPANION_FROM := 1       ## scenes played before she comes along
 const HUG_FROM := 2
+const NIGHT_FROM := 4            ## a couple: she asks him to stay
 const SAVE_EVERY := 20.0
 const DATE_ARRIVE := 7.0
 const EMBRACE_GAP := {&"hug": 0.36, &"kiss": 0.315}
@@ -28,6 +29,8 @@ var rig: CameraRig
 var music: MusicPlayer
 var ambush: Callable            ## sends Shades (Game.spawn_enemies)
 var ui: DialogueUi
+var story: Node                 ## Story, when there is one
+var claimed := false            ## E belongs to the story now
 var save_path := ""             ## empty = nothing is written
 var relations := {}             ## id -> Relationship
 var women := {}                 ## id -> her pawn, while she is in the world
@@ -114,18 +117,18 @@ func _process(delta: float) -> void:
 		_look_t = 0.25
 		_place_women()
 		_near = _who_is_near()
-		if talking == &"":
+		if talking == &"" and not ui.open:
 			_speak_first()
 			_stranger(0.25)
 			_together(0.25)
 	if player.carry != null:
-		player.carry.blocked = _near != null or talking != &""
+		player.carry.blocked = _near != null or talking != &"" or claimed or (story != null and story.talk.near != null)
 	ui.prompt = ""
-	if talking == &"" and _near != null and is_instance_valid(_near):
+	if not claimed and talking == &"" and _near != null and is_instance_valid(_near):
 		ui.prompt = _prompt()
 		if Input.is_action_just_pressed("interact") and InputContexts.is_active(InputContexts.Context.ON_FOOT):
 			interact()
-	if Input.is_action_just_pressed("relationships") and talking == &"":
+	if Input.is_action_just_pressed("relationships") and talking == &"" and not ui.open:
 		ui.journal = [] if not ui.journal.is_empty() else journal()
 
 func _prompt() -> String:
@@ -140,7 +143,7 @@ func id_of(p: CharacterPawn) -> StringName:
 	return p.get_meta(&"lover", &"") if is_instance_valid(p) else &""
 
 func _who_is_near() -> CharacterPawn:
-	if _driving() or player.health.dead or (player.carry != null and player.carry.holding()) or (player.weapons != null and player.weapons.is_swinging()):
+	if claimed or _driving() or player.health.dead or (player.carry != null and player.carry.holding()) or (player.weapons != null and player.weapons.is_swinging()):
 		return null
 	var best: CharacterPawn = null
 	var best_d := TALK_RANGE
@@ -652,6 +655,8 @@ func topics() -> Array:
 			out.append([&"hug", "Come here.  (hug)"])
 		if r.dating():
 			out.append([&"kiss", "(kiss her)"])
+		if r.scene >= NIGHT_FROM and story != null and not story.runner.active():
+			out.append([&"night", "Let's not say good night.  (stay with her)"])
 		if with_him == talking:
 			out.append([&"stay", "Wait here for me." if not companion.staying else "Come on, let's go."])
 			out.append([&"part", "Let's part here for now."])
@@ -743,6 +748,9 @@ func _beats_done() -> void:
 			return
 		_menu("So. Now you know." if index > 0 else "So. That's us introduced.", "soft")
 		return
+	if _scene.has("night"):
+		_night()
+		return
 	if _scene.has("counts"):
 		if r.counts(_scene.counts, _now):
 			_feel(talking, _gain)
@@ -802,6 +810,15 @@ func _do(act: StringName) -> void:
 			if r.counts(act, _now, 90.0):
 				_feel(id, 2.0)
 			_embrace(act)
+		&"night":
+			_scene = {night = true, counts = &"night"}
+			_gain = 0.0
+			_beats = [Nights.EVENING[id][r.flirts % Nights.EVENING[id].size()]]
+			_beat = 0
+			if music != null:
+				music.tender = true
+			story.daylight.set_mood("dusk")
+			_ask()
 		&"come":
 			invite(id)
 			companion.held = true
@@ -839,6 +856,27 @@ func _do(act: StringName) -> void:
 				talk_ended.connect(func(_i: StringName) -> void: part(), CONNECT_ONE_SHOT)
 		_:
 			stop_talk()
+
+## The door closes behind them; the next thing we see is the morning.
+func _night() -> void:
+	var id := talking
+	phase = &"wait"
+	ui.text = ""
+	ui.options = []
+	ui.fade(1.0)
+	Sfx.play(player, "heartbeat", player.global_position + Vector3.UP * 1.3, -6.0, 0.0)
+	_after(3.0, func() -> void:
+		story.profile.day += 1
+		story.profile.feel(4.0)
+		story.daylight.set_mood("day", 0.1)
+		player.health.reset()
+		story.save()
+		ui.note("The next morning")
+		ui.fade(0.0)
+		_scene = {counts = &"morning"}
+		_beats = [Nights.MORNING[id][story.profile.day % Nights.MORNING[id].size()]]
+		_beat = 0
+		_ask())
 
 func _embrace(kind: StringName) -> void:
 	phase = &"embrace"

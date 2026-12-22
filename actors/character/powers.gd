@@ -44,6 +44,7 @@ const SHIELD_TIME := 5.0
 
 var pawn: CharacterPawn
 var energy := MAX_ENERGY
+var max_energy := MAX_ENERGY   ## grows with training (Profile)
 var index := 0
 var moves := {}                ## id -> MeleeMove
 var _regen_wait := 0.0
@@ -83,7 +84,7 @@ func display_name(id := &"") -> String:
 	return m.display_name if m != null else ""
 
 func fraction() -> float:
-	return energy / MAX_ENERGY
+	return energy / max_energy
 
 func select_next() -> void:
 	index = (index + 1) % ORDER.size()
@@ -168,7 +169,7 @@ func _physics_process(delta: float) -> void:
 		pawn.weapons.forced_aim_move = null   # a Q cast lasts one tick (the pawn ran before this)
 	_regen_wait = maxf(_regen_wait - delta, 0.0)
 	if _regen_wait <= 0.0:
-		energy = minf(energy + REGEN * delta, MAX_ENERGY)
+		energy = minf(energy + REGEN * delta, max_energy)
 	if _shield_left > 0.0:
 		_shield_left -= delta
 		if _shield_left <= 0.0:
@@ -399,7 +400,7 @@ func _telekinesis(m: MeleeMove, to: Vector3, hit: Hurtbox) -> void:
 		_tk = {node = prop, start = prop.global_position, t = 0.0, dir = fwd, move = m}
 		_sound(&"whoosh", prop.global_position, 2.0)
 		return
-	energy = minf(energy + m.energy * 0.5, MAX_ENERGY)   # nothing to lift: half back
+	energy = minf(energy + m.energy * 0.5, max_energy)   # nothing to lift: half back
 
 func _prop_near(to: Vector3) -> ThrowableProp:
 	var best: ThrowableProp = null

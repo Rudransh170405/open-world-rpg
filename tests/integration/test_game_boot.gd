@@ -38,7 +38,12 @@ func test_city_boot_streams_around_the_pawn() -> bool:
 	assert_eq(s.loaded_cells().size(), 15, "15 cells around the west-edge spawn (5 × 3 inside the core)")
 	assert_near(main.player.global_position.y, 0.0, 0.1, "player standing on the city ground")
 	var label := main.get_node("UI/Label") as Label
-	assert_true(label.text.begins_with("City:"), "city controls hint")
+	assert_eq(label.text, main.HINT_SHORT, "a short hint")
+	var f1 := InputEventKey.new()
+	f1.physical_keycode = KEY_F1
+	f1.pressed = true
+	main._unhandled_key_input(f1)
+	assert_true(label.text.begins_with("City:"), "F1 shows all city controls")
 	assert_true(DebugOverlay.streaming_line(s).contains("cells 15"), "overlay streaming line")
 
 	# Get in the car: the streamer's focus moves to it.

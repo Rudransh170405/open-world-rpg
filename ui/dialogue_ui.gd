@@ -5,6 +5,7 @@ extends CanvasLayer
 ## somebody says in passing, the "E talk" prompt, and the note after something that mattered.
 
 signal answered(index: int)
+signal skipped            ## Backspace: on to the next choice, or the end
 
 const TYPE_SPEED := 55.0   ## letters per s
 const PINK := Color(1.0, 0.5, 0.62)
@@ -17,6 +18,8 @@ var text := ""
 var options: Array[String] = []
 var pick := 0
 var prompt := ""
+var title := ""              ## a chapter card over everything
+var can_skip := false
 var journal: Array = []      ## rows from Romance.journal(), shown while not empty
 var target_at := Vector3.INF ## a heart over the place
 var target_text := ""        ## where to go on a date
@@ -113,6 +116,8 @@ func _input(event: InputEvent) -> void:
 			pick = posmod(pick - 1, maxi(1, options.size()))
 		elif k in [KEY_E, KEY_ENTER, KEY_SPACE]:
 			go = pick
+		elif k == KEY_BACKSPACE and can_skip:
+			skipped.emit()
 	elif event is InputEventJoypadButton and event.pressed:
 		match (event as InputEventJoypadButton).button_index:
 			JOY_BUTTON_DPAD_DOWN: pick = (pick + 1) % maxi(1, options.size())
@@ -180,7 +185,7 @@ func _draw() -> void:
 				_canvas.draw_string(font, r.position + Vector2(10, 20), "%d   %s" % [i + 1, options[i]], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 20, 17,
 						Color(1, 1, 1) if i == pick else Color(0.8, 0.78, 0.82))
 			if options.is_empty():
-				_text(Vector2(x + w - 90, y + height - 10), "E  go on", 13, Color(1, 1, 1, 0.6))
+				_text(Vector2(x + w - (230 if can_skip else 90), y + height - 10), ("Backspace  skip       " if can_skip else "") + "E  go on", 13, Color(1, 1, 1, 0.6))
 	var cam := _canvas.get_viewport().get_camera_3d()
 	if not open:
 		for b: Array in _bubbles:
@@ -210,6 +215,10 @@ func _draw() -> void:
 		_text(Vector2((s.x - nw2) * 0.5, s.y * 0.16), _note, 18, Color(1, 0.75, 0.82, clampf(_note_left, 0.0, 1.0)))
 	if _fade > 0.0:
 		_canvas.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, _fade))
+	if not title.is_empty():
+		var fw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+		_canvas.draw_rect(Rect2(0, s.y * 0.5 - 70, s.x, 120), Color(0, 0, 0, 0.75))
+		_text(Vector2((s.x - fw) * 0.5, s.y * 0.5 + 8), title, 44, Color(0.96, 0.92, 0.88))
 
 func _draw_journal(s: Vector2) -> void:
 	var w := minf(620.0, s.x - 40.0)
