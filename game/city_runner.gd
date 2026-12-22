@@ -14,7 +14,9 @@ enum Mode { ROUTE, SOAK }
 const CORNER_SPEED := 9.0       # m/s through the 90° city corners
 const BRAKE_DECEL := 8.0        # m/s² assumed when planning the braking point (car does ~11)
 const SWITCH_DIST := 7.0
-const STUCK_TIME := 6.0         # s below 1 m/s while driving = crashed or stuck
+const STUCK_TIME := 30.0        # s without getting BACK_OFF_ROOM further = stuck for good
+const BACK_OFF_ROOM := 10.0
+const BACK_OFF := 1.6           # s backwards after standing in front of a car for as long (there is traffic)
 const OFF_ROAD_LIMIT := CityLayout.ROAD_WIDTH * 0.5
 const SKIP_S := 2.0             # first seconds left out of frame stats (shader compiles)
 const ROUTE_TIMEOUT := 420.0
@@ -37,6 +39,13 @@ var _laps := 0
 var _odometer := 0.0
 var _last_pos := Vector3.INF
 var _slow_t := 0.0
+var _stand_t := 0.0
+var _back_t := -BACK_OFF
+var _back_side := 1.0
+var _bumps := 0
+var _tries := 0
+var _round_until := 0.0
+var _mark := Vector3.INF         # where it last got on
 var _max_off_road := 0.0
 var _top_speed := 0.0
 var _frame_ms := PackedFloat32Array()
@@ -85,12 +94,30 @@ func _physics_process(delta: float) -> void:
 	_last_pos = car.global_position
 	var v := car.forward_speed()
 	_top_speed = maxf(_top_speed, v)
-	_max_off_road = maxf(_max_off_road, off_route(car.global_position))
-	_slow_t = _slow_t + delta if v < 1.0 and _drive_t > 5.0 else 0.0
+	if _drive_t > _round_until:   # going round a car it ran into may take it over the pavement
+		_max_off_road = maxf(_max_off_road, off_route(car.global_position))
+	if _drive_t < 5.0 or car.global_position.distance_to(_mark) > BACK_OFF_ROOM:
+		_mark = car.global_position
+		_slow_t = 0.0
+		_tries = 0
+	_slow_t += delta
+	_stand_t = _stand_t + delta if absf(v) < 1.0 and _drive_t > 5.0 and _back_t <= 0.0 else 0.0
 	if _slow_t > STUCK_TIME:
-		_finish("stuck (speed < 1 m/s for %.0f s at %s)" % [STUCK_TIME, car.global_position.snapped(Vector3.ONE)])
+		_finish("stuck (no way on for %.0f s at %s)" % [STUCK_TIME, car.global_position.snapped(Vector3.ONE)])
 		return
+	if _stand_t > BACK_OFF:   # somebody stands in the way: back, and round them
+		_stand_t = 0.0
+		_tries += 1
+		_back_t = BACK_OFF * (0.6 + 0.4 * _tries)   # further each time
+		_back_side = -_back_side
+		_bumps += 1
+		_round_until = _drive_t + 10.0
 	_autopilot(car, v)
+	if _back_t > -BACK_OFF:
+		_back_t -= delta
+		car.intent.steer = _back_side * (0.7 if _back_t > 0.0 else -0.6)
+		car.intent.brake = 1.0 if _back_t > 0.0 else 0.0
+		car.intent.throttle = 0.0 if _back_t > 0.0 else 0.4
 
 func _autopilot(car: VehiclePawn, v: float) -> void:
 	var target: Vector3 = LOOP[_wp]
@@ -237,10 +264,10 @@ func _finish(failure: String) -> void:
 	var result := "ok" if failure.is_empty() else "FAIL: " + failure
 	var line := ""
 	if mode == Mode.ROUTE:
-		line = "PERF core %s frames=%d p50=%.2f p95=%.2f p99=%.2f max=%.2f over33=%d stream_frames=%d stream_p99=%.2f stream_max=%.2f stream_work_max=%.2f km=%.2f top=%.0fkmh off_road_max=%.1fm time=%.1fs result=%s csv=%s" % [
+		line = "PERF core %s frames=%d p50=%.2f p95=%.2f p99=%.2f max=%.2f over33=%d stream_frames=%d stream_p99=%.2f stream_max=%.2f stream_work_max=%.2f km=%.2f top=%.0fkmh off_road_max=%.1fm bumps=%d time=%.1fs result=%s csv=%s" % [
 			head, _frame_ms.size(), pct.call(_frame_ms, 0.5), pct.call(_frame_ms, 0.95), pct.call(_frame_ms, 0.99),
 			pct.call(_frame_ms, 1.0), over, _stream_frame_ms.size(), pct.call(_stream_frame_ms, 0.99), pct.call(_stream_frame_ms, 1.0),
-			game.streamer.max_work_ms, _odometer / 1000.0, _top_speed * 3.6, _max_off_road, _t, result, ProjectSettings.globalize_path(path)]
+			game.streamer.max_work_ms, _odometer / 1000.0, _top_speed * 3.6, _max_off_road, _bumps, _t, result, ProjectSettings.globalize_path(path)]
 		if failure.is_empty() and _max_off_road > OFF_ROAD_LIMIT:
 			line = line.replace("result=ok", "result=FAIL: left the road (%.1f m)" % _max_off_road)
 			failure = "off road"
