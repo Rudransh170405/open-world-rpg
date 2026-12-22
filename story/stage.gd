@@ -110,7 +110,7 @@ func fly(at: Vector3, yaw: float, then := Callable()) -> void:
 	starting.emit()
 	if rig == null:
 		bring(at)
-		player.teleport(floor_at(at) + Vector3.UP * 0.05, yaw)
+		player.teleport(stand_at(at) + Vector3.UP * 0.05, yaw)
 		if then.is_valid():
 			then.call()
 		return
@@ -145,7 +145,7 @@ func _fly(delta: float) -> void:
 		if streamer != null and f.t > 9.0:
 			streamer.prime()
 		_flight = {}
-		player.teleport(floor_at(f.at) + Vector3.UP * 0.05, f.yaw)
+		player.teleport(stand_at(f.at) + Vector3.UP * 0.05, f.yaw)
 		player.pinned = f.pinned
 		player.health.invulnerable = f.safe
 		InputContexts.pop()
@@ -250,19 +250,19 @@ static func arc(at: Vector3, yaw: float, i: int) -> Array:
 
 func _place(at: Vector3, yaw: float) -> void:
 	bring(at)
-	player.teleport(floor_at(at), yaw)
+	player.teleport(stand_at(at), yaw)
 	var i := 0
 	for n: StringName in actors:
 		var p: CharacterPawn = actors[n]
 		if not is_instance_valid(p):
 			continue
 		var a := arc(at, yaw, i)
-		p.teleport(floor_at(a[0]), a[1])
+		p.teleport(stand_at(a[0]), a[1])
 		i += 1
 
 ## The same, but everybody walks there.
 func _take_places(at: Vector3, yaw: float) -> void:
-	_walk(player, floor_at(at), yaw)
+	_walk(player, stand_at(at), yaw)
 	var i := 0
 	for n: StringName in actors:
 		var p: CharacterPawn = actors[n]
@@ -271,9 +271,9 @@ func _take_places(at: Vector3, yaw: float) -> void:
 		var a := arc(at, yaw, i)
 		i += 1
 		if p.global_position.distance_to(a[0]) > WALK_IN:
-			p.teleport(floor_at(a[0]), a[1])
+			p.teleport(stand_at(a[0]), a[1])
 		else:
-			_walk(p, floor_at(a[0]), a[1])
+			_walk(p, stand_at(a[0]), a[1])
 
 func _walk(p: CharacterPawn, to: Vector3, yaw: float) -> void:
 	var a := _him if p == player else p.get_node_or_null(^"PedAnimator") as PedAnimator
@@ -296,6 +296,10 @@ func bring(at: Vector3) -> void:
 	if at.distance_to(player.global_position) > 90.0 and streamer != null:
 		player.teleport(at + Vector3.UP * 0.1)
 		streamer.prime()
+
+## Where somebody can stand at `p` or right beside it: on the ground, not in or on the furniture.
+func stand_at(p: Vector3) -> Vector3:
+	return floor_at(Footing.near(player, p))
 
 ## The ground under `p` (a kerb, a terrace), so nobody sinks in.
 func floor_at(p: Vector3) -> Vector3:

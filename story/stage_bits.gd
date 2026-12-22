@@ -121,7 +121,7 @@ func does(id: String, verb: String, w: PackedStringArray) -> void:
 func _come(p: CharacterPawn, gap: float) -> void:
 	var from := (p.global_position - stage.player.global_position) * Vector3(1, 0, 1)
 	from = from.normalized() if from.length() > 0.05 else -stage.player.global_basis.z
-	stage._walk(p, stage.floor_at(stage.player.global_position + from * gap), atan2(from.x, from.z))
+	stage._walk(p, stage.stand_at(stage.player.global_position + from * gap), atan2(from.x, from.z))
 
 func _coin(p: CharacterPawn, w: PackedStringArray) -> void:
 	var c := CylinderMesh.new()

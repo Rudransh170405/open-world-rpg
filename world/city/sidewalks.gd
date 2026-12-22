@@ -16,6 +16,16 @@ static func pos(n: Vector4i) -> Vector3:
 static func inside(n: Vector4i) -> bool:
 	return n.x >= BLOCK_MIN and n.x <= BLOCK_MAX and n.y >= BLOCK_MIN and n.y <= BLOCK_MAX
 
+## Every corner.
+static func everywhere() -> Array[Vector4i]:
+	var out: Array[Vector4i] = []
+	for x in range(BLOCK_MIN, BLOCK_MAX + 1):
+		for z in range(BLOCK_MIN, BLOCK_MAX + 1):
+			for cx: int in [-1, 1]:
+				for cz: int in [-1, 1]:
+					out.append(Vector4i(x, z, cx, cz))
+	return out
+
 ## The corners reachable from `n`: two along its own block, two across the streets.
 static func neighbours(n: Vector4i) -> Array[Vector4i]:
 	var out: Array[Vector4i] = [Vector4i(n.x, n.y, -n.z, n.w), Vector4i(n.x, n.y, n.z, -n.w)]

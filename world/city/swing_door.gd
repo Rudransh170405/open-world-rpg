@@ -25,6 +25,7 @@ func _ready() -> void:
 	for s: float in [-1.0, 1.0]:
 		_leaf(Vector3(0.05, 0.05, 0.07), Vector3(SIZE.x - 0.1, 1.02, s * 0.06), Color(0.8, 0.7, 0.35))
 	var body := StaticBody3D.new()
+	body.add_to_group(&"doors")
 	body.collision_layer = Layers.WORLD_STATIC
 	body.collision_mask = 0
 	_shape = CollisionShape3D.new()

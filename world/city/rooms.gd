@@ -61,6 +61,7 @@ static func shop(v: Venues, centre: Vector3, size: Vector3, color: Color, rx: fl
 	v._box(Vector3(rx, 1.02, back + 1.9), Vector3(cw + 0.12, 0.05, 0.72), wood.darkened(0.35), false)
 	v._box(Vector3(rx + cw * 0.36, 1.16, back + 1.9), Vector3(0.36, 0.26, 0.34), Venues.DARK, false)
 	v._spot(Vector3(rx, 0, back + 1.15), 0, ["idle_neutral_01", "work_table", "idle_look_around_01"], &"street", {keeper = true})
+	v._block(Vector3(rx, 1.4, back + 0.2), Vector3(rw - 0.8, 2.8, 0.34))
 	for row in 3:
 		var y := 1.25 + row * 0.55
 		v._box(Vector3(rx, y, back + 0.2), Vector3(rw - 0.8, 0.05, 0.3), wood, false)

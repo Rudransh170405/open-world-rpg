@@ -1,6 +1,6 @@
 class_name CameraBehaviour
 extends Node
-## One way of placing the camera (Architecture §3.3). CameraRig owns the Pivot -> SpringArm3D ->
+## One way of placing the camera (Architecture §3.3). CameraRig owns the Pivot -> Arm ->
 ## Camera3D chain; the active behaviour sets the pivot, arm length and FOV every frame.
 
 ## Called by CameraRig every rendered frame while active. `look` = (yaw, pitch) radians this frame.

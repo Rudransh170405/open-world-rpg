@@ -80,6 +80,15 @@ func _ready() -> void:
 	_box(Vector3(2.9, 0.99, 3.28), Vector3(0.2, 0.2, 0.2), Color(0.66, 0.34, 0.22), false)
 	for i in 5:
 		_box(Vector3(2.9 + sin(i * 2.1) * 0.11, 1.17 - 0.02 * i, 3.28 + cos(i * 2.1) * 0.08), Vector3(0.05, 0.22, 0.05), Color(0.45, 0.45, 0.16), false)
+	# what is only to look at above, and still in his way
+	var small := SmallSolids.new()
+	small.add(Vector3(-0.75, 0.24, 0.75), Vector3(0.42, 0.48, 0.42))
+	small.add(Vector3(-0.91, 0.78, 0.75), Vector3(0.16, 0.56, 0.5))
+	small.add(Vector3(0.2, 0.36, 0.75), Vector3(0.95, 0.72, 0.7))
+	small.add(Vector3(-3.45, 0.26, -1.7), Vector3(1.65, 0.52, 2.2))
+	small.add(Vector3(0, 0.95, d - 0.05), Vector3(w * 2 - 0.6, 0.2, 0.42))
+	small.add(Vector3(4.3, 1.9, 0.4), Vector3(0.35, 0.65, 2.4))
+	add_child(small)
 	# rug, lamp, posters, the door and Lena's coat on the hook
 	_box(Vector3(0.0, 0.01, -0.6), Vector3(2.8, 0.02, 1.9), Color(0.5, 0.2, 0.18), false)
 	_box(Vector3(-0.2, 1.75, -3.47), Vector3(0.7, 1.0, 0.03), Color(0.82, 0.55, 0.2), false)

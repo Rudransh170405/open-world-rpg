@@ -462,7 +462,7 @@ func _come() -> void:
 			p.queue_free()
 			romance.women.erase(id)
 		var back := -player.global_basis.z * -7.0
-		p = romance.appear(id, {pos = stage.floor_at(player.global_position + back) + Vector3.UP * 0.05, yaw = player.rotation.y, clips = ["idle_neutral_01"], role = &"", hold = &""})
+		p = romance.appear(id, {pos = stage.stand_at(player.global_position + back) + Vector3.UP * 0.05, yaw = player.rotation.y, clips = ["idle_neutral_01"], role = &"", hold = &""})
 	romance.invite(id)
 
 # --- sleep and training -------------------------------------------------------------------------------

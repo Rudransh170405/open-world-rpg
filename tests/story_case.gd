@@ -75,7 +75,8 @@ func play_through(pick := 0) -> bool:
 		if r.phase == &"travel" or r.phase == &"play" and r._step.kind in [&"race", &"carry", &"escort", &"tail"]:
 			excuse = 12
 		if r.phase == &"travel":
-			player.teleport(r.here() + Vector3.UP * 0.05)
+			if player.global_position.distance_to(r.here()) > 0.5:   # (and then let him land)
+				player.teleport(r.here() + Vector3.UP * 0.05)
 			continue
 		if r.phase != &"play":
 			continue
@@ -96,7 +97,8 @@ func play_through(pick := 0) -> bool:
 			&"hold", &"wait": r._t += 5.0
 			&"show": r._on_power(Powers.ORDER[r._count % Powers.ORDER.size()])
 			&"race", &"carry", &"escort":
-				player.teleport(r.here() + Vector3.UP * 0.05)
+				if player.global_position.distance_to(r.here()) > 0.5:   # (and then let him land)
+					player.teleport(r.here() + Vector3.UP * 0.05)
 				r._t += 1.0
 			&"tail":
 				if n % 40 == 0:

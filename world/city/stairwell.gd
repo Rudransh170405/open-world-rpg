@@ -51,12 +51,14 @@ static func inside(p: Vector3) -> bool:
 	return q.x > LEFT and q.x < RIGHT and q.z > BACK and q.z < FRONT and q.y < TOP
 
 var _st := {}
+var _small := SmallSolids.new()
 
 func _ready() -> void:
 	name = "Stairwell"
 	position = Vector3(Flat.LOT.x, 0, Flat.LOT.y)
 	collision_layer = Layers.WORLD_STATIC
 	collision_mask = 0
+	add_child(_small)
 	_walls()
 	_stairs()
 	_terrace()
@@ -146,6 +148,8 @@ func _stairs() -> void:
 	for k in 10:
 		_box(Vector3(RIGHT - 0.14, 1.35 + 0.3 * (k / 5), 7.2 + 0.32 * (k % 5)), Vector3(0.14, 0.26, 0.29), Color(0.5, 0.52, 0.54) if k != 7 else Color(0.75, 0.6, 0.2), false)
 		_box(Vector3(RIGHT - 0.22, 1.4 + 0.3 * (k / 5), 7.2 + 0.32 * (k % 5)), Vector3(0.02, 0.03, 0.2), IRON, false)
+	_small.add(Vector3(RIGHT - 0.15, 1.5, 7.84), Vector3(0.16, 0.6, 1.6))
+	_small.add(Vector3(11.2, 0.5, 5.15), Vector3(0.14, 1.0, 1.8))
 	for z: float in [4.6, 5.7]:
 		_wheel(Vector3(11.2, 0.4, z))
 	_bar(Vector3(11.2, 0.4, 4.6), Vector3(11.2, 0.85, 5.0), 0.04, Color(0.15, 0.4, 0.5))
@@ -183,7 +187,9 @@ func _terrace() -> void:
 	_box(Vector3(4.1, r + 0.02, -9.0), Vector3(2.2, 0.04, 1.3), Color(0.5, 0.38, 0.26), false)
 	# two chairs and a crate, looking out over the city
 	for z: float in CHAIRS:
-		_box(Vector3(-9.0, r + 0.44, z), Vector3(0.48, 0.05, 0.48), Color(0.75, 0.4, 0.2))
+		_small.add(Vector3(-9.0, r + 0.22, z), Vector3(0.46, 0.44, 0.46))
+		_small.add(Vector3(-9.24, r + 0.72, z), Vector3(0.05, 0.5, 0.48))
+		_box(Vector3(-9.0, r + 0.44, z), Vector3(0.48, 0.05, 0.48), Color(0.75, 0.4, 0.2), false)
 		_box(Vector3(-9.24, r + 0.72, z), Vector3(0.04, 0.5, 0.48), Color(0.75, 0.4, 0.2), false)
 		for a: float in [-0.2, 0.2]:
 			for b: float in [-0.2, 0.2]:
@@ -195,6 +201,8 @@ func _terrace() -> void:
 	_box(Vector3(-13.25, r + 2.05, -13.0), Vector3(5.5, 0.015, 0.015), Color(0.85, 0.85, 0.85), false)
 	for k in 5:
 		_box(Vector3(-15.3 + k * 1.0, r + 1.62, -13.0), Vector3(0.62, 0.85 - 0.15 * (k % 2), 0.02), [Color(0.85, 0.86, 0.88), Color(0.3, 0.4, 0.6), Color(0.75, 0.3, 0.25), Color(0.85, 0.75, 0.4), Color(0.4, 0.55, 0.45)][k], false)
+	_small.add(Vector3(-13.3, r + 1.62, -13.0), Vector3(4.6, 0.85, 0.06))
+	_small.add(Vector3(15.5, r + 0.6, -14.0), Vector3(1.5, 1.2, 1.5))
 	# a water tank, an air unit, tubs with something green
 	for a: float in [-0.7, 0.7]:
 		for b: float in [-0.7, 0.7]:
@@ -257,6 +265,7 @@ func _wheel(at: Vector3) -> void:
 	_surface(IRON).append_from(t, 0, Transform3D(Basis(Vector3.BACK, PI * 0.5), at))
 
 func _plant(at: Vector3, high: float) -> void:
+	_small.add(at + Vector3(0, high * 0.45, 0), Vector3(0.3, high * 0.9, 0.3))
 	_box(at + Vector3(0, 0.14, 0), Vector3(0.3, 0.28, 0.3), Color(0.62, 0.33, 0.22), false)
 	for k in 7:
 		var a := k * 2.4

@@ -85,7 +85,7 @@ func update_rig(rig: CameraRig, delta: float, _look: Vector2) -> void:
 		snap = false
 		rig.yaw = lerp_angle(rig.yaw, atan2(d.x, d.z) + 0.38 * side, g)
 		rig.pitch = lerpf(rig.pitch, deg_to_rad(-3.0), g)
-		rig.move_pivot(stroll.centre + d * 0.2 + Vector3.UP * 1.42, 12.0, delta)
+		rig.move_pivot(stroll.centre + d * 0.2 + Vector3.UP * 1.42, 12.0, delta, stroll.centre + Vector3.UP * 1.42)
 		rig.set_arm(2.5, 42.0, delta)
 		return
 	if fixed:
@@ -102,7 +102,7 @@ func update_rig(rig: CameraRig, delta: float, _look: Vector2) -> void:
 		rig.yaw = atan2(-d.x, -d.z)
 		rig.pitch = atan2(d.y, flat)
 		rig.cut()
-		rig.move_pivot(_clear + Vector3(-d.z, 0, d.x).normalized() * _drift * minf(0.12, d.length() * 0.02), 6.0, delta)
+		rig.move_pivot(_clear + Vector3(-d.z, 0, d.x).normalized() * _drift * minf(0.12, d.length() * 0.02), 6.0, delta, _clear)
 		rig.set_arm(0.05, 50.0, delta)
 		return
 	_drift = 0.0
@@ -122,7 +122,7 @@ func update_rig(rig: CameraRig, delta: float, _look: Vector2) -> void:
 	if solo:
 		var f := to.global_basis.z   # he looks along -z: the camera stands before him
 		rig.yaw = lerp_angle(rig.yaw, atan2(f.x, f.z) + PI + 0.35, k)
-		rig.move_pivot(b + Vector3.UP * eye_h, 6.0, delta)
+		rig.move_pivot(b + Vector3.UP * eye_h, 6.0, delta, b + Vector3.UP * (eye_h - 0.1))
 		rig.set_arm(1.7, 42.0, delta)
 		rig.pitch = lerpf(rig.pitch, deg_to_rad(-3.0), k)
 		return
@@ -132,10 +132,10 @@ func update_rig(rig: CameraRig, delta: float, _look: Vector2) -> void:
 			var out := Vector3.BACK.rotated(Vector3.UP, atan2(-dir.x, -dir.z) + PI * 0.5 * 0.9)
 			way = 1.0 if out.dot(-from.global_basis.z - to.global_basis.z) >= -0.05 else -1.0
 		rig.yaw = lerp_angle(rig.yaw, atan2(-dir.x, -dir.z) + PI * 0.5 * way * 0.9, k)
-		rig.move_pivot((a + b) * 0.5 + Vector3.UP * (eye_h - 0.02), 6.0, delta)
+		rig.move_pivot((a + b) * 0.5 + Vector3.UP * (eye_h - 0.02), 6.0, delta, a + Vector3.UP * eye_h)
 		rig.set_arm(2.6 if low else 2.1, 42.0, delta)
 	else:
 		rig.yaw = lerp_angle(rig.yaw, atan2(-dir.x, -dir.z) + 0.42, k)
-		rig.move_pivot(b.lerp(a, 0.2) + Vector3.UP * eye_h, 6.0, delta)
+		rig.move_pivot(b.lerp(a, 0.2) + Vector3.UP * eye_h, 6.0, delta, b + Vector3.UP * eye_h)
 		rig.set_arm(1.9, 42.0, delta)
 	rig.pitch = lerpf(rig.pitch, deg_to_rad(-3.0), k)

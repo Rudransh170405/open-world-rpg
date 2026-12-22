@@ -20,5 +20,6 @@ func update_rig(rig: CameraRig, delta: float, _look: Vector2) -> void:
 	rig.yaw = yaw + 0.05 * _t
 	rig.pitch = pitch
 	rig.cut()
-	rig.move_pivot(spot + Vector3.FORWARD.rotated(Vector3.UP, yaw) * 1.6 * _t, 1.0, delta)
+	var at := spot + Vector3.FORWARD.rotated(Vector3.UP, yaw) * 1.6 * _t
+	rig.move_pivot(at, 1.0, delta, at)
 	rig.set_arm(0.05, 55.0, delta)

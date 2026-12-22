@@ -535,7 +535,7 @@ func _sit_down() -> void:
 	for p: CharacterPawn in [player, her]:
 		var s: Dictionary = d.seats[i]
 		var before: Vector3 = s.pos + Vector3.FORWARD.rotated(Vector3.UP, s.yaw) * 0.55 if d.where == &"park" else s.pos
-		_walks.append(WalkTo.make(p, _him if p == player else _her_anim(), [before, s.pos], s.yaw, s.clip))
+		_walks.append(WalkTo.to_seat(p, _him if p == player else _her_anim(), [before], s.pos, s.yaw, s.clip))
 		i += 1
 	_arrived = func() -> void:
 		_seated = true
@@ -556,8 +556,8 @@ func _tick_walks(delta: float) -> void:
 func _stand_up() -> void:
 	var c: Vector3 = date.seats[2]
 	var dir := Vector3.RIGHT
-	player.teleport(c - dir * 0.6, atan2(-dir.x, -dir.z))
-	her.teleport(c + dir * 0.6, atan2(dir.x, dir.z))
+	player.teleport(Footing.near(player, c - dir * 0.6), atan2(-dir.x, -dir.z))
+	her.teleport(Footing.near(her, c + dir * 0.6), atan2(dir.x, dir.z))
 	_seated = false
 	if _shot != null:
 		_shot.low = false

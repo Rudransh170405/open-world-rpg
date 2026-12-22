@@ -7,6 +7,8 @@ extends Node
 ##   do KIND N WORD...              the N-th place whose text holds WORD..., done for a while (KIND names the picture)
 ##   told MISSION STEP              what is seen while the narrator speaks there: three pictures a line
 ##   watch ID STEP N EVERY          a mission from STEP on, a picture every EVERY frames, whatever happens
+##   climb X Y Z                    he jumps at the piece of the parkour course before that place (its own frame)
+##   spin X Y Z                     what the camera sees there (world), turning once round
 ##   fly FROM TO                    the camera's way over the roofs from one place to another
 ##   menu PAGE MISSION              a page of the menu, with the story done up to MISSION
 ##   date WHO                       the bench in the park with her, at night
@@ -47,6 +49,8 @@ func _go() -> void:
 			"told": await _told(st, w)
 			"stairs": await _stairs()
 			"do": await _do(st, w)
+			"climb": await _climb(w)
+			"spin": await _spin(st, w)
 			"fly": await _fly(st, w)
 		print("shots: ", a)
 	get_tree().quit()
@@ -100,11 +104,39 @@ func _stairs() -> void:
 	a.anim.wake()
 	p.pinned = false
 
+func _climb(w: PackedStringArray) -> void:
+	var p: CharacterPawn = main.player
+	var c: Node3D = main.course
+	p.teleport(c.global_transform * Vector3(float(w[1]), float(w[2]) + 0.02, float(w[3])), atan2(-c.global_basis.x.x, -c.global_basis.x.z))
+	main.rig.yaw = p.rotation.y + 1.35
+	main.rig.pitch = -0.08
+	main.rig.cut()
+	await _frames(14)
+	p.parkour.start(p.parkour.probe(c.global_basis.x))
+	var i := 0
+	while i < 14 and (p.parkour.active or p.parkour._settle > 0.0):
+		await _shot("climb_%s_%s_%02d" % [w[1], w[3], i])
+		await _frames(3)
+		i += 1
+
+func _spin(st: Story, w: PackedStringArray) -> void:
+	var at := Vector3(float(w[1]), float(w[2]), float(w[3]))
+	st.stage.bring(at)
+	st.player.teleport(at)
+	await _frames(12)
+	for i in 8:
+		main.rig.yaw = i * TAU / 8.0
+		main.rig.pitch = [-0.2, 0.3, -0.9, 0.0][i % 4]
+		await _frames(3)
+		await _shot("spin_%s_%d" % [w[2], i])
+
 func _do(st: Story, w: PackedStringArray) -> void:
 	var word := " ".join(w.slice(3))
 	var found: Array = PastimePlaces.all().filter(func(e: Dictionary) -> bool: return String(e.text).contains(word))
 	if w[1] == "home":
 		_go_to(st, &"flat")
+		if word.begins_with("sit"):   # out on the terrace
+			st.player.teleport(Stairwell.chairs()[0][0] + Vector3(2.5, 0.05, 0.4))
 		await _frames(5)
 		found = st.pastimes._at_home(st.player.global_position).filter(func(e: Dictionary) -> bool: return e.text.contains(word))
 	if found.size() > 1:   # the nearest to the middle of the city: always the same one
@@ -129,6 +161,8 @@ func _do(st: Story, w: PackedStringArray) -> void:
 	st.pastimes.begin(e)
 	for i in 400:
 		await _frames(1)
+		if e.has("seat") and i % 5 == 0 and i < 60:
+			await _shot("do_%s_way%02d" % [w[1], i])
 		if st.pastimes.phase == &"do":
 			break
 	for i in 9 if e.do == &"path" else 6:

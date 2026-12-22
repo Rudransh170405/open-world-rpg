@@ -418,7 +418,11 @@ func _add_details(cell: Node3D, c: Vector2i) -> Array[Dictionary]:
 	var body := BuildKit.child(cell, StaticBody3D.new(), "Venues") as StaticBody3D
 	body.collision_layer = Layers.WORLD_STATIC
 	body.collision_mask = 0
-	var shapes := {}   # size -> BoxShape3D
+	# chairs, posts, goods: as solid as the rest, but they don't push the camera about
+	var small := BuildKit.child(cell, StaticBody3D.new(), "Small") as StaticBody3D
+	small.collision_layer = Layers.WORLD_DYNAMIC
+	small.collision_mask = 0
+	var shapes := {}   # size -> Shape3D
 	var trees: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
 	for p: Array in _plan_paint(c):
 		var q := _quarter(p[0])
@@ -426,14 +430,15 @@ func _add_details(cell: Node3D, c: Vector2i) -> Array[Dictionary]:
 		BuildKit.add_box(tools[q], p[0], p[1], p[2])
 	for v in _places():
 		for sh in v.shapes:
-			if WorldGrid.cell_of(sh.centre) != c or _is_roof(sh) or _is_wide(sh):
+			if WorldGrid.cell_of(sh.centre) != c or _is_roof(sh) or _is_wide(sh) or sh.type == &"block":
 				continue
 			var at: Vector3 = sh.centre - o
 			var q := _quarter(at)
 			used[q] = true
-			var box := _add_shape(tools[q], sh, at)
-			if sh.solid:
-				_add_solid(body, shapes, solids, at, box)
+			_add_shape(tools[q], sh, at)
+		for so in v.solids():
+			if WorldGrid.cell_of(so.shape.centre) == c:
+				_add_solid(small if so.small else body, shapes, solids, so.box.get_center() - o, so.box.size, so.round)
 		for sg in v.signs:
 			if WorldGrid.cell_of(sg.pos) == c:
 				var at: Vector3 = sg.pos - o
@@ -462,34 +467,35 @@ func _add_details(cell: Node3D, c: Vector2i) -> Array[Dictionary]:
 func _quarter(p: Vector3) -> int:
 	return (1 if p.x > WorldGrid.CELL_SIZE * 0.5 else 0) + (2 if p.z > WorldGrid.CELL_SIZE * 0.5 else 0)
 
-func _add_solid(body: StaticBody3D, shapes: Dictionary, solids: Array[Dictionary], at: Vector3, box: Vector3) -> void:
-	var key := box.snapped(Vector3.ONE * 0.001)
+func _add_solid(body: StaticBody3D, shapes: Dictionary, solids: Array[Dictionary], at: Vector3, box: Vector3, round_ := false) -> void:
+	var key := Vector4(box.x, box.y, box.z, 1.0 if round_ else 0.0).snapped(Vector4.ONE * 0.001)
 	if not shapes.has(key):
-		shapes[key] = BoxShape3D.new()
-		shapes[key].size = box
+		if round_:
+			shapes[key] = CylinderShape3D.new()
+			shapes[key].radius = box.x * 0.5
+			shapes[key].height = box.y
+		else:
+			shapes[key] = BoxShape3D.new()
+			shapes[key].size = box
 	var cs := BuildKit.child(body, CollisionShape3D.new(), "Shape%03d" % body.get_child_count()) as CollisionShape3D
 	cs.shape = shapes[key]
 	cs.position = at
 	if at.y - box.y * 0.5 < 1.8:
 		solids.append({centre = at, size = box})
 
-## Draws one shape at `at`; returns the box that stands for it in the physics.
-func _add_shape(st: SurfaceTool, sh: Dictionary, at: Vector3) -> Vector3:
-	var box: Vector3 = sh.size
+## Draws one shape at `at`.
+func _add_shape(st: SurfaceTool, sh: Dictionary, at: Vector3) -> void:
 	match sh.type:
 		&"box":
 			BuildKit.add_box(st, at, sh.size, sh.color, at.y > 0.6)
 		&"rod":
 			var r: float = sh.size.x
 			var len: float = sh.size.y
-			box = Vector3(r * 2, len, r * 2)
 			var turn := Basis()
 			if sh.get("lie", &"") == &"x":
 				turn = Basis(Vector3.BACK, PI * 0.5)
-				box = Vector3(len, r * 2, r * 2)
 			elif sh.get("lie", &"") == &"z":
 				turn = Basis(Vector3.RIGHT, PI * 0.5)
-				box = Vector3(r * 2, r * 2, len)
 			_add_mesh(st, _cylinder(r, len, 20 if r > 1.0 else (10 if r > 0.1 else 6)), Transform3D(turn, at), sh.color)
 		&"ball":
 			var big: bool = sh.size.x > 1.0
@@ -499,7 +505,6 @@ func _add_shape(st: SurfaceTool, sh: Dictionary, at: Vector3) -> Vector3:
 			_add_mesh(st, m, Transform3D(Basis.from_scale(sh.size) * Basis(Vector3.UP, PI * 0.25), at), sh.color)
 		&"roof":
 			_add_gable(st, at, sh.size, sh.color, sh.lie == &"x")
-	return box
 
 ## A gable roof: the ridge runs along x or z; the gable ends keep the colour of the roof.
 func _add_gable(st: SurfaceTool, at: Vector3, size: Vector3, color: Color, along_x: bool) -> void:

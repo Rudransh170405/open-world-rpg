@@ -27,7 +27,8 @@ func test_no_scene_on_the_doorstep() -> bool:
 		elif r.phase == &"play" and r._step.kind == &"find" and not r._clues.is_empty():
 			r.look_closer(r._clues[0])
 		elif r.phase == &"travel":
-			player.teleport(r.here() + Vector3.UP * 0.05)
+			if player.global_position.distance_to(r.here()) > 0.5:   # (and then let him land)
+				player.teleport(r.here() + Vector3.UP * 0.05)
 		await ticks(1)
 	assert_true(st.profile.done.has("p01"), "out of the house")
 	player.teleport(Places.pos(&"home") + Vector3.UP * 0.05)

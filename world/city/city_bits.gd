@@ -58,6 +58,7 @@ func swing_at(bar: Vector3) -> Swing:
 class Swing extends Node3D:
 	var angle := 0.0
 	var long := 2.0
+	var _solid := SmallSolids.new()
 
 	func hang(bar: Vector3) -> void:
 		global_position = bar
@@ -65,6 +66,12 @@ class Swing extends Node3D:
 		_part(Vector3(0, -long, 0), Vector3(0.6, 0.05, 0.28), Venues.WOOD.darkened(0.3))
 		for x: float in [-0.25, 0.25]:
 			_part(Vector3(x, -long * 0.5, 0), Vector3(0.024, long, 0.024), Venues.STEEL)
+		_solid.add(Vector3(0, -long, 0), Vector3(0.6, 0.12, 0.28))
+		add_child(_solid)
+
+	## Somebody sits on it: it doesn't push him off.
+	func taken(on: bool) -> void:
+		_solid.collision_layer = 0 if on else Layers.WORLD_DYNAMIC
 
 	func _part(at: Vector3, size: Vector3, c: Color) -> void:
 		var m := BoxMesh.new()

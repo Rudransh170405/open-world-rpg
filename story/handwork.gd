@@ -229,7 +229,7 @@ func _set_catch() -> void:
 	_anim.play("idle_neutral_01", 0.0, 0.2)
 	_hands.palm = &"in"
 	if mate != null:
-		var at := runner.stage.floor_at(_o + _f * APART)
+		var at := runner.stage.stand_at(_o + _f * APART)
 		mate.teleport(at, him.rotation.y + PI)
 		_mate_anim.play("idle_neutral_02", 0.0, 0.2)
 		_mate_hands = Reach.of(mate)
@@ -314,7 +314,7 @@ func _miss_catch() -> void:
 func _set_pull() -> void:
 	_anim.drive("pullup", 0.0)
 	if mate != null:
-		mate.teleport(runner.stage.floor_at(_o + _r * 1.5), him.rotation.y)
+		mate.teleport(runner.stage.stand_at(_o + _r * 1.5), him.rotation.y)
 		_mate_anim.drive("pullup", 0.0)
 
 ## The bars are put up where their hands are: every body is a different height.
@@ -369,7 +369,7 @@ const STEPS := ["dancing_neutral", "dancing_cool"]
 func _set_dance() -> void:
 	_anim.play(STEPS[1], 0.3, 0.3)   # the clips begin with standing about
 	if mate != null:
-		mate.teleport(runner.stage.floor_at(_o + _f * 1.25), him.rotation.y + PI)
+		mate.teleport(runner.stage.stand_at(_o + _f * 1.25), him.rotation.y + PI)
 		_mate_anim.play(STEPS[0], 0.45, 0.3)
 	_light = _lamp(Color(1, 0.3, 0.7), _p(0, 2.7, 0.6), 6.0)
 

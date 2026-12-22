@@ -215,8 +215,9 @@ func begin(e: Dictionary) -> void:
 	if way.is_empty() and e.pos != e.get("seat"):
 		way.append(e.pos)
 	if e.has("seat"):
-		way.append(e.seat)
-	_walk = WalkTo.make(p, _anim, way, e.yaw, "")
+		_walk = WalkTo.to_seat(p, _anim, way, e.seat, e.yaw, e.clips[0] if e.has("clips") else "sit_table_idle_neutral_01")
+	else:
+		_walk = WalkTo.make(p, _anim, way, e.yaw, "")
 
 func _arrive() -> void:
 	phase = &"do"
@@ -238,6 +239,7 @@ func _arrive() -> void:
 			if _swing == null:
 				quit()
 				return
+			_swing.taken(true)
 			_high = 0.12
 			_anim.play("sit_chair_idle_neutral_01", -1.0, 0.3)
 			_reach.grip = 0.9
@@ -269,7 +271,7 @@ func leave() -> void:
 		_let_go()
 		_clear()
 		_reach.rest()
-		_walk = WalkTo.make(story.player, _anim, [now.get("out", now.pos)], now.yaw, "")
+		_walk = WalkTo.from_seat(story.player, _anim, [now.get("out", now.pos)], now.yaw)
 		return
 	quit()
 
@@ -284,6 +286,8 @@ func quit() -> void:
 		p.global_position = now.path[-1]
 	_let_go()
 	_clear()
+	if now.has("seat") or now.do == &"swing" or phase == &"walk":   # thrown off the chair: beside it, not in it
+		p.global_position = Footing.near(p, p.global_position)
 	now = {}
 	phase = &""
 	_walk = null
@@ -300,6 +304,7 @@ func quit() -> void:
 func _let_go() -> void:
 	if _swing != null and is_instance_valid(_swing):
 		_swing.set_angle(0.0)
+		_swing.taken(false)
 	_swing = null
 
 func _clear() -> void:

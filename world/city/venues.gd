@@ -107,6 +107,12 @@ func _box(centre: Vector3, size: Vector3, color: Color, solid := true) -> void:
 		return
 	shapes.append({type = &"box", centre = at(centre), size = size, color = color, solid = solid})
 
+## Something solid that isn't drawn: one box for a chair or a full shelf instead of many small ones.
+func _block(centre: Vector3, size: Vector3) -> void:
+	if not baking and self is CityLots:
+		return
+	shapes.append({type = &"block", centre = at(centre), size = size, color = Color.WHITE, solid = true})
+
 ## An upright post; `lie` lays it along x or z.
 func _rod(centre: Vector3, radius: float, length: float, color: Color, lie := &"", solid := true) -> void:
 	if not baking and self is CityLots:
@@ -133,6 +139,61 @@ func _spot(p: Vector3, deg: float, clips: Array, role: StringName = &"street", m
 func _use(p: Vector3, deg: float, text: String, what: StringName, more := {}) -> void:
 	uses.append([p, deg, text, what, more])
 
+# --- what is solid -----------------------------------------------------------------------------
+
+const KNEE := 0.35     ## m: lower than this he steps over it (CharacterMovementDef.step_height)
+const CROWN := 1.8     ## m: higher than this he walks under it
+const ROUND := 0.3     ## m: a thicker post (a fountain, a table) is solid as a cylinder, not as a box with corners
+const CRUMB := 0.2     ## m: a cup or a plate stops nobody
+const SLACK := 0.14    ## m a trim may stand out from the solid thing it belongs to
+
+## The box a shape fills.
+static func bounds(sh: Dictionary) -> AABB:
+	var s: Vector3 = sh.size
+	if sh.type == &"rod":
+		s = Vector3(s.x * 2, s.y, s.x * 2)
+		if sh.get("lie", &"") == &"x":
+			s = Vector3(s.y, s.x, s.x)
+		elif sh.get("lie", &"") == &"z":
+			s = Vector3(s.x, s.x, s.y)
+	return AABB(sh.centre - s * 0.5, s)
+
+## Everything here that nobody walks through: what was built solid, and besides that whatever can
+## be seen between a man's knees and the top of his head and isn't the trim of something solid.
+## So nothing new in the city can be forgotten: only what is flat, or overhead, is not solid.
+## [{shape, box: AABB, small, round}]; `small` (chairs, posts, goods) doesn't push the camera about.
+func solids() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var hard: Array[AABB] = []
+	for b in buildings:
+		hard.append(AABB(b.centre - b.size * 0.5, b.size))
+	for sh in shapes:
+		if sh.solid and sh.type != &"roof" and sh.type != &"cone":
+			var box := bounds(sh)
+			hard.append(box)
+			out.append({shape = sh, box = box, small = sh.type == &"block" and maxf(box.size.x, box.size.z) < 1.3, round = _round(sh)})
+	for sh in shapes:
+		if sh.solid or sh.type == &"roof" or sh.type == &"cone":
+			continue
+		var box := bounds(sh)
+		var lo := maxf(box.position.y, KNEE)
+		var hi := minf(box.end.y, CROWN)
+		if hi - lo < 0.02 or box.get_longest_axis_size() < CRUMB or _is_trim(box, lo, hi, hard):
+			continue
+		out.append({shape = sh, box = box, small = maxf(box.size.x, box.size.z) < 1.3 or minf(box.size.x, box.size.z) < 0.12, round = _round(sh)})
+	return out
+
+static func _round(sh: Dictionary) -> bool:
+	return sh.type == &"rod" and sh.size.x > ROUND and not sh.get("lie", &"") in [&"x", &"z"] or sh.type == &"ball" and absf(sh.size.x - sh.size.z) < 0.01
+
+static func _is_trim(box: AABB, lo: float, hi: float, hard: Array[AABB]) -> bool:
+	for h in hard:
+		if h.position.y < lo + 0.35 and h.end.y > hi - 0.25 \
+				and box.position.x > h.position.x - SLACK and box.end.x < h.end.x + SLACK \
+				and box.position.z > h.position.z - SLACK and box.end.z < h.end.z + SLACK:
+			return true
+	return false
+
 # --- furniture ---------------------------------------------------------------------------------
 
 func _ground(centre: Vector3, size: Vector2, color: Color, top := 0.03) -> void:
@@ -157,6 +218,7 @@ func _chair(p: Vector3, deg: float, color := WOOD) -> void:
 	var side := Vector3(f.z, 0, -f.x)
 	_box(p + Vector3(0, SEAT - 0.025, 0), Vector3(0.44, 0.05, 0.44), color, false)
 	_box(p - f * 0.22 + Vector3(0, SEAT + 0.24, 0), side.abs() * 0.44 + f.abs() * 0.04 + Vector3(0, 0.45, 0), color, false)
+	_block(p + Vector3(0, SEAT * 0.5, 0), Vector3(0.44, SEAT, 0.44))
 	for i in 4:
 		_rod(p + Vector3(0.19 if i % 2 == 0 else -0.19, SEAT * 0.5 - 0.02, 0.19 if i < 2 else -0.19), 0.018, SEAT - 0.04, STEEL, &"", false)
 

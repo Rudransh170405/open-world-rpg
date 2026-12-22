@@ -397,7 +397,7 @@ func _expect() -> void:
 		var a := Stage.arc(at, yaw, i)
 		var p := actor(id, a[0])
 		if new and not _guests.has(id) and not p.has_meta(&"lover"):
-			p.teleport(stage.floor_at(a[0]), a[1])
+			p.teleport(stage.stand_at(a[0]), a[1])
 			stage._hold(p, true)
 			stage._stand(p)
 		i += 1
@@ -429,7 +429,7 @@ func _start_scene() -> void:
 		who[id] = actor(id, at + Vector3.FORWARD.rotated(Vector3.UP, yaw) * 1.5)
 		if new and here and not _guests.has(id) and not who[id].has_meta(&"lover") and not Flat.inside(at):   # he comes up from behind the camera
 			var back := open_way(at, stage.rig.camera.global_rotation.y + PI, 7.5)
-			who[id].teleport(stage.floor_at(at + Vector3.FORWARD.rotated(Vector3.UP, back) * (6.5 + who.size() * 0.7)))
+			who[id].teleport(stage.stand_at(at + Vector3.FORWARD.rotated(Vector3.UP, back) * (6.5 + who.size() * 0.7)))
 	_clear_bodies(at)
 	stage.play(_step.lines, who, _scene_over, at if not who.is_empty() else Vector3.INF, yaw)
 
@@ -457,7 +457,7 @@ func open_way(at: Vector3, yaw: float, far: float) -> float:
 
 func _spot(centre: Vector3, dist: float) -> Vector3:
 	var a := open_way(centre, _rng.randf() * TAU, dist + 0.6)
-	return stage.floor_at(centre + Vector3.FORWARD.rotated(Vector3.UP, a) * dist) + Vector3.UP * 0.05
+	return stage.stand_at(centre + Vector3.FORWARD.rotated(Vector3.UP, a) * dist) + Vector3.UP * 0.05
 
 # --- fighting ---------------------------------------------------------------------------------
 

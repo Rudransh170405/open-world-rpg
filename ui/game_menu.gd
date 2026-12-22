@@ -328,5 +328,6 @@ class MenuShot extends CameraBehaviour:
 		rig.yaw = deg_to_rad(-62.0) + sin(_t * 0.07) * 0.3
 		rig.pitch = deg_to_rad(-7.0) + sin(_t * 0.05) * 0.03
 		var right := Vector3.RIGHT.rotated(Vector3.UP, rig.yaw)
-		rig.move_pivot(Flat.ORIGIN + Vector3.UP * 5.5 - right * 5.0, 4.0, delta)
+		var at := Flat.ORIGIN + Vector3.UP * 5.5 - right * 5.0
+		rig.move_pivot(at, 4.0, delta, at)
 		rig.set_arm(19.0, 55.0, delta)
