@@ -122,8 +122,7 @@ func scare(from: Vector3, secs := 6.0) -> void:
 	_flee_t = maxf(_flee_t, secs + rng.randf_range(0.0, 3.0))
 	if state == State.FLEE:
 		return
-	if chat != null:
-		chat.leave(self)
+	_leave_chat()
 	friend = null
 	if String(spot.get("clips", [""])[0]).begins_with("sit"):   # up and clear of the seat
 		pawn.global_position += -pawn.global_basis.z * 0.45
@@ -138,6 +137,15 @@ func scare(from: Vector3, secs := 6.0) -> void:
 		yelled = true
 		var scream := "ped_scream" if anim != null and anim.female else "ped_yell"
 		Sfx.play(pawn, scream, pawn.global_position + Vector3.UP * 1.5, -2.0, 0.12)
+
+## Holds the group while leaving: the last one out would free it in the middle of its own call.
+func _leave_chat() -> void:
+	var c := chat
+	if c != null:
+		c.leave(self)
+
+func _exit_tree() -> void:
+	_leave_chat()
 
 func _go(s: State) -> void:
 	if s != state:
@@ -268,8 +276,7 @@ func _decide() -> void:
 				_stop_for_something()
 		State.CHAT:
 			if chat == null or chat.time_left <= 0.0:
-				if chat != null:
-					chat.leave(self)
+				_leave_chat()
 				at_node = Sidewalks.nearest(pos)
 				to_node = at_node
 				_t = rng.randf_range(0.0, 1.5)

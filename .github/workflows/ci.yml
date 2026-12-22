@@ -66,10 +66,10 @@ jobs:
       - name: Tests
         # Also fails on any SCRIPT ERROR: an error inside an engine callback (e.g. _physics_process)
         # doesn't fail the test method that triggered it.
+        shell: bash   # with pipefail: the runner's result counts, not tee's
         run: |
-          timeout 600 ~/godot/godot --headless --path . --script res://tests/runner.gd 2>&1 | tee test.log
-          status=${PIPESTATUS[0]}
-          if grep -n "SCRIPT ERROR" test.log; then echo "script errors during tests"; exit 1; fi
+          status=0
+          GODOT=~/godot/godot JOBS=3 timeout 900 tools/dev/run_tests.sh 2>&1 | tee test.log || status=1
           exit $status
 
       - name: City builder is reproducible

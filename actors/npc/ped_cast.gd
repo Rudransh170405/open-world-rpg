@@ -28,24 +28,33 @@ static var _models := {}   # kept once loaded, so a familiar face never hitches 
 static func path(id: String) -> String:
 	return ROOT + "%s/%s.res" % [id, id]
 
-## Starts loading everyone in the background.
+static var _loading: Array[String] = []
+
+## Starts loading everyone in the background; collect() takes in what has finished.
 static func preload_all() -> void:
 	for id in everyone():
-		if not _models.has(id):
-			ResourceLoader.load_threaded_request(path(id))
+		if not _models.has(id) and not id in _loading and ResourceLoader.load_threaded_request(path(id)) == OK:
+			_loading.append(id)
+
+## Takes in the people whose loading is done (all = waits for the rest too: nothing may be left
+## open when the game ends).
+static func collect(all := false) -> void:
+	for id: String in _loading.duplicate():
+		if all or ResourceLoader.load_threaded_get_status(path(id)) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			_models[id] = ResourceLoader.load_threaded_get(path(id)) as PedModel
+			_loading.erase(id)
 
 static func model(id: String) -> PedModel:
-	if not _models.has(id):
-		var st := ResourceLoader.load_threaded_get_status(path(id))
-		if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS or st == ResourceLoader.THREAD_LOAD_LOADED:
-			_models[id] = ResourceLoader.load_threaded_get(path(id)) as PedModel
-		else:
-			_models[id] = load(path(id)) as PedModel
+	if id in _loading:
+		_models[id] = ResourceLoader.load_threaded_get(path(id)) as PedModel
+		_loading.erase(id)
+	elif not _models.has(id):
+		_models[id] = load(path(id)) as PedModel
 	return _models[id]
 
 ## True when `id` can appear without waiting for the disk.
 static func ready_now(id: String) -> bool:
-	return _models.has(id) or ResourceLoader.load_threaded_get_status(path(id)) != ResourceLoader.THREAD_LOAD_IN_PROGRESS
+	return _models.has(id)
 
 static func everyone() -> PackedStringArray:
 	var out := PackedStringArray()

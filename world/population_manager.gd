@@ -39,6 +39,9 @@ func _ready() -> void:
 	_city = _ambient("city_loop", -14.0)
 	_crowd = _ambient("crowd_loop", -40.0)
 
+func _exit_tree() -> void:
+	PedCast.collect(true)
+
 func _ambient(name: String, db: float) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.stream = VehicleAudio.looped(name)
@@ -68,6 +71,7 @@ func _process(delta: float) -> void:
 	if _tick > 0.0 or player == null:
 		return
 	_tick = 0.4
+	PedCast.collect()
 	_prune()
 	_tier()
 	_fill_spots()

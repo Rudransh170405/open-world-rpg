@@ -182,6 +182,21 @@ func _ready() -> void:
 	elif DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+## Quits after silencing everything: a sound still playing when the engine shuts down leaks.
+func quit_clean(code := 0) -> void:
+	set_process(false)
+	if music != null:
+		music.process_mode = Node.PROCESS_MODE_DISABLED
+	if population != null:
+		population.process_mode = Node.PROCESS_MODE_DISABLED
+	for kind: String in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for p in get_tree().root.find_children("*", kind, true, false):
+			p.process_mode = Node.PROCESS_MODE_DISABLED
+			p.get_parent().process_mode = Node.PROCESS_MODE_DISABLED   # its owner would start it again
+			p.stop()
+	await get_tree().create_timer(0.15, true, false, true).timeout   # the audio thread lets go
+	get_tree().quit(code)
+
 func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("spawn_enemies"):
 		spawn_enemies()

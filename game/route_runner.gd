@@ -164,4 +164,4 @@ func _finish(failure: String) -> void:
 	print(line)
 	# Also append to a text file: on Windows the game has no console to print to.
 	append_summary(stamp + " " + line)
-	get_tree().quit(0 if failure.is_empty() else 1)
+	game.quit_clean(0 if failure.is_empty() else 1)

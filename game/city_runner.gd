@@ -257,4 +257,4 @@ func _finish(failure: String) -> void:
 			game.streamer.loads_total, result, ProjectSettings.globalize_path(path)]
 	print(line)
 	RouteRunner.append_summary(stamp + " " + line)
-	get_tree().quit(0 if failure.is_empty() else 1)
+	game.quit_clean(0 if failure.is_empty() else 1)
