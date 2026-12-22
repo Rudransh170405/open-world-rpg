@@ -267,4 +267,12 @@ func _find_player() -> CharacterPawn:
 		if dd < best_d:
 			best_d = dd
 			best = c
+	for n in pawn.get_tree().get_nodes_in_group(&"companions"):   # his partner, when she is clearly nearer
+		var c := n as CharacterPawn
+		if c == null or not c.visible or c.has_meta(&"down"):
+			continue
+		var dd := c.global_position.distance_squared_to(pawn.global_position) * 2.5
+		if dd < best_d:
+			best_d = dd
+			best = c
 	return best

@@ -62,11 +62,17 @@ static func everyone() -> PackedStringArray:
 		out.append_array(ROLES[r])
 	return out
 
+## People with a story of their own (Lovers): never just someone in the crowd.
+static func _crowd(ids: Array) -> Array:
+	var special := Lovers.people()
+	return ids.filter(func(id: String) -> bool: return not id in special)
+
 static func is_female(id: String) -> bool:
 	return id.contains("female")
 
 ## One of `ids`, the least seen.
-static func pick_from(ids: Array, taken: Dictionary, rng: RandomNumberGenerator) -> String:
+static func pick_from(list: Array, taken: Dictionary, rng: RandomNumberGenerator) -> String:
+	var ids := _crowd(list)
 	var least := 1 << 30
 	for id: String in ids:
 		least = mini(least, taken.get(id, 0))
@@ -80,12 +86,12 @@ static func pick(role: StringName, taken: Dictionary, rng: RandomNumberGenerator
 	if r == &"" or not ROLES.has(r):
 		var keys := STREET_MIX.keys()
 		r = keys[rng.rand_weighted(PackedFloat32Array(STREET_MIX.values()))]
-	var ids: Array = ROLES[r]
+	var ids := _crowd(ROLES[r])
 	var least := 1 << 30
 	for id: String in ids:
 		least = mini(least, taken.get(id, 0))
 	if role == &"" and least > 0:   # everyone of that role is out already: anyone who isn't
-		for id: String in everyone():
+		for id: String in _crowd(Array(everyone())):
 			if not taken.has(id) or taken[id] == 0:
 				return id
 	var free := ids.filter(func(id: String) -> bool: return taken.get(id, 0) == least)

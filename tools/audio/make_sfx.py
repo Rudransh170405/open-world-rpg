@@ -344,6 +344,31 @@ def main():
         save("pain_grunt_f" if i == 0 else f"pain_grunt_f_{i + 1}", voice(0.26 + 0.04 * i, [f0 * 1.08, f0 * 0.8], vow, breath=0.55, fry=0.15, attack=0.012, decay=0.11, tract=1.17))
     for i, f0 in enumerate([390, 430, 360]):
         save("ped_scream" if i == 0 else f"ped_scream_{i + 1}", voice(0.75, [f0 * 0.85, f0 * 1.15, f0 * 1.1, f0 * 0.8], "ah", breath=0.4, fry=0.0, attack=0.04, decay=0.45, wobble=6.0, tract=1.17))
+    # romance: a chime when they grow closer, a heartbeat, a kiss, a woman's short "mm"/"hm" and giggle
+    sec = 1.6
+    y = np.zeros(int(SR * sec))
+    for k, f in enumerate([523.25, 659.25, 783.99, 1046.5]):
+        n0 = int(SR * 0.09 * k)
+        tt = t(sec)[:len(y) - n0]
+        y[n0:] += (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(4 * np.pi * f * tt)) * np.exp(-tt / 0.45) * np.minimum(tt / 0.006, 1)
+    save("love_up", y, gain=0.5)
+    sec = 3.2
+    tt = t(sec)
+    y = np.zeros(len(tt))
+    for beat in range(4):
+        for off, v in ((0.0, 1.0), (0.24, 0.65)):
+            u = tt - 0.05 - beat * 0.8 - off
+            y += v * np.where(u > 0, np.sin(2 * np.pi * 52 * u) * np.exp(-np.maximum(u, 0) / 0.05) * np.minimum(np.maximum(u, 0) / 0.008, 1), 0)
+    save("heartbeat", y, gain=0.7)
+    n = int(SR * 0.22)
+    y = band(rng.standard_normal(n), 900, 3800) * env(n, 0.05, 0.03) + 0.0
+    y[int(n * 0.55):int(n * 0.55) + 90] += np.linspace(2.5, 0, 90) * rng.standard_normal(90)
+    save("kiss", y, gain=0.4)
+    for i, (f0, up, vow) in enumerate([(205, 1.15, "uh"), (220, 0.86, "oh"), (198, 1.05, "ah")]):
+        save("talk_f" if i == 0 else f"talk_f_{i + 1}", voice(0.3 + 0.05 * i, [f0, f0 * 1.06, f0 * up], vow, breath=0.35, fry=0.05, attack=0.05, decay=0.14, tract=1.17), gain=0.6)
+    for i, f0 in enumerate([330, 300]):
+        parts = [voice(0.12, [f0 * (1.1 - 0.06 * k), f0 * (0.95 - 0.06 * k)], "ah", breath=0.6, fry=0.0, attack=0.02, decay=0.05, tract=1.17) * (1 - 0.15 * k) for k in range(4)]
+        save("giggle_f" if i == 0 else f"giggle_f_{i + 1}", np.concatenate([np.concatenate([q, np.zeros(int(SR * 0.04))]) for q in parts]), gain=0.55)
 
 
 if __name__ == "__main__":

@@ -12,8 +12,10 @@ const SILENT_DB := -60.0
 
 var target: Node3D
 var tense := false
+var tender := false        ## a love scene: its own theme
 var _calm: AudioStreamPlayer
 var _tense: AudioStreamPlayer
+var _tender: AudioStreamPlayer
 var _check := 0.0
 
 static func loop_of(name: String) -> AudioStream:
@@ -29,6 +31,7 @@ static func loop_of(name: String) -> AudioStream:
 func _ready() -> void:
 	_calm = _player(loop_of("city_calm"), CALM_DB)
 	_tense = _player(loop_of("city_tense"), SILENT_DB)
+	_tender = _player(loop_of("city_tender"), SILENT_DB)
 
 func _player(st: AudioStream, db: float) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
@@ -61,5 +64,6 @@ func _process(delta: float) -> void:
 		_check = 0.4
 		tense = enemies_near()
 	var step := (CALM_DB - SILENT_DB) / FADE * delta
-	_calm.volume_db = move_toward(_calm.volume_db, SILENT_DB if tense else CALM_DB, step)
-	_tense.volume_db = move_toward(_tense.volume_db, TENSE_DB if tense else SILENT_DB, step)
+	_calm.volume_db = move_toward(_calm.volume_db, SILENT_DB if tense or tender else CALM_DB, step)
+	_tense.volume_db = move_toward(_tense.volume_db, TENSE_DB if tense and not tender else SILENT_DB, step)
+	_tender.volume_db = move_toward(_tender.volume_db, CALM_DB if tender else SILENT_DB, step)

@@ -436,14 +436,19 @@ func _made_clips(av: Retarget.Rig, lib: AnimationLibrary) -> void:
 		var k: float = up.call(t, 5.0)
 		return {hips = Transform3D(Basis(Vector3.RIGHT, 0.05), Vector3(0.012 * sin(TAU * t / 5.0), 0.99, 0)), chest = Basis(Vector3.RIGHT, 0.05 + 0.02 * k), head = Basis(Vector3.BACK, -0.28) * Basis(Vector3.RIGHT, 0.15),
 			foot_l = Vector3(0.12, 0.09, 0), foot_r = Vector3(-0.12, 0.09, -0.06), knee = Vector3(0.2, 0, 1),
-			hand_l = Vector3(-0.02, 1.34 + 0.01 * k, 0.52), hand_r = Vector3(0.02, 1.18 + 0.01 * k, 0.5), elbow = Vector3(1.0, -0.35, 0.1)})
-	_make(av, lib, "kiss", 5.0, func(t: float) -> Dictionary:
+			hand_l = Vector3(0.1, 1.38 + 0.01 * k, 0.5), hand_r = Vector3(-0.1, 1.24 + 0.01 * k, 0.49), elbow = Vector3(1.0, -0.3, 0.0), hold_hands = true})
+	_make(av, lib, "kiss", 5.0, func(t: float) -> Dictionary:   # he bends down to her
 		var k: float = up.call(t, 5.0)
-		return {hips = Transform3D(Basis(Vector3.RIGHT, 0.04), Vector3(0.0, 0.99, 0)), chest = Basis(Vector3.RIGHT, 0.07), head = Basis(Vector3.BACK, -0.24 - 0.05 * k) * Basis(Vector3.RIGHT, 0.05),
-			foot_l = Vector3(0.12, 0.09, 0), foot_r = Vector3(-0.12, 0.09, -0.06), knee = Vector3(0.2, 0, 1),
-			hand_l = Vector3(0.16, 1.12, 0.42), hand_r = Vector3(-0.17, 1.12, 0.42), elbow = Vector3(1.0, -0.5, 0.0)})
+		return {hips = Transform3D(Basis(Vector3.RIGHT, 0.06), Vector3(0.0, 0.97, -0.03)), chest = Basis(Vector3.RIGHT, 0.11), head = Basis(Vector3.BACK, -0.26 - 0.05 * k) * Basis(Vector3.RIGHT, 0.2),
+			foot_l = Vector3(0.14, 0.09, 0), foot_r = Vector3(-0.14, 0.09, -0.08), knee = Vector3(0.2, 0, 1),
+			hand_l = Vector3(0.12, 1.16, 0.42), hand_r = Vector3(-0.1, 1.3, 0.43), elbow = Vector3(1.0, -0.4, 0.0), hold_hands = true})
+	_make(av, lib, "f_kiss", 5.0, func(t: float) -> Dictionary:   # she stands on her toes, face up, arms round his neck
+		var k: float = up.call(t, 5.0)
+		return {hips = Transform3D(Basis(Vector3.RIGHT, 0.03), Vector3(0.0, 1.05, 0.02)), chest = Basis(Vector3.RIGHT, 0.0), head = Basis(Vector3.BACK, -0.2 - 0.05 * k) * Basis(Vector3.RIGHT, -0.5),
+			foot_l = Vector3(0.09, 0.15, 0), foot_r = Vector3(-0.09, 0.15, -0.05), knee = Vector3(0.2, 0, 1),
+			hand_l = Vector3(0.1, 1.68, 0.41), hand_r = Vector3(-0.1, 1.64, 0.41), elbow = Vector3(1.0, -0.5, 0.2), hold_hands = true})
 
-## Both sexes share a made clip: "m_" only, PedAnimator falls back to it.
+## Both sexes share a made clip: "m_" only, PedAnimator falls back to it (unless named "f_...").
 func _make(av: Retarget.Rig, lib: AnimationLibrary, id: String, secs: float, frame: Callable) -> void:
 	var sk := av.sk
 	var out := Animation.new()
@@ -486,12 +491,17 @@ func _make(av: Retarget.Rig, lib: AnimationLibrary, id: String, secs: float, fra
 				_reach(sk, g, sk.find_bone(s[0] + "Arm"), sk.find_bone(s[0] + "ForeArm"), hand, f["hand_" + s[1]], (f.elbow as Vector3) * m)
 				if f.has("flat_hands"):   # palms down (as in the T-pose), fingers forward
 					_turn_from(sk, g, hand, Basis(Vector3.UP, -PI * 0.5 * s[2]) * sk.get_bone_global_rest(hand).basis * g[hand].basis.inverse())
+				if f.has("hold_hands"):   # laid on the other's back: fingers inward, palm to himself
+					var fin := Vector3(-s[2], -0.15, 0.1).normalized()
+					var palm := (Vector3.FORWARD - fin * Vector3.FORWARD.dot(fin)).normalized()
+					var was := Basis(Vector3(s[2], 0, 0), Vector3.DOWN, Vector3(s[2], 0, 0).cross(Vector3.DOWN))
+					_turn_from(sk, g, hand, Basis(fin, palm, fin.cross(palm)) * was.inverse() * sk.get_bone_global_rest(hand).basis * g[hand].basis.inverse())
 		out.position_track_insert_key(ht, t, sk.get_bone_global_rest(sk.get_bone_parent(hips)).affine_inverse() * g[hips].origin if sk.get_bone_parent(hips) >= 0 else g[hips].origin)
 		for b in sk.get_bone_count():
 			var p := sk.get_bone_parent(b)
 			var local := (g[p].basis.inverse() * g[b].basis) if p >= 0 else g[b].basis
 			out.rotation_track_insert_key(tr[b], t, local.get_rotation_quaternion())
-	lib.add_animation("m_" + id, out)
+	lib.add_animation(id if id.begins_with("f_") else "m_" + id, out)
 	print("made ", id)
 
 static func _about(frame: Basis, turn: Basis) -> Basis:

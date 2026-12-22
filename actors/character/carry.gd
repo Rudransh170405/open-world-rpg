@@ -21,6 +21,7 @@ const AUTO_ANGLE := 35.0       ## degrees either side of straight ahead
 
 var pawn: CharacterPawn
 var held: ThrowableProp
+var blocked := false          ## E means something else now (somebody to talk to)
 var _release_left := -1.0
 var _throw_vel := Vector3.ZERO
 
@@ -91,7 +92,7 @@ func tick(delta: float, intent: PawnIntent, locked: bool) -> bool:
 		intent.interact_pressed = false
 		if holding():
 			put_down()
-		elif not locked and (pawn.weapons == null or not pawn.weapons.is_swinging()):
+		elif not blocked and not locked and (pawn.weapons == null or not pawn.weapons.is_swinging()):
 			pick_up(find_prop())
 	if not holding():
 		return false

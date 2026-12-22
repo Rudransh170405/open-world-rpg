@@ -36,6 +36,21 @@ func _sleep(on: bool) -> void:
 			n.set_process(not on)
 			n.set_physics_process(not on)
 
+## Back to the light animation after wake().
+func rest() -> void:
+	if awake:
+		_sleep(true)
+	clip = ""
+
+## The player in a conversation: his own body, borrowed until wake().
+static func borrow(p: CharacterPawn) -> PedAnimator:
+	var a := PedAnimator.new()
+	a.name = "PedAnimator"
+	p.add_child(a)
+	var own := PedModel.new()
+	a.setup(p, own)
+	return a
+
 func wake() -> void:
 	if awake:
 		return

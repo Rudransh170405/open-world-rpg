@@ -2,6 +2,7 @@
 """Generates the background music (original, synthesised, nothing to license).
 
 city_calm.wav  : a mellow A-minor groove for exploring (80 BPM, 16 bars, ~48 s, loops)
+city_tender.wav: a slow piano-like love theme in C major (66 BPM, 8 bars, ~29 s, loops)
 city_tense.wav : a driving A-minor fight track (132 BPM, 16 bars, ~29 s, loops)
 Mono 32 kHz WAVs in assets/audio/music/. Run: python3 tools/audio/make_music.py
 """
@@ -183,6 +184,27 @@ def calm():
     finish("city_calm", x, bar, bars)
 
 
+def tender():
+    beat = 60 / 66
+    bar = beat * 4
+    bars = 8
+    x = np.zeros(int((bar * bars + 4.0) * SR))
+    chords = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 65]]   # Cmaj7 Am7 Fmaj7 G7
+    tune = [[(0, 76, 2), (2, 79, 1), (3, 83, 1)], [(0, 81, 3), (3, 79, 1)], [(0, 76, 1.5), (1.5, 72, 0.5), (2, 74, 2)], [(0, 71, 2), (2, 74, 2)],
+            [(0, 76, 2), (2, 84, 2)], [(0, 83, 1), (1, 81, 1), (2, 79, 2)], [(0, 77, 1.5), (1.5, 76, 0.5), (2, 72, 2)], [(0, 74, 4)]]
+    for b in range(bars):
+        t0 = b * bar
+        ch = chords[b % 4]
+        for i, m in enumerate(ch):
+            add(x, t0 - 0.1, tone(midi(m + 12 if i else m), bar * 1.2, PAD, detune=0.002) * adsr(int(bar * 1.2 * SR), 1.2, 0.4, 0.8, 1.6) * 0.07)
+        for k, idx in enumerate([0, 1, 2, 3, 2, 1, 2, 1]):   # broken chord
+            add(x, t0 + k * beat / 2, tone(midi(ch[idx] + 12), 1.4, PLUCK) * adsr(int(1.4 * SR), 0.006, 0.9, 0.0, 0.3) * 0.1)
+        for off, m, dur in tune[b]:
+            n = dur * beat + 0.8
+            add(x, t0 + off * beat, tone(midi(m), n, PLUCK) * adsr(int(n * SR), 0.008, 1.3, 0.1, 0.5) * 0.2)
+    finish("city_tender", reverb(delay(x, beat * 0.75, 0.3, 0.2), 2.2, 0.35), bar, bars)
+
+
 def tense():
     bpm = 132
     beat = 60 / bpm
@@ -228,3 +250,4 @@ def tense():
 if __name__ == "__main__":
     calm()
     tense()
+    tender()

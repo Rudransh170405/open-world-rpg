@@ -138,6 +138,14 @@ func scare(from: Vector3, secs := 6.0) -> void:
 		var scream := "ped_scream" if anim != null and anim.female else "ped_yell"
 		Sfx.play(pawn, scream, pawn.global_position + Vector3.UP * 1.5, -2.0, 0.12)
 
+## Stops for somebody she likes the look of: turns to him with `clip` for `secs`.
+func notice(who: Node3D, secs: float, clip: String) -> void:
+	_face = _flat(who.global_position - pawn.global_position).normalized()
+	_clip = clip
+	_hold = &""
+	_t = secs
+	_go(State.IDLE)
+
 ## Holds the group while leaving: the last one out would free it in the middle of its own call.
 func _leave_chat() -> void:
 	var c := chat
