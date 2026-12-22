@@ -44,6 +44,7 @@ var quick_menu: QuickMenu
 var hit_feel: HitFeel
 var music: MusicPlayer
 var population: PopulationManager
+var car_park: CarPark
 var romance: Romance
 var story: Story
 var targets: Array[TargetDummy] = []
@@ -96,7 +97,7 @@ func _ready() -> void:
 		player.health.died.connect(func(_e: DamageEvent) -> void: _respawn_left = RESPAWN_DELAY)
 
 	var car_spawn: Marker3D = world.get_node("Markers/CarSpawn")
-	car = SEDAN.instantiate()
+	car = CarModel.make(&"sedan")
 	actors.add_child(car)
 	car.global_transform = car_spawn.global_transform
 
@@ -131,6 +132,14 @@ func _ready() -> void:
 			if a.begins_with("--peds="):
 				population.max_peds = int(a.substr(7))
 		add_child(population)
+		car_park = CarPark.new()
+		car_park.name = "CarPark"
+		car_park.actors = actors
+		car_park.streamer = streamer
+		car_park.camera = population.camera
+		car_park.own = [car]
+		car_park.focus = func() -> Node3D: return controller.pawn as Node3D
+		add_child(car_park)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--smoke="):
 			_smoke(float(a.trim_prefix("--smoke=")))
@@ -346,6 +355,7 @@ func _on_possessed(pawn: Node) -> void:
 		var v := pawn as VehiclePawn
 		if not v.camera_reset_requested.is_connected(_on_camera_reset):
 			v.camera_reset_requested.connect(_on_camera_reset)
+			v.ran_over.connect(func(_who: Node, speed: float) -> void: rig.add_trauma(clampf(speed * 0.025, 0.1, 0.5)))
 	else:
 		var orbit := rig.behaviour_named("OrbitFollow")
 		rig.set_behaviour(orbit)

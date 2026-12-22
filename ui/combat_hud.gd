@@ -20,6 +20,8 @@ var emote_text := ""
 var emote_left := 0.0
 var _last_move: MeleeMove
 var _last_emote := &""
+var _car_near := false        ## a car within reach: "F  drive"
+var _car_look := 0.0
 
 ## Flash the hit marker (white X; red for a kill).
 func hit_marker(kill: bool) -> void:
@@ -59,6 +61,10 @@ func _process(delta: float) -> void:
 			callout = m.display_name.to_upper() + "!"
 			callout_left = CALLOUT_TIME
 		_last_move = m
+	_car_look -= real
+	if _car_look <= 0.0:
+		_car_look = 0.25
+		_car_near = on_foot() and controller.find_vehicle() != null
 	_canvas.queue_redraw()
 
 func _character() -> CharacterPawn:
@@ -121,6 +127,11 @@ func _draw_hud() -> void:
 			var full := w.gather >= 1.0
 			_canvas.draw_arc(centre, 24.0, -PI * 0.5, -PI * 0.5 + TAU * w.gather, 48,
 					Color(0.5, 0.85, 1.0) if not full else Color(0.85, 0.95, 1.0), 3.0 if not full else 5.0)
+	if _car_near:
+		var way := "F  drive"
+		var pos := Vector2(centre.x - 30, size.y * 0.72)
+		_canvas.draw_string_outline(font, pos, way, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0, 0, 0, 0.8))
+		_canvas.draw_string(font, pos, way, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.95, 0.8))
 	if c.rift != null and c.rift.mode:
 		_draw_rift(c, centre, font)
 	# emote name, bottom centre

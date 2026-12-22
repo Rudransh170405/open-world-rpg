@@ -49,6 +49,7 @@ var half := Vector2.ZERO
 var buildings: Array[Dictionary] = []   ## {centre, size, color}: walls with windows (world space)
 var shapes: Array[Dictionary] = []      ## {type, centre, size, color, solid, tilt}: everything else
 var signs: Array[Dictionary] = []       ## {text, pos, yaw, size, color}
+var cars: Array[Dictionary] = []        ## {pos, yaw, kind, paint}: parked here, drivable (CarSpots)
 var spots: Array[Dictionary] = []       ## {pos, yaw, clips, role, hold, who, laps, venue}
 
 static var _all: Array[Venues] = []
@@ -142,13 +143,9 @@ func _tree(p: Vector3, h := 6.0) -> void:
 	_ball(p + Vector3(h * 0.17, h * 0.52, h * 0.1), Vector3(1, 0.8, 1) * h * 0.42, shade.darkened(0.12))
 	_ball(p + Vector3(-h * 0.16, h * 0.55, -h * 0.12), Vector3(1, 0.8, 1) * h * 0.44, shade.darkened(0.06))
 
-func _car(p: Vector3, body: Color, stripe: Color, tall := 1.9) -> void:
-	_box(p + Vector3(0, 0.75, 0), Vector3(4.9, 0.8, 2.0), body)
-	_box(p + Vector3(-0.5, 0.75 + tall * 0.36, 0), Vector3(3.3, tall * 0.42, 1.85), body if tall > 2.0 else DARK)
-	_box(p + Vector3(0, 0.85, 0), Vector3(4.94, 0.18, 2.04), stripe, false)
-	_box(p + Vector3(-0.2, 0.75 + tall * 0.6, 0), Vector3(0.35, 0.14, 1.2), RED, false)
-	for x: float in [-1.5, 1.5]:
-		_rod(p + Vector3(x, 0.36, 0), 0.36, 2.06, DARK, &"z", false)
+## A real, drivable car on this ground, pointing along `deg` (90 = +x).
+func _car(p: Vector3, model: StringName, deg := 90.0, paint := Color.WHITE) -> void:
+	cars.append({pos = at(p), yaw = yaw(deg) + PI, kind = model, paint = paint})
 
 # --- venues ------------------------------------------------------------------------------------
 
@@ -286,8 +283,7 @@ func _hospital() -> void:
 	_spot(Vector3(12.6, 0, 10), 270, ["gestic_talk_neutral_02", "gestic_talk_neutral_01"], &"medical")
 	_spot(Vector3(11.1, 0, 10), 90, ["gestic_listen_neutral_02", "documents_note"], &"medical", {hold = &"note"})
 	# outside: ambulance and crew, people waiting, a smoker's break
-	_car(Vector3(27, 0, 11), WHITE, RED, 2.6)
-	_sign("AMBULANCE", Vector3(27, 1.75, 12.0), 0.45, RED)
+	_car(Vector3(27, 0, 11), &"ambulance")
 	_spot(Vector3(23.4, 0, 12.4), 60, ["documents_note", "gestic_talk_relaxed_01"], &"medical", {who = ["medical_male_02", "medical_male_03"]})
 	_spot(Vector3(24.8, 0, 13.4), 230, ["gestic_listen_relaxed_01", "drink_drinking"], &"medical", {hold = &"cup"})
 	_bench(Vector3(-18.5, 0, 18), 0, [SIT_WAIT, ["sit_chair_idle_waiting_01"]])
@@ -382,8 +378,8 @@ func _police() -> void:
 	_spot(Vector3(-2.0, 0, 8.6), 0, ["idle_neutral_01", "idle_look_around_01", "idle_neutral_03"], &"police")
 	_spot(Vector3(6, 0, 11), 90, ["documents_note", "gestic_listen_neutral_01"], &"police", {hold = &"note"})
 	_spot(Vector3(7.4, 0, 11), 270, ["gestic_talk_angry_01", "gestic_talk_nervous_01", "gestic_shrug_01"])
-	_car(Vector3(-12, 0, 13), Color(0.92, 0.93, 0.95), Color(0.1, 0.2, 0.5))
-	_car(Vector3(14, 0, 17), Color(0.92, 0.93, 0.95), Color(0.1, 0.2, 0.5))
+	_car(Vector3(-12, 0, 13), &"police")
+	_car(Vector3(14, 0, 17), &"police")
 	_spot(Vector3(-9, 0, 15.2), 300, ["drink_idle", "drink_drinking"], &"police", {hold = &"cup"})
 	_bench(Vector3(-6, 0, 18.6), 0, [SIT_WAIT])
 

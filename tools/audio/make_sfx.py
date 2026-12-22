@@ -418,6 +418,14 @@ def main():
         claps[a:a + m] += rng.standard_normal(m) * np.exp(-np.arange(m) / (m / 4)) * rng.uniform(0.3, 1)
     cheer = band(rng.standard_normal(n), 500, 2200) * np.minimum(tt / 0.2, 1) * np.exp(-tt / 0.8)
     save("crowd_cheer", claps / np.max(np.abs(claps)) + 0.5 * cheer / np.max(np.abs(cheer)), gain=0.5)
+    # a car hitting somebody: a dull body blow, bending dent
+    for i in range(3):
+        sec = 0.6
+        tt = t(sec)
+        blow_low = np.sin(2 * np.pi * np.cumsum((95 + 12 * i) * np.exp(-tt / 0.08) + 42) / SR) * np.exp(-tt / 0.12)
+        blow_top = band(rng.standard_normal(len(tt)), 250, 1800) * np.exp(-tt / 0.03)
+        dent = sum(np.sin(2 * np.pi * f * (1 + 0.03 * i) * tt) * np.exp(-tt / d) for f, d in ((310, 0.12), (505, 0.09), (790, 0.06)))
+        save("car_hit_body" if i == 0 else f"car_hit_body_{i + 1}", blow_low + 0.7 * blow_top / np.max(np.abs(blow_top)) + 0.18 * dent, gain=0.85)
 
 
 if __name__ == "__main__":
