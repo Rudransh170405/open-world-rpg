@@ -6,6 +6,7 @@ extends Node
 ## (EnemyController); neighbours flee. Also the crowd and city ambience, louder where it is busier.
 
 const CHARACTER := preload("res://actors/character/character.tscn")
+const DEFAULT_MOVEMENT := preload("res://actors/character/default_movement.tres")
 const SPAWN_MIN := 35.0
 const SPAWN_MAX := 130.0
 const DESPAWN := 150.0
@@ -91,31 +92,48 @@ func _spawn() -> void:
 	var n := peds.size()
 	if n >= max_peds:
 		return
-	var pts := points()
-	if pts.is_empty():
+	if streamer == null:
 		return
 	var made := 0
-	for tries in 40:
+	for tries in 30:
 		if made >= PER_TICK or n + made >= max_peds:
 			break
-		var p := sample(pts)
-		var d := Vector2(p.x - player.global_position.x, p.z - player.global_position.z).length()
-		if d < SPAWN_MIN or d > SPAWN_MAX or _seen(p):
-			continue
-		spawn_at(p)
-		made += 1
+		var at := Sidewalks.random_spot(player.global_position, SPAWN_MIN, SPAWN_MAX, _rng)
+		if at.is_empty() or _seen(at.pos) or not streamer.is_active(WorldGrid.cell_of(at.pos)):
+			continue   # only cells with ground collision: others would drop people into the void
+		made += _spawn_group(at, max_peds - n - made)
 
-## A random point ON a sidewalk: the spawn points are 64 m apart along each line, so pick one and
-## slide it toward a neighbour on the same line (same x or same z).
-func sample(pts: PackedVector3Array) -> Vector3:
-	var a := pts[_rng.randi() % pts.size()]
-	for k in 8:
-		var b := pts[_rng.randi() % pts.size()]
-		var same_x := absf(a.x - b.x) < 1.5 and absf(a.z - b.z) < 80.0
-		var same_z := absf(a.z - b.z) < 1.5 and absf(a.x - b.x) < 80.0
-		if (same_x or same_z) and a != b:
-			return a.lerp(b, _rng.randf())
-	return a
+## People come as they do in a street: mostly alone, some in pairs walking together, some
+## standing in a small group talking. Returns how many were made.
+func _spawn_group(at: Dictionary, room: int) -> int:
+	var along := (Sidewalks.pos(at.b) - Sidewalks.pos(at.a)).normalized()
+	var kind := _rng.randf()
+	if room >= 2 and kind < 0.16:
+		var size := mini(room, 2 if _rng.randf() < 0.65 else 3)
+		var across := along.cross(Vector3.UP)
+		var c := PedChat.new((at.pos as Vector3) + across * (1.2 if _rng.randf() < 0.5 else -0.4), _rng.randf_range(30.0, 120.0))
+		var turn := _rng.randf() * TAU
+		for i in size:
+			var where := c.place(i, size, turn)
+			var to := c.centre - where
+			var p := spawn_at(where, &"", atan2(-to.x, -to.z))
+			(p.get_node("Brain") as PedController).start_chat(c)
+		return size
+	var flip := _rng.randf() < 0.5
+	var a: Vector4i = at.b if flip else at.a
+	var b: Vector4i = at.a if flip else at.b
+	var dir := -along if flip else along
+	var right := dir.cross(Vector3.UP)
+	var lead := spawn_at((at.pos as Vector3) + right * 0.8, &"", atan2(-dir.x, -dir.z))
+	var brain := lead.get_node("Brain") as PedController
+	brain.start_walk(a, b)
+	if room >= 2 and kind < 0.36:
+		brain.habit = 5   # an easy stroll, hands free, so the friend can keep up and talk
+		brain.start_walk(a, b)
+		var f := spawn_at((at.pos as Vector3) - right * 0.1, &"", atan2(-dir.x, -dir.z))
+		(f.get_node("Brain") as PedController).walk_with(brain)
+		return 2
+	return 1
 
 ## True if `p` is on screen close enough that a pedestrian popping in would be noticed.
 func _seen(p: Vector3) -> bool:
@@ -126,15 +144,36 @@ func _seen(p: Vector3) -> bool:
 		return false
 	return (-camera.global_basis.z).dot(to.normalized()) > 0.2
 
-func spawn_at(at: Vector3) -> CharacterPawn:
+## How many of each person are about (id -> count).
+func _taken() -> Dictionary:
+	var out := {}
+	for p in peds:
+		if is_instance_valid(p):
+			var id: String = p.get_meta(&"person", "")
+			out[id] = int(out.get(id, 0)) + 1
+	return out
+
+## One person standing at `at`: `role` from PedCast ("" = whoever is in the street).
+func spawn_at(at: Vector3, role: StringName = &"", yaw := INF) -> CharacterPawn:
+	return spawn_person(PedCast.pick(role, _taken(), _rng), at, yaw)
+
+func spawn_person(id: String, at: Vector3, yaw := INF) -> CharacterPawn:
 	var e: CharacterPawn = CHARACTER.instantiate()
 	e.name = "Ped%d" % (Time.get_ticks_usec() % 100000)
+	e.set_meta(&"person", id)
+	var model := PedCast.model(id)
+	e.set_meta(&"female", model.female)
+	model.dress(e)
 	actors.add_child(e)
-	e.teleport(at + Vector3.UP * 0.3, _rng.randf() * TAU)
-	PedLook.apply(e, _rng)
+	e.teleport(at + Vector3.UP * 0.1, _rng.randf() * TAU if yaw == INF else yaw)
+	var a := PedAnimator.new()
+	a.name = "PedAnimator"
+	e.add_child(a)
+	a.setup(e, model)
 	var b := PedController.new()
 	b.name = "Brain"
-	b.points = points
+	b.anim = a
+	b.network = streamer != null
 	e.add_child(b)
 	b.possess(e)
 	if e.health != null:
@@ -149,6 +188,7 @@ func spawn_at(at: Vector3) -> CharacterPawn:
 func _on_hurt(ped: CharacterPawn, ev: DamageEvent) -> void:
 	if not is_instance_valid(ped) or ped.health.dead and not ped.has_node("Brain"):
 		return
+	wake(ped)
 	var by := ev.source as Node3D
 	if by != null and by.is_in_group(&"player"):
 		make_hostile(ped)
@@ -159,6 +199,12 @@ func _on_hurt(ped: CharacterPawn, ev: DamageEvent) -> void:
 		var b := o.get_node_or_null("Brain") as PedController
 		if b != null and o.global_position.distance_to(ped.global_position) < ALARM_RADIUS:
 			b.scare(ped.global_position)
+
+## The full character takes over from the light bystander animation (hits, deaths, fighting).
+func wake(ped: CharacterPawn) -> void:
+	var a := ped.get_node_or_null("PedAnimator") as PedAnimator
+	if a != null:
+		a.wake()
 
 ## The player hurt this pedestrian: it stops being a bystander and fights.
 func make_hostile(ped: CharacterPawn) -> void:
@@ -173,9 +219,11 @@ func make_hostile(ped: CharacterPawn) -> void:
 	c.name = "Brain"
 	c.kind = EnemyController.Kind.BRAWLER
 	ped.add_child(c)
+	ped.motor.def = DEFAULT_MOVEMENT
 	c.possess(ped)
 	hostile += 1
-	Sfx.play(ped, "ped_yell", ped.global_position + Vector3.UP * 1.5, 0.0, 0.1)
+	var a := ped.get_node_or_null("PedAnimator") as PedAnimator
+	Sfx.play(ped, "ped_scream" if a != null and a.female else "ped_yell", ped.global_position + Vector3.UP * 1.5, 0.0, 0.1)
 
 func _ambience() -> void:
 	var near := 0

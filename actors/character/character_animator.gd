@@ -676,12 +676,15 @@ func _pain_voice(_e: DamageEvent, dealt: float, blocked: bool) -> void:
 		return
 	_pain_t = now
 	var big := health != null and dealt >= health.max_health * BIG_HIT
-	Sfx.play(motor.body, &"pain_groan" if big else &"pain_grunt", motor.body.global_position + Vector3.UP * 1.5, 1.0, 0.06)
+	Sfx.play(motor.body, (&"pain_grunt_f" if _woman() else (&"pain_groan" if big else &"pain_grunt")), motor.body.global_position + Vector3.UP * 1.5, 1.0, 0.06)
+
+func _woman() -> bool:
+	return motor.body.get_meta(&"female", false)
 
 func _on_died(e: DamageEvent) -> void:
 	_dead = true
 	if motor != null:
-		Sfx.play(motor.body, &"pain_groan", motor.body.global_position + Vector3.UP * 1.5, 2.0, 0.05)
+		Sfx.play(motor.body, &"pain_grunt_f" if _woman() else &"pain_groan", motor.body.global_position + Vector3.UP * 1.5, 2.0, 0.05)
 	_pending_hit = []
 	_locked_left = 0.0
 	stop_emote()

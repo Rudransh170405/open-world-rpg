@@ -120,7 +120,7 @@ def resonate(x, freq, bw):
     return y
 
 
-def voice(sec, pitch, vowel, breath=0.3, fry=0.3, attack=0.02, decay=0.2, wobble=0.0):
+def voice(sec, pitch, vowel, breath=0.3, fry=0.3, attack=0.02, decay=0.2, wobble=0.0, tract=1.0):
     """A man's voice: glottal pulses (pitch = key pitches in Hz, interpolated) with vocal fry and
     breath noise, shaped by three formants; the vowel glides a little towards the open "ah"."""
     n = int(SR * sec)
@@ -134,9 +134,9 @@ def voice(sec, pitch, vowel, breath=0.3, fry=0.3, attack=0.02, decay=0.2, wobble
     pulse = saw - 0.5 * np.roll(saw, 1)                                              # a glottal-like, steep falling edge
     fry_gate = 1.0 - fry * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 27 * tt + rng.uniform(0, 6))))   # creaky amplitude pulses
     src = pulse * fry_gate + breath * rng.standard_normal(n) * 0.6
-    f1, f2, f3 = VOWELS[vowel]
+    f1, f2, f3 = (f * tract for f in VOWELS[vowel])          # tract 1.17: a woman's shorter vocal tract
     glide = np.linspace(0, 1, n) ** 1.5
-    a1, a2, a3 = VOWELS["ah"]
+    a1, a2, a3 = (f * tract for f in VOWELS["ah"])
     out = (resonate(src, f1 + (a1 - f1) * 0.25 * glide, 90) * 1.0
            + resonate(src, f2 + (a2 - f2) * 0.25 * glide, 110) * 0.7
            + resonate(src, f3, 160) * 0.35)
@@ -339,6 +339,11 @@ def main():
         save("pain_groan" if i == 0 else f"pain_groan_{i + 1}", voice(1.0 + 0.2 * i, [f0 * 1.1, f0 * 0.95, f0 * 0.78], vow, breath=0.35, fry=0.7, attack=0.08, decay=0.55, wobble=3.5))
     for i, f0 in enumerate([135, 150, 125]):   # a startled man's shout, low (a real shout, not a squeal)
         save("ped_yell" if i == 0 else f"ped_yell_{i + 1}", voice(0.6, [f0 * 0.95, f0 * 1.12, f0 * 0.9], "ah", breath=0.3, fry=0.15, attack=0.03, decay=0.3))
+    # women: higher pitch, shorter vocal tract, less creak
+    for i, (f0, vow) in enumerate([(225, "uh"), (205, "ah"), (240, "uh")]):
+        save("pain_grunt_f" if i == 0 else f"pain_grunt_f_{i + 1}", voice(0.26 + 0.04 * i, [f0 * 1.08, f0 * 0.8], vow, breath=0.55, fry=0.15, attack=0.012, decay=0.11, tract=1.17))
+    for i, f0 in enumerate([390, 430, 360]):
+        save("ped_scream" if i == 0 else f"ped_scream_{i + 1}", voice(0.75, [f0 * 0.85, f0 * 1.15, f0 * 1.1, f0 * 0.8], "ah", breath=0.4, fry=0.0, attack=0.04, decay=0.45, wobble=6.0, tract=1.17))
 
 
 if __name__ == "__main__":

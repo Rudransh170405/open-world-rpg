@@ -1,0 +1,54 @@
+class_name PedCast
+extends RefCounted
+## Everyone who can live in the city: 45 people (Microsoft Rocketbox avatars) of different ages,
+## builds and jobs, each with a role that decides where they turn up. All are adults.
+
+const ROOT := "res://assets/characters/peds/"
+## role -> ids. "street" is anyone strolling about; the rest work somewhere (venues) and also walk
+## the streets now and then.
+const ROLES := {
+	&"street": ["female_adult_01", "female_adult_02", "female_adult_03", "female_adult_05", "female_adult_07",
+		"female_adult_08", "female_adult_09", "female_adult_12", "female_adult_14", "female_adult_17", "female_party_02",
+		"male_adult_01", "male_adult_02", "male_adult_03", "male_adult_04", "male_adult_05", "male_adult_06", "male_adult_10",
+		"male_adult_12", "male_adult_13", "male_adult_14", "male_adult_17", "male_adult_18"],
+	&"business": ["business_female_01", "business_female_02", "business_male_02", "business_male_04", "business_male_07"],
+	&"medical": ["medical_female_01", "medical_female_02", "medical_male_01", "medical_male_02", "medical_male_03"],
+	&"builder": ["construction_female_01", "construction_male_04", "construction_male_08"],
+	&"police": ["police_male_03", "police_male_07", "security_female_01"],
+	&"sport": ["sports_female_02", "sports_male_03", "sports_male_04"],
+	&"gardener": ["gardener_male_01"],
+	&"chef": ["chef_female_01"],
+	&"delivery": ["delivery_male_01"],
+}
+## Who you meet on the pavement, by weight.
+const STREET_MIX := {&"street": 14.0, &"business": 4.0, &"sport": 1.2, &"medical": 0.6, &"builder": 0.6, &"police": 0.8, &"delivery": 0.5, &"chef": 0.2}
+
+static func model(id: String) -> PedModel:
+	return load(ROOT + "%s/%s.res" % [id, id]) as PedModel
+
+static func everyone() -> PackedStringArray:
+	var out := PackedStringArray()
+	for r: StringName in ROLES:
+		out.append_array(ROLES[r])
+	return out
+
+static func is_female(id: String) -> bool:
+	return id.contains("female")
+
+## Someone for `role` ("" = the street mix), the least used in `taken` (id -> how many are
+## about), so the same person is hardly ever seen twice.
+static func pick(role: StringName, taken: Dictionary, rng: RandomNumberGenerator) -> String:
+	var r := role
+	if r == &"" or not ROLES.has(r):
+		var keys := STREET_MIX.keys()
+		r = keys[rng.rand_weighted(PackedFloat32Array(STREET_MIX.values()))]
+	var ids: Array = ROLES[r]
+	var least := 1 << 30
+	for id: String in ids:
+		least = mini(least, taken.get(id, 0))
+	if role == &"" and least > 0:   # everyone of that role is out already: anyone who isn't
+		for id: String in everyone():
+			if not taken.has(id) or taken[id] == 0:
+				return id
+	var free := ids.filter(func(id: String) -> bool: return taken.get(id, 0) == least)
+	return free[rng.randi() % free.size()]

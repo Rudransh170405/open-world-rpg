@@ -26,6 +26,7 @@ var rift: Rift          ## Rift Eye: blink, swap places, slow time (on its own m
 var ultimate: Ultimate  ## the one-punch ultimate on a full rage meter
 var focus: Focus       ## the Focus affinity: meter, Ultra Instinct auto-dodge and counter
 var powers: Powers     ## supernatural powers on an energy meter (hold R, attack; G picks)
+var bystander := false ## a calm pedestrian: only walks (no fighting parts run)
 var suspended := false ## held in the air by a power (telekinesis): no motor, no fighting
 
 func _ready() -> void:
@@ -112,6 +113,10 @@ func release() -> void:
 
 func _physics_process(delta: float) -> void:
 	if suspended:   # a power moves the body
+		intent.clear_edges()
+		return
+	if bystander:
+		motor.tick(delta, intent)
 		intent.clear_edges()
 		return
 	parkour.tick(delta)
