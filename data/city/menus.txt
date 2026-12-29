@@ -127,3 +127,15 @@ GRAND HOTEL | The carpet's so thick that he can't hear his own feet.
 CINEMA FOYER | It smells of popcorn and old velvet.
 - popcorn, large | 4 | eat | heal+10,hum+1
 - lemonade | 2 | drink | heal+5
+VILLAGE STORE | Everything, as long as you want one of it. The scales are older than the shopkeeper.
+- a jar of honey from the hives out back | 6 | keep | hum+2
+- bread, cheese and a tomato | 5 | eat | heal+25
+- a bottle of cider | 4 | drink | heal+10,hum+1
+BAIT & TACKLE | The man behind the counter asks what's biting, and doesn't believe the answer.
+- a box of worms, just to have one | 2 | keep | hum+1
+- a hat with hooks in it | 14 | keep | hum+3
+- coffee out of his flask | 1 | drink | heal+10
+THE DROWNED BELL | Low beams, a fire, and a dog that owns the good chair. The bell over the bar came out of the lake.
+- lamb stew, and more bread than plate | 9 | eat | heal+45,hum+1
+- a pint of the dark one | 4 | drink | heal+5,hum+2
+- blackberry pie | 5 | eat | heal+20,hum+1

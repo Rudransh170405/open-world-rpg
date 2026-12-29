@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CellData" format=3 uid="uid://bgyfurtkf2ocu"]
+
+[ext_resource type="Script" path="res://world/cell_data.gd" id="1_ginsi"]
+
+[resource]
+script = ExtResource("1_ginsi")
+cell = Vector2i(-2, -4)
+car_spawns = PackedVector3Array()
+walk_spawns = PackedVector3Array()
+prop_ids = PackedInt32Array()
+content_hash = 430383197

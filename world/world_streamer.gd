@@ -44,6 +44,7 @@ var loads_total := 0
 var unloads_total := 0
 
 func _ready() -> void:
+	Cell.warm()
 	_full = Node3D.new()
 	_full.name = "Full"
 	add_child(_full)
@@ -243,9 +244,10 @@ func _do_work(t0: int) -> void:
 func _cost_us(worst_ms: float) -> int:
 	return int((worst_ms if worst_ms > 0.0 else 0.5) * 1000.0)
 
-## Runs on a WorkerThreadPool thread: builds the cell's nodes off-tree.
+## Runs on a WorkerThreadPool thread: builds the cell's nodes and what they draw off-tree.
 func _instantiate(c: Vector2i, ps: PackedScene) -> void:
 	var node := ps.instantiate() as Cell
+	node.prepare()
 	_mutex.lock()
 	_built[c] = node
 	_mutex.unlock()

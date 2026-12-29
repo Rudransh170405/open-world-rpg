@@ -1,10 +1,10 @@
 class_name Settings
 extends RefCounted
-## What the player set in the menu: sound, mouse, how full the streets are. Kept in
+## What the player set in the menu: sound, mouse, how full the streets are, how thick the grass is, how rich the picture (Graphics). Kept in
 ## user://settings.json. Command-line numbers (--peds, --traffic) win over these.
 
 const FILE := "user://settings.json"
-const DEFAULTS := {volume = 0.9, music = 0.7, mouse = 1.0, people = 40, cars = 14, full = false}
+const DEFAULTS := {volume = 0.9, music = 0.7, mouse = 1.0, people = 40, cars = 14, grass = 1.0, picture = 0, full = false}
 
 static var values := DEFAULTS.duplicate()
 static var _read := false

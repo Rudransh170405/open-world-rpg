@@ -74,7 +74,6 @@ const TALK := [["gestic_talk_neutral_01", "gestic_listen_neutral_01", "gestic_la
 var district := HOMES
 var lot := Vector4i.ZERO       ## block x, z, corner x, z
 var street := 1.0              ## the side (local x) where the other street runs
-var trees: Array[Dictionary] = []   ## {pos, h, kind}: drawn as instances (Cell)
 var rng := RandomNumberGenerator.new()
 
 static var _lots: Array[Venues] = []
@@ -105,11 +104,12 @@ static func lots() -> Array[Venues]:
 			_lots.append(s)
 	return _lots
 
-## Venues and lots together: everything with people or cars.
+## Venues, lots and the places out in the country together: everything with people or cars.
 static func everywhere() -> Array[Venues]:
 	if _every.is_empty():
 		_every.append_array(Venues.all())
 		_every.append_array(lots())
+		_every.append_array(LandPlaces.all())
 	return _every
 
 static func district_of(b: Vector2i) -> int:
@@ -243,9 +243,6 @@ func _swing_seat(p: Vector3) -> void:
 	swings.append(at(p))
 	_use(Vector3(p.x, 0, p.z + 0.6), 0, "swing", &"swing", {bar = p, near = 1.5, calm = 1.0})
 
-func _tree(p: Vector3, h := 6.0, sort := 0) -> void:
-	trees.append({pos = at(p), h = h, kind = sort})
-
 func _roof(centre: Vector3, size: Vector3, color: Color, ridge := &"x") -> void:
 	if baking:
 		shapes.append({type = &"roof", centre = at(centre), size = size, color = color, solid = false, lie = ridge})
@@ -256,7 +253,10 @@ func _cone(centre: Vector3, size: Vector3, color: Color) -> void:
 
 func _hedge(a: Vector3, b: Vector3, h := 1.0) -> void:
 	var d := (b - a).abs()
-	_box((a + b) * 0.5 + Vector3(0, h * 0.5, 0), Vector3(maxf(d.x, 0.6), h, maxf(d.z, 0.6)), LEAF.darkened(0.15))
+	_block((a + b) * 0.5 + Vector3(0, h * 0.5, 0), Vector3(maxf(d.x, 0.6), h, maxf(d.z, 0.6)))
+	var n := maxi(int((d.x + d.z) / 0.95), 1)
+	for i in n + 1:
+		_tree(a.lerp(b, float(i) / n), h * 1.3, 4)
 
 ## Somebody lives behind every door: he can knock.
 func _door(p: Vector3, color := DARK, w := 1.1) -> void:

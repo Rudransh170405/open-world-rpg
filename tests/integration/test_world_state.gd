@@ -32,8 +32,8 @@ func test_changes_survive_unload() -> bool:
 	assert_eq(WorldState.cell_delta_count(CELL), 2, "two deltas recorded")
 	var node_before := c.get_instance_id()
 
-	# Leave: (-9,-9) is in the world, more than 3 cells from every core cell.
-	focus.global_position = WorldGrid.cell_centre(Vector2i(-9, -9))
+	# Leave: (-20,-20) is out at sea, more than 3 cells from every cell.
+	focus.global_position = WorldGrid.cell_centre(Vector2i(-20, -20))
 	await _settle(s)
 	assert_true(not s.is_loaded(CELL) and s.loaded_cells().is_empty(), "every city cell unloaded")
 	assert_true(not is_instance_id_valid(node_before), "old cell node freed")

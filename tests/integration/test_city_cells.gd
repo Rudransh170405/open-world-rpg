@@ -8,7 +8,14 @@ func test_every_core_cell_has_its_files() -> bool:
 	for c in CityLayout.core_cells():
 		for p in [WorldGrid.cell_scene_path(c), WorldGrid.cell_hlod_path(c), WorldGrid.cell_nav_path(c), WorldGrid.cell_data_path(c)]:
 			assert_true(ResourceLoader.exists(p), "exists: " + p)
-	assert_true(not ResourceLoader.exists(WorldGrid.cell_scene_path(Vector2i(3, 0))), "no cell outside the core")
+	var country := 0
+	for x in range(WorldGrid.MIN_CELL, WorldGrid.MAX_CELL + 1):
+		for z in range(WorldGrid.MIN_CELL, WorldGrid.MAX_CELL + 1):
+			var c := Vector2i(x, z)
+			if not CityLayout.in_core(c) and ResourceLoader.exists(WorldGrid.cell_scene_path(c)):
+				country += 1
+				assert_true(ResourceLoader.exists(WorldGrid.cell_hlod_path(c)), "%s has a far version" % c)
+	assert_true(country > 350, "the country has its cells too (%d)" % country)
 	return true
 
 func test_cell_contents_and_add_time() -> bool:
@@ -25,6 +32,7 @@ func test_cell_contents_and_add_time() -> bool:
 			continue
 		var mem0 := Performance.get_monitor(Performance.MEMORY_STATIC)
 		var cell := ps.instantiate() as Cell
+		cell.prepare()   # the streamer does this on the worker thread
 		var t0 := Time.get_ticks_usec()
 		tree.root.add_child(cell)
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0

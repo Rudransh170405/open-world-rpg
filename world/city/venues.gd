@@ -56,6 +56,7 @@ var stops: Array[Dictionary] = []       ## {pos, yaw}: bus stops
 var rooms: Array[Dictionary] = []       ## {pos, size}: rooms open to the street (Rooms), lit at night
 var uses: Array[Array] = []            ## [place, degrees, text, what, more]: what can be done here (PastimePlaces)
 var swings: Array[Vector3] = []         ## the seats of swings, hanging still (Swing)
+var trees: Array[Dictionary] = []      ## {pos, h, kind}: drawn as instances (Cell.TREES)
 var spots: Array[Dictionary] = []       ## {pos, yaw, clips, role, hold, who, laps, venue}
 
 static var baking := false      ## the city builder is asking: lots (CityLots) lay out their walls too
@@ -176,8 +177,8 @@ func solids() -> Array[Dictionary]:
 		if sh.solid or sh.type == &"roof" or sh.type == &"cone":
 			continue
 		var box := bounds(sh)
-		var lo := maxf(box.position.y, KNEE)
-		var hi := minf(box.end.y, CROWN)
+		var lo := maxf(box.position.y, origin.y + KNEE)
+		var hi := minf(box.end.y, origin.y + CROWN)
 		if hi - lo < 0.02 or box.get_longest_axis_size() < CRUMB or _is_trim(box, lo, hi, hard):
 			continue
 		out.append({shape = sh, box = box, small = maxf(box.size.x, box.size.z) < 1.3 or minf(box.size.x, box.size.z) < 0.12, round = _round(sh)})
@@ -222,12 +223,8 @@ func _chair(p: Vector3, deg: float, color := WOOD) -> void:
 	for i in 4:
 		_rod(p + Vector3(0.19 if i % 2 == 0 else -0.19, SEAT * 0.5 - 0.02, 0.19 if i < 2 else -0.19), 0.018, SEAT - 0.04, STEEL, &"", false)
 
-func _tree(p: Vector3, h := 6.0) -> void:
-	_rod(p + Vector3(0, h * 0.22, 0), 0.16, h * 0.44, WOOD.darkened(0.3))
-	var shade := LEAF.lightened(0.08 * absf(sin(p.x * 1.7 + p.z)))
-	_ball(p + Vector3(0, h * 0.66, 0), Vector3(1, 0.85, 1) * h * 0.62, shade)
-	_ball(p + Vector3(h * 0.17, h * 0.52, h * 0.1), Vector3(1, 0.8, 1) * h * 0.42, shade.darkened(0.12))
-	_ball(p + Vector3(-h * 0.16, h * 0.55, -h * 0.12), Vector3(1, 0.8, 1) * h * 0.44, shade.darkened(0.06))
+func _tree(p: Vector3, h := 6.0, sort := 0) -> void:
+	trees.append({pos = at(p), h = h, kind = sort})
 
 ## A real, drivable car on this ground, pointing along `deg` (90 = +x).
 func _car(p: Vector3, model: StringName, deg := 90.0, paint := Color.WHITE) -> void:

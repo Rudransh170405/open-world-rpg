@@ -18,6 +18,7 @@ extends Node
 ##   knock, poster   somebody opens, or doesn't; something to read
 ##   fuel    fills up the car that stands at the pump
 ##   ride, cinema, hotel
+##   fish    catch (sea, lake): E casts, and strikes when the float goes under
 
 const DANCES := ["dancing_neutral", "dancing_cool", "dancing_silly", "avatar/Hip Hop Dancing"]
 const BLUE := Color(0.6, 0.95, 0.85)
@@ -33,8 +34,11 @@ const RESULTS := {
 	&"crowd": "People had stopped to look. He noticed, and got worse, and they liked him better for it.",
 	&"hoops": "Three in a row. He looked round to see if anybody had seen it. A dog had.",
 	&"bench": "He sat down for no reason at all. I've always said that's the best one.",
+	&"fish": "He stood there for an hour with a stick and a string, and he said that it was the best hour of the week.",
+	&"beast": "It was the first talk he'd had in weeks where the other one didn't want anything.",
 }
 const RIDES := [[&"market", "the market"], [&"gym", "the park and the open gym"], [&"night_cafe", "the Night Café"], [&"club", "the Velvet"], [&"harbour_school", "Harbour School"], [&"home", "home"]]
+const COUNTRY := [[&"village", "Saltmere, the village"], [&"old_harbour", "the old harbour"], [&"beach", "the beach"], [&"farm", "Miller's Farm"], [&"lake", "the lake"], [&"viewpoint", "Kestrel Point, up in the mountains"]]
 const SHIFTS := 4                 ## so often a day there is work for him, unasked
 const KNOCKS := [
 	"Nobody was at home. But the curtain moved.",
@@ -56,6 +60,7 @@ const POSTERS := [
 ]
 const WALKS := 1.5                ## s without a key before a step ends it
 
+var more: Array[Callable] = []    ## others who have something to offer (the animals): -> entries
 var story: Story
 var now := {}                     ## what he is doing
 var phase := &""                  ## walk, do, leave
@@ -111,10 +116,13 @@ func offers() -> Array:
 	var out: Array = []
 	if story.runner.claims_e:
 		return out
-	for e in _at_home(p) if p.y > 15.0 else PastimePlaces.near(p, SEEN):
+	for e in _at_home(p) if p.y > 15.0 and Vector2(p.x - Flat.ORIGIN.x, p.z - Flat.ORIGIN.z).length() < 40.0 else PastimePlaces.near(p, SEEN):
 		if e.do == &"sit" and _taken(e.seat):
 			continue
 		out.append({pos = e.pos, text = e.text, act = begin.bind(e), color = BLUE, far = false, near = e.near, quiet = e.get("quiet", false)})
+	for m in more:
+		for e: Dictionary in m.call():
+			out.append({pos = e.pos, text = e.text, act = begin.bind(e), color = BLUE, far = false, near = e.near, quiet = e.get("quiet", false)})
 	return out
 
 func _taken(seat: Vector3) -> bool:
@@ -253,6 +261,8 @@ func _arrive() -> void:
 				_set_prop(now.prop)
 		&"eat":
 			_set_food()
+		&"fish":
+			_set_rod()
 		&"hoop":
 			_anim.play("idle_neutral_01", -1.0, 0.3)
 			_ball = _thing(SphereMesh.new(), Color(0.85, 0.42, 0.12), Vector3.ONE * 0.24)
@@ -358,6 +368,7 @@ func _hint() -> String:
 		&"sit": return "E   sit another way      W A S D   get up"
 		&"swing": return "E   higher" + enough
 		&"path": return ""
+		&"fish": return ["E   cast", "...", "wait for it", "E   NOW!", "..."][_i] + enough
 		&"hoop": return "E   throw when the ball is highest" + enough
 		&"eat": return ("E   another bite" if now.how == &"eat" else "E   another sip") + enough
 	return "W A S D   enough"
@@ -385,6 +396,8 @@ func hit() -> void:
 			if _i >= 0:
 				_high = minf(_high + 0.12, 0.75)
 				count += 1
+		&"fish":
+			_strike()
 		&"hoop":
 			_shoot()
 
@@ -501,6 +514,8 @@ func _do_act(delta: float) -> void:
 			Sfx.play(story.player, now.sfx, _front(3.0, 1.0), -8.0, 0.0)
 		if now.get("note", "") != "":
 			story.romance.ui.note(now.note)
+		if now.has("animal"):
+			_tell(&"beast")
 		leave()
 
 ## On the swing: his hands on the ropes, his weight in the seat.
@@ -625,6 +640,116 @@ func _club_music() -> void:
 		m.special = ""
 		_mine = false
 
+# --- fishing --------------------------------------------------------------------------------------------
+
+## What bites: name, how often, $ for it at the fish market (sold on the spot to whoever stands there).
+const CATCH := {
+	&"sea": [["a mackerel", 5.0, 4], ["a fat cod", 3.0, 7], ["a crab, and it's furious", 2.0, 3], ["a sea bass as long as his arm", 1.0, 15], ["a boot. It isn't even his size", 1.5, 0]],
+	&"lake": [["a perch", 5.0, 3], ["a trout", 3.0, 6], ["a pike with a bad temper", 1.5, 12], ["an old tin with a wedding ring in it. He throws the tin back", 0.4, 30], ["somebody's hat", 1.5, 0]],
+}
+
+func _set_rod() -> void:
+	_anim.play("idle_waiting_01", -1.0, 0.4)
+	_reach.grip = 0.9
+	var c := CylinderMesh.new()
+	c.top_radius = 0.004
+	c.bottom_radius = 0.014
+	c.height = 1.0
+	_thing(c, Color(0.3, 0.2, 0.12), Vector3(1, 2.4, 1))                  # 0 the rod
+	_thing(c, Color(0.85, 0.87, 0.9), Vector3(0.35, 1, 0.35))             # 1 the line
+	_thing(SphereMesh.new(), Color(0.9, 0.2, 0.12), Vector3.ONE * 0.09)   # 2 the float
+	_thing(SphereMesh.new(), Color(0.55, 0.62, 0.66), Vector3(0.09, 0.14, 0.34))   # 3 the fish
+	_props[3].visible = false
+	_k = 0.0
+
+## _i: 0 the rod is ready, 1 the cast, 2 waiting, 3 it bites, 4 it comes out of the water.
+func _do_fish(delta: float) -> void:
+	var p := story.player
+	_k += delta
+	var ahead := -p.global_basis.z
+	var side := p.global_basis.x
+	var swing := 0.0
+	match _i:
+		1: swing = -sin(clampf(_k / 0.55, 0.0, 1.0) * PI) * 1.1
+		3: swing = -0.12 + 0.1 * sin(_k * 38.0)
+		4: swing = -0.75 * smoothstep(0.0, 0.35, _k)
+	var grip := p.global_position + ahead * 0.42 + side * 0.06 + Vector3.UP * 1.08
+	_reach.palm = &"in"
+	_reach.both(grip + ahead * 0.17 - side * 0.02 + Vector3.UP * 0.1, grip)
+	var along := (ahead * cos(0.75 + swing * -1.0) + Vector3.UP * sin(0.75 - swing)).normalized()
+	var tip := grip - along * 0.25 + along * 2.4
+	_span(_props[0], grip - along * 0.25, tip, 1.0)
+	var out := Vector3(p.global_position.x, Land.WATER, p.global_position.z) + ahead * 8.5
+	var float_at := tip + Vector3.DOWN * 0.9
+	match _i:
+		1:
+			var k := clampf((_k - 0.4) / 0.8, 0.0, 1.0)
+			float_at = tip.lerp(out, k) + Vector3.UP * sin(k * PI) * 1.6
+			if k >= 1.0:
+				Sfx.play(p, &"dodge", out, -14.0, 0.1)
+				_next_bite()
+		2:
+			float_at = out + Vector3.UP * 0.03 * sin(_t * 2.1)
+			_soothe(delta * 0.1)
+			if _k > _high:
+				_i = 3
+				_k = 0.0
+				Sfx.play(p, &"dodge", out, -8.0, 0.1)
+		3:
+			float_at = out + Vector3.DOWN * (0.12 + 0.08 * absf(sin(_k * 16.0)))
+			if _k > 1.15:
+				story.romance.ui.note("It got away")
+				_next_bite()
+		4:
+			var k := clampf(_k / 0.9, 0.0, 1.0)
+			float_at = out.lerp(grip + ahead * 0.35 + Vector3.UP * 0.15, k) + Vector3.UP * sin(k * PI) * 1.8
+			_props[3].rotation.y += delta * 9.0
+			if _k > 2.6:
+				_props[3].visible = false
+				_i = 0
+				_k = 0.0
+	_props[2].global_position = float_at
+	_props[3].global_position = float_at + Vector3.DOWN * 0.2
+	_span(_props[1], tip, float_at, 0.35)
+
+func _next_bite() -> void:
+	_i = 2
+	_k = 0.0
+	_high = randf_range(3.0, 9.0)
+
+func _strike() -> void:
+	match _i:
+		0:
+			_i = 1
+			_k = 0.0
+			Sfx.play(story.player, &"dodge", _front(0.5, 1.6), -10.0, 0.1)
+		2:
+			story.romance.ui.note("Too soon")
+			_next_bite()
+		3:
+			var all: Array = CATCH[now.get("catch", &"lake")]
+			var w := PackedFloat32Array(all.map(func(c: Array) -> float: return c[1]))
+			var c: Array = all[RandomNumberGenerator.new().rand_weighted(w)]
+			_i = 4
+			_k = 0.0
+			count += 1
+			_tell(&"fish")
+			_props[3].visible = c[2] > 0
+			_soothe(1.0)
+			_heal(5.0)
+			if c[2] > 0:
+				story.profile.pay(c[2])
+			story.romance.ui.note("He caught " + c[0] + ("   +$%d" % c[2] if c[2] > 0 else ""))
+
+## Lays a rod of 1 m between a and b.
+func _span(n: Node3D, a: Vector3, b: Vector3, thick: float) -> void:
+	var d := b - a
+	if d.length() < 0.01:
+		return
+	var y := d.normalized()
+	var x := y.cross(Vector3.RIGHT if absf(y.x) < 0.9 else Vector3.FORWARD).normalized()
+	n.global_transform = Transform3D(Basis(x * thick, d, x.cross(y) * thick), (a + b) * 0.5)
+
 # --- eating and drinking ------------------------------------------------------------------------------
 
 func _set_food() -> void:
@@ -739,20 +864,29 @@ func _buy(e: Dictionary, t: Dictionary) -> void:
 # --- bus, pictures, a room ----------------------------------------------------------------------------
 
 func _bus(e: Dictionary) -> void:
-	var opts: Array = []
-	for r: Array in RIDES:
-		if Places.pos(r[0]).distance_to(e.pos) > 90.0:
-			var o := {text = "(%s   $2)" % r[1], when = "", fx = "", lines = []}
-			if story.profile.money >= 2:
-				o.act = _ride.bind(r[0])
-			else:
-				o.lines = [{kind = &"tell", text = Story.TOLD[5], when = ""}]
-			opts.append(o)
+	var opts := _rides(RIDES, e.pos, 2)
+	if maxf(absf(e.pos.x), absf(e.pos.z)) < Land.EDGE:   # in the city: one step further
+		var out := _rides(COUNTRY, e.pos, 4)
+		out.append({text = "(no, not that far)", when = "", fx = "", lines = []})
+		opts = opts.slice(-4)
+		opts.push_front({text = "(out of the city)", when = "", fx = "", lines = [{kind = &"choice", options = out}]})
 	opts.append({text = "(walk instead)", when = "", fx = "", lines = []})
 	story.stage.play([{kind = &"tell", text = BUS, when = ""}, {kind = &"choice", options = opts.slice(-6)}], {})
 
-func _ride(to: StringName) -> void:
-	story.profile.pay(-2)
+func _rides(where: Array, from: Vector3, price: int) -> Array:
+	var opts: Array = []
+	for r: Array in where:
+		if Places.pos(r[0]).distance_to(from) > 90.0:
+			var o := {text = "(%s   $%d)" % [r[1], price], when = "", fx = "", lines = []}
+			if story.profile.money >= price:
+				o.act = _ride.bind(r[0], price)
+			else:
+				o.lines = [{kind = &"tell", text = Story.TOLD[5], when = ""}]
+			opts.append(o)
+	return opts
+
+func _ride(to: StringName, price := 2) -> void:
+	story.profile.pay(-price)
 	story.stage.ended.connect(func() -> void: story.stage.fly.call_deferred(Places.pos(to), Places.yaw(to)), CONNECT_ONE_SHOT)
 
 func _night_out(e: Dictionary, price: int, what: String, no: String) -> void:

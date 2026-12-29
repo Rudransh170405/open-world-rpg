@@ -18,22 +18,39 @@ static func own(n: Node, owner_node: Node) -> void:
 static func add_environment(parent: Node) -> void:
 	var env_node := child(parent, Node3D.new(), "Environment")
 	var sky := Sky.new()
-	sky.sky_material = ProceduralSkyMaterial.new()
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://world/city/materials/sky.gdshader")
+	sm.set_shader_parameter("clouds", load("res://assets/ground/clouds.png"))
+	sky.sky_material = sm
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL   # a change of mood is spread over some frames
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.0
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.02
+	env.glow_enabled = true
+	env.glow_intensity = 0.35
+	env.glow_bloom = 0.02
+	env.glow_hdr_threshold = 1.1
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.fog_enabled = true          # D-08: distance fog, no GI; hides the HLOD ring's far edge
-	env.fog_density = 0.0015
+	env.fog_density = 0.00045
+	env.fog_aerial_perspective = 0.5
 	env.fog_light_color = Color(0.62, 0.68, 0.75)
-	env.fog_sky_affect = 0.3
+	env.fog_sky_affect = 0.0
 	(child(env_node, WorldEnvironment.new(), "WorldEnvironment") as WorldEnvironment).environment = env
 	var sun := child(env_node, DirectionalLight3D.new(), "Sun") as DirectionalLight3D
 	sun.rotation_degrees = Vector3(-50, 30, 0)
 	sun.shadow_enabled = true
+	sun.light_energy = 1.25
+	sun.light_angular_distance = 0.5
+	sun.shadow_blur = 1.2
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS   # DECISIONS §3
-	sun.directional_shadow_max_distance = 80.0
+	sun.directional_shadow_max_distance = 110.0
 
 ## Imports a heightmap into a new Terrain3D under `parent`, saving regions to `dir` (emptied first:
 ## loading old regions on top of an import crashes Terrain3D). `height` is Callable(x, z) -> float.
@@ -62,6 +79,26 @@ static func add_terrain(tree: SceneTree, parent: Node, dir: String, pixels: int,
 		for px in pixels:
 			img.set_pixel(px, py, Color(height.call(origin.x + px * spacing, origin.z + py * spacing), 0, 0, 1))
 	t.data.import_images([img, null, null], origin, 0.0, 1.0)
+	cam.free()
+	return t
+
+## Bakes ready height and control maps into Terrain3D regions in `dir` (emptied first).
+static func bake_terrain(tree: SceneTree, dir: String, spacing: float, origin: Vector3, heights: Image, control: Image) -> Node3D:
+	var cam := Camera3D.new()
+	tree.root.add_child(cam)
+	var abs_dir := ProjectSettings.globalize_path(dir)
+	DirAccess.make_dir_recursive_absolute(abs_dir)
+	for f in DirAccess.get_files_at(abs_dir):
+		DirAccess.remove_absolute(abs_dir.path_join(f))
+	var t: Node3D = ClassDB.instantiate("Terrain3D")
+	t.name = "Terrain3D"
+	t.data_directory = dir
+	t.vertex_spacing = spacing
+	t.free_editor_textures = false
+	tree.root.add_child(t)
+	await tree.process_frame
+	t.set_camera(cam)
+	t.data.import_images([heights, control, null], origin, 0.0, 1.0)
 	cam.free()
 	return t
 

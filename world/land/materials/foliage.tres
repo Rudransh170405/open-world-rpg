@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://phpmtppsixw4"]
+
+[ext_resource type="Shader" path="res://world/land/materials/foliage.gdshader" id="1_s4ctb"]
+[ext_resource type="Texture2D" path="res://assets/plants/trees.webp" id="2_a0hpd"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_s4ctb")
+shader_parameter/sheet = ExtResource("2_a0hpd")
+shader_parameter/wind = null

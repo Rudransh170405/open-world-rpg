@@ -35,7 +35,7 @@ func test_city_boot_streams_around_the_pawn() -> bool:
 	for i in 90:
 		await tree.physics_frame
 	assert_true(s.focus == main.player, "streamer follows the player")
-	assert_eq(s.loaded_cells().size(), 15, "15 cells around the west-edge spawn (5 × 3 inside the core)")
+	assert_eq(s.loaded_cells().size(), 25, "25 cells around the spawn, city and country")
 	assert_near(main.player.global_position.y, 0.0, 0.1, "player standing on the city ground")
 	var label := main.get_node("UI/Label") as Label
 	assert_eq(label.text, main.HINT_SHORT, "a short hint")
@@ -44,7 +44,7 @@ func test_city_boot_streams_around_the_pawn() -> bool:
 	f1.pressed = true
 	main._unhandled_key_input(f1)
 	assert_true(label.text.begins_with("City:"), "F1 shows all city controls")
-	assert_true(DebugOverlay.streaming_line(s).contains("cells 15"), "overlay streaming line")
+	assert_true(DebugOverlay.streaming_line(s).contains("cells 25"), "overlay streaming line")
 
 	# Get in the car: the streamer's focus moves to it.
 	var car: VehiclePawn = main.car

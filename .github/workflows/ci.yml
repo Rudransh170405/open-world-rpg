@@ -7,12 +7,12 @@ on:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       GODOT_VERSION: 4.8-stable
       # Only the LFS files the headless tests need (comma-separated). Keeps GitHub's free LFS
       # bandwidth quota intact. Add an asset here when a test loads it.
-      LFS_INCLUDE: addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so,assets/characters/quaternius/casual_male.gltf,world/m1/terrain/*.res,world/city/terrain/*.res,world/cells/**,world/city/meshes/*.res,assets/weapons/**,assets/characters/mannequin/**,assets/characters/avatar/**,actors/character/anims/*.res,actors/npc/*.res,assets/characters/peds/**,assets/audio/**
+      LFS_INCLUDE: addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so,assets/characters/quaternius/casual_male.gltf,world/m1/terrain/*.res,world/land/**,world/city/materials/*.res,assets/ground/**,assets/plants/**,assets/scans/**,assets/animals/**,assets/ui/**,world/cells/**,world/city/meshes/*.res,assets/weapons/**,assets/characters/mannequin/**,assets/characters/avatar/**,actors/character/anims/*.res,actors/npc/*.res,assets/characters/peds/**,assets/audio/**
       LFS_TERRAIN_LIB: addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so
     steps:
       - name: Checkout (no LFS)
@@ -72,19 +72,21 @@ jobs:
           GODOT=~/godot/godot JOBS=3 timeout 900 tools/dev/run_tests.sh 2>&1 | tee test.log || status=1
           exit $status
 
-      - name: City builder is reproducible
-        # Rebuild the city core from its seed; the committed files must come out byte-identical.
+      - name: World builders are reproducible
+        # Rebuild the land and the city from their seeds; the committed files must come out byte-identical.
         run: |
+          timeout 400 ~/godot/godot --headless --path . -s tools/world/build_land.gd 2>&1 | tee land.log
+          grep -q "result=ok" land.log
           timeout 300 ~/godot/godot --headless --path . -s tools/world/build_city_core.gd 2>&1 | tee build.log
           grep -q "result=ok" build.log
-          git status --porcelain world/cells world/city
-          test -z "$(git status --porcelain world/cells world/city)"
+          git status --porcelain world/cells world/city world/land | head -20
+          test -z "$(git status --porcelain world/cells world/city world/land)"
 
       - name: City boot (headless smoke, no error lines)
         # main.tscn boots the city core by default: 600 frames, cells streamed around the spawn.
         run: |
           timeout 120 ~/godot/godot --headless --path . -- --smoke=15 2>&1 | tee city.log
-          grep -q "world=city cells=36 primed=15" city.log
+          grep -q "world=city cells=418 primed=25" city.log
           ! grep -E "^(ERROR|SCRIPT ERROR|WARNING)" city.log
 
       - name: M1 route (headless smoke, no error lines)
@@ -102,6 +104,13 @@ jobs:
           timeout 600 ~/godot/godot --headless --path . -- --perf-route=core 2>&1 | tee core.log
           grep -q "result=ok" core.log
           ! grep -E "^(ERROR|SCRIPT ERROR|WARNING)" core.log
+
+      - name: M2b edge-to-edge route (headless smoke, no error lines)
+        # From the harbour through the city to the west coast, about 5 km.
+        run: |
+          timeout 600 ~/godot/godot --headless --path . -- --perf-route=land 2>&1 | tee edge.log
+          grep -q "result=ok" edge.log
+          ! grep -E "^(ERROR|SCRIPT ERROR|WARNING)" edge.log
 
       - name: M2 soak (2-minute headless smoke, no error lines)
         # The real check is 20 minutes on the laptop; this proves the soak mode runs clean.

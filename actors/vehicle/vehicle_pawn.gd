@@ -27,6 +27,9 @@ var cruise := -1.0             ## m/s while Traffic drives it, below 0 = nobody 
 var _hit_at := {}              # instance id -> s since start, who was hit when
 var _clock := 0.0
 var _sweep := BoxShape3D.new()
+var _lit := false
+var _braking := false
+var _beam: SpotLight3D
 
 func _ready() -> void:
 	if def == null:
@@ -106,9 +109,37 @@ func _physics_process(delta: float) -> void:
 		camera_reset_requested.emit()
 	intent.clear_edges()
 
+	show_lights(braking > def.coast_brake or intent.handbrake)
 	hit_people(delta, linear_velocity)
 	if driver != null:
 		driver.global_transform = ($Seat as Node3D).global_transform
+
+## Lamps for whoever drives (they come on after dark by themselves), brake lights; the player's own
+## car really lights the road.
+func show_lights(braking: bool) -> void:
+	var on := controller != null or cruise >= 0.0
+	if on != _lit or braking != _braking:
+		_lit = on
+		_braking = braking
+		for n: NodePath in [^"Body", ^"Far"]:
+			var m := get_node_or_null(n) as MeshInstance3D
+			if m != null:
+				m.set_instance_shader_parameter(&"lit", 1.0 if on else 0.0)
+				m.set_instance_shader_parameter(&"stop", 1.0 if on and braking else 0.0)
+	var beam := controller != null and Daylight.lamps_now > 0.2
+	if beam and _beam == null:
+		_beam = SpotLight3D.new()
+		_beam.light_color = Color(1.0, 0.95, 0.84)
+		_beam.light_energy = 5.0
+		_beam.light_specular = 0.3
+		_beam.spot_range = 38.0
+		_beam.spot_angle = 34.0
+		_beam.spot_attenuation = 0.8
+		_beam.position = Vector3(0, 0.25, (($Shape as CollisionShape3D).shape as BoxShape3D).size.z * 0.5 + 0.1)
+		_beam.rotation = Vector3(deg_to_rad(-5.0), PI, 0)
+		add_child(_beam)
+	if _beam != null:
+		_beam.visible = beam
 
 ## Stands parked: `far` cars are frozen, drawn in one piece and cost next to nothing.
 func set_parked(far: bool) -> void:
@@ -124,6 +155,7 @@ func set_parked(far: bool) -> void:
 
 ## Traffic: near ones have their own turning wheels, far ones are one piece. `by` = m rolled.
 func show_wheels(near: bool, by: float) -> void:
+	show_lights(_braking)
 	var far := get_node(^"Far") as Node3D
 	if far.visible == near:
 		far.visible = not near

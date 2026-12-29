@@ -8,3 +8,5 @@ export/
 .DS_Store
 Thumbs.db
 __pycache__/
+# Written by the game for one PC (Graphics)
+override.cfg

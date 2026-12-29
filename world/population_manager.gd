@@ -317,7 +317,7 @@ func spawn_person(id: String, at: Vector3, yaw := INF) -> CharacterPawn:
 	var b := PedController.new()
 	b.name = "Brain"
 	b.anim = a
-	b.network = streamer != null
+	b.network = streamer != null and maxf(absf(at.x), absf(at.z)) < Land.EDGE   # further out there are no pavements
 	e.add_child(b)
 	b.possess(e)
 	if e.health != null:

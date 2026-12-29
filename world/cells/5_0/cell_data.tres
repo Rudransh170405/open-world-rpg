@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CellData" format=3 uid="uid://ev0w1sxywsg0"]
+
+[ext_resource type="Script" path="res://world/cell_data.gd" id="1_g2eeg"]
+
+[resource]
+script = ExtResource("1_g2eeg")
+cell = Vector2i(5, 0)
+car_spawns = PackedVector3Array()
+walk_spawns = PackedVector3Array()
+prop_ids = PackedInt32Array()
+building_count = 2
+content_hash = 3045838239

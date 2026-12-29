@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cms4onm8yhyy"]
+
+[ext_resource type="Shader" path="res://world/land/materials/road.gdshader" id="1_mlvny"]
+[ext_resource type="Texture2D" path="res://assets/ground/asphalt.webp" id="2_k1feh"]
+[ext_resource type="Texture2D" path="res://assets/ground/asphalt_n.webp" id="3_hqrv7"]
+[ext_resource type="Texture2D" path="res://assets/ground/earth.webp" id="4_gw74x"]
+[ext_resource type="Texture2D" path="res://assets/ground/earth_n.webp" id="5_7pilq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_mlvny")
+shader_parameter/asphalt = ExtResource("2_k1feh")
+shader_parameter/asphalt_n = ExtResource("3_hqrv7")
+shader_parameter/earth = ExtResource("4_gw74x")
+shader_parameter/earth_n = ExtResource("5_7pilq")

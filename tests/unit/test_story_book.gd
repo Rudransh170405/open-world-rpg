@@ -48,10 +48,10 @@ func test_everybody_has_words() -> bool:
 func test_places_are_free() -> bool:
 	for id: StringName in Places.AT:
 		var p := Places.pos(id)
-		assert_true(absf(p.x) < 760.0 and absf(p.z) < 760.0, "%s lies in the city" % id)
-		for v in Venues.all():
+		assert_true(absf(p.x) < 760.0 and absf(p.z) < 760.0 or Places.AT[id][0] == &"land", "%s lies in the city" % id)
+		for v in Venues.all() + LandPlaces.all():
 			for s: Dictionary in v.buildings + v.shapes:
-				if not s.get("solid", true) or (s.centre.y - s.size.y * 0.5) > 2.0 or (s.centre.y + s.size.y * 0.5) < 0.35:
+				if not s.get("solid", true) or (s.centre.y - s.size.y * 0.5) > p.y + 2.0 or (s.centre.y + s.size.y * 0.5) < p.y + 0.35:
 					continue
 				var d := (p - (s.centre as Vector3)).abs() - (s.size as Vector3) * 0.5
 				assert_true(d.x > 0.35 or d.z > 0.35, "%s is inside something at %s" % [id, s.centre])

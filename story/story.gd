@@ -58,6 +58,9 @@ const REMARKS := {
 	&"love": "I'm not going to describe that. There are things that a gentleman looks at the ducks for.",
 	&"traffic": "They stop for him, have you noticed? They never used to. It's the look on his face.",
 	&"dance": "I've seen storks land with more grace. But he went back. That's the thing about him. He went back.",
+	&"country": "He'd lived there all his life, and he'd never once gone past the last bus stop. There was a lot of it, he said. Of the outside.",
+	&"swim": "He swam as if he'd learned it from a book. But he swam.",
+	&"mountain": "You can see the whole city from up there. He looked for his own window. He says that he found it.",
 }
 ## What the narrator says outside the scripts: the flat, the trainer.
 const TOLD := ["Two rooms, one window, and a kettle that still works.", "He slept. For once nobody whispered.", "He woke when the lamps came on.",
@@ -400,12 +403,19 @@ func _watch(delta: float) -> void:
 		remark(&"car")
 	elif player.motor.flying():
 		remark(&"fly" if player.global_position.y < 40.0 else &"roof")
+	elif player.motor.swimming():
+		remark(&"swim")
 	elif player.velocity.length() < 0.1:
 		_idle += 1.0
 		if _idle > 45.0:
 			remark(&"idle")
 	else:
 		_idle = 0.0
+	var at := player.global_position
+	if maxf(absf(at.x), absf(at.z)) > Land.OUT:
+		remark(&"country")
+		if at.distance_to(Places.pos(&"viewpoint")) < 40.0:
+			remark(&"mountain")
 	if profile.money >= 500:
 		remark(&"rich")
 	if profile.humanity < 28.0:

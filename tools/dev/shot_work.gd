@@ -2,6 +2,7 @@ extends Node
 ## The work of story_shots.gd. Each argument after OUT_DIR is one of:
 ##   play N KIND [WHO] at PLACE     a timing-ring step: pictures at three ring sizes and after a hit
 ##   scene MISSION STEP [LINES]     a scene of the story from its step on, one picture per line
+##   land NAME X Z YAW ...         out in the country (see _land)
 ##   look PLACE MOOD                the place as he sees it in that light (day dusk night crack other)
 ##   stairs                         the way from his flat down to the street, step by step
 ##   do KIND N WORD...              the N-th place whose text holds WORD..., done for a while (KIND names the picture)
@@ -43,6 +44,7 @@ func _go() -> void:
 			"play": await _play(st, a)
 			"watch": await _watch(st, w)
 			"scene": await _scene(st, w)
+			"land": await _land(st, w)
 			"look": await _look(st, w)
 			"date": await _date(st, w)
 			"menu": await _menu(st, w)
@@ -118,6 +120,47 @@ func _climb(w: PackedStringArray) -> void:
 		await _shot("climb_%s_%s_%02d" % [w[1], w[3], i])
 		await _frames(3)
 		i += 1
+
+## Out in the country: him at X Z looking YAW (0 = north, 90 = east), after a few seconds there.
+##   land NAME X Z YAW [MOOD] [walk | map | car | KIND of animal in front of him]
+func _land(st: Story, w: PackedStringArray) -> void:
+	var at := Vector3(float(w[2]), 0, float(w[3]))
+	var yaw := -deg_to_rad(float(w[4]))
+	at.y = maxf(main.country.ground(at), Land.WATER - 1.4) + 0.1
+	if w.size() > 5 and Daylight.MOODS.has(w[5]):
+		st.daylight.set_mood(w[5], 0.01)
+	st.player.health.invulnerable = true
+	st.player.teleport(at, yaw)
+	main.rig.yaw = yaw
+	main.streamer.prime()
+	var what := w[-1]
+	if what == "car":
+		var car := CarModel.make(&"suv")
+		main.world.get_node("Actors").add_child(car)
+		car.global_transform = Transform3D(Basis(Vector3.UP, yaw + PI), at + Vector3.UP * 0.9)
+		await _frames(4)
+		main.controller.try_enter_vehicle()
+	RenderingServer.render_loop_enabled = false   # only what is saved gets drawn
+	await _frames(30)
+	if Animal.KINDS.has(StringName(what)):
+		for i in 2:
+			main.country.wildlife.add(StringName(what), at + Vector3(sin(-yaw) * 5.0 + i * 1.8, 0, -cos(yaw) * (5.0 + i * 2.5)), 3.0)
+	if what == "walk" or what == "swim":
+		Input.action_press("move_forward")
+	await _frames(50)
+	if what == "map":
+		main.map.toggle()
+		await _frames(3)
+	RenderingServer.render_loop_enabled = true
+	await _frames(2)
+	print("cam ", main.rig.camera.global_position, " he ", st.player.global_position, " ground ", main.country.ground(main.rig.camera.global_position))
+	await _shot("land_" + w[1])
+	Input.action_release("move_forward")
+	if what == "map":
+		main.map.close()
+	if what == "car":
+		main.controller.try_exit_vehicle()
+	await _frames(3)
 
 func _spin(st: Story, w: PackedStringArray) -> void:
 	var at := Vector3(float(w[1]), float(w[2]), float(w[3]))

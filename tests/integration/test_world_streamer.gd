@@ -22,7 +22,7 @@ func _settle(s: WorldStreamer) -> int:
 func _expected(centre: Vector2i, s: WorldStreamer) -> Array:
 	var out := []
 	for c in WorldGrid.cells_within(centre, 2):
-		if CityLayout.in_core(c):
+		if ResourceLoader.exists(WorldGrid.cell_scene_path(c)):
 			out.append(c)
 	return out
 
@@ -51,7 +51,7 @@ func test_loads_right_cells() -> bool:
 	var pair := _make()
 	var s: WorldStreamer = pair[0]
 	var focus: Node3D = pair[1]
-	assert_eq(s.available_cells().size(), 36, "36 city cells available")
+	assert_true(s.available_cells().size() > 390, "city and country available (%d)" % s.available_cells().size())
 	focus.global_position = WorldGrid.cell_centre(Vector2i(0, 0))
 	var frames := await _settle(s)
 	assert_true(frames < MAX_FRAMES, "settles at the centre (%d frames)" % frames)
@@ -92,27 +92,36 @@ func test_border_does_not_flap() -> bool:
 	focus.free()
 	return true
 
-## Drive the focus straight across the whole core at top speed (45 m/s at 60 Hz = 0.75 m a frame).
+## Drive the focus straight across at top speed (45 m/s at 60 Hz = 0.75 m a frame): the city, and
+## the wooded hills in the north-west, whose cells hold the most trees.
 func test_top_speed_drive_has_no_holes() -> bool:
+	await _drive(-700.0, 700.0, 64.0)
+	return true
+
+func test_top_speed_through_the_hills() -> bool:
+	await _drive(-2300.0, -1100.0, -1500.0)
+	return true
+
+func _drive(from: float, to: float, z: float) -> void:
 	var pair := _make()
 	var s: WorldStreamer = pair[0]
 	var focus: Node3D = pair[1]
-	var start := Vector3(-700, 0, 64)
+	var start := Vector3(from, 0, z)
 	focus.global_position = start
 	s.prime()
 	var holes := 0
 	var frames := 0
 	var work: Array[float] = []
 	var x := start.x
-	while x < 700.0:
+	while x < to:
 		x += 45.0 / 60.0
-		focus.global_position = Vector3(x, 0, 64)
+		focus.global_position = Vector3(x, 0, z)
 		await tree.process_frame
 		frames += 1
 		work.append(s.last_work_ms)
 		var fc := WorldGrid.cell_of(focus.global_position)
 		for c in WorldGrid.cells_within(fc, 1):
-			if CityLayout.in_core(c) and not s.is_loaded(c):
+			if not s.is_loaded(c):
 				holes += 1
 	print("    streamer drive: %d frames, loads %d, unloads %d; work p99 %.2f ms, max %.2f ms (budget %.1f); max add %.2f ms, max free %.2f ms" % [frames,
 			s.loads_total, s.unloads_total, DebugOverlay.percentile(work, 0.99), s.max_work_ms, s.budget_ms, s.max_add_ms, s.max_free_ms])
@@ -126,4 +135,3 @@ func test_top_speed_drive_has_no_holes() -> bool:
 	assert_true(over <= 1, "at most 1 frame over budget + one op (%d frames; worst %.2f ms)" % [over, s.max_work_ms])
 	s.free()
 	focus.free()
-	return true

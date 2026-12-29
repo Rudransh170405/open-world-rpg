@@ -1,15 +1,28 @@
 class_name CharacterMotor
 extends Node
 ## Turns a PawnIntent into CharacterBody3D motion (Architecture §3.2).
-## States: GROUNDED, AIRBORNE and FLYING (landing is an event, not a state). Handles slopes, step-up,
+## States: GROUNDED, AIRBORNE, FLYING and SWIMMING (landing is an event, not a state). Handles slopes, step-up,
 ## coyote time, jump buffer and variable jump height. Never reads input, never touches animation.
 
 signal jumped
 signal landed(fall_speed: float)
 signal took_off                    ## flight started
 signal flight_ended(touched_down: bool)
+signal dived_in(speed: float)     ## fell or walked into deep water
 
-enum State { GROUNDED, AIRBORNE, FLYING }
+enum State { GROUNDED, AIRBORNE, FLYING, SWIMMING }
+
+const SWIM_SPEED := 2.0         ## m/s
+const SWIM_FAST := 4.2          ## m/s with sprint held
+const SWIM_DEEP := 1.3          ## m of water in which he no longer stands
+const TREAD := 1.42             ## m his feet hang below the surface, treading water
+const STROKE := 0.92            ## ... and swimming, lying flat
+const DIVE := 3.2               ## ... and with crouch held
+const HAUL_UP := 3.7            ## m above the water he can still pull himself out onto
+const HAUL_TIME := 1.1
+
+## How many metres of water stand over the ground at a point (Countryside sets it).
+static var water: Callable
 
 const FLY_SPEED := 14.0         ## m/s cruising
 const FLY_BOOST := 36.0         ## m/s with sprint held
@@ -39,6 +52,9 @@ var _stand_height := 1.9
 var _stand_y := 0.95
 var _launch_left := 0.0
 var _fly_floor := 0.0
+var _haul_from := Vector3.INF
+var _haul_to := Vector3.INF
+var _haul := 0.0
 var from_flight := false        ## dropped out of flight and not landed yet (a hero landing)
 
 func _ready() -> void:
@@ -158,7 +174,80 @@ func _tick_flight(delta: float, intent: PawnIntent) -> void:
 		landed.emit(-v.y)
 		from_flight = false
 
+func swimming() -> bool:
+	return state == State.SWIMMING
+
+## m of water where the body is, 0 when its feet are above the surface.
+func _wet() -> float:
+	if not water.is_valid() or body.global_position.y > Land.WATER - STROKE:
+		return 0.0
+	return water.call(body.global_position)
+
+## A ledge (quay, jetty, boat, bank) in front of him that he could pull himself onto, or INF.
+func way_out(dir: Vector3) -> Vector3:
+	dir = Vector3(dir.x, 0, dir.z).normalized()
+	var at := body.global_position
+	for far: float in [0.6, 1.0, 1.5]:
+		var p := at + dir * far
+		var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, Land.WATER + HAUL_UP, p.z), Vector3(p.x, Land.WATER - 0.4, p.z), body.collision_mask, [body.get_rid()])
+		var hit := body.get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty() or (hit.normal as Vector3).y < 0.7 or hit.position.y < Land.WATER - 0.35:
+			continue
+		var top: Vector3 = hit.position + Vector3.UP * 0.05
+		if not body.test_move(Transform3D(body.global_basis, top), Vector3.UP * 0.02):
+			return top
+	return Vector3.INF
+
+func _tick_swim(delta: float, intent: PawnIntent) -> void:
+	if _haul_to != Vector3.INF:   # up first, then onto it
+		_haul += delta / HAUL_TIME
+		var k := minf(_haul, 1.0)
+		var up := smoothstep(0.0, 0.7, k)
+		var on := smoothstep(0.55, 1.0, k)
+		body.global_position = Vector3(lerpf(_haul_from.x, _haul_to.x, on), lerpf(_haul_from.y, _haul_to.y, up), lerpf(_haul_from.z, _haul_to.z, on))
+		body.velocity = Vector3.ZERO
+		if k >= 1.0:
+			_haul_to = Vector3.INF
+			state = State.GROUNDED
+		return
+	var move := Vector3(intent.move.x, 0, intent.move.z)
+	var amount := minf(move.length(), 1.0)
+	var top := (SWIM_FAST if intent.sprint else SWIM_SPEED) * amount
+	var v := body.velocity
+	var flat := Vector3(v.x, 0, v.z).move_toward(move.normalized() * top if amount > 0.05 else Vector3.ZERO, 5.0 * delta)
+	if _burst_left > 0.0:
+		_burst_left -= delta
+		flat = _burst * 0.5
+	var hang := DIVE if intent.fly_down else (STROKE if flat.length() > 0.8 else TREAD)
+	var want := clampf((Land.WATER - hang - body.global_position.y) * 2.6, -2.4, 2.6)
+	v = Vector3(flat.x, move_toward(v.y, want, 16.0 * delta), flat.z)
+	if intent.jump_pressed:
+		var ledge := way_out(move if amount > 0.2 else -body.global_basis.z)
+		if ledge != Vector3.INF:
+			_haul_from = body.global_position
+			_haul_to = ledge
+			_haul = 0.0
+			return
+	body.velocity = v
+	body.move_and_slide()
+	if flat.length() > 0.4:
+		body.rotation.y = lerp_angle(body.rotation.y, atan2(-flat.x, -flat.z), 1.0 - exp(-4.0 * delta))
+	if water.call(body.global_position) < SWIM_DEEP - 0.15:   # his feet find the ground
+		state = State.GROUNDED if body.is_on_floor() else State.AIRBORNE
+
 func tick(delta: float, intent: PawnIntent) -> void:
+	if state != State.SWIMMING and _wet() > SWIM_DEEP:
+		var fell := -body.velocity.y
+		if state == State.FLYING:
+			flight_ended.emit(true)
+		if crouched:
+			set_crouched(false)
+		state = State.SWIMMING
+		from_flight = false
+		dived_in.emit(fell)
+	if state == State.SWIMMING:
+		_tick_swim(delta, intent)
+		return
 	if state == State.FLYING:
 		_tick_flight(delta, intent)
 		return

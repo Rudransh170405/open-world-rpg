@@ -7,7 +7,7 @@ const TITLE := "ELEVEN BEATS"
 const UNDER := "a story about a door that somebody left open"
 const GOLD := Color(1.0, 0.82, 0.45)
 const KEYS := [["W A S D", "walk"], ["Shift", "run"], ["N", "walk slowly, or jog again"], ["Mouse", "look"], ["C", "jump, climb"], ["Space", "dodge"], ["Z", "crouch"],
-	["E", "talk, begin, pick up"], ["F", "get in or out of any car"], ["I", "do something you feel like: dance, work out, wave"], ["O", "greet somebody (Shift + O: be rude)"], ["P", "phone: call somebody"], ["M", "journal: story, jobs, money"], ["L", "people you know"],
+	["E", "talk, begin, pick up"], ["F", "get in or out of any car"], ["I", "do something you feel like: dance, work out, wave"], ["O", "greet somebody (Shift + O: be rude)"], ["P", "phone: call somebody"], ["M", "journal: story, jobs, money"], ["K", "map; click sets a marker"], ["L", "people you know"],
 	["Left click", "fast attack"], ["Shift + left click", "strong attack"], ["Middle click", "block"], ["1 to 5, wheel", "weapons"],
 	["Tab (tap)", "lock on to an enemy; flick the mouse for the next"], ["Q", "cast a power (hold Tab to choose)"], ["Right click", "aim"], ["H", "fly (C up, Z down, Shift fast)"], ["Caps Lock", "Rift Eye: right click picks, left swaps"], ["V", "blink"],
 	["Y", "Focus, when the bar is full"], ["U", "one punch, when rage is full"], ["Backspace", "skip talk"], ["Esc", "this menu"]]
@@ -207,6 +207,8 @@ func _settings() -> void:
 	_slider("Mouse speed", "mouse", 0.3, 2.5, 0.1, "%.1f", 1.0)
 	_slider("People in the streets", "people", 10, 60, 5, "%d", 1.0)
 	_slider("Cars driving", "cars", 0, 20, 2, "%d", 1.0)
+	_slider("Grass", "grass", 0.0, 1.5, 0.25, "%d%%", 100.0)
+	_picture()
 	if story != null:
 		_check("Spoken lines", story.profile.voices, func(on: bool) -> void:
 			story.profile.voices = on
@@ -216,6 +218,16 @@ func _settings() -> void:
 	_check("Full screen", bool(Settings.get_value("full")), func(on: bool) -> void: _set_value("full", on))
 	_gap(8)
 	_button("Back", show_page.bind("main"))
+
+func _picture() -> void:
+	var now := Graphics.level()
+	_button("Picture:  " + Graphics.NAMES[now], func() -> void:
+		_set_value("picture", (now + 1) % Graphics.NAMES.size())
+		show_page("settings"))
+	if Graphics.needs_restart():
+		_button("Start again with this picture", func() -> void:
+			Graphics.start_again()
+			_quit())
 
 func _set_value(k: String, v: Variant) -> void:
 	Settings.put(k, v)

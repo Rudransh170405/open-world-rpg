@@ -4,7 +4,7 @@ extends TestCase
 ## in docs/M2_METRICS.md (headless static memory = CPU side; GPU memory needs the laptop).
 
 const MIN_CYCLES := 50
-const AWAY := Vector2i(-9, -9)          # more than 3 cells from every core cell
+const AWAY := Vector2i(-20, -20)        # out at sea, more than 3 cells from every cell
 const OBJECT_TOLERANCE := 64            # caches (script, class db) may settle by a few objects
 const MEMORY_TOLERANCE_MIB := 0.25
 
@@ -125,7 +125,7 @@ func test_memory_figures() -> bool:
 	var t0 := Performance.get_monitor(Performance.MEMORY_STATIC)
 	var t: Node3D = ClassDB.instantiate("Terrain3D")
 	t.free_editor_textures = false
-	t.data_directory = "res://world/city/terrain"
+	t.data_directory = "res://world/land/terrain"
 	t.vertex_spacing = CityLayout.VERTEX_SPACING
 	tree.root.add_child(t)
 	await tree.process_frame

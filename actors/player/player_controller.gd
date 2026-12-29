@@ -224,10 +224,11 @@ func try_enter_vehicle() -> bool:
 	InputContexts.switch_to(InputContexts.Context.VEHICLE)
 	return true
 
-func try_exit_vehicle() -> bool:
-	if vehicle == null or absf(vehicle.forward_speed()) > vehicle.def.max_exit_speed:
+## `out` = he leaves it whatever it does, there (the car is sinking).
+func try_exit_vehicle(out := Vector3.INF) -> bool:
+	if vehicle == null or out == Vector3.INF and absf(vehicle.forward_speed()) > vehicle.def.max_exit_speed:
 		return false
-	var spot := _free_exit_spot(vehicle)
+	var spot := _free_exit_spot(vehicle) if out == Vector3.INF else out
 	if spot == Vector3.INF:
 		return false
 	vehicle.driver = null

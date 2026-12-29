@@ -4,12 +4,13 @@ extends Node
 ## over 20 minutes). The player is put in the car and an autopilot drives a fixed loop of city
 ## streets at full throttle, braking only for the corners, so cells load and unload all the way.
 ##   --perf-route=core   one lap (≈ 3.7 km), then a PERF line
+##   --perf-route=land   from the harbour through the city to the west coast (LandRunner)
 ##   --perf-soak=N       laps for N minutes, memory sampled every second, then a SOAK line
 ## Both print their line and append it to user://perf/summary.txt; per-frame (route) or
 ## per-second (soak) CSVs go to user://perf/. Exit 0 = completed and passed, 1 = failed.
 ## Run on the dev laptop at 720p (see docs/PROGRESS.md, M2 step 8).
 
-enum Mode { ROUTE, SOAK }
+enum Mode { ROUTE, SOAK, LAND }   ## LAND: LandRunner, which extends this
 
 const CORNER_SPEED := 9.0       # m/s through the 90° city corners
 const BRAKE_DECEL := 8.0        # m/s² assumed when planning the braking point (car does ~11)
@@ -30,6 +31,7 @@ const LOOP := [Vector3(576, 0, 64), Vector3(576, 0, -576), Vector3(-576, 0, -576
 var game: Node
 var mode := Mode.ROUTE
 var soak_minutes := 20.0
+var label := "core"
 
 var _t := 0.0
 var _drive_t := 0.0
@@ -64,6 +66,8 @@ static func from_args(args: PackedStringArray) -> Dictionary:
 	for a in args:
 		if a == "--perf-route=core":
 			return {mode = Mode.ROUTE}
+		if a == "--perf-route=land":
+			return {mode = Mode.LAND}
 		if a.begins_with("--perf-soak"):
 			var m := 20.0
 			if a.contains("="):
@@ -102,7 +106,7 @@ func _physics_process(delta: float) -> void:
 		_round_until = _drive_t + 10.0   # another car threw it off its line: time to get back
 	_last_v = v
 	if _drive_t > _round_until:   # going round a car it ran into may take it over the pavement
-		_max_off_road = maxf(_max_off_road, off_route(car.global_position))
+		_max_off_road = maxf(_max_off_road, _off(car.global_position))
 	if _drive_t < 5.0 or car.global_position.distance_to(_mark) > BACK_OFF_ROOM:
 		_mark = car.global_position
 		_slow_t = 0.0
@@ -118,7 +122,7 @@ func _physics_process(delta: float) -> void:
 		_back_t = BACK_OFF * (0.6 + 0.4 * _tries)   # further each time
 		_back_side = -_back_side
 		_bumps += 1
-		print("BUMP t=%.0fs at %s, %.1f m off the route: %s" % [_drive_t, car.global_position.snapped(Vector3.ONE), off_route(car.global_position), _against(car)])
+		print("BUMP t=%.0fs at %s, %.1f m off the route: %s" % [_drive_t, car.global_position.snapped(Vector3.ONE), _off(car.global_position), _against(car)])
 		_round_until = _drive_t + 10.0
 	_autopilot(car, v)
 	if _back_t > -BACK_OFF:
@@ -178,6 +182,9 @@ func _autopilot(car: VehiclePawn, v: float) -> void:
 	else:
 		car.intent.brake = 0.0
 		car.intent.throttle = 1.0 if want == INF else clampf((want - v) * 0.4, 0.0, 1.0)
+
+func _off(p: Vector3) -> float:
+	return off_route(p)
 
 ## Distance from the driven route: the loop rectangle plus the lead-in from the spawn.
 static func off_route(p: Vector3) -> float:
@@ -277,7 +284,7 @@ func _finish(failure: String) -> void:
 	var vsync := "on" if DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED else "off"
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-")
 	DirAccess.make_dir_recursive_absolute("user://perf")
-	var kind := "core" if mode == Mode.ROUTE else "soak"
+	var kind := label if mode == Mode.ROUTE else "soak"
 	var path := "user://perf/%s_%s_%s.csv" % [kind, renderer, stamp]
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f != null:
@@ -293,7 +300,7 @@ func _finish(failure: String) -> void:
 	var result := "ok" if failure.is_empty() else "FAIL: " + failure
 	var line := ""
 	if mode == Mode.ROUTE:
-		line = "PERF core %s frames=%d p50=%.2f p95=%.2f p99=%.2f max=%.2f over33=%d stream_frames=%d stream_p99=%.2f stream_max=%.2f stream_work_max=%.2f km=%.2f top=%.0fkmh off_road_max=%.1fm bumps=%d time=%.1fs result=%s csv=%s" % [
+		line = "PERF " + label + " %s frames=%d p50=%.2f p95=%.2f p99=%.2f max=%.2f over33=%d stream_frames=%d stream_p99=%.2f stream_max=%.2f stream_work_max=%.2f km=%.2f top=%.0fkmh off_road_max=%.1fm bumps=%d time=%.1fs result=%s csv=%s" % [
 			head, _frame_ms.size(), pct.call(_frame_ms, 0.5), pct.call(_frame_ms, 0.95), pct.call(_frame_ms, 0.99),
 			pct.call(_frame_ms, 1.0), over, _stream_frame_ms.size(), pct.call(_stream_frame_ms, 0.99), pct.call(_stream_frame_ms, 1.0),
 			game.streamer.max_work_ms, _odometer / 1000.0, _top_speed * 3.6, _max_off_road, _bumps, _t, result, ProjectSettings.globalize_path(path)]

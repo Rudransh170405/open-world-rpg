@@ -14,7 +14,7 @@ const DEBUG_OVERLAY := preload("res://ui/debug_overlay.gd")
 const COMBAT_HUD := preload("res://ui/combat_hud.gd")
 ## Practice targets beside the city spawn: offsets from the spawn (x along the street, z across).
 ## The parkour course behind the city spawn: its origin in the spawn's frame (x across, z behind).
-const COURSE_AT := Vector3(-23, 0, 26)
+const COURSE_AT := Vector3(10, 0, 26)   # south of the road that leaves the city to the west
 ## Props to pick up and throw near the spawn (along, side, kind) in the spawn's frame, like the targets.
 const PROPS := [[6, -3, 0], [6.8, -3.4, 0], [7.4, -2.6, 1], [8.4, -3.2, 1], [9.2, -2.8, 2], [6.4, -2.2, 2]]
 const RANGE_TARGETS := [Vector3(14, 0, 6), Vector3(20, 0, 7), Vector3(28, 0, 5)]
@@ -22,9 +22,9 @@ const WORLDS := {
 	"city": "res://world/city/city_core.tscn",
 	"m1": "res://world/m1/m1_greybox.tscn",
 }
-const HINT_SHORT := "F1  all controls      M  journal      E  talk, use, begin      I  what now?      P  phone      Esc  menu"
+const HINT_SHORT := "F1  all controls      M  journal      K  map      E  talk, use, begin      I  what now?      P  phone      Esc  menu"
 const HINTS := {
-	"city": "City: WASD move, Shift sprint, C jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc menu\nFight (The Witcher 3 layout): left click (or Ctrl) fast attack, Shift + left click (or X, mouse thumb 2) strong attack, middle click block, Space (or Alt, mouse thumb 1) dodge and roll, Z crouch, T taunt, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs, mouse wheel to switch, hold right click (or R) to aim\nPowers: Q casts the selected power at the nearest enemy ahead (any weapon); with bare hands, hold right click to aim and left click fires; hold Tab for the radial menu (time slows, point and let go) or G / wheel while aiming to pick: fireball, laser eyes, energy blast, telekinesis, shockwave, magic shield\nRift Eye: hold Caps Lock (time slows), right click selects the enemy, person or prop under the crosshair, left click swaps places with it; V blinks ahead (they spend the purple rift bar, which refills)\nOne punch: when the rage bar is full, U unleashes one punch that hits everything around you\nFocus: landing hits and dodging at the last moment fill the focus bar; Y when it is full starts Ultra Instinct (about 20 s): attacks on you are dodged on their own and attacking right after a dodge counters\nFlight: H (or jump again in the air) takes off; WASD flies where the camera looks, C rises, Z sinks, Shift boosts; H drops you into a hero landing (it knocks enemies back), or just fly into the ground\nStory: walk to the gold marker and press E to begin; M opens the journal (the story, your jobs, money, training); Backspace skips talk; P calls somebody\nPeople: E talks to anybody (answers: 1-7, mouse or arrows and E); L shows who you know and how close you are; a partner walks, drives and fights beside you\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
+	"city": "City: WASD move, Shift sprint, C jump (vault and climb at obstacles: parkour course across the street), arrows or mouse/touchpad look, F3 stats, Esc menu\nFight (The Witcher 3 layout): left click (or Ctrl) fast attack, Shift + left click (or X, mouse thumb 2) strong attack, middle click block, Space (or Alt, mouse thumb 1) dodge and roll, Z crouch, T taunt, J spawn enemies, E pick up a crate/barrel/tyre then attack to throw it\nWeapons: 1 fists, 2 sword and shield, 3 thunder hammer, 4 bow, 5 bombs, mouse wheel to switch, hold right click (or R) to aim\nPowers: Q casts the selected power at the nearest enemy ahead (any weapon); with bare hands, hold right click to aim and left click fires; hold Tab for the radial menu (time slows, point and let go) or G / wheel while aiming to pick: fireball, laser eyes, energy blast, telekinesis, shockwave, magic shield\nRift Eye: hold Caps Lock (time slows), right click selects the enemy, person or prop under the crosshair, left click swaps places with it; V blinks ahead (they spend the purple rift bar, which refills)\nOne punch: when the rage bar is full, U unleashes one punch that hits everything around you\nFocus: landing hits and dodging at the last moment fill the focus bar; Y when it is full starts Ultra Instinct (about 20 s): attacks on you are dodged on their own and attacking right after a dodge counters\nFlight: H (or jump again in the air) takes off; WASD flies where the camera looks, C rises, Z sinks, Shift boosts; H drops you into a hero landing (it knocks enemies back), or just fly into the ground\nStory: walk to the gold marker and press E to begin; M opens the journal (the story, your jobs, money, training); Backspace skips talk; P calls somebody\nPeople: E talks to anybody (answers: 1-7, mouse or arrows and E); L shows who you know and how close you are; a partner walks, drives and fights beside you\nCountry: K opens the map (click sets a marker); in the water WASD swims, Shift faster, Z dives, C climbs out; buses go out of the city\nCar: F enter/exit (W/S drive, A/D steer, Space handbrake, V camera reset)",
 	"m1": "M1: WASD move, Shift sprint, C jump, F enter/exit car (W/S drive, A/D steer, Space handbrake, V camera reset), Esc frees mouse",
 }
 
@@ -46,6 +46,9 @@ var music: MusicPlayer
 var population: PopulationManager
 var car_park: CarPark
 var traffic: Traffic
+var land_traffic: LandTraffic
+var country: Countryside
+var map: WorldMap
 var romance: Romance
 var story: Story
 var menu: GameMenu
@@ -201,13 +204,14 @@ func _ready() -> void:
 	var city_perf := CityRunner.from_args(args)
 	if not city_perf.is_empty():
 		if streamer == null:
-			push_error("--perf-route=core / --perf-soak need the city world")
+			push_error("--perf-route=core or land / --perf-soak need the city world")
 			get_tree().quit(1)
 			return
-		var cr := CityRunner.new()
+		var land: bool = city_perf.mode == CityRunner.Mode.LAND
+		var cr: CityRunner = LandRunner.new() if land else CityRunner.new()
 		cr.name = "CityRunner"
 		cr.game = self
-		cr.mode = city_perf.mode
+		cr.mode = CityRunner.Mode.ROUTE if land else city_perf.mode
 		cr.soak_minutes = city_perf.get("minutes", 20.0)
 		add_child(cr)
 		overlay.visible = true
@@ -220,6 +224,7 @@ func _ready() -> void:
 	elif DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Settings.apply()
+	_picture()
 	if streamer != null and not perf_run():
 		_open_menu()
 
@@ -249,6 +254,23 @@ func _start_traffic(actors: Node3D) -> void:
 		if a.begins_with("--traffic="):
 			traffic.max_cars = int(a.substr(10))
 	add_child(traffic)
+	country = Countryside.new()
+	country.name = "Countryside"
+	country.controller = controller
+	country.player = player
+	country.streamer = streamer
+	country.terrain = terrain
+	world.add_child(country)
+	country.greenery.density = float(Settings.get_value("grass"))
+	if perf_run():
+		return
+	land_traffic = LandTraffic.new()
+	land_traffic.name = "LandTraffic"
+	for k: String in ["streamer", "camera", "focus", "actors", "population", "car_park", "max_cars"]:
+		land_traffic.set(k, traffic.get(k))
+	land_traffic.max_cars = ceili(traffic.max_cars * 0.7)
+	land_traffic.city = traffic
+	add_child(land_traffic)
 
 func _start_story() -> void:
 	story = Story.new()
@@ -260,6 +282,15 @@ func _start_story() -> void:
 		story.auto = true
 		story.on_hold = _wants_menu()
 	add_child(story)
+	country.say = story.romance.ui.note
+	story.pastimes.more.append(country.wildlife.offers)
+	country.wildlife.killed = func(a: Animal, who: Node) -> void:
+		if who == player and a.spec.tame:
+			story.profile.feel(-3.0)
+	map = WorldMap.new()
+	map.name = "WorldMap"
+	map.game = self
+	add_child(map)
 
 ## The title screen comes first when somebody plays (not in tests, perf and smoke runs).
 func _wants_menu() -> bool:
@@ -280,11 +311,24 @@ func _open_menu() -> void:
 		menu.title()
 
 ## What the menu changed.
+var _trying := false
+
 func apply_settings() -> void:
 	if population != null:
 		population.max_peds = int(Settings.get_value("people"))
 	if traffic != null:
 		traffic.max_cars = int(Settings.get_value("cars"))
+		land_traffic.max_cars = ceili(traffic.max_cars * 0.7)
+	if country != null:
+		country.greenery.density = float(Settings.get_value("grass"))
+	_picture()
+
+func _picture() -> void:
+	if story != null and story.daylight != null:
+		Graphics.apply(get_viewport(), story.daylight.env, story.daylight.sun)
+	if Graphics.rich() and not _trying:
+		_trying = true
+		get_tree().create_timer(Graphics.SURE).timeout.connect(Graphics.keep)
 
 var _parts := true
 

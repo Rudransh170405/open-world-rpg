@@ -126,7 +126,9 @@ func test_people_do_their_jobs() -> bool:
 		var from := runner.global_position
 		for i in 120:
 			await tree.physics_frame
-		assert_true(runner.global_position.distance_to(from) > 2.5, "the jogger runs (%.1f m in 2 s)" % runner.global_position.distance_to(from))
+			if not is_instance_valid(runner):   # he ran out of the crowd's reach
+				break
+		assert_true(not is_instance_valid(runner) or runner.global_position.distance_to(from) > 2.5, "the jogger runs")
 	# trouble in the park: the seated get up and run
 	var seated: CharacterPawn = null
 	for p in pm.peds:

@@ -202,7 +202,8 @@ func _process(delta: float) -> void:
 		revive()
 	var speed := motor.horizontal_speed()
 	var airborne := motor.state == CharacterMotor.State.AIRBORNE
-	var flying := motor.state == CharacterMotor.State.FLYING
+	var swimming := motor.state == CharacterMotor.State.SWIMMING
+	var flying := motor.state == CharacterMotor.State.FLYING or swimming   # he lies in the water as he does in the air
 	var raised := weapons != null and weapons.gun_raised()
 	var want_leg := 0.0
 	backpedal = false
@@ -238,7 +239,7 @@ func _process(delta: float) -> void:
 	set("parameters/base/conditions/grounded", not airborne and not flying)
 	set("parameters/base/conditions/flying", flying)
 	if flying:
-		set("parameters/base/Fly/speed/blend_position", speed)
+		set("parameters/base/Fly/speed/blend_position", clampf(speed * 7.0, 0.0, CharacterMotor.FLY_SPEED) if swimming else speed)
 		set("parameters/base/Fly/rate/scale", 1.0)
 	set("parameters/base/Locomotion/speed/blend_position", speed)
 	var rate := maxf(speed / RUN_SPEED_REF, 1.0)

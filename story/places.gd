@@ -50,6 +50,12 @@ const AT := {
 	&"records": [Vector4i(0, -3, 1, 1), "the records office"],
 	&"church": [Vector4i(2, -2, -1, 1), "the shut chapel"],
 	&"cemetery": [Vector4i(3, 4, -1, -1), "the cemetery gate"],
+	&"village": [&"land", Vector3(-1764, 0, 71), 0.0, "Saltmere"],
+	&"old_harbour": [&"land", Vector3(1462, 0, 75), -PI * 0.5, "the old harbour"],
+	&"beach": [&"land", Vector3(835, 0, 2532), PI, "the beach"],
+	&"farm": [&"land", Vector3(-385, 0, 1126), 0.0, "Miller's Farm"],
+	&"lake": [&"land", Vector3(-1420, 0, 646), PI * 0.5, "the lake"],
+	&"viewpoint": [&"land", Vector3(-115, 0, -2115), PI, "Kestrel Point"],
 }
 
 static func has(id: StringName) -> bool:
@@ -66,6 +72,8 @@ static func pos(id: StringName) -> Vector3:
 		return a[0]
 	if a[0] == &"lot":
 		return _lot(a[1], a[2])
+	if a[0] == &"land":
+		return a[1] + Vector3.UP * (Land.level({&"old_harbour": &"harbour", &"farm": &"farm_a", &"lake": &"camp"}.get(id, id)) + 0.1)
 	return _venue(a[0], a[1]).at(a[2])
 
 ## Which way somebody there looks (away from the building, to the street).
@@ -76,6 +84,8 @@ static func yaw(id: StringName) -> float:
 		return atan2(-float(n.z), -float(n.w))
 	if a[0] is Vector3:
 		return a[1]
+	if a[0] == &"land":
+		return a[2]
 	if a[0] == &"lot":
 		return atan2(0.0, -float((a[1] as Vector4i).w))
 	return _venue(a[0], a[1]).yaw(0)

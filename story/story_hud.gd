@@ -13,6 +13,7 @@ var title := ""
 var task := ""
 var detail := ""
 var target := Vector3.INF
+var waypoint := Vector3.INF         ## his own mark, set on the map
 var points: Array[Vector3] = []     ## smaller marks (clues, cracks)
 var boss: CharacterPawn
 var boss_name := ""
@@ -114,6 +115,8 @@ func _draw() -> void:
 			_mark(o[0] + Vector3.UP * 2.6, "%s  %d m" % [o[1], int(d)] if o.size() > 3 or d < 14.0 else "", o[2], o.size() > 3, 10.0 if o.size() > 3 else 7.0)
 		for p in points:
 			_mark(p, "", VIOLET, true, 7.0)
+		if waypoint != Vector3.INF:
+			_mark(waypoint + Vector3.UP * 2.6, "%d m" % int(player.global_position.distance_to(waypoint)), Color(0.4, 0.8, 1.0), true)
 		if target != Vector3.INF:
 			_mark(target + Vector3.UP * 2.6, "%d m" % int(player.global_position.distance_to(target)), GOLD, true)
 	if is_instance_valid(boss) and boss.health != null and not boss.health.dead:

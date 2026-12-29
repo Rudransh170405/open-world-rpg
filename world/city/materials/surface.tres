@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://gqbvy8n2nd3v"]
+
+[ext_resource type="Shader" path="res://world/city/materials/surface.gdshader" id="1_ofpsu"]
+[ext_resource type="Texture2D" path="res://assets/ground/asphalt.webp" id="2_56aag"]
+[ext_resource type="Texture2D" path="res://assets/ground/asphalt_n.webp" id="3_koj70"]
+[ext_resource type="Texture2D" path="res://assets/ground/meadow.webp" id="4_y0fuu"]
+[ext_resource type="Texture2D" path="res://assets/ground/paving.webp" id="5_auygq"]
+[ext_resource type="Texture2D" path="res://assets/ground/paving_n.webp" id="6_7xmii"]
+[ext_resource type="Texture2D" path="res://assets/scans/planks.webp" id="7_1yqii"]
+[ext_resource type="Texture2D" path="res://assets/ground/plaster.webp" id="8_lx1hf"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ofpsu")
+shader_parameter/asphalt = ExtResource("2_56aag")
+shader_parameter/asphalt_n = ExtResource("3_koj70")
+shader_parameter/meadow = ExtResource("4_y0fuu")
+shader_parameter/paving = ExtResource("5_auygq")
+shader_parameter/paving_n = ExtResource("6_7xmii")
+shader_parameter/plaster = ExtResource("8_lx1hf")
+shader_parameter/planks = ExtResource("7_1yqii")

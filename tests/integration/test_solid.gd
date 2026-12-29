@@ -54,8 +54,8 @@ func test_what_is_seen_is_solid() -> bool:
 			if sh.type in [&"roof", &"cone", &"block"]:
 				continue
 			var box := Venues.bounds(sh)
-			var lo := maxf(box.position.y, Venues.KNEE + 0.02)
-			var hi := minf(box.end.y, Venues.CROWN)
+			var lo := maxf(box.position.y, v.origin.y + Venues.KNEE + 0.02)
+			var hi := minf(box.end.y, v.origin.y + Venues.CROWN)
 			if hi - lo < 0.05:
 				continue
 			n[0] += 1
@@ -66,7 +66,7 @@ func test_what_is_seen_is_solid() -> bool:
 			q.collision_mask = Layers.WORLD_STATIC | Layers.WORLD_DYNAMIC
 			q.transform.origin = Vector3(box.get_center().x, (lo + hi) * 0.5, box.get_center().z)
 			var found := not space.intersect_shape(q, 1).is_empty()
-			q.transform.origin.y = 0.66   # or it stands on something he cannot get onto
+			q.transform.origin.y = v.origin.y + 0.66   # or it stands on something he cannot get onto
 			if not found and space.intersect_shape(q, 1).is_empty():
 				holes["%s %s %s" % [v.kind, sh.type, box.size.snapped(Vector3.ONE * 0.1)]] = q.transform.origin)
 	Venues.baking = false
@@ -177,8 +177,9 @@ func test_round_the_table() -> bool:
 	return true
 
 ## What is drawn, triangle by triangle: wherever something can be seen at body height there is
-## something solid. Returns how many places were looked at.
-func _look_at_drawn(root_: Node, bad: Dictionary) -> int:
+## something solid. Returns how many places were looked at. Out in the country it is the places that
+## count (the land between them has no level ground; its trunks and fences have their own test).
+func _look_at_drawn(root_: Node, bad: Dictionary, here: Array[Venues], core: bool) -> int:
 	var space := world.get_world_3d().direct_space_state
 	var q := PhysicsShapeQueryParameters3D.new()
 	var ball := SphereShape3D.new()
@@ -189,10 +190,24 @@ func _look_at_drawn(root_: Node, bad: Dictionary) -> int:
 	for mi: MeshInstance3D in root_.find_children("*", "MeshInstance3D", true, false):
 		var xf := mi.global_transform
 		var f := mi.mesh.get_faces()
+		var lift := Vector3.ZERO
+		if mi.name == &"LandRoads":
+			continue
 		for i in range(0, f.size(), 3):
 			var a := xf * f[i]
 			var b := xf * f[i + 1]
 			var c := xf * f[i + 2]
+			if not core:
+				var level := NAN
+				for v: LandPlaces in here:
+					if absf(a.x - v.origin.x) < v.half.x and absf(a.z - v.origin.z) < v.half.y:
+						level = v.origin.y
+				if is_nan(level):
+					continue
+				a.y -= level
+				b.y -= level
+				c.y -= level
+				lift.y = level
 			if maxf(a.y, maxf(b.y, c.y)) < 0.5 or minf(a.y, minf(b.y, c.y)) > 1.7:
 				continue
 			var k := clampi(int(maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a))) / 2.0), 1, 16)
@@ -202,10 +217,12 @@ func _look_at_drawn(root_: Node, bad: Dictionary) -> int:
 					var key := Vector3i((p / 0.4).round())
 					if p.y < 0.5 or p.y > 1.7 or seen.has(key):
 						continue
+					if (not core or maxf(absf(p.x), absf(p.z)) > 760.0) and minf(fposmod(p.x + 4.0, WorldGrid.CELL_SIZE), fposmod(p.z + 4.0, WorldGrid.CELL_SIZE)) < 8.0:
+						continue   # across the border of two cells: the body may belong to the other one
 					seen[key] = true
-					q.transform.origin = p
+					q.transform.origin = p + lift
 					if space.intersect_shape(q, 1).is_empty():
-						bad["%s/%s at %s" % [mi.get_parent().name, mi.name, p.snapped(Vector3.ONE * 0.1)]] = true
+						bad["%s/%s at %s" % [mi.get_parent().name, mi.name, (p + lift).snapped(Vector3.ONE * 0.1)]] = true
 	return seen.size()
 
 func test_what_is_drawn_is_solid_and_the_pavements_are_free() -> bool:
@@ -233,15 +250,19 @@ func test_what_is_drawn_is_solid_and_the_pavements_are_free() -> bool:
 	capsule.height = 1.3
 	body.shape = capsule
 	body.collision_mask = Layers.WORLD_STATIC | Layers.WORLD_DYNAMIC
-	for x in range(-8, 9):
-		for z in range(-8, 9):
+	for x in range(-8, 10):
+		for z in range(-9, 10):
 			var c := Vector2i(x, z)
-			if not ResourceLoader.exists(WorldGrid.cell_scene_path(c)):
+			if not CityLayout.in_core(c) and not LandPlaces.all().any(func(v: Venues) -> bool: return WorldGrid.ring_distance(WorldGrid.cell_of(v.origin), c) <= 1):
 				continue
 			var cell := (load(WorldGrid.cell_scene_path(c)) as PackedScene).instantiate()
 			world.add_child(cell)
 			await _ticks(2)
-			n += _look_at_drawn(cell, bad)
+			var here: Array[Venues] = []
+			for v in LandPlaces.all():
+				if WorldGrid.ring_distance(WorldGrid.cell_of(v.origin), c) <= 1:
+					here.append(v)
+			n += _look_at_drawn(cell, bad, here, CityLayout.in_core(c))
 			for p: Vector3 in steps.get(c, PackedVector3Array()):
 				paved += 1
 				body.transform.origin = p + Vector3.UP * 1.05

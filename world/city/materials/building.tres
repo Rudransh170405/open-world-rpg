@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bosqbx0e3p4x3"]
+
+[ext_resource type="Shader" path="res://world/city/materials/building.gdshader" id="1_qtvs0"]
+[ext_resource type="Texture2D" path="res://assets/ground/brick.webp" id="2_vvsry"]
+[ext_resource type="Texture2D" path="res://assets/ground/brick_n.webp" id="3_cafrh"]
+[ext_resource type="Texture2D" path="res://assets/ground/plaster.webp" id="4_mtxy8"]
+[ext_resource type="Texture2D" path="res://assets/ground/plaster_n.webp" id="5_0nc23"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_qtvs0")
+shader_parameter/floor_height = null
+shader_parameter/bay_width = null
+shader_parameter/window_color = null
+shader_parameter/plaster = ExtResource("4_mtxy8")
+shader_parameter/plaster_n = ExtResource("5_0nc23")
+shader_parameter/brick = ExtResource("2_vvsry")
+shader_parameter/brick_n = ExtResource("3_cafrh")
