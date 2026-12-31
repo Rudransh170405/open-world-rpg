@@ -21,6 +21,7 @@ const CLUES: Array[Vector3] = [Vector3(2.9, 1.15, 3.0), Vector3(-1.6, 1.0, 3.0),
 const WOOD := Color(0.45, 0.3, 0.19)
 const PAPER := Color(0.52, 0.6, 0.5)
 
+var walls: ShaderMaterial        ## he can paint them (Painting)
 var _st := {}                    ## colour -> SurfaceTool
 
 func _ready() -> void:
@@ -76,10 +77,6 @@ func _ready() -> void:
 		_box(Vector3(-2.55 + i * 0.13, 1.67, -3.36), Vector3(0.09, 0.24 + 0.05 * (i * 7 % 3), 0.18), Color.from_hsv(fposmod(i * 0.27, 1.0), 0.45, 0.55), false)
 	_box(Vector3(-1.6, 1.0, 3.32), Vector3(0.34, 0.26, 0.04), Color(0.2, 0.16, 0.12), false)
 	_box(Vector3(-1.6, 1.0, 3.295), Vector3(0.28, 0.2, 0.02), Color(0.6, 0.75, 0.85), false)
-	# the plant that is on its way out
-	_box(Vector3(2.9, 0.99, 3.28), Vector3(0.2, 0.2, 0.2), Color(0.66, 0.34, 0.22), false)
-	for i in 5:
-		_box(Vector3(2.9 + sin(i * 2.1) * 0.11, 1.17 - 0.02 * i, 3.28 + cos(i * 2.1) * 0.08), Vector3(0.05, 0.22, 0.05), Color(0.45, 0.45, 0.16), false)
 	# what is only to look at above, and still in his way
 	var small := SmallSolids.new()
 	small.add(Vector3(-0.75, 0.24, 0.75), Vector3(0.42, 0.48, 0.42))
@@ -102,6 +99,10 @@ func _ready() -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = (_st[c] as SurfaceTool).commit()
 		mi.material_override = mat
+		if c == PAPER:
+			walls = ShaderMaterial.new()
+			walls.shader = preload("res://world/city/flat_wall.gdshader")
+			mi.material_override = walls
 		add_child(mi)
 	_st.clear()
 	for at: Vector3 in [Vector3(-1.2, 2.45, 0.2), Vector3(3.2, 2.3, 0.3)]:

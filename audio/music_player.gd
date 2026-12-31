@@ -12,7 +12,7 @@ const SILENT_DB := -60.0
 
 var target: Node3D
 var tense := false
-var special := ""          ## a place's own music ("club")
+var special := ""          ## a place's own music ("club", "slow")
 var tender := false        ## a love scene: its own theme
 var _calm: AudioStreamPlayer
 var _tense: AudioStreamPlayer
@@ -70,7 +70,7 @@ func _process(delta: float) -> void:
 	var step := (CALM_DB - SILENT_DB) / FADE * delta
 	_calm.volume_db = move_toward(_calm.volume_db, SILENT_DB if tense or tender or special != "" else CALM_DB, step)
 	_tense.volume_db = move_toward(_tense.volume_db, TENSE_DB if tense and not tender else SILENT_DB, step)
-	_tender.volume_db = move_toward(_tender.volume_db, CALM_DB if tender and special == "" else SILENT_DB, step)
+	_tender.volume_db = move_toward(_tender.volume_db, CALM_DB if tender and special == "" or special == "slow" else SILENT_DB, step)
 	_club.volume_db = move_toward(_club.volume_db, -13.0 if special == "club" else SILENT_DB, step)
 	_duck = move_toward(_duck, -7.0 if Voice.speaking() else 0.0, 14.0 * delta)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Music"), _duck + Settings.music_db())

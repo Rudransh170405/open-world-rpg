@@ -23,6 +23,7 @@ var hour := 9.0                 ## the clock (Daylight)
 var voices := true
 var sweat := {}                 ## stat -> what he has worked for it on his own (Pastimes)
 var country := {}                ## what he has out in the country (Outdoors): horse, best times, medals, album, tins, hops
+var life := {}                   ## his own life in the city (OwnLife): clothes, what is in the flat, the plant, his car, calls
 var love_gain := 0.0            ## what a walk with somebody did ("love+4" in a script), taken by whoever started it
 
 func set_flag(f: String, on := true) -> void:
@@ -119,7 +120,7 @@ func to_dict() -> Dictionary:
 	for k: StringName in stats:
 		st[String(k)] = stats[k]
 	return {"version": VERSION, "money": money, "humanity": humanity, "flags": flags.keys(), "stats": st, "jobs": jobs.duplicate(),
-		"done": done.keys(), "mission": mission, "step": step, "day": day, "hour": hour, "voices": voices, "sweat": sweat.duplicate(), "country": country.duplicate(true)}
+		"done": done.keys(), "mission": mission, "step": step, "day": day, "hour": hour, "voices": voices, "sweat": sweat.duplicate(), "country": country.duplicate(true), "life": life.duplicate(true)}
 
 func from_dict(d: Dictionary) -> bool:
 	var v := int(d.get("version", 0))
@@ -146,6 +147,8 @@ func from_dict(d: Dictionary) -> bool:
 		sweat[String(k)] = maxf(0.0, float(sw[k]))
 	var land: Variant = d.get("country", {})
 	country = (land as Dictionary).duplicate(true) if land is Dictionary else {}
+	var own: Variant = d.get("life", {})
+	life = (own as Dictionary).duplicate(true) if own is Dictionary else {}
 	mission = String(d.get("mission", ""))
 	step = maxi(0, int(d.get("step", 0)))
 	day = maxi(1, int(d.get("day", 1)))

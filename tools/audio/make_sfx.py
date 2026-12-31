@@ -494,6 +494,41 @@ def country():
     save("snort", y, gain=0.7)
 
 
+def home():
+    """The flat: four chords on a guitar, a pan, a needle on a record, a roller on a wall."""
+    chords = [[110.0, 164.8, 220.0, 261.6, 329.6], [87.3, 130.8, 174.6, 220.0, 261.6, 349.2],
+              [130.8, 164.8, 196.0, 261.6, 329.6], [98.0, 123.5, 146.8, 196.0, 246.9, 392.0]]
+    for k, chord in enumerate(chords):
+        n = int(SR * 2.6)
+        y = np.zeros(n)
+        for s, f in enumerate(chord):   # plucked strings (Karplus-Strong), one after the other
+            size = int(SR / f)
+            string = lowpass(rng.uniform(-1, 1, size), 3200)
+            out = np.zeros(n)
+            start = int(SR * 0.022 * s)
+            for i in range(n - start):
+                a = string[i % size]
+                out[start + i] = a
+                string[i % size] = 0.4985 * (a + string[(i + 1) % size])
+            y += out * (1.0 if f > 105 else 0.8)
+        y = y + 0.5 * band(y, 90, 240)
+        save("chord_" + "afcg"[k], y * np.linspace(1, 0.2, n), gain=0.7)
+    tt = t(1.6)   # batter in a hot pan
+    y = highpass(rng.standard_normal(len(tt)), 2500) * (0.35 + 0.65 * np.exp(-tt / 0.4))
+    for _ in range(40):
+        a = rng.uniform(0, 1.5)
+        y += 3.0 * (tt >= a) * np.exp(-np.maximum(tt - a, 0) / 0.002) * rng.uniform(-1, 1)
+    save("sizzle", y * np.clip(tt / 0.03, 0, 1) * np.clip((1.6 - tt) / 0.5, 0, 1), gain=0.45)
+    tt = t(1.0)   # the needle comes down
+    y = 0.05 * highpass(rng.standard_normal(len(tt)), 1200) + 0.8 * thud(1.0, 140, 60, 900)[:len(tt)] * (tt < 0.2)
+    for a in [0.12, 0.31, 0.38, 0.62, 0.81]:
+        y += 0.5 * (tt >= a) * np.exp(-np.maximum(tt - a, 0) / 0.0015)
+    save("needle", y, gain=0.5)
+    tt = t(0.9)   # wet paint under a roller
+    y = band(rng.standard_normal(len(tt)), 500, 3000) * bell(len(tt), 0.45, 0.2) * (0.7 + 0.3 * np.sin(2 * np.pi * 17 * tt))
+    save("roller", y, gain=0.35)
+
+
 if __name__ == "__main__":
     import sys
-    country() if sys.argv[1:] == ["country"] else main()
+    {"country": country, "home": home}.get((sys.argv[1:] or [""])[0], main)()

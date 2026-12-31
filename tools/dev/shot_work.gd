@@ -16,6 +16,8 @@ extends Node
 ##   fall X Z YAW                  people hurled and killed there, picture by picture
 ##   hold X Z YAW                  telekinesis: lifted, carried along, thrown
 ##   hunt X Z YAW [MOOD]           Meridian after him there: the call, the men, the car, the search, the map, the one with powers
+##   wear SLOT:ID[,SLOT:ID...] ...  Cole in those clothes, from in front, his face, his feet, and running
+##   flat KIND [WALLS]              the flat with everything in it: round the room (KIND "-"), or him doing KIND there
 ##   date WHO                       the bench in the park with her, at night
 
 var main: Node
@@ -61,6 +63,8 @@ func _go() -> void:
 			"hunt": await _hunt(st, w)
 			"out": await _out(st, w)
 			"course": await _course(st, w)
+			"wear": await _wear(st, w)
+			"flat": await _flat(st, w)
 			"fall": await _fall(st, w)
 			"mini": await _mini(st, w)
 			"hold": await _hold(st, w)
@@ -632,3 +636,70 @@ func _course(st: Story, w: PackedStringArray) -> void:
 	o.course.stop()
 	if st.pastimes.active():
 		st.pastimes.quit()
+
+func _wear(st: Story, w: PackedStringArray) -> void:
+	var p: CharacterPawn = main.player
+	if st.show_hud.is_valid():
+		st.show_hud.call(false)
+	_go_to(st, &"gym")
+	await _frames(20)
+	var cam := Camera3D.new()
+	main.add_child(cam)
+	for i in range(1, w.size()):
+		var wear := {}
+		for s: String in w[i].split(","):
+			if s != "-":
+				wear[s.get_slice(":", 0)] = s.get_slice(":", 1)
+		Look.put_on(p, wear)
+		var f := -p.global_basis.z
+		var side := p.global_basis.x
+		cam.fov = 40.0
+		cam.make_current()
+		for v: Array in [["all", f * 3.4 + side * 0.8 + Vector3.UP * 1.3, 1.0], ["face", f * 0.75 + side * 0.35 + Vector3.UP * 1.75, 1.68], ["feet", f * 0.7 + side * 0.6 + Vector3.UP * 0.55, 0.12], ["back", f * -2.2 + side * 0.9 + Vector3.UP * 1.6, 1.1]]:
+			cam.global_position = p.global_position + v[1]
+			cam.look_at(p.global_position + Vector3.UP * float(v[2]))
+			await _frames(3)
+			await _shot("wear_%d_%s" % [i, v[0]])
+
+func _flat(st: Story, w: PackedStringArray) -> void:
+	for id: String in FlatThings.BIG + FlatThings.SMALL + ["kite", "dance", "paint_blue"]:
+		st.own_life.gets(StringName(id))
+	st.profile.life["plant"] = {size = 0.6}
+	for k: String in Outdoors.ALBUM:
+		st.profile.country.get_or_add("album", {})[k] = 3
+	if w.size() > 2:
+		st.profile.life["walls"] = w[2]
+	st.profile.changed.emit()
+	_go_to(st, &"flat")
+	await _frames(30)
+	if w[1] == "-":
+		var cam := Camera3D.new()
+		main.add_child(cam)
+		cam.fov = 75.0
+		cam.make_current()
+		for v: Array in [["a", Vector3(3.2, 1.9, -2.6), Vector3(-3.6, 0.8, 1.6)], ["b", Vector3(-1.0, 1.7, 2.8), Vector3(0.8, 0.9, -3.2)], ["c", Vector3(-2.0, 1.7, -2.6), Vector3(3.6, 0.9, 1.6)], ["d", Vector3(-1.4, 1.7, 0.4), Vector3(-4.4, 1.3, -1.0)]]:
+			cam.global_position = Flat.ORIGIN + v[1]
+			cam.look_at(Flat.ORIGIN + v[2])
+			await _frames(4)
+			await _shot("flat_" + v[0])
+		cam.queue_free()
+		return
+	st.pastimes.quit()
+	main.rig.camera.make_current()
+	var e: Dictionary = st.own_life.at_home().filter(func(x: Dictionary) -> bool: return x.do == StringName(w[1]))[0]
+	st.pastimes.begin(e)
+	for i in 200:
+		await _frames(1)
+		if st.pastimes.phase == &"do":
+			break
+	for i in 6:
+		if st.pastimes.active() and w[1] != "dress":
+			st.pastimes.hit()
+		if w[1] == "dress":
+			st.own_life._part("closet")["top:check"] = true
+			st.pastimes.activity.change(1)
+		if i > 0:
+			main.rig.yaw = st.player.rotation.y + [0.0, 2.6, 1.6, -1.6, 2.2, 3.1][i]
+			main.rig.pitch = -0.15
+		await _frames([8, 14, 22, 30, 50, 60][i])
+		await _shot("flat_%s_%d" % [w[1], i])

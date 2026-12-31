@@ -38,6 +38,8 @@ var phone := false                ## a call is on
 var on_hold := false              ## the menu is open: nothing begins by itself yet
 var auto := false                 ## the first day runs from one thing to the next (not in tests)
 var tram_stop: TramStop
+var flat: Flat
+var own_life: OwnLife             ## clothes, the flat, his car, who rings him
 var _offer := {}
 var _calls := {}
 var _car_seen := false
@@ -147,6 +149,11 @@ func _ready() -> void:
 	pastimes.outdoors.name = "Outdoors"
 	pastimes.outdoors.story = self
 	add_child(pastimes.outdoors)
+	own_life = OwnLife.new()
+	own_life.name = "OwnLife"
+	own_life.story = self
+	add_child(own_life)
+	pastimes.home = own_life
 	romance.story = self
 	romance.scene_finished.connect(func(id: StringName, i: int) -> void:
 		profile.feel(3.0)
@@ -172,7 +179,8 @@ func _ready() -> void:
 ## His flat on the roof, and the tram stop on Harbour Street.
 func _build_places() -> void:
 	var where: Node = world if world != null else player.get_parent()
-	where.add_child(Flat.new())
+	flat = Flat.new()
+	where.add_child(flat)
 	where.add_child(Stairwell.new())
 	tram_stop = TramStop.new()
 	where.add_child(tram_stop)

@@ -24,7 +24,9 @@ extends Node
 const OWN := {&"horse": preload("res://story/outdoors/riding.gd"), &"boat": preload("res://story/outdoors/boating.gd"), &"chop": preload("res://story/outdoors/chopping.gd"),
 	&"milk": preload("res://story/outdoors/milking.gd"), &"hay": preload("res://story/outdoors/haying.gd"), &"roast": preload("res://story/outdoors/roasting.gd"),
 	&"sleep_out": preload("res://story/outdoors/sleeping_out.gd"), &"skip": preload("res://story/outdoors/skipping.gd"), &"photo": preload("res://story/outdoors/snapshot.gd"),
-	&"tin": preload("res://story/outdoors/tin_opening.gd")}
+	&"tin": preload("res://story/outdoors/tin_opening.gd"),
+	&"dress": preload("res://story/life/dressing.gd"), &"cook": preload("res://story/life/cooking.gd"), &"guitar": preload("res://story/life/guitar_playing.gd"),
+	&"water": preload("res://story/life/watering.gd"), &"paint": preload("res://story/life/painting.gd"), &"record": preload("res://story/life/record_playing.gd")}
 const DANCES := ["dancing_neutral", "dancing_cool", "dancing_silly", "avatar/Hip Hop Dancing"]
 const BLUE := Color(0.6, 0.95, 0.85)
 const SEEN := 17.0                ## m: from here his eye falls on what can be done
@@ -98,6 +100,7 @@ var _work_day := 0
 var _told := {}                   ## what he has heard of KNOCKS and POSTERS
 var activity: Activity            ## what he does, when it is one of OWN
 var outdoors: Outdoors
+var home: OwnLife
 var _mine := false                ## the club's music is on because of me
 
 func active() -> bool:
@@ -148,12 +151,13 @@ func _taken(seat: Vector3) -> bool:
 func _at_home(p: Vector3) -> Array:
 	var o := Flat.ORIGIN
 	var out: Array = [
-		{pos = o + Vector3(2.35, 0, 0.3), yaw = -PI * 0.5, text = "make breakfast", do = &"eat", how = &"eat", fx = "heal+25", stand = true, near = 1.1},
 		{pos = o + Vector3(-0.5, 0, -2.75), yaw = 0.0, text = "take a book from the shelf", do = &"act", clip = "newspaper_hand_idle", secs = 8.0, hold = &"paper", turn = PI, calm = 1.0, stat = &"spirit", gain = 4, note = "Two chapters", near = 1.1},
 		{pos = o + Vector3(0.6, 0, 2.35), yaw = PI, text = "look out of the window", do = &"act", clip = "idle_look_around_01", secs = 7.0, calm = 1.0, note = "The city goes on", near = 1.1},
 	]
 	for c: Array in Stairwell.chairs():
 		out.append({pos = c[0] + Vector3.FORWARD.rotated(Vector3.UP, c[1]) * 0.6, seat = c[0], yaw = c[1], text = "sit and look at the city", do = &"sit", clips = Venues.SIT, near = 1.4})
+	if home != null:
+		out.append_array(home.at_home())
 	return out.filter(func(e: Dictionary) -> bool: return e.pos.distance_to(p) < SEEN and Flat.inside(p) == Flat.inside(e.pos))
 
 ## I: anywhere, whenever he likes.
@@ -650,7 +654,7 @@ func _heal(by: float) -> void:
 func _tell(id: StringName) -> void:
 	if not story.profile.has("said_" + id) and not Voice.speaking():
 		story.profile.flags["said_" + id] = true
-		story.narrate(RESULTS[id] if RESULTS.has(id) else Outdoors.SAID[id])
+		story.narrate(RESULTS.get(id, Outdoors.SAID.get(id, OwnLife.SAID.get(id, ""))))
 
 func tell(id: StringName) -> void:
 	_tell(id)
@@ -894,12 +898,24 @@ func _effects(fx: String) -> void:
 func _order(e: Dictionary) -> void:
 	var m: Dictionary = PastimePlaces.menus()[e.menu]
 	var opts: Array = []
+	var racks := {}   # shirts hang together, and so do trousers
 	for t: Dictionary in m.things:
+		if home != null and not home.wants(t):
+			continue
 		var can: bool = story.profile.money >= t.price
 		var o := {text = "(%s%s)" % [t.what, "   $%d" % t.price if t.price > 0 else ""], when = "", fx = "", lines = [] if can else [{kind = &"tell", text = Story.TOLD[5], when = ""}]}
 		if can:
 			o.act = _buy.bind(e, t)
-		opts.append(o)
+		var rack: String = {"top": "(a shirt)", "bottom": "(something for the legs)"}.get(t.fx.get_slice(":", 0), "") if t.how == &"wear" else ""
+		if rack == "":
+			opts.append(o)
+		elif racks.has(rack):
+			racks[rack].append(o)
+		else:
+			racks[rack] = [o]
+			opts.append({text = rack, when = "", fx = "", lines = [{kind = &"choice", options = racks[rack]}]})
+	for r: Array in racks.values():
+		r.append({text = "(none of these)", when = "", fx = "", lines = []})
 	opts.append({text = "(nothing today)", when = "", fx = "", lines = []})
 	var lines: Array = [{kind = &"choice", options = opts}]
 	if not _looked.has(e.menu):
@@ -923,6 +939,16 @@ func _buy(e: Dictionary, t: Dictionary) -> void:
 		&"read":
 			_effects(t.fx)
 			_next = {do = &"act", clip = "newspaper_hand_idle", secs = 7.0, hold = &"paper", pos = e.pos + Vector3.FORWARD.rotated(Vector3.UP, e.yaw + PI) * 1.0, yaw = e.yaw + PI, note = "He reads the last page first"}
+		&"wear", &"own":
+			var all: PackedStringArray = String(t.fx).split(",", false)
+			_effects(",".join(all.slice(1)))
+			if t.how == &"own":
+				home.gets(StringName(all[0]))
+				story.romance.ui.note("They'll bring it to your flat" if all[0] in FlatThings.BIG else "You take it home")
+			else:
+				var slot := StringName(all[0].get_slice(":", 0))
+				home.wear(slot, StringName(all[0].get_slice(":", 1)))
+				_next = {do = &"dress", once = true, slot = slot, pos = story.player.global_position, yaw = story.player.rotation.y, here = true}
 		_:
 			_effects(t.fx)
 			story.romance.ui.note(String(t.what).capitalize() if t.what.length() < 24 else "Done")
@@ -970,7 +996,7 @@ func _night_out(e: Dictionary, price: int, what: String, no: String) -> void:
 
 ## What the narrator says here, for the recordings.
 static func spoken() -> Array:
-	var out: Array = [THINK, BUS, "It was about a door. He didn't like how it ended, and he stayed for the music.", "Clean sheets, and a chocolate on the pillow. He slept nine hours."] + RESULTS.values() + KNOCKS + POSTERS + Outdoors.spoken()
+	var out: Array = [THINK, BUS, "It was about a door. He didn't like how it ended, and he stayed for the music.", "Clean sheets, and a chocolate on the pillow. He slept nine hours."] + RESULTS.values() + KNOCKS + POSTERS + Outdoors.spoken() + OwnLife.spoken()
 	for m: Dictionary in PastimePlaces.menus().values():
 		out.append(m.told)
 	return out
