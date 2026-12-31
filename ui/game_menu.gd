@@ -216,6 +216,10 @@ func _settings() -> void:
 			Voice.enabled = on
 			if not on:
 				Voice.hush())
+	_check("Hunters", bool(Settings.get_value("hunters")), func(on: bool) -> void:
+		_set_value("hunters", on)
+		if story != null:
+			story.hunt.on = on)
 	_check("Full screen", bool(Settings.get_value("full")), func(on: bool) -> void: _set_value("full", on))
 	_gap(8)
 	_button("Back", show_page.bind("main"))

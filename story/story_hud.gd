@@ -4,6 +4,7 @@ extends CanvasLayer
 ## money and humanity, a boss's strength, a countdown, the timing ring of the jobs, and the journal.
 
 const GOLD := Color(1.0, 0.82, 0.45)
+const RED := Color(1.0, 0.25, 0.2)
 const VIOLET := Color(0.78, 0.5, 1.0)
 
 var profile: Profile
@@ -23,6 +24,8 @@ var ring := -1.0                    ## 1 -> 0, the moment is at 0.25
 var ring_flash := 0.0
 var progress := -1.0
 var offers: Array = []              ## [pos, text, color]
+var hunt: Array = []                ## [level, seen, 0..1 how nearly he has lost them, text]
+var hunters: Array[Vector3] = []
 var journal: Array = []             ## [heading or text, small text, color, id]
 var pick := 0
 var _canvas: Control
@@ -104,6 +107,8 @@ func _draw() -> void:
 	_text(Vector2(s.x - _width(m, 13) - 24, 71), m, 13, Color(0.9, 0.86, 0.9))
 	if clock != "":
 		_text(Vector2(s.x - _width(clock, 13) - 24, 88), clock, 13, Color(0.82, 0.86, 0.92))
+	if not hunt.is_empty():
+		_draw_hunt(s)
 	if task != "":
 		var y := 114.0
 		if title != "":
@@ -116,6 +121,8 @@ func _draw() -> void:
 		for o: Array in offers:
 			var d: float = player.global_position.distance_to(o[0])
 			_mark(o[0] + Vector3.UP * 2.6, "%s  %d m" % [o[1], int(d)] if o.size() > 3 or d < 14.0 else "", o[2], o.size() > 3, 10.0 if o.size() > 3 else 7.0)
+		for p in hunters:
+			_mark(p + Vector3.UP * 2.3, "", RED, true, 6.0)
 		for p in points:
 			_mark(p, "", VIOLET, true, 7.0)
 		if waypoint != Vector3.INF:
@@ -139,6 +146,25 @@ func _draw() -> void:
 	if progress >= 0.0:
 		_canvas.draw_rect(Rect2(s.x * 0.5 - 90, s.y * 0.66, 180, 8), Color(0, 0, 0, 0.7))
 		_canvas.draw_rect(Rect2(s.x * 0.5 - 90, s.y * 0.66, 180 * clampf(progress, 0, 1), 8), VIOLET)
+
+## Three eyes under the clock: open while they see him, and closing while they search.
+func _draw_hunt(s: Vector2) -> void:
+	var lit := RED if hunt[1] else Color(1.0, 0.75, 0.4, 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.006))
+	for i in 3:
+		var c := Vector2(s.x - 112 + i * 38, 112)
+		var col: Color = lit if i < int(hunt[0]) else Color(1, 1, 1, 0.22)
+		var open := 9.0 if hunt[1] else lerpf(8.0, 2.0, hunt[2])
+		var lid := PackedVector2Array()
+		for k in 17:
+			var a := k / 16.0 * TAU
+			lid.append(c + Vector2(cos(a) * 14.0, sin(a) * open * absf(sin(a))))
+		_canvas.draw_polyline(lid, Color(0, 0, 0, 0.8), 5.0, true)
+		_canvas.draw_polyline(lid, col, 2.0, true)
+		_canvas.draw_circle(c, minf(4.5, open), col, true, -1.0, true)
+	_text(Vector2(s.x - _width(hunt[3], 14) - 24, 143), hunt[3], 14, lit)
+	if not hunt[1]:
+		_canvas.draw_rect(Rect2(s.x - 144, 150, 120, 4), Color(0, 0, 0, 0.6))
+		_canvas.draw_rect(Rect2(s.x - 144, 150, 120.0 * (1.0 - float(hunt[2])), 4), lit)
 
 func _draw_journal(s: Vector2) -> void:
 	var w := minf(760.0, s.x - 40)

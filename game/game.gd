@@ -283,6 +283,8 @@ func _start_story() -> void:
 		story.on_hold = _wants_menu()
 	add_child(story)
 	country.say = story.romance.ui.note
+	story.hunt.car_park = car_park
+	story.hunt.ground = country.ground
 	story.pastimes.more.append(country.wildlife.offers)
 	country.wildlife.killed = func(a: Animal, who: Node) -> void:
 		if who == player and a.spec.tame:

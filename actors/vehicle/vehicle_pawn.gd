@@ -137,7 +137,7 @@ func show_lights(braking: bool) -> void:
 			if m != null:
 				m.set_instance_shader_parameter(&"lit", 1.0 if on else 0.0)
 				m.set_instance_shader_parameter(&"stop", 1.0 if on and braking else 0.0)
-	var beam := controller != null and Daylight.lamps_now > 0.2
+	var beam := controller != null and not controller is Pursuit and Daylight.lamps_now > 0.2
 	if beam and _beam == null:
 		_beam = SpotLight3D.new()
 		_beam.light_color = Color(1.0, 0.95, 0.84)
@@ -201,7 +201,7 @@ func hit_people(delta: float, v: Vector3) -> void:
 				Sfx.play(self, "car_crash", who.global_position, -8.0, 0.2)
 			continue
 		var health := who.get(&"health") as HealthComponent
-		if who == driver or health == null or health.dead or _clock - float(_hit_at.get(who.get_instance_id(), -INF)) < HIT_GAP:
+		if who == driver or controller is Pursuit and who.is_in_group(&"hunters") or health == null or health.dead or _clock - float(_hit_at.get(who.get_instance_id(), -INF)) < HIT_GAP:
 			continue
 		var to := who.global_position - global_position
 		to.y = 0.0

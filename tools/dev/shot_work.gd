@@ -12,6 +12,7 @@ extends Node
 ##   spin X Y Z                     what the camera sees there (world), turning once round
 ##   fly FROM TO                    the camera's way over the roofs from one place to another
 ##   menu PAGE MISSION              a page of the menu, with the story done up to MISSION
+##   hunt X Z YAW [MOOD]           Meridian after him there: the call, the men, the car, the search, the map, the one with powers
 ##   date WHO                       the bench in the park with her, at night
 
 var main: Node
@@ -54,6 +55,7 @@ func _go() -> void:
 			"climb": await _climb(w)
 			"spin": await _spin(st, w)
 			"fly": await _fly(st, w)
+			"hunt": await _hunt(st, w)
 		print("shots: ", a)
 	get_tree().quit()
 
@@ -178,6 +180,74 @@ func _land(st: Story, w: PackedStringArray) -> void:
 	if what == "car":
 		main.controller.try_exit_vehicle()
 	await _frames(3)
+
+func _hunt(st: Story, w: PackedStringArray) -> void:
+	var h := st.hunt
+	var at := Vector3(float(w[1]), 0.1, float(w[2]))
+	var yaw := deg_to_rad(float(w[3]))
+	var ahead := Vector3.FORWARD.rotated(Vector3.UP, yaw)
+	st.on_hold = false
+	st.player.health.invulnerable = true
+	st.daylight.set_mood(w[4] if w.size() > 4 else "day", 0.01)
+	st.stage.bring(at)
+	st.player.teleport(at, yaw)
+	main.rig.yaw = yaw
+	await _frames(40)
+	var q: CharacterPawn = main.population.spawn_person("female_adult_09", at + ahead * 6.5 + Vector3(0, 0, 1), yaw + PI)
+	await _frames(20)
+	h.shown()
+	await _frames(35)
+	await _shot("1_call")
+	q.queue_free()
+	h.last = at
+	h.raise()
+	h._due.clear()
+	for i in 2:
+		h.collector("b", at + ahead * (9.0 + i) + ahead.cross(Vector3.UP) * (i * 3.0 - 1.5))
+	await _frames(50)
+	await _shot("2_men")
+	await _frames(40)
+	await _shot("3_fight")
+	for m in h.men:
+		m.queue_free()
+	h.men.clear()
+	h.level = 2
+	h._due.clear()
+	for i in 40:
+		if h.send_car(["b", "b", "a"]):
+			break
+		await _frames(1)
+	for i in 900:
+		await _frames(1)
+		h.lost = 0.0
+		if h.cars.is_empty():
+			break
+		var c: VehiclePawn = h.cars[0].car
+		main.rig.yaw = atan2(at.x - c.global_position.x, at.z - c.global_position.z)
+		if c.global_position.distance_to(at) < 24.0 and i % 14 == 0:
+			await _shot("4_car_%03d" % i)
+	await _frames(25)
+	await _shot("5_out")
+	for m in h.men:
+		m.global_position += ahead * 60.0
+	h._seen = 0.0
+	h.lost = 14.0
+	await _frames(3)
+	await _shot("6_search")
+	main.map.toggle()
+	await _frames(3)
+	await _shot("7_map")
+	main.map.close()
+	for m in h.men:
+		m.queue_free()
+	h.men.clear()
+	h.level = 3
+	main.rig.yaw = yaw
+	h.collector("x", at + ahead * 8.0)
+	await _frames(45)
+	await _shot("8_boss")
+	h.call_off()
+	st.on_hold = true
 
 func _spin(st: Story, w: PackedStringArray) -> void:
 	var at := Vector3(float(w[1]), float(w[2]), float(w[3]))

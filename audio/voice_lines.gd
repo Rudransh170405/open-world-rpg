@@ -50,7 +50,7 @@ func _story() -> void:
 				else:
 					var i := n.find(":")
 					_add(n.left(i), n.substr(i + 1))
-	for r: String in Story.REMARKS.values() + Story.AGAIN + Story.TOLD + [Story.CALL] + Pastimes.spoken():
+	for r: String in Story.REMARKS.values() + Story.AGAIN + Story.TOLD + [Story.CALL, Story.TAKEN] + Pastimes.spoken():
 		_add("NARRATOR", r)
 
 func _lines(lines: Array, ped: Array = []) -> void:
@@ -121,6 +121,18 @@ func _street() -> void:
 	for t: String in Trouble.CRIES + Trouble.THANKS:
 		for sex: String in ["f_scared", "m_scared"]:
 			_add(sex, t)
+	for t: String in Hunt.CALLS:
+		_add("f_scared", t)
+		_add("m_scared", t)
+	for t: String in Hunt.FINE + [Hunt.PAID]:
+		_add("f_warm", t)
+		_add("m_warm", t)
+	for t: String in Hunt.PLEASE:
+		_add("HIM", t)
+	for t: String in Hunt.SPOT + Hunt.LOST + Hunt.GIVE_UP + [Hunt.OUT]:
+		_add("GUARD", t)
+		_add("FOE", t)
+	_add("FOE", Hunt.COLLECTOR)
 	_add("m_sour", Trouble.THIEF)
 	_add("f_sour", Trouble.THIEF)
 	_add("m_sour", Trouble.CAUGHT)

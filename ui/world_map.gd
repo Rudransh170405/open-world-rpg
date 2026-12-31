@@ -156,6 +156,11 @@ func _draw_page() -> void:
 				_name(Vector2(o[0].x, o[0].z), o[1], 14, o[2])
 	if hud.target != Vector3.INF:
 		_dot(Vector2(hud.target.x, hud.target.z), 7.0, StoryHud.GOLD)
+	var h: Hunt = game.story.hunt
+	if h.level > 0:   # where they look for him, and those he knows of
+		_page.draw_circle(to_page(Vector2(h.last.x, h.last.z)), maxf(45.0 * _scale(), 9.0), Color(StoryHud.RED, 0.28), true, -1.0, true)
+		for p in hud.hunters:
+			_dot(Vector2(p.x, p.z), 4.0, StoryHud.RED)
 	var me := game.controller.pawn as Node3D
 	var here := Vector2(me.global_position.x, me.global_position.z)
 	if hud.waypoint != Vector3.INF:

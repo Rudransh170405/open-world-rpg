@@ -34,6 +34,7 @@ var yelled := false
 var habit := 0
 var umbrella := false            ## has one with him
 var _rainy := false
+var calling := false             ## tells Meridian about him (Hunt)
 var waypoints := PackedVector3Array()   ## walk between these instead of the pavement network
 var network := false             ## the city's pavement network is there to walk on
 var at_node := Vector4i.ZERO     ## last corner passed
@@ -149,6 +150,20 @@ func notice(who: Node3D, secs: float, clip: String) -> void:
 	_t = secs
 	_go(State.IDLE)
 
+## Has seen something strange: stops, looks at him and rings somebody up.
+func report(who: Node3D, secs: float) -> void:
+	_leave_chat()
+	friend = null
+	if String(spot.get("clips", [""])[0]).begins_with("sit"):
+		pawn.global_position += -pawn.global_basis.z * 0.45
+	spot = {}
+	laps = PackedVector3Array()
+	at_node = Sidewalks.nearest(pawn.global_position)
+	to_node = at_node
+	notice(who, secs, "cell_phone_talk_01")
+	_hold = &"phone"
+	calling = true
+
 ## Holds the group while leaving: the last one out would free it in the middle of its own call.
 func _leave_chat() -> void:
 	var c := chat
@@ -160,6 +175,7 @@ func _exit_tree() -> void:
 
 func _go(s: State) -> void:
 	if s != state:
+		calling = false
 		state = s
 		transitions += 1
 		if pawn != null:

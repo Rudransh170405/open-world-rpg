@@ -29,6 +29,7 @@ var daylight: Daylight
 var weather: Weather
 var talk: StreetTalk
 var trouble: Trouble
+var hunt: Hunt                    ## Meridian looks for him
 var pastimes: Pastimes            ## what he does because he feels like it
 var job := &""                     ## the career whose job is on, "" = the main story or nothing
 var pinned_job := &""              ## the career marked in the journal
@@ -64,6 +65,10 @@ const REMARKS := {
 	&"swim": "He swam as if he'd learned it from a book. But he swam.",
 	&"rain": "It rains a good deal there. He'd tell you he doesn't mind it. He minds it.",
 	&"storm": "He counted the seconds between the flash and the bang. Everybody does. I still do.",
+	&"hunted": "Meridian had told everybody the same thing. If you see something strange, ring us. And people did. He couldn't even be angry with them.",
+	&"hunted_after": "Lorne was gone by then. But somebody still answered the phone at Meridian, and somebody still paid.",
+	&"got_away": "They walked right past him. He told me that he'd counted their shoes.",
+	&"hunt_won": "That was the last they sent for a while. I think they'd run out of people who wanted to go.",
 	&"mountain": "You can see the whole city from up there. He looked for his own window. He says that he found it.",
 }
 ## What the narrator says outside the scripts: the flat, the trainer.
@@ -71,6 +76,8 @@ const TOLD := ["Two rooms, one window, and a kettle that still works.", "He slep
 	"He sweated, he swore, and he got better.", "There was nothing left that they could teach him here.", "He couldn't pay for that yet.", "The trainer looked him up and down. Money first, he said."]
 const CALL := "Who do you want to call?"
 const AGAIN := ["No, no. That's not how it went. Let me go back a bit.", "And that would have been the end of it. But it wasn't. Again.", "He says that he slipped. We'll say that he slipped."]
+
+const TAKEN := "They emptied his pockets and left him where he was. They only wanted him to know that they could."
 
 func _ready() -> void:
 	daylight = Daylight.new()
@@ -124,6 +131,10 @@ func _ready() -> void:
 	trouble.name = "Trouble"
 	trouble.story = self
 	add_child(trouble)
+	hunt = Hunt.new()
+	hunt.name = "Hunt"
+	hunt.story = self
+	add_child(hunt)
 	pastimes = Pastimes.new()
 	pastimes.name = "Pastimes"
 	pastimes.story = self
@@ -338,7 +349,8 @@ func busy() -> bool:
 	return stage.playing or stage.flying() or pastimes.active() or romance.talking != &"" or player.health.dead or runner.phase == &"failed"
 
 func on_respawn() -> void:
-	narrate(AGAIN.pick_random())
+	narrate(TAKEN if hunt.took else AGAIN.pick_random())
+	hunt.took = false
 	if runner.active():
 		runner.retry()
 

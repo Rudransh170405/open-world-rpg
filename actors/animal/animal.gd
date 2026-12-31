@@ -126,6 +126,7 @@ func _physics_process(delta: float) -> void:
 	_t -= delta
 	_hit_wait -= delta
 	_held -= delta
+	_dodge -= delta
 	_sense()
 	var want := 0.0
 	var dir := Vector3.ZERO
@@ -186,6 +187,10 @@ func _physics_process(delta: float) -> void:
 		_anim.speed_scale = 1.0
 	_settle(delta)
 
+var _dodge := 0.0
+var _side := 1.0
+var _bumps := 0
+
 func _dry(p: Vector3) -> bool:
 	return land.ground(p) > Land.WATER + 0.4
 
@@ -199,8 +204,16 @@ func _settle(delta: float) -> void:
 
 func _turn_away() -> void:
 	if state == State.FLEE:
-		_from = global_position - global_basis.z * 2.0
-		_run_on()
+		if penned:
+			_run_on()
+		elif _dodge <= 0.0:   # round the tree, still away from what scared it
+			_dodge = 0.45
+			_side = -_side if _bumps % 2 == 1 else _side
+			_bumps += 1
+			var away := _flat(global_position - _from).normalized()
+			_goal = global_position + away.rotated(Vector3.UP, _side * minf(0.9 + 0.25 * _bumps, 1.9)) * 9.0
+			if not _dry(_goal):
+				_run_on()
 	elif state == State.WALK:
 		_t = 0.0
 
@@ -246,6 +259,7 @@ func scare(from: Vector3, secs := 7.0) -> void:
 		_run_on()
 
 func _run_on() -> void:
+	_bumps = 0
 	if penned:
 		_goal = home + Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)) * roam
 		return

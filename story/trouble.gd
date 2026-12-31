@@ -36,6 +36,8 @@ func _process(delta: float) -> void:
 	if s.busy() or not s.hud.journal.is_empty():
 		return
 	if kind == &"":
+		if s.hunt.level > 0:   # one thing at a time
+			return
 		_wait -= delta
 		if _wait <= 0.0 and s.runner._on_foot() and not s.romance._enemies_near(40.0) and s.romance.date.is_empty():
 			start([&"crack", &"hurt", &"thief"].pick_random())

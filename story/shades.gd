@@ -37,7 +37,7 @@ static func boss(parent: Node, at: Vector3, yaw: float, health: float) -> Charac
 	return toughen(_shade(parent, BossBrain.new(), at, yaw), health)
 
 ## Turns one of the city's people into a fighter (a boxer, a guard, a thug).
-static func person(p: CharacterPawn, health: float) -> CharacterPawn:
+static func person(p: CharacterPawn, health: float, b: BossBrain = null) -> CharacterPawn:
 	var old := p.get_node_or_null(^"Brain")
 	if old != null:
 		old.name = "OldBrain"
@@ -49,8 +49,9 @@ static func person(p: CharacterPawn, health: float) -> CharacterPawn:
 	p.remove_from_group(&"peds")
 	p.controller = null
 	p.motor.def = PopulationManager.DEFAULT_MOVEMENT
-	var b := BossBrain.new()
-	b.human = true
+	if b == null:
+		b = BossBrain.new()
+		b.human = true
 	b.name = "Brain"
 	p.add_child(b)
 	b.possess(p)
