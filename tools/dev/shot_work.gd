@@ -531,6 +531,11 @@ func _out(st: Story, w: PackedStringArray) -> void:
 	main.streamer.prime()
 	await _frames(40)
 	var o: Outdoors = st.pastimes.outdoors
+	if kind == &"tin":
+		for n in Outdoors.TINS.size():
+			if Outdoors.TINS[n][0] == StringName(w[2]):
+				st.profile.country["tins"] = n
+		await _frames(25)
 	var found: Array = (o.offers() + PastimePlaces.all()).filter(func(e: Dictionary) -> bool: return e.do == kind)
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pos.distance_to(at) < b.pos.distance_to(at))
 	if found.is_empty():
@@ -562,6 +567,9 @@ func _out(st: Story, w: PackedStringArray) -> void:
 			if i != 1:
 				st.pastimes.hit()
 			await _frames(9 + i * 4)
+		if moves and i >= 3:   # from the side
+			main.rig.yaw = st.player.rotation.y + 1.35
+			await _frames(2)
 		await _shot("out_%s_%d" % [kind, i])
 	Input.action_release("move_forward")
 	Input.action_release("sprint")

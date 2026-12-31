@@ -151,7 +151,7 @@ func _draw_hud() -> void:
 			var full := w.gather >= 1.0
 			_canvas.draw_arc(centre, 24.0, -PI * 0.5, -PI * 0.5 + TAU * w.gather, 48,
 					Color(0.5, 0.85, 1.0) if not full else Color(0.85, 0.95, 1.0), 3.0 if not full else 5.0)
-	if _car_near:
+	if not InputContexts.is_active(InputContexts.Context.PASTIME) and _car_near:
 		var way := "F  drive"
 		var pos := Vector2(centre.x - 30, size.y * 0.72)
 		_canvas.draw_string_outline(font, pos, way, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, 6, Color(0, 0, 0, 0.8))
