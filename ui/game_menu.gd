@@ -8,7 +8,7 @@ const UNDER := "a story about a door that somebody left open"
 const GOLD := Color(1.0, 0.82, 0.45)
 const KEYS := [["W A S D", "walk"], ["Shift", "run"], ["N", "walk slowly, or jog again"], ["Mouse", "look"], ["C", "jump, climb"], ["Space", "dodge"], ["Z", "crouch"],
 	["E", "talk, begin, pick up"], ["F", "get in or out of any car"], ["I", "do something you feel like: dance, work out, go shopping"], ["O", "greet somebody (Shift + O: be rude)"], ["P", "phone: call somebody, answer, have your car brought"], ["M", "journal: story, jobs, money"], ["K", "map; click sets a marker"], ["6", "whistle for your horse"], ["On a horse", "Shift gallop, Space jump, F get off"], ["L", "people you know"],
-	["Left click", "fast attack"], ["Shift + left click", "strong attack"], ["Middle click", "block"], ["1 to 5, wheel", "weapons"],
+	["Left click", "fast attack"], ["Shift + left click", "strong attack"], ["Middle click", "block (at the last moment: throws it back)"], ["1 to 5, wheel", "weapons"],
 	["Tab (tap)", "lock on to an enemy; flick the mouse for the next"], ["Q", "cast a power (hold Tab to choose)"], ["Right click", "aim; with telekinesis: keep it held to hold him up, click to throw"], ["H", "fly (C up, Z down, Shift fast)"], ["Caps Lock", "Rift Eye: right click picks, left swaps"], ["V", "blink"],
 	["Y", "Focus, when the bar is full"], ["U", "one punch, when rage is full"], ["Backspace", "skip talk"], ["Esc", "this menu"]]
 
@@ -210,6 +210,7 @@ func _settings() -> void:
 	_slider("Grass", "grass", 0.0, 1.5, 0.25, "%d%%", 100.0)
 	_picture()
 	_weather()
+	_fights()
 	if story != null:
 		_check("Spoken lines", story.profile.voices, func(on: bool) -> void:
 			story.profile.voices = on
@@ -229,6 +230,12 @@ func _weather() -> void:
 	var now := clampi(int(Settings.get_value("weather")), 0, Weather.CHOICE.size() - 1)
 	_button("Weather:  " + Weather.CHOICE[now], func() -> void:
 		_set_value("weather", (now + 1) % Weather.CHOICE.size())
+		show_page("settings"))
+
+func _fights() -> void:
+	var now := clampi(int(Settings.get_value("fights")), 0, 2)
+	_button("Boss fights:  " + BossFighter.LEVEL_NAMES[now], func() -> void:
+		_set_value("fights", (now + 1) % 3)
 		show_page("settings"))
 
 func _picture() -> void:

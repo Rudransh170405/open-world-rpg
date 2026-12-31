@@ -18,7 +18,7 @@ func test_every_job_can_be_done() -> bool:
 func test_dying_starts_the_step_again() -> bool:
 	await setup()
 	st.begin(StoryBook.jobs(&"hunter")[2], &"hunter")
-	st.runner._advance()   # straight to the boss
+	st.runner.start(StoryBook.jobs(&"hunter")[2], 2)   # straight to the boss, past what the two say to each other
 	player.teleport(st.runner.here())
 	await ticks(20)
 	assert_eq(st.runner.foes.size(), 1, "the boss is there")

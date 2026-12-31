@@ -48,6 +48,7 @@ func _on_hit(_target: Node, dealt: float, melee: bool, _finisher: bool, killed: 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(&"hit_feel")
 
 ## Freeze time for `seconds` of real time (overlapping stops extend, never stack).
 func hit_stop(seconds: float) -> void:

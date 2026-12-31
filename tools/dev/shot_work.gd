@@ -1,13 +1,13 @@
 extends Node
 ## The work of story_shots.gd. Each argument after OUT_DIR is one of:
 ##   play N KIND [WHO] at PLACE     a timing-ring step: pictures at three ring sizes and after a hit
-##   scene MISSION STEP [LINES]     a scene of the story from its step on, one picture per line
+##   scene MISSION STEP [LINES [FLAG...]]     a scene of the story from its step on, one picture per line
 ##   land NAME X Z YAW ...         out in the country (see _land)
 ##   look PLACE MOOD                the place as he sees it in that light (day dusk night crack other)
 ##   stairs                         the way from his flat down to the street, step by step
 ##   do KIND N WORD...              the N-th place whose text holds WORD..., done for a while (KIND names the picture)
 ##   told MISSION STEP              what is seen while the narrator speaks there: three pictures a line
-##   watch ID STEP N EVERY          a mission from STEP on, a picture every EVERY frames, whatever happens
+##   watch ID STEP N EVERY [FLAG...]   a mission from STEP on, a picture every EVERY frames, whatever happens
 ##   climb X Y Z                    he jumps at the piece of the parkour course before that place (its own frame)
 ##   spin X Y Z                     what the camera sees there (world), turning once round
 ##   fly FROM TO                    the camera's way over the roofs from one place to another
@@ -18,6 +18,7 @@ extends Node
 ##   hunt X Z YAW [MOOD]           Meridian after him there: the call, the men, the car, the search, the map, the one with powers
 ##   wear SLOT:ID[,SLOT:ID...] ...  Cole in those clothes, from in front, his face, his feet, and running
 ##   flat KIND [WALLS]              the flat with everything in it: round the room (KIND "-"), or him doing KIND there
+##   boss STYLE PLACE MOOD [MOVE:STAGE ...]   a boss steps up, and those moves of his, two pictures each
 ##   date WHO                       the bench in the park with her, at night
 
 var main: Node
@@ -66,12 +67,62 @@ func _go() -> void:
 			"wear": await _wear(st, w)
 			"flat": await _flat(st, w)
 			"cars": await _cars(st, w)
+			"boss": await _boss(st, w)
 			"ring": await _ring(st, StringName(w[1]))
 			"fall": await _fall(st, w)
 			"mini": await _mini(st, w)
 			"hold": await _hold(st, w)
 		print("shots: ", a)
 	get_tree().quit()
+
+func _boss(st: Story, w: Array) -> void:
+	var who: String = {"kess": "KESS", "mirror": "MIRROR", "echo": "MIRROR", "lorne": "LORNE"}.get(w[1], "SHADE")
+	_go_to(st, StringName(w[2]))
+	st.daylight.set_mood(w[3], 0.01)
+	await _frames(40)
+	st.on_hold = false
+	st.runner.start(StoryBook.parse("=== t1 | A test | %s\n? Nothing\n> boss %s 700 %s at %s | Fight" % [w[2], who, w[1], w[2]])[0])
+	await _frames(34)
+	await _shot("%s_0" % w[1])
+	var b := st.runner._fighter
+	var n := 0
+	for a: String in w.slice(4):
+		var i := int(a.get_slice(":", 1))
+		main.player.health.reset()
+		if i > b.stage:
+			b._safe = 0.0
+			b._next_stage(i)
+			await _frames(24)
+			await _shot("%s_stage%d" % [w[1], i])
+			await _frames(28)
+		b._busy = 0.0
+		b._plan.clear()
+		b._free_t = 99.0
+		b._attack_cd = 99.0
+		n += 1
+		if a.begins_with("knees"):
+			b.shake(999.0)
+			b._safe = 0.0
+			b.shake(999.0)
+			await _frames(22)
+			await _shot("%s_m%d_knees" % [w[1], n])
+			continue
+		if a.begins_with("up"):   # the sky over them
+			if st.controller != null:
+				st.controller.lock._take(null)
+			for q in 3:
+				st.rig.yaw += TAU / 3.0
+				st.rig.pitch = 0.32
+				await _frames(12)
+				await _shot("%s_m%d_up%d" % [w[1], n, q])
+			continue
+		b._do(StringName(a.get_slice(":", 0)))
+		await _frames(13)
+		await _shot("%s_m%d_%s1" % [w[1], n, a.get_slice(":", 0)])
+		await _frames(11)
+		await _shot("%s_m%d_%s2" % [w[1], n, a.get_slice(":", 0)])
+		await _frames(16)
+	st.runner.abort()
 
 func _go_to(st: Story, at: StringName) -> void:
 	st.stage.bring(Places.pos(at))
@@ -424,6 +475,8 @@ func _scene(st: Story, w: PackedStringArray) -> void:
 	var m: Dictionary = StoryBook.main().filter(func(x: Dictionary) -> bool: return x.id == w[1])[0]
 	var from := int(w[2])
 	st.profile.flags.erase("ordinary")
+	for f in w.slice(4):
+		st.profile.set_flag(f)
 	_go_to(st, MissionRunner._place_before(m, from))
 	st.runner.start(m, from)
 	for i in (int(w[3]) if w.size() > 3 else 8):
@@ -461,6 +514,8 @@ func _told(st: Story, w: PackedStringArray) -> void:
 	st.runner.abort()
 
 func _watch(st: Story, w: PackedStringArray) -> void:
+	for f in w.slice(5):
+		st.profile.set_flag(f)
 	var m: Dictionary = StoryBook.main().filter(func(x: Dictionary) -> bool: return x.id == w[1])[0]
 	_go_to(st, MissionRunner._place_before(m, int(w[2])))
 	st.runner.start(m, int(w[2]))

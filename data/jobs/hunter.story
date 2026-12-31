@@ -30,7 +30,14 @@ SERGEANT: Four reports from four streets, all in one hour. Cracks don't move. Th
 ? Three cracks have opened round the same trees, on the same night.
 $ 200
 > seal 3 at old_trees | Three cracks round the old trees
-> boss SHADE 260 at old_trees | Something big came through. Stop it
+* SHADE
+( SHADE at 0 -4 )
+( giant SHADE 1.7 )
+( look SHADE )
+SHADE: Shut. Shut. Shut. Three doors, and you shut them all.
+HIM: That's the job. You're the last one out here. Go back, and I'll shut the small one behind you.
+SHADE: Back? There is nothing to eat there. Here is warm. Here is you.
+> boss SHADE 620 nest at old_trees | Something big came through. Stop it
 * SERGEANT
 SERGEANT: We watched it all from the roof. Afterwards we passed a hat round for you. It's in the envelope. There's a button in it, too. That was Kowalski. He means well.
 === x4 | The old one | east_station
@@ -40,7 +47,18 @@ $ 320
 HEDDA: I sewed that one shut when I was twenty-six, long before anybody had heard of cracks. Now it's come open again. Threads get old. So do I. You'll have to do it for me.
 HIM: What's in it?
 HEDDA: The first man who ever fell into a crack. He's been in there for forty years. He's forgotten his name, his wife, everything. There's only the cold left.
-> boss SHADE 480 at church | The first one
+* SHADE at church
+( SHADE at 0 -4 )
+( giant SHADE 1.25 )
+( look SHADE )
+SHADE: What time is it? It's still dark. Is it four yet?
+HIM: It's late. Can you hear me? How long have you been in there?
+SHADE: I only went out for the milk. The dough needs an hour. I only had an hour. Who are you? You're not the boy with the milk.
+- No. But I'll help you go to sleep. {hum+3}
+  SHADE: Sleep! I can't sleep, it's a weekday!
+- Nobody's waiting for you any more. {hum-2}
+  SHADE: You're lying. They're standing outside. I can hear them. They're hungry!
+> boss SHADE 950 baker at church | The first one
 * HEDDA
 HEDDA: His name was Anton Holm. He was a baker. I looked it up. They say he made very good bread. ...Now there are two of us who know that. He can rest.
 === x5 | Another pin | east_station

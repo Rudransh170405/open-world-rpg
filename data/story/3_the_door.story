@@ -219,7 +219,17 @@ LORNE: That's a cruel thing to say.
 LORNE: If she's gone, then I did it all for nothing. The machines. The cracks. Two hundred and six people! It can't have been for nothing. It HAS to be her!
 ( LORNE into )
 -- He let go of the rope, and he put his hand through the door. It took him in one second. The thing that turned round was still wearing his suit.
-> boss LORNE 520 shade at tower_pit | Lorne has become a Shade
+NIA: Mr Lorne? Can you still hear us?
+LORNE: Lorne. Yes. That's written on the building. Forty-one floors, and she never liked the lift. Who... who never liked the lift?
+HIM: Margarethe. Your wife. Come away from the door, and I'll tell you about her.
+LORNE: You've got her. That's why I can't find her. You took her name, you've got it in your mouth! Give it here!
+- Nia, run. Now! {hum+1}
+  NIA: My feet are tied, Cole! You run!
+- There's nobody left to talk to, is there? {hum-1}
+  LORNE: I am a very patient man. I've waited for permits longer than you've lived.
+( shake )
+-- The ground under the pit began to move. Something was coming up through it, floor by floor, with all its lights on.
+> boss LORNE 1200 lorne at tower_pit | Lorne has become a Shade
 * LORNE NIA
 LORNE: Mar... garethe. Where... Who am I? I had a name. I had it here somewhere.
 NIA: Don't go near him, Cole!
@@ -254,9 +264,45 @@ HEDDA[mirror_dead]: And you killed the part of you that could have helped. You'l
 ( fade )
 -- On the other side it was Harbour Street again, in the rain. The clocks still said 18:41.
 ~ other
+> find 3 at tower_pit | Look round. Everything he ever lost is here
++ The 18:40. It's still coming. It's been coming ever since.
++ My front door. I can hear Mum behind it, she's telling somebody that I'm late. I'm not opening it. If I open it, I'll stay.
++ A list. It's in Lena's writing. Milk, bread, umbrella, Cole. She's crossed out everything except me.
 > fight bbb,bbba,bbbb at tower_pit | The Shades of the other side
-> [!mirror_whole] boss MIRROR 560 at tower_pit | Everything he's lost, and it has his face
-> [mirror_whole] boss SHADE 460 at tower_pit | The oldest Shade of all
+* [!mirror_whole] MIRROR
+( MIRROR at 0 -4 )
+( see MIRROR )
+MIRROR: There you are. Sit down, you look terrible. Do you know where we are?
+HIM: Harbour Street.
+MIRROR: Which number did we live at?
+( wait 1 )
+HIM: I... It's got a red door.
+MIRROR: Fourteen. We lived at number fourteen, on the sixth floor. You see? You paid with that, and you never even looked at the bill.
+MIRROR[mirror_dead]: You killed the last one of us who minded. So now it's my turn, and I'm made of all the rest.
+MIRROR[mirror_free]: You sent me away to live somewhere else. This is somewhere else. This is all there is.
+- I'm here for Lena. Let me through. {hum+2}
+  MIRROR: Lena! Yes. I've got her, too. Her birthday, and her laugh, and the time she cut her thumb. You can go to her. You just won't know who she is.
+- Then I'll take it back from you. {hum-1}
+  MIRROR: Good. Finally something that you want.
+* [mirror_whole] SHADE
+( SHADE at 0 -5 )
+( giant SHADE 2.3 )
+( shake )
+( look SHADE )
+-- It had been standing there the whole time. He'd taken it for a house.
+SHADE: Little one. You smell of onions. You smell of somebody's kitchen.
+HIM: I'm looking for my sister. She's at the door.
+SHADE: Everybody was somebody's. I was, too. It wears off.
+HIM: What was your name?
+SHADE: I had it when I came. It was a short one. There was nobody to say it, so it went out, like a lamp.
+- I'm sorry. I can't stay and look for it with you. {hum+3}
+  SHADE: No. They never can. Then leave me yours.
+- Get out of my way. {hum-1}
+  SHADE: Out of the way of what? There is only me here.
+( shake )
+-- Then it took a step towards him. He felt it through his shoes.
+> [!mirror_whole] boss MIRROR 1150 echo at tower_pit | Everything he's lost, and it has his face
+> [mirror_whole] boss SHADE 1250 oldest at tower_pit | The oldest Shade of all
 * LENA
 ( tender )
 ( door )
@@ -302,7 +348,19 @@ HIM: You told me to do something. So I did something.
   -- She smiled, to make it easier for him. He saw that. And he went.
 - Let it open. I'm tired of being afraid of it. {hum-60, end_king}
   LENA: What? No! Cole, look at me! This isn't you! What have I been holding this for?
-> [end_king] boss SHADE 640 at tower_pit | One Shade won't obey him
+* [end_king] SHADE
+( SHADE at 0 -4 )
+( giant SHADE 1.5 )
+( look SHADE )
+-- They came out of the door by the hundred, and they knelt, one after the other, all the way down Harbour Street. All but one.
+SHADE: They tell me that you're the king now.
+HIM: They're right. Kneel.
+SHADE: I delivered letters in this city for thirty years, in the rain. I didn't kneel for the dogs, and I won't for you.
+- You don't even know your own name. {hum-3}
+  SHADE: No. But I know everybody else's address.
+- I could make them forget that you ever stood up. {hum-4}
+  SHADE: Then do it. Do it with your own hands, if you've still got any feeling in them.
+> [end_king] boss SHADE 1250 free at tower_pit | One Shade won't obey him
 > [!end_king] fight bbb,bbbb,bbbb at tower_pit | One last time: hold the door!
 * [end_stay] NIA LENA
 ( HIM hidden )

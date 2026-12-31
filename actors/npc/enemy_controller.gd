@@ -49,6 +49,7 @@ var _aim_error := Vector3.ZERO
 var rng := RandomNumberGenerator.new()
 
 var _turn_t := 0.0
+var string := Vector2i(1, 3)   ## blows in one go, least and most
 
 static var _attackers: Array[EnemyController] = []
 static var _lull_until := 0.0    ## game seconds (_clock)
@@ -188,7 +189,7 @@ func _tick_brawler(delta: float, d: float, dir: Vector3) -> void:
 				it.move = dir * (1.0 if d > 2.2 else 0.6)
 			elif not pawn.weapons.is_swinging():
 				_kick = rng.randf() < 0.35
-				_presses_left = rng.randi_range(1, 3)
+				_presses_left = rng.randi_range(string.x, string.y)
 				_press_t = 0.0
 			else:
 				it.move = side * 0.35

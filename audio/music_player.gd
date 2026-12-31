@@ -18,6 +18,7 @@ var _calm: AudioStreamPlayer
 var _tense: AudioStreamPlayer
 var _tender: AudioStreamPlayer
 var _club: AudioStreamPlayer
+var _boss: AudioStreamPlayer
 var _duck := 0.0           ## quieter while somebody speaks
 var _check := 0.0
 
@@ -35,6 +36,7 @@ func _ready() -> void:
 	_calm = _player(loop_of("city_calm"), CALM_DB)
 	_tense = _player(loop_of("city_tense"), SILENT_DB)
 	_club = _player(loop_of("club"), SILENT_DB)
+	_boss = _player(loop_of("boss"), SILENT_DB)
 	_tender = _player(loop_of("city_tender"), SILENT_DB)
 
 func _player(st: AudioStream, db: float) -> AudioStreamPlayer:
@@ -69,8 +71,9 @@ func _process(delta: float) -> void:
 		tense = enemies_near()
 	var step := (CALM_DB - SILENT_DB) / FADE * delta
 	_calm.volume_db = move_toward(_calm.volume_db, SILENT_DB if tense or tender or special != "" else CALM_DB, step)
-	_tense.volume_db = move_toward(_tense.volume_db, TENSE_DB if tense and not tender else SILENT_DB, step)
+	_tense.volume_db = move_toward(_tense.volume_db, TENSE_DB if tense and not tender and special != "boss" else SILENT_DB, step)
 	_tender.volume_db = move_toward(_tender.volume_db, CALM_DB if tender and special == "" or special == "slow" else SILENT_DB, step)
+	_boss.volume_db = move_toward(_boss.volume_db, TENSE_DB + 1.0 if special == "boss" else SILENT_DB, step * 2.0)
 	_club.volume_db = move_toward(_club.volume_db, -13.0 if special == "club" else SILENT_DB, step)
 	_duck = move_toward(_duck, -7.0 if Voice.speaking() else 0.0, 14.0 * delta)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Music"), _duck + Settings.music_db())

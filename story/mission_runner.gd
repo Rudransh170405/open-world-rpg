@@ -49,6 +49,10 @@ var _say_i := 0                   ## the talk on the way
 var _say_t := 0.0
 var _work: Handwork               ## what the timing ring does, for all to see
 var _lead := &""                  ## he must get here before the step can begin
+var arena: BossArena              ## round a big fight
+var _fighter: BossFighter
+var _lost := 0                    ## how often he died in this step
+var _down := 0.0                  ## s until the great blow lands
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -57,7 +61,12 @@ func _ready() -> void:
 	player.health.damaged.connect(_on_hurt)
 	player.health.died.connect(func(_e: DamageEvent) -> void:
 		if active() and phase != &"scene":
-			phase = &"failed")
+			phase = &"failed"
+			if _fighter != null:
+				_boss_says(_fighter.book.won)
+				_lost += 1
+				if _lost == 3 and int(Settings.get_value("fights")) > 0:
+					stage.ui.note("Boss fights can be made easier: Esc, Settings."))
 
 func active() -> bool:
 	return not mission.is_empty()
@@ -107,6 +116,7 @@ func abort() -> void:
 
 func _advance() -> void:
 	_clean()
+	_lost = 0
 	_expected = false
 	_arrived = 0.0
 	index += 1
@@ -314,6 +324,14 @@ func _clean() -> void:
 	_waves = []
 	foes.clear()
 	_who = null
+	_down = 0.0
+	arena = null
+	if _fighter != null:
+		_fighter = null
+		if player.parried.is_connected(_on_parried):
+			player.parried.disconnect(_on_parried)
+		if stage.music != null and stage.music.special == "boss":
+			stage.music.special = ""
 
 # --- people -----------------------------------------------------------------------------------
 
@@ -336,7 +354,7 @@ func actor(id: StringName, at: Vector3) -> CharacterPawn:
 		if romance.with_him != lover:
 			_guests[id] = p.global_transform
 	elif Cast.body(id) == "":
-		p = Shades.body(_parent(), at, 0.0)
+		p = Shades.body(_parent(), at, 0.0, id == &"MIRROR")
 		PedAnimator.borrow(p)
 	else:
 		p = population.spawn_person(Cast.body(id), at)
@@ -508,6 +526,10 @@ func _start_boss() -> void:
 		at = (actors[id] as CharacterPawn).global_position
 		(actors[id] as Node).queue_free()
 		actors.erase(id)
+	var style := BossBook.of(_step.args)
+	if style != &"":
+		_start_fighter(style, id, hp)
+		return
 	if Cast.body(id) == "" or "shade" in _step.args:
 		e = Shades.boss(_parent(), at, 0.0, hp)
 		(e.get_node(^"Brain") as BossBrain).calls_help.connect(func() -> void: _wave("bb", player.global_position))
@@ -521,7 +543,133 @@ func _start_boss() -> void:
 	hud.boss = e
 	hud.boss_name = Cast.shown(id) if id != &"SHADE" else "The nameless"
 
+## One of the big fights (BossBook): he stands across from Cole, says his name, and the place closes.
+func _start_fighter(style: StringName, id: StringName, hp: float) -> void:
+	var mid := stage.floor_at(BossArena.open_ground(player.get_world_3d(), stage.floor_at(here())))
+	var way := player.global_position - mid
+	way.y = 0.0
+	if way.length() > 26.0:   # (he began this far off after a loaded game)
+		player.teleport(stage.stand_at(mid + way.normalized() * 7.0) + Vector3.UP * 0.05)
+		way = way.normalized() * 7.0
+	var yaw := open_way(player.global_position, player.rotation.y, 8.0)
+	var at := stage.stand_at(player.global_position + Vector3.FORWARD.rotated(Vector3.UP, yaw) * 7.5)
+	var off := (at - mid) * Vector3(1, 0, 1)
+	if off.length() > 11.0:
+		at = stage.stand_at(mid + off.normalized() * 10.0)
+	var to := player.global_position - at
+	var p: CharacterPawn = null
+	if Cast.body(id) != "":
+		p = population.spawn_person(Cast.body(id), at)
+		population.peds.erase(p)
+	var e := Shades.fighter(_parent(), style, at + Vector3.UP * 0.05, atan2(-to.x, -to.z), hp, p)
+	_fighter = e.get_node(^"Brain")
+	arena = BossArena.open(_parent(), mid, _fighter.book.arena, player, e, _fighter.book.glow)
+	arena.daylight = daylight
+	arena.population = population
+	arena.note = stage.ui.note
+	_own.append(arena)
+	_fighter.arena = arena
+	_fighter.target = player
+	_fighter.says.connect(_boss_says)
+	_fighter.calls_help.connect(func() -> void: _wave("bb", player.global_position))
+	_fighter.stage_changed.connect(func(_i: int, what: StringName) -> void:
+		arena.drop_clones()
+		arena.turn(what)
+		_shake(0.8))
+	_fighter.broke.connect(func() -> void: _shake(0.6))
+	_fighter.wants.connect(_bring_clones)
+	e.health.died.connect(func(_ev: DamageEvent) -> void:
+		if is_instance_valid(arena):
+			arena.drop_clones()
+			arena.give_back()
+		_shake(1.0)
+		get_tree().call_group(&"hit_feel", &"last_blow"))
+	if not player.parried.is_connected(_on_parried):
+		player.parried.connect(_on_parried)
+	_who = e
+	foes.append(e)
+	_own.append(e)
+	hud.boss = e
+	hud.boss_name = _fighter.book.title
+	hud.fighter = _fighter
+	hud.card = [_fighter.book.title, _fighter.book.about, 0.0]
+	if stage.rig != null:   # the camera turns to him, and he is locked on
+		stage.rig.yaw = lerp_angle(stage.rig.yaw, atan2(to.x, to.z), 1.0)
+		stage.ease_to(1.2)
+	if controller != null and controller.lock != null and controller.pawn == player:
+		controller.lock._take(e)
+	if stage.music != null:
+		stage.music.special = "boss"
+
+func _shake(k: float) -> void:
+	if stage.rig != null:
+		stage.rig.add_trauma(k)
+
+func _boss_says(words: String) -> void:
+	if _fighter == null:
+		return
+	var who: StringName = _fighter.book.voice
+	var spoken := Voice.play(who, words)
+	stage.ui.caption(String(_fighter.book.title).capitalize() if who in [&"SHADE", &"MIRROR"] else Cast.shown(who), words, (Voice.length if spoken else words.length() * 0.065) + 1.2)
+
+func _on_parried(e: DamageEvent) -> void:
+	_shake(0.35)
+	get_tree().call_group(&"hit_feel", &"hit_stop", 0.09)
+	if is_instance_valid(_fighter):
+		_fighter.on_parried(e)
+
+## The mirror steps out of himself: copies that fall at one blow, and hit softly.
+func _bring_clones(_what: StringName, n: int) -> void:
+	for i in n:
+		var at := _spot(player.global_position, 5.0)
+		var to := player.global_position - at
+		var c := EnemyController.new()
+		var e := Shades.body(_parent(), at, atan2(-to.x, -to.z), true)
+		c.name = "Brain"
+		e.add_child(c)
+		c.possess(e)
+		Shades.toughen(e, 12.0)
+		e.weapons.damage_scale = 0.35
+		Burst.spawn(_parent(), at + Vector3.UP, 1.4, _fighter.book.glow)
+		arena.add_clone(e)
+		_own.append(e)
+
+## While he is on his knees: E, and Cole goes in with everything he has.
+func _great_blow(d: float) -> void:
+	if _down > 0.0:
+		_down -= d
+		player.intent.move = Vector3.ZERO
+		if _down <= 0.0 and is_instance_valid(_who):
+			_fighter.take_down(player)
+			_shake(1.0)
+			Burst.spawn(_parent(), _who.global_position + Vector3.UP * 1.2, 1.8, Color(1.0, 0.8, 0.4))
+			Sfx.play(player, "ultimate_punch", _who.global_position + Vector3.UP, 4.0)
+			get_tree().call_group(&"hit_feel", &"hit_stop", 0.16)
+		return
+	if not _fighter.kneeling() or _fighter._kneel < 0.9:
+		return
+	var to := (_who.global_position - player.global_position) * Vector3(1, 0, 1)
+	hud.detail = "He's on his knees. Go in!"
+	if to.length() < 2.6 + 0.6 * _fighter.size and player.motor.state == CharacterMotor.State.GROUNDED and not player.animator.input_locked():
+		claims_e = true
+		prompt = "E   the great blow"
+		if Input.is_action_just_pressed("interact"):
+			great_blow()
+
+func great_blow() -> void:
+	var to := (_who.global_position - player.global_position) * Vector3(1, 0, 1)
+	player.rotation.y = atan2(-to.x, -to.z)
+	player.animator.play_action(&"Flying Knee Punch Combo", 1.5, 1.1)
+	player.animator.grant_iframes(1.3)
+	player.motor.burst(to.normalized() * maxf(to.length() - 1.0, 0.0) / 0.4, 0.4)
+	_fighter._kneel = maxf(_fighter._kneel, 1.2)
+	_down = 0.62
+
 func _do_boss(_d: float) -> void:
+	if _fighter != null and is_instance_valid(_who) and not _who.health.dead:
+		hud.detail = "Gold can be blocked. Red can't: get out of it." if _t < 14.0 else ""
+		_great_blow(_d)
+		return
 	if not is_instance_valid(_who) or _who.health.dead:
 		if _t > 1.0 and foes.is_empty():
 			_done()
@@ -543,6 +691,8 @@ func _on_power(id: StringName) -> void:
 		return
 	if _step.kind == &"box":
 		fail("Magic in the ring: the bell rings.")
+	elif _fighter != null:
+		_fighter.on_power(id)
 	elif _step.kind == &"show":
 		_used[id] = int(_used.get(id, 0)) + 1
 		_count += 1 if _used[id] == 1 else 0

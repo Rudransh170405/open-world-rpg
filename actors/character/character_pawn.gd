@@ -30,6 +30,8 @@ var bystander := false ## a calm pedestrian: only walks (no fighting parts run)
 var pinned := false    ## a calm person at a fixed place (on a chair, on a bar): not moved at all
 var ragdoll: Ragdoll   ## made when he falls for the first time
 var _dodge_wait := 0.0
+var _guard_since := 0.0         ## s the guard has been up
+var _guard_rest := 0.0          ## s until a new guard can be a perfect one (no hammering the key)
 var ordinary := false             ## no powers, no weapons yet (the story's first day)
 var suspended := false ## held in the air by a power (telekinesis): no motor, no fighting
 
@@ -69,12 +71,42 @@ func _ready() -> void:
 
 ## The guard: hits from the front do the weapon's block_factor of their damage while blocking
 ## (a shield stops nearly all of it), with its block sound.
+## `parried` = blocked in the first PERFECT s of the guard: nothing gets through, and who struck from
+## close by is thrown off his feet's rhythm.
+signal parried(e: DamageEvent)
+const PERFECT := 0.24
+const PERFECT_AGAIN := 0.55
+
+## In the frames of a dodge in which nothing hits him.
+func dodging() -> bool:
+	return animator != null and animator.dodging()
+
+func guard_is_fresh() -> bool:
+	return motor != null and motor.guarding and _guard_since < PERFECT and _guard_rest <= 0.0
+
+func guards_against(from: Vector3) -> bool:
+	var to := (from - global_position) * Vector3(1, 0, 1)
+	return motor != null and motor.guarding and to.length_squared() > 0.0001 and to.normalized().dot(-global_basis.z) >= BLOCK_ARC
+
+func _tick_guard(delta: float) -> void:
+	if motor == null:
+		return
+	if motor.guarding:
+		_guard_since += delta
+	else:
+		if _guard_since > 0.0:
+			_guard_rest = PERFECT_AGAIN
+		_guard_since = 0.0
+		_guard_rest = maxf(_guard_rest - delta, 0.0)
+
 func _guard_filter(e: DamageEvent) -> float:
 	if focus != null and focus.try_evade(e):
 		return 0.0
 	if powers != null and powers.shielded() and e.type != DamageEvent.Type.FALL:
 		powers.shield_hit(e)
 		return 0.0
+	if e.unblockable:
+		return 1.0
 	if motor == null or e.type == DamageEvent.Type.FALL:
 		return 1.0
 	var from := e.hit_point
@@ -87,6 +119,14 @@ func _guard_filter(e: DamageEvent) -> float:
 	to.y = 0.0
 	if to.length_squared() < 0.0001 or to.normalized().dot(-global_basis.z) < BLOCK_ARC:
 		return 1.0
+	if guard_is_fresh() and is_in_group(&"player"):
+		if animator != null:
+			animator.blocked_hit()
+		if weapons != null and weapons.effects and is_inside_tree():
+			Sfx.play(self, &"parry", e.hit_point, 2.0, 0.03)
+			Burst.spawn(get_parent(), global_position - global_basis.z * 0.6 + Vector3.UP * 1.2, 0.5, Color(1.0, 0.85, 0.5))
+		parried.emit(e)
+		return 0.0
 	if animator != null:
 		animator.blocked_hit()
 	var w := weapons.current() if weapons != null else null
@@ -148,6 +188,7 @@ func release() -> void:
 func _physics_process(delta: float) -> void:
 	if weapons != null:
 		weapons.forget_gone()
+	_tick_guard(delta)
 	if suspended:   # a power moves the body
 		intent.clear_edges()
 		return

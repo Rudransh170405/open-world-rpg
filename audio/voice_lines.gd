@@ -134,6 +134,8 @@ func _street() -> void:
 	for t: String in Hunt.SPOT + Hunt.LOST + Hunt.GIVE_UP + [Hunt.OUT]:
 		_add("GUARD", t)
 		_add("FOE", t)
+	for l: Array in BossBook.spoken():
+		_add(l[0], l[1])
 	for t: String in Garage.spoken():
 		_add("SELLER", t)
 	for t: String in Garage.ASKS:

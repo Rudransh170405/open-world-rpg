@@ -529,6 +529,33 @@ def home():
     save("roller", y, gain=0.35)
 
 
+def boss():
+    """The big fights: a perfect block, a broken stance, the ground, a tower that rises and falls."""
+    tt = t(0.9)
+    y = ring(0.9, [(1870, 1), (2790, 0.8), (4210, 0.5), (6350, 0.25)], 0.22) + 0.7 * np.pad(thud(0.25, 220, 90, 2500), (0, len(tt) - int(SR * 0.25)))
+    save("parry", y, gain=0.8)
+    tt = t(1.4)
+    crack = highpass(rng.standard_normal(len(tt)), 1500) * np.exp(-tt / 0.05)
+    y = crack + 1.2 * np.pad(thud(0.8, 130, 32, 700), (0, len(tt) - int(SR * 0.8))) + 0.5 * ring(1.4, [(620, 1), (930, 0.7), (1410, 0.4)], 0.5)
+    save("stance_break", y, gain=0.85)
+    tt = t(2.2)   # a low horn of many voices, and the air is pulled in
+    y = sum(np.sin(2 * np.pi * f * tt + 2.0 * np.sin(2 * np.pi * 5.1 * tt + f)) / (i + 1) for i, f in enumerate([55, 82.5, 110.6, 164, 221]))
+    y = y * np.clip(tt / 0.25, 0, 1) * np.clip((2.2 - tt) / 1.2, 0, 1) + 0.5 * whoosh(2.2, 120, 900, 0.3)
+    save("boss_turn", y, gain=0.85)
+    tt = t(0.8)
+    y = 1.2 * thud(0.8, 95, 30, 500) + 0.5 * band(rng.standard_normal(len(tt)), 200, 1400) * np.exp(-tt / 0.12)
+    save("boss_hit", y, gain=0.85)
+    tt = t(1.8)
+    y = band(rng.standard_normal(len(tt)), 40, 320) * (0.7 + 0.3 * np.sin(2 * np.pi * 9 * tt)) * np.clip(tt / 0.3, 0, 1) * np.clip((1.8 - tt) / 0.6, 0, 1)
+    save("tower_rise", y, gain=0.75)
+    tt = t(2.6)
+    y = 1.4 * np.pad(thud(1.4, 80, 24, 400), (0, len(tt) - int(SR * 1.4))) + band(rng.standard_normal(len(tt)), 150, 2600) * np.exp(-tt / 0.45)
+    for _ in range(26):   # bricks and glass
+        a = rng.uniform(0.1, 1.8)
+        y += 0.5 * (tt >= a) * np.exp(-np.maximum(tt - a, 0) / 0.02) * np.sin(2 * np.pi * rng.uniform(700, 4200) * tt)
+    save("tower_fall", y, gain=0.9)
+
+
 if __name__ == "__main__":
     import sys
-    {"country": country, "home": home}.get((sys.argv[1:] or [""])[0], main)()
+    {"country": country, "home": home, "boss": boss}.get((sys.argv[1:] or [""])[0], main)()

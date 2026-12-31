@@ -237,6 +237,9 @@ func _draw_hud() -> void:
 		var powered := c.powers.bare_hands()
 		if powered:
 			var label := "%s  (Q)     Tab: change" % c.powers.display_name().to_upper()
+			if c.powers.stolen.has(c.powers.current()):
+				label = "TAKEN FROM YOU: %s  (%d s)" % [c.powers.display_name(), ceili(c.powers.stolen[c.powers.current()])]
+				low = true
 			var lp := er.position + Vector2(0, -12)
 			_canvas.draw_string_outline(font, lp, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.85))
 			_canvas.draw_string(font, lp, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.75, 0.88, 1.0) if not low else Color(0.6, 0.6, 0.7))

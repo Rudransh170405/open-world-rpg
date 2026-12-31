@@ -116,7 +116,7 @@ static func parse(text: String) -> Array:
 					far = true
 				else:
 					(phone if far else who).append(StringName(w))
-			scene = {kind = &"scene", who = who, phone = phone, at = StringName(words[at + 1]) if at >= 0 else &"", lines = [], when = c[0], text = ""}
+			scene = {kind = &"scene", who = who, phone = phone, at = StringName(words[at + 1]) if at >= 0 else &"", lines = [], when = c[0], text = "", notes = []}
 			m.steps.append(scene)
 			option = {}
 		else:

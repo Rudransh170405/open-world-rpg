@@ -373,6 +373,10 @@ func _process(delta: float) -> void:
 	_time_goes_on(delta)
 	if population != null:
 		population.empty = daylight.mood == "other"
+	if daylight.held and daylight.mood == "other" and runner.active():   # the streets hang in the sky as long as he is there
+		OtherSide.round_him(self, runner.here())
+	elif daylight.mood != "other":
+		get_tree().call_group(&"other_side", &"queue_free")
 	hud.clock = "" if daylight.held else "%s, %s" % [daylight.clock(), Weather.SHOWN[weather.shown()]]
 	hud.hidden = stage.playing or romance.talking != &""
 	_calm += delta

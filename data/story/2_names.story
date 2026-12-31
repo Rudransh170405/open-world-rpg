@@ -306,8 +306,18 @@ KESS: Twenty-three people. They're all out. You did it.
 HIM: We did it. Now come with me to Brandt, and tell her everything.
 KESS: I can't. He's just rung me. He knows. He's got my daughter, Mr Cole. She's nine. He says that if you leave here alive, I'll never see her again.
 HIM: Kess, we can get her out.
-KESS: Maybe. But I can't take that risk. I'm sorry. I really am. And I'm quite good at this.
-> boss KESS 260 at tower | Kess is fighting for his daughter
+KESS: Maybe. But I can't take that risk. I'm sorry. I really am.
+HIM: You're a violin teacher. I throw cars. You can't win this.
+KESS: I know what you can do. I've watched you for weeks. You step in with your left foot. You burn first and think afterwards. And you never look at the ground.
+HIM: Why would I look at the ground?
+KESS: Because I've been here since noon, Mr Cole. I've got a map of this yard, too.
+- I don't want to hurt you, Kess. {hum+1}
+  KESS: I know. That's the part I'm counting on.
+- Then show me how good your map is. {hum-1}
+  KESS: Thank you. That makes it easier.
+( KESS at 0 -5 )
+-- He walked backwards into the dark, away from Cole. You could see his lips moving. He was counting his steps.
+> boss KESS 700 kess at tower | Kess is fighting for his daughter
 * KESS
 KESS: ...That's enough. You've won. Finish it. You'll want to, when you hear the rest.
 HIM: What rest?
@@ -366,8 +376,15 @@ MIRROR: And every time you use your fire, it burns one of our memories. I can fe
 HIM: I saved people in that street.
 MIRROR: I know. I was so happy about it. You weren't.
 ( MIRROR up )
-MIRROR: There's only one Cole, and there are two of us. I want to live. I'd be better at it than you, and you know it. I'm sorry. Get up.
-> boss MIRROR 420 at old_fountain | Fight your other half
+MIRROR: There's only one Cole, and there are two of us. I want to live. I'd be better at it than you, and you know it.
+HIM: And what would you do with it?
+MIRROR: I'd ring Mum. I'd say sorry to Jonas. I'd water the plant every Sunday, and I'd be frightened of dying again. Do you know how nice that is, to be frightened?
+- We could share it. {hum+2}
+  MIRROR: You say that because it's the clever thing to say. You don't want it. You don't want anything. That's what I've got, and you haven't.
+- You're only what I lost. {hum-2}
+  MIRROR: No. I'm what you left there.
+MIRROR: You've got the fire. But I know every move you'll make, because I'd make it too. Come to the fountain. I don't want to do it in front of Lena's scarf.
+> boss MIRROR 950 mirror at old_fountain | Fight your other half
 * MIRROR
 MIRROR: You always start with the left. Mum used to laugh about that.
 ( MIRROR kneel )

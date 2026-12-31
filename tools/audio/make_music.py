@@ -3,6 +3,7 @@
 
 city_calm.wav  : a mellow A-minor groove for exploring (80 BPM, 16 bars, ~48 s, loops)
 city_tender.wav: a slow piano-like love theme in C major (66 BPM, 8 bars, ~29 s, loops)
+boss.wav       : low strings, drums and voices for the big fights (112 BPM, 16 bars, ~34 s, loops)
 city_tense.wav : a driving A-minor fight track (132 BPM, 16 bars, ~29 s, loops)
 Mono 32 kHz WAVs in assets/audio/music/. Run: python3 tools/audio/make_music.py
 """
@@ -277,8 +278,42 @@ def club():
     finish("club", reverb(x, 1.0, 0.14), bar, bars)
 
 
+def boss():
+    """The big fights: low strings in D minor that never rest, big drums, voices without words (112 BPM)."""
+    beat = 60 / 112
+    bar = beat * 4
+    bars = 16
+    x = np.zeros(int((bar * bars + 3.0) * SR))
+    chords = [([50, 57, 62, 65], 38), ([50, 58, 62, 65], 34), ([48, 55, 63, 67], 36), ([49, 57, 61, 64], 33)]
+    low = ((1, 1.0), (2, 0.8), (3, 0.55), (4, 0.35), (5, 0.22), (7, 0.1))
+    voices = ((1, 1.0), (2, 0.35), (3, 0.3), (4, 0.08))
+    for b in range(bars):
+        notes, root = chords[(b // 2) % 4]
+        t0 = b * bar
+        for k in range(8):   # the strings: short bows, the accents 3 + 3 + 2
+            loud = 0.3 if k in (0, 3, 6) else 0.16
+            m = root + (12 if k in (3, 6) else 0) + (1 if k == 7 and b % 4 == 3 else 0)
+            add(x, t0 + k * beat / 2, tone(midi(m), 0.3, low, detune=0.004) * adsr(int(0.3 * SR), 0.008, 0.12, 0.3, 0.08) * loud)
+        for off, v in ((0, 0.9), (1.5, 0.7), (3, 0.6)) + (((3.5, 0.7),) if b % 2 else ()):
+            add(x, t0 + off * beat, kick(v))
+        for off in (1, 3):
+            add(x, t0 + off * beat, snare(0.24 if b >= 4 else 0.12))
+        if b % 4 == 3:
+            for k in range(4):
+                add(x, t0 + (3 + k * 0.25) * beat, snare(0.12 + 0.05 * k))
+        if b >= 4:   # the voices
+            for i, m in enumerate(notes[1:]):
+                add(x, t0, tone(midi(m), bar * 1.1, voices, detune=0.006, vib=0.7) * adsr(int(bar * 1.1 * SR), 0.35, 0.4, 0.8, 0.5) * 0.12)
+        if b >= 8:   # a horn over it
+            for off, m, d in ([(0, 62, 1.5), (1.5, 65, 1), (2.5, 64, 1.5)] if b % 2 == 0 else [(0, 69, 2), (2, 67, 1), (3, 65, 1)]):
+                add(x, t0 + off * beat, tone(midi(m), d * beat * 1.1, low, vib=0.4) * adsr(int(d * beat * 1.1 * SR), 0.05, 0.2, 0.7, 0.15) * 0.13)
+    finish("boss", reverb(x, 1.6, 0.25), bar, bars)
+
+
+
 if __name__ == "__main__":
     club()
     calm()
     tense()
     tender()
+    boss()

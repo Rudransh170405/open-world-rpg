@@ -19,6 +19,9 @@ var waypoint := Vector3.INF         ## his own mark, set on the map
 var points: Array[Vector3] = []     ## smaller marks (clues, cracks)
 var boss: CharacterPawn
 var boss_name := ""
+var fighter: BossFighter
+var card: Array = []                ## [name, what he is, s]: a boss steps up
+const CARD := 3.6
 var left := -1.0                    ## s on the clock
 var ring := -1.0                    ## 1 -> 0, the moment is at 0.25
 var ring_flash := 0.0
@@ -41,6 +44,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	ring_flash = move_toward(ring_flash, 0.0, delta * 3.0)
+	if not card.is_empty():
+		card[2] += delta
+		if card[2] > CARD:
+			card = []
 	_canvas.queue_redraw()
 
 func clear() -> void:
@@ -49,6 +56,8 @@ func clear() -> void:
 	target = Vector3.INF
 	points = []
 	boss = null
+	fighter = null
+	card = []
 	left = -1.0
 	ring = -1.0
 	progress = -1.0
@@ -135,6 +144,15 @@ func _draw() -> void:
 		_text(at + Vector2((w - _width(boss_name, 18)) * 0.5, -8), boss_name, 18, Color(1, 0.8, 0.8))
 		_canvas.draw_rect(Rect2(at, Vector2(w, 9)), Color(0, 0, 0, 0.7))
 		_canvas.draw_rect(Rect2(at, Vector2(w * boss.health.fraction(), 9)), Color(0.8, 0.12, 0.2))
+		if is_instance_valid(fighter):
+			for st: Dictionary in fighter.book.stages.slice(1):   # where the next stage begins
+				_canvas.draw_rect(Rect2(at + Vector2(w * float(st.below) - 1.0, 0), Vector2(2, 9)), Color(0, 0, 0, 0.8))
+			var k: float = clampf(fighter.poise / float(fighter.book.poise), 0.0, 1.0)
+			var knees := fighter.kneeling()
+			_canvas.draw_rect(Rect2(at + Vector2(60, 13), Vector2(w - 120, 5)), Color(0, 0, 0, 0.6))
+			_canvas.draw_rect(Rect2(at + Vector2(60 + (w - 120) * 0.5 * (1.0 - (1.0 if knees else k)), 13), Vector2((w - 120) * (1.0 if knees else k), 5)), Color(1.0, 0.95, 0.7) if knees else GOLD)
+	if not card.is_empty():
+		_draw_card(s)
 	if left >= 0.0:
 		var t := "%d:%02d" % [int(left) / 60, int(left) % 60]
 		_text(Vector2((s.x - _width(t, 30)) * 0.5, s.y * 0.17), t, 30, Color.WHITE if left > 10.0 else Color(1, 0.35, 0.3))
@@ -146,6 +164,23 @@ func _draw() -> void:
 	if progress >= 0.0:
 		_canvas.draw_rect(Rect2(s.x * 0.5 - 90, s.y * 0.66, 180, 8), Color(0, 0, 0, 0.7))
 		_canvas.draw_rect(Rect2(s.x * 0.5 - 90, s.y * 0.66, 180 * clampf(progress, 0, 1), 8), VIOLET)
+
+## His name, large, as the fight begins.
+func _draw_card(s: Vector2) -> void:
+	var a := smoothstep(0.0, 0.5, card[2]) * (1.0 - smoothstep(CARD - 0.7, CARD, card[2]))
+	var f := ThemeDB.fallback_font
+	var size := 46
+	while _width(card[0], size) > s.x - 80.0:
+		size -= 2
+	var y := s.y * 0.36
+	var x := (s.x - _width(card[0], size)) * 0.5
+	var half: float = _width(card[0], size) * 0.5 * smoothstep(0.1, 1.0, card[2]) + 40.0
+	_canvas.draw_rect(Rect2(s.x * 0.5 - half, y + 14, half * 2.0, 2), Color(GOLD, a))
+	_canvas.draw_string_outline(f, Vector2(x, y), card[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0, 0, 0, 0.8 * a))
+	_canvas.draw_string(f, Vector2(x, y), card[0], HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1, 0.96, 0.9, a))
+	var sx := (s.x - _width(card[1], 19)) * 0.5
+	_canvas.draw_string_outline(f, Vector2(sx, y + 40), card[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 5, Color(0, 0, 0, 0.8 * a))
+	_canvas.draw_string(f, Vector2(sx, y + 40), card[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(1.0, 0.82, 0.6, a))
 
 ## Three eyes under the clock: open while they see him, and closing while they search.
 func _draw_hunt(s: Vector2) -> void:

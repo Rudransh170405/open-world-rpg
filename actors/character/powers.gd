@@ -51,6 +51,7 @@ var energy := MAX_ENERGY
 var max_energy := MAX_ENERGY   ## grows with training (Profile)
 var index := 0
 var moves := {}                ## id -> MeleeMove
+var stolen := {}               ## id -> s: taken from him by a boss, he can't do it meanwhile
 var _regen_wait := 0.0
 var _shield_left := 0.0
 var _dome: MeshInstance3D
@@ -110,7 +111,7 @@ func select(id: StringName) -> void:
 func can_fire(m: MeleeMove) -> bool:
 	if m.power == &"telekinesis" and not _tk.is_empty():
 		return false
-	return energy >= m.energy
+	return energy >= m.energy and not stolen.has(m.power)
 
 ## Telekinesis has something in the air.
 func holding() -> bool:
@@ -190,6 +191,10 @@ func _physics_process(delta: float) -> void:
 		_leap -= delta
 		if _leap <= 0.0 and pawn.motor.state == CharacterMotor.State.GROUNDED and not pawn.health.dead:
 			pawn.velocity.y = LEAP
+	for id: StringName in stolen.keys():
+		stolen[id] -= delta
+		if stolen[id] <= 0.0:
+			stolen.erase(id)
 	_regen_wait = maxf(_regen_wait - delta, 0.0)
 	if _regen_wait <= 0.0:
 		energy = minf(energy + REGEN * delta, max_energy)

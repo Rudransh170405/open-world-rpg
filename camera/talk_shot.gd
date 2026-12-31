@@ -119,6 +119,15 @@ func update_rig(rig: CameraRig, delta: float, _look: Vector2) -> void:
 	var eye_h := 1.18 if low else (clampf(tall - 0.22, 0.65, 1.1) if tall < 1.15 else clampf(tall - 0.1, 1.3, 1.6))   # on his knees: the picture goes down with him
 	var k := 1.0 if snap else 1.0 - exp(-5.0 * delta)
 	snap = false
+	var size := float(to.get_meta(&"size", 1.0))
+	if size > 1.2:   # past his shoulder, up at something much bigger than he is
+		var at := a - dir * 1.7 + dir.cross(Vector3.UP) * 0.75 + Vector3.UP * 1.35
+		var up := b + Vector3.UP * (size * 1.45) - at
+		rig.yaw = lerp_angle(rig.yaw, atan2(-up.x, -up.z), k)
+		rig.pitch = lerpf(rig.pitch, atan2(up.y, Vector2(up.x, up.z).length()), k)
+		rig.move_pivot(at, 6.0, delta, a + Vector3.UP * 1.5)
+		rig.set_arm(0.05, 48.0, delta)
+		return
 	if solo:
 		var f := to.global_basis.z   # he looks along -z: the camera stands before him
 		rig.yaw = lerp_angle(rig.yaw, atan2(f.x, f.z) + PI + 0.35, k)

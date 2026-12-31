@@ -528,6 +528,10 @@ func _act(w: Array) -> bool:
 			_cracks.clear()
 			_wait = 1.0
 			return true
+		"giant":   # ( giant SHADE 2.3 ): as big as it will be in the fight
+			var big: CharacterPawn = actors[StringName(w[1])]
+			Shades.grow(big, float(w[2]) / float(big.get_meta(&"size", 1.0)))
+			big.set_meta(&"size", float(w[2]))
 		"shake":
 			if rig != null:
 				rig.add_trauma(0.8)

@@ -244,6 +244,9 @@ func _full(c: Car) -> bool:
 	return false
 
 func _feel_ahead(c: Car, xf: Transform3D, ahead: Vector3) -> void:
+	var ring := get_tree().get_first_node_in_group(&"boss_arena") as BossArena
+	if ring != null:   # nobody drives into that
+		c.gap = minf(c.gap, maxf(ring.gap_to(xf.origin, ahead) - c.long, 0.0))
 	var reach := minf(c.gap, 7.0 + c.v * 1.5)
 	if reach < 0.3:
 		return

@@ -25,13 +25,50 @@ static func gone_in(n: Node, secs: float) -> void:
 		n.create_tween().tween_callback(n.queue_free).set_delay(secs)
 
 ## A Shade's body with nobody in it (yet).
-static func body(parent: Node, at: Vector3, yaw: float) -> CharacterPawn:
+static func body(parent: Node, at: Vector3, yaw: float, half := false) -> CharacterPawn:
 	var e: CharacterPawn = CHARACTER.instantiate()
 	e.name = "Shade%d" % (Time.get_ticks_usec() % 1000000)
 	parent.add_child(e)
 	e.teleport(at, yaw)
-	ShadeLook.apply(e)
+	if half:
+		ShadeLook.half(e)
+	else:
+		ShadeLook.apply(e)
 	return e
+
+## One of the big fights: a boss of BossBook. `p` = the body he had until now (one of the city's
+## people), else he gets one.
+static func fighter(parent: Node, style: StringName, at: Vector3, yaw: float, health: float, p: CharacterPawn = null) -> CharacterPawn:
+	var b := BossFighter.make(style)
+	if p != null:
+		person(p, health, b)
+		p.global_position = at
+		p.rotation.y = yaw
+	else:
+		p = body(parent, at, yaw, style in [&"mirror", &"echo"])
+		b.name = "Brain"
+		p.add_child(b)
+		b.possess(p)
+		toughen(p, health)
+		p.health.died.connect(func(_ev: DamageEvent) -> void: gone_in(p, BODY_TIME))
+	if style == &"lorne":
+		ShadeLook.apply(p)
+	grow(p, b.size)
+	return p
+
+## Makes somebody bigger: his body, and the room he takes.
+static func grow(p: CharacterPawn, k: float) -> void:
+	if is_equal_approx(k, 1.0):
+		return
+	for n in p.get_children():
+		if n is Node3D and not n.find_children("*", "Skeleton3D", true, false).is_empty():
+			(n as Node3D).scale *= k
+		elif n is CollisionShape3D and (n as CollisionShape3D).shape is CapsuleShape3D:
+			var c := (n as CollisionShape3D).shape.duplicate() as CapsuleShape3D
+			c.height *= k
+			c.radius = minf(c.radius * k, 0.7)
+			(n as CollisionShape3D).shape = c
+			(n as CollisionShape3D).position.y = c.height * 0.5
 
 static func boss(parent: Node, at: Vector3, yaw: float, health: float) -> CharacterPawn:
 	return toughen(_shade(parent, BossBrain.new(), at, yaw), health)
