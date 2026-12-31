@@ -179,7 +179,7 @@ func ideas() -> void:
 		opts.append({text = g[0], when = "", fx = "", lines = [{kind = &"choice", options = g[1]}]})
 	if outdoors != null and not story.profile.country.get("album", {}).is_empty():
 		opts.append({text = "(look at the animal pictures)", when = "", fx = "", lines = [], act = func() -> void: story.stage.ended.connect(func() -> void: outdoors.album.toggle.call_deferred(), CONNECT_ONE_SHOT)})
-	if outdoors != null:
+	if outdoors != null and outdoors.country != null:
 		opts.append({text = "(get out of the city)", when = "", fx = "", lines = [{kind = &"choice", options = outdoors.ways()}]})
 	opts.append({text = "(nothing, go on)", when = "", fx = "", lines = []})
 	story.stage.play([{kind = &"tell", text = THINK, when = ""}, {kind = &"choice", options = opts}], {})

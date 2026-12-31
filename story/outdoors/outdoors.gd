@@ -98,10 +98,12 @@ func ways() -> Array:
 # --- every frame ----------------------------------------------------------------------------------
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed("whistle") and InputContexts.is_active(InputContexts.Context.ON_FOOT) and not story.busy():
+	if country != null and Input.is_action_just_pressed("whistle") and InputContexts.is_active(InputContexts.Context.ON_FOOT) and not story.busy():
 		whistle()
 
 func _physics_process(delta: float) -> void:
+	if country == null or actors == null:   # a world without a countryside
+		return
 	_tick -= delta
 	if _tick > 0.0:
 		return
