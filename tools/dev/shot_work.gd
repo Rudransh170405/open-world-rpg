@@ -768,12 +768,14 @@ func _ring(st: Story, id: StringName) -> void:
 		if st.romance.her_pawn(id) != null and Flat.inside(st.romance.her_pawn(id).global_position):
 			break
 	st.player.teleport(Flat.mark(&"door")[0], Flat.mark(&"door")[1])
-	main.rig.yaw = 0.95
+	main.rig.yaw = 1.95
 	main.rig.pitch = -0.15
 	await _frames(70)
 	await _shot("ring_c")
-	await _frames(100)
-	await _shot("ring_c2")
+	st.romance.start_talk(id)
+	await _frames(50)
+	await _shot("ring_e")
+	st.romance.stop_talk()
 	st.own_life.gets(&"guitar")
 	await _frames(100)
 	var e: Dictionary = st.own_life.at_home().filter(func(x: Dictionary) -> bool: return x.do == &"guitar")[0]
@@ -783,7 +785,3 @@ func _ring(st: Story, id: StringName) -> void:
 	main.rig.yaw = st.player.rotation.y + 2.6
 	await _frames(40)
 	await _shot("ring_d")
-	st.pastimes.quit()
-	st.romance.start_talk(id)
-	await _frames(60)
-	await _shot("ring_e")
