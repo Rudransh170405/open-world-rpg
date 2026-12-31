@@ -187,6 +187,32 @@ def ground():
     Image.fromarray((v * 255).astype(np.uint8), "L").save(f"{GROUND}/clouds.png")
 
 
+def scanned():
+    """The photo scans in place of what ground() painted, brought to the same mean and spread:
+    the shaders multiply by these and tell worn from new by their brightness."""
+    def like(name, a, hue, contrast=1.15):
+        was = np.asarray(Image.open(f"{GROUND}/{name}.webp").convert("RGB")).astype(np.float32) / 255
+        low = lum(a)
+        a = a * (1 - hue) + low[..., None] * hue        # hue 1 = grey: the vertex gives the colour
+        flat = a - blur(low, 90)[..., None] + low.mean()  # no light and dark ends: it repeats less
+        flat = (flat - flat.mean((0, 1))) / (lum(flat).std() + 1e-4)
+        return np.clip(flat * lum(was).std() * contrast + was.mean((0, 1)), 0, 1)
+    for name, src, hue, rough in (("asphalt", "tar", .9, .88), ("sand", "beach", .2, .93), ("woods", "litter", .1, .95),
+                                  ("brick", "bricks", 1, .9), ("plaster", "render", 1, .9), ("paving", "slabs", .8, .84)):
+        a = scan(src)
+        save(name, like(name, a, hue) * (1.35 if name == "woods" else 1), lum(a), scan(src + "_n"), rough)
+    # a field: the soil over the furrows that were painted
+    old = np.asarray(Image.open(f"{GROUND}/earth.webp").convert("RGB")).astype(np.float32) / 255
+    furrow = np.asarray(Image.open(f"{GROUND}/earth.webp"))[..., 3].astype(np.float32) / 255
+    old_n = np.asarray(Image.open(f"{GROUND}/earth_n.webp").convert("RGB")).astype(np.float32) / 255
+    soil = scan("soil")
+    c = soil / lum(soil).mean() * lum(old).mean() * (.62 + .76 * blur(furrow, 6))[..., None]
+    # a track: the same soil, trodden flat
+    t = soil / lum(soil).mean() * lum(old).mean() * 1.15
+    save("dirt", t - (blur(lum(t), 90) - lum(t).mean())[..., None], lum(soil), scan("soil_n"), .95)
+    save("earth", c, furrow, mix_normals(old_n, scan("soil_n")), .95)
+
+
 def leafy(name, size, draw):
     k = 2
     im = Image.new("RGBA", (size * k, size * k), (0, 0, 0, 0))
@@ -313,3 +339,4 @@ if __name__ == "__main__":
     ground()
     plants()
     strip()
+    scanned()

@@ -3,8 +3,8 @@
 [ext_resource type="Shader" path="res://world/land/materials/road.gdshader" id="1_mlvny"]
 [ext_resource type="Texture2D" path="res://assets/ground/asphalt.webp" id="2_k1feh"]
 [ext_resource type="Texture2D" path="res://assets/ground/asphalt_n.webp" id="3_hqrv7"]
-[ext_resource type="Texture2D" path="res://assets/ground/earth.webp" id="4_gw74x"]
-[ext_resource type="Texture2D" path="res://assets/ground/earth_n.webp" id="5_7pilq"]
+[ext_resource type="Texture2D" path="res://assets/ground/dirt.webp" id="4_gw74x"]
+[ext_resource type="Texture2D" path="res://assets/ground/dirt_n.webp" id="5_7pilq"]
 
 [resource]
 render_priority = 0

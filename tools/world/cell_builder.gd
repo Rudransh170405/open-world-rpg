@@ -15,7 +15,7 @@ var _by_cell := {}   # cell -> the places that have something in it
 func _materials() -> void:
 	_mat_shadow = _material("res://world/city/materials/surface.tres", ["asphalt", "asphalt_n", "meadow", "paving", "paving_n", "plaster"], {planks = "res://assets/scans/planks.webp"})
 	_mat_building = _material("res://world/city/materials/building.tres", ["plaster", "plaster_n", "brick", "brick_n"])
-	_mat_road = _material("res://world/land/materials/road.tres", ["asphalt", "asphalt_n", "earth", "earth_n"])
+	_mat_road = _material("res://world/land/materials/road.tres", ["asphalt", "asphalt_n"], {earth = "res://assets/ground/dirt.webp", earth_n = "res://assets/ground/dirt_n.webp"})
 
 ## A material of the world, one file that every cell shares: its shader has the same name.
 func _material(path: String, textures: Array, more := {}) -> ShaderMaterial:
