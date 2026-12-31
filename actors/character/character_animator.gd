@@ -95,6 +95,9 @@ var weapons: WeaponHolder
 var model: Node3D
 var health: HealthComponent
 var twist: UpperBodyTwist
+var hands: HandRelax
+var _fists_left := 0.0      ## s his fists stay closed after a blow
+const FISTS_STAY := 1.2
 var leg_yaw := 0.0
 var backpedal := false
 var _model_yaw := 0.0
@@ -148,6 +151,13 @@ func _ready() -> void:
 			twist = UpperBodyTwist.new()
 			twist.name = "UpperBodyTwist"
 			(found[0] as Skeleton3D).add_child(twist)
+			hands = HandRelax.new()
+			hands.name = "HandRelax"
+			if hands.setup(found[0]):
+				(found[0] as Skeleton3D).add_child(hands)
+			else:
+				hands.free()
+				hands = null
 	var ap := get_node_or_null(anim_player) as AnimationPlayer
 	for lib: Array in [[&"loco", LOCO_LIB], [&"mocap", MOCAP_LIB], [&"melee", MELEE_LIB], [&"avatar", AVATAR_LIB]]:
 		if ap != null and not ap.has_animation_library(lib[0]):
@@ -251,7 +261,23 @@ func _process(delta: float) -> void:
 	_tick_guard()
 	_tick_hit()
 	_tick_action(delta, speed)
+	_tick_hands(delta, speed, airborne or flying)
 	_tick_emote(delta, speed, airborne or flying)
+
+## What his hands do in clips that have no fingers: fists in a fight and round a hilt, half closed
+## when he runs; empty hanging hands turn to his thighs.
+func _tick_hands(delta: float, speed: float, aloft: bool) -> void:
+	if hands == null:
+		return
+	var bare := weapons == null or weapons.index <= 0
+	var hits := weapons != null and weapons.is_swinging() and weapons.swing_move != null and weapons.swing_move.power == &"" and weapons.swing_move.ranged <= 0.0
+	_fists_left = FISTS_STAY if hits else maxf(_fists_left - delta, 0.0)
+	var close := 0.8 if not bare else (1.0 if _fists_left > 0.0 or motor.guarding or motor.strafing else 0.0)
+	if not aloft:
+		close = maxf(close, 0.5 * smoothstep(2.6, 5.5, speed))
+	hands.fist = move_toward(hands.fist, close, delta * (14.0 if close > hands.fist else 5.0))
+	var hangs := bare and not aloft and _fists_left <= 0.0 and action == &"" and emote == &"" and not motor.guarding and not motor.strafing and not motor.crouched
+	hands.roll = move_toward(hands.roll, 1.0 if hangs else 0.0, delta * 6.0)
 
 ## Velocity in the body's frame for the guard blend space: x = to his left, y = forward (m/s).
 func local_velocity() -> Vector2:
