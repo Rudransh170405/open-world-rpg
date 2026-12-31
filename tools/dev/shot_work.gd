@@ -122,12 +122,23 @@ func _climb(w: PackedStringArray) -> void:
 		i += 1
 
 ## Out in the country: him at X Z looking YAW (0 = north, 90 = east), after a few seconds there.
-##   land NAME X Z YAW [MOOD] [walk | map | car | KIND of animal in front of him]
+##   land NAME X Z YAW [MOOD] [walk | map | car | people | KIND of animal in front of him]
 func _land(st: Story, w: PackedStringArray) -> void:
 	var at := Vector3(float(w[2]), 0, float(w[3]))
 	var yaw := -deg_to_rad(float(w[4]))
 	at.y = maxf(main.country.ground(at), Land.WATER - 1.4) + 0.1
-	if w.size() > 5 and Daylight.MOODS.has(w[5]):
+	if w.size() > 5 and w[5].begins_with("@"):   # @HOUR,WEATHER (wet = after the rain)
+		var sky := w[5].substr(1).split(",")
+		var k := StringName("cloudy" if sky[1] == "wet" else sky[1])
+		st.weather.set_process(false)
+		st.weather.now = {}
+		for key: String in ["cover", "grey", "rain", "fog", "wind"]:
+			st.weather.now[key] = Weather.KINDS[k][key]
+		st.weather.wet = 1.0 if sky[1] in ["wet", "rain", "storm", "drizzle"] else 0.0
+		st.weather.forced = k
+		st.weather.set_process(true)
+		st.daylight.go_to(float(sky[0]), 0.01)
+	elif w.size() > 5 and Daylight.MOODS.has(w[5]):
 		st.daylight.set_mood(w[5], 0.01)
 	st.player.health.invulnerable = true
 	st.player.teleport(at, yaw)
@@ -145,6 +156,12 @@ func _land(st: Story, w: PackedStringArray) -> void:
 	if Animal.KINDS.has(StringName(what)):
 		for i in 2:
 			main.country.wildlife.add(StringName(what), at + Vector3(sin(-yaw) * 5.0 + i * 1.8, 0, -cos(yaw) * (5.0 + i * 2.5)), 3.0)
+	if what == "people":   # three who come towards him, two of them with umbrellas
+		for i in 3:
+			var q: CharacterPawn = main.population.spawn_person(["female_adult_01", "male_adult_06", "female_adult_05"][i], at + Vector3(i * 1.1 - 1.4, 0, -6.0 - i * 0.7).rotated(Vector3.UP, yaw), yaw + PI)
+			var b := q.get_node(^"Brain") as PedController
+			b.umbrella = i != 1
+			b.waypoints = PackedVector3Array([at + Vector3(i * 1.1 - 1.4, 0, 30).rotated(Vector3.UP, yaw), at + Vector3(0, 0, 33).rotated(Vector3.UP, yaw)])
 	if what == "walk" or what == "swim":
 		Input.action_press("move_forward")
 	await _frames(50)

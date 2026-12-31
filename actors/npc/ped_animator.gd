@@ -130,6 +130,13 @@ func hold(kind: StringName) -> void:
 	var sks := pawn.get_node(^"Model").find_children("*", "Skeleton3D", true, false)
 	if sks.is_empty():
 		return
+	if kind == &"brolly":   # stands upright over the hand, however the arm swings
+		_held = brolly(absi(hash(pawn.name)) % BROLLIES.size())
+		pawn.add_child(_held)
+		_skeleton = sks[0]
+		_hand = _skeleton.find_bone("RightHand")
+		_carry_brolly()
+		return
 	var att := BoneAttachment3D.new()
 	att.bone_name = "RightHand"
 	(sks[0] as Skeleton3D).add_child(att)
@@ -137,6 +144,57 @@ func hold(kind: StringName) -> void:
 	mi.position = Vector3(0.0, 0.09, 0.035)   # in the palm (the hand bone points along the fingers)
 	att.add_child(mi)
 	_held = att
+
+const BROLLIES := [Color(0.03, 0.03, 0.035), Color(0.05, 0.07, 0.16), Color(0.03, 0.03, 0.035), Color(0.36, 0.05, 0.05), Color(0.06, 0.16, 0.10), Color(0.42, 0.33, 0.10)]
+var _skeleton: Skeleton3D
+var _hand := -1
+
+func _process(_delta: float) -> void:
+	if _held_kind == &"brolly" and is_instance_valid(_held) and is_instance_valid(_skeleton):
+		_carry_brolly()
+
+func _carry_brolly() -> void:
+	if _hand >= 0 and _held.is_inside_tree():
+		_held.global_position = (_skeleton.global_transform * _skeleton.get_bone_global_pose(_hand)).origin
+		_held.rotation = Vector3(0.12, 0.0, -0.10)   # towards his head, a little into the wind
+
+## An open umbrella: eight ribs, the cloth hangs between them.
+static var _brolly_mesh: ArrayMesh
+
+static func brolly(colour: int) -> MeshInstance3D:
+	if _brolly_mesh == null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var top := Vector3(0, 0.92, 0)
+		var ring := func(i: int, r: float, y: float, sag: float) -> Vector3:
+			var a := i * TAU / 16.0
+			var k := 1.0 if i % 2 == 0 else sag
+			return Vector3(sin(a) * r * k, y + (0.02 if i % 2 == 1 else 0.0), cos(a) * r * k)
+		for i in 16:
+			var a: Vector3 = ring.call(i, 0.30, 0.85, 0.985)
+			var b: Vector3 = ring.call(i + 1, 0.30, 0.85, 0.985)
+			var c: Vector3 = ring.call(i, 0.52, 0.70, 0.94)
+			var d: Vector3 = ring.call(i + 1, 0.52, 0.70, 0.94)
+			for v: Vector3 in [top, b, a, a, b, d, a, d, c]:
+				st.set_smooth_group(0)
+				st.add_vertex(v)
+		for i in 4:   # the stick
+			var p := Vector3(0.008, 0, 0).rotated(Vector3.UP, i * PI / 2)
+			var q := Vector3(0.008, 0, 0).rotated(Vector3.UP, (i + 1) * PI / 2)
+			for v: Vector3 in [p + Vector3.DOWN * 0.08, q + Vector3.DOWN * 0.08, q + Vector3.UP * 0.96, p + Vector3.DOWN * 0.08, q + Vector3.UP * 0.96, p + Vector3.UP * 0.96]:
+				st.set_smooth_group(-1)
+				st.add_vertex(v)
+		st.generate_normals()
+		_brolly_mesh = st.commit()
+	var mi := MeshInstance3D.new()
+	mi.name = "Umbrella"
+	mi.mesh = _brolly_mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = BROLLIES[colour]
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 0.45
+	mi.material_override = mat
+	return mi
 
 static func thing(kind: StringName) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

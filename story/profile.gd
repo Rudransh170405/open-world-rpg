@@ -19,6 +19,7 @@ var done := {}                  ## mission id -> true
 var mission := ""               ## the main mission under way
 var step := 0
 var day := 1
+var hour := 9.0                 ## the clock (Daylight)
 var voices := true
 var sweat := {}                 ## stat -> what he has worked for it on his own (Pastimes)
 var love_gain := 0.0            ## what a walk with somebody did ("love+4" in a script), taken by whoever started it
@@ -117,7 +118,7 @@ func to_dict() -> Dictionary:
 	for k: StringName in stats:
 		st[String(k)] = stats[k]
 	return {"version": VERSION, "money": money, "humanity": humanity, "flags": flags.keys(), "stats": st, "jobs": jobs.duplicate(),
-		"done": done.keys(), "mission": mission, "step": step, "day": day, "voices": voices, "sweat": sweat.duplicate()}
+		"done": done.keys(), "mission": mission, "step": step, "day": day, "hour": hour, "voices": voices, "sweat": sweat.duplicate()}
 
 func from_dict(d: Dictionary) -> bool:
 	var v := int(d.get("version", 0))
@@ -145,6 +146,7 @@ func from_dict(d: Dictionary) -> bool:
 	mission = String(d.get("mission", ""))
 	step = maxi(0, int(d.get("step", 0)))
 	day = maxi(1, int(d.get("day", 1)))
+	hour = clampf(float(d.get("hour", 9.0)), 0.0, 23.99)
 	voices = bool(d.get("voices", true))
 	changed.emit()
 	return true

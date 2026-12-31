@@ -32,6 +32,7 @@ var _braking := false
 var _beam: SpotLight3D
 
 func _ready() -> void:
+	add_to_group(&"vehicles")
 	if def == null:
 		def = VehicleDef.new()
 	mass = def.mass
@@ -101,7 +102,7 @@ func _physics_process(delta: float) -> void:
 	for w in _wheels:
 		if not w.use_as_steering:   # rear axle
 			w.brake = def.handbrake_force if intent.handbrake else 0.0
-			w.wheel_friction_slip = def.handbrake_rear_slip if intent.handbrake else def.friction_slip
+			w.wheel_friction_slip = def.handbrake_rear_slip if intent.handbrake else def.friction_slip * grip()
 
 	if intent.horn_pressed:
 		horn.emit()   # VehicleAudio plays it
@@ -113,6 +114,16 @@ func _physics_process(delta: float) -> void:
 	hit_people(delta, linear_velocity)
 	if driver != null:
 		driver.global_transform = ($Seat as Node3D).global_transform
+
+## How well the tyres hold: a wet road is slippery.
+static func grip() -> float:
+	return 1.0 - 0.24 * Weather.wet_now
+
+func lit() -> bool:
+	return _lit
+
+func half_length() -> float:
+	return (($Shape as CollisionShape3D).shape as BoxShape3D).size.z * 0.5
 
 ## Lamps for whoever drives (they come on after dark by themselves), brake lights; the player's own
 ## car really lights the road.

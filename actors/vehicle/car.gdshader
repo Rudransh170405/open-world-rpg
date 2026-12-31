@@ -3,6 +3,7 @@ shader_type spatial;
 // it is: windows and pillars, seams, lamps, grille and stripes are worked out from the car's own
 // measures, so they are sharp at any distance and follow the curves.
 global uniform float lamps;
+global uniform float wet;
 instance uniform float lit = 0.0;       // somebody drives it: lamps on after dark
 instance uniform float stop = 0.0;      // brake lights
 uniform vec4 cab;                       // z of the rear window's foot and top, the windscreen's top and foot
@@ -119,7 +120,7 @@ void fragment() {
 	metal = mix(metal, 0.0, glass);
 	coat *= 1.0 - glass;
 	// road dust along the bottom
-	float dust = smoothstep(0.05, -0.32, at.y) * 0.35 * (part == 0 ? 1.0 : 0.0);
+	float dust = smoothstep(0.05, -0.32, at.y) * 0.35 * (1.0 - 0.8 * wet) * (part == 0 ? 1.0 : 0.0);
 	ALBEDO = mix(col, vec3(0.16, 0.145, 0.125), dust);
 	ROUGHNESS = mix(rough, 0.8, dust);
 	METALLIC = metal * (1.0 - dust);

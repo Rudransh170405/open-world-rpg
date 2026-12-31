@@ -14,6 +14,7 @@ var ui: DialogueUi
 var profile: Profile
 var music: MusicPlayer
 var daylight: Daylight
+var weather: Weather
 var playing := false
 var actors := {}                ## NAME -> pawn
 var names := {}                 ## NAME -> shown name, where it differs from Cast
@@ -38,7 +39,6 @@ var _was_safe := false
 var _yaw := 0.0
 var _held_shot := false
 var _stroll: Stroll
-var _rain: Rain
 var _spoken := false            ## a recording or voice is speaking this line
 var _quiet := 0.0              ## s since it ended
 var _aloft := false            ## after ( fade ): the camera is over the roofs while the narrator speaks
@@ -584,16 +584,11 @@ func _act(w: Array) -> bool:
 	return false
 
 func rain(how: String) -> void:
-	if how == "off":
-		if is_instance_valid(_rain):
-			_rain.stop()
-		_rain = null
-	elif how == "still" and is_instance_valid(_rain):
-		_rain.freeze_drops()
-	elif not is_instance_valid(_rain) and DisplayServer.get_name() != "headless":
-		_rain = Rain.start(player.get_parent())
-		if how == "still":
-			_rain.freeze_drops.call_deferred()
+	if weather == null:
+		return
+	# the whole sky takes part, and the street gets wet
+	weather.forced = &"clear" if how == "off" else &"rain"
+	weather.hang = how == "still"
 
 ## Side by side down the street, talking, or standing again.
 func _set_stroll(on: bool) -> bool:

@@ -5,6 +5,7 @@ shader_type spatial;
 render_mode specular_schlick_ggx, cull_disabled;
 
 uniform sampler2D shore : filter_linear, repeat_disable;
+global uniform float rain;
 uniform float half_size = 3072.0;
 uniform vec3 deep : source_color = vec3(0.012, 0.075, 0.105);
 uniform vec3 shallow : source_color = vec3(0.07, 0.26, 0.25);
@@ -38,7 +39,7 @@ void fragment() {
 	float foam = smoothstep(1.0, 0.0, d) * smoothstep(0.35, 0.95, band + a.y * 0.8) + smoothstep(0.35, 0.0, d + a.x * 0.35);
 	foam = clamp(foam, 0.0, 1.0) * exp(-dist * 0.0012);
 	ALBEDO = mix(ALBEDO, vec3(0.86, 0.9, 0.9), foam);
-	ROUGHNESS = mix(0.07 + 0.22 * smoothstep(40.0, 900.0, dist), 0.8, foam);
+	ROUGHNESS = mix(0.07 + 0.22 * smoothstep(40.0, 900.0, dist) + 0.16 * rain, 0.8, foam);
 	SPECULAR = 0.55;
 	ALPHA = clamp(mix(smoothstep(-0.35, 2.4, d) * 0.55 + 0.42, 1.0, fresnel), 0.0, 1.0) * smoothstep(-0.6, 0.15, d);
 	ALPHA = max(ALPHA, foam * 0.9 * step(-0.4, d));

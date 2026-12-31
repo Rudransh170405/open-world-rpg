@@ -448,6 +448,16 @@ def main():
     f = np.fft.rfftfreq(n, 1 / SR)
     hiss = np.fft.irfft(spec * np.exp(-((np.log(f + 1) - np.log(3200)) ** 2) / 1.6), n)
     save("rain_loop", hiss / np.max(np.abs(hiss)) + 0.5 * drops / np.max(np.abs(drops)), gain=0.6, loop=True)
+    # thunder far away only rolls (near by: thunder_strike)
+    for nm, sec in (("thunder_far", 7.5),):
+        tt = t(sec)
+        roll = np.zeros(len(tt))
+        for k in range(16):
+            at_ = rng.uniform(0.05, sec * 0.55) if k else 0.02
+            d = np.maximum(tt - at_, 0)
+            roll += (tt >= at_) * band(rng.standard_normal(len(tt)), 28, rng.uniform(90, 260)) * np.minimum(d / 0.05, 1) * np.exp(-d / rng.uniform(0.35, 1.1)) * np.exp(-at_ / 2.2)
+        y = roll / np.max(np.abs(roll))
+        save(nm, y * np.minimum((sec - tt) / 1.0, 1), gain=0.9)
 
 
 if __name__ == "__main__":

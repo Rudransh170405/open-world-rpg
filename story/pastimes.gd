@@ -181,7 +181,7 @@ func begin(e: Dictionary) -> void:
 		&"order": return _order(e)
 		&"ride": return _bus(e)
 		&"cinema": return _night_out(e, 12, "( fade )\n  ( light night )\n  -- It was about a door. He didn't like how it ended, and he stayed for the music.", Story.TOLD[5])
-		&"hotel": return _night_out(e, 60, "( fade )\n  ( light day )\n  -- Clean sheets, and a chocolate on the pillow. He slept nine hours.", Story.TOLD[5])
+		&"hotel": return _night_out(e, 60, "( fade )\n  ( light morning )\n  -- Clean sheets, and a chocolate on the pillow. He slept nine hours.", Story.TOLD[5])
 	if e.has("wage") and _work_day == story.profile.day and _worked >= SHIFTS:
 		story.romance.ui.note("There's nothing left to do here today")
 		return
@@ -488,7 +488,9 @@ func _do_flow(delta: float) -> void:
 	if fposmod(_t, 12.0) < delta:
 		_soothe(now.get("calm", 0.0))
 
+## Sitting he lets the time go by: an hour in eight seconds.
 func _do_sit(delta: float) -> void:
+	story.daylight.hurry(delta * 14.0)
 	if fposmod(_t, 9.0) < delta:
 		_soothe(1.0)
 		_sweat(3.0)
@@ -895,7 +897,8 @@ func _night_out(e: Dictionary, price: int, what: String, no: String) -> void:
 		return
 	story.profile.pay(-price)
 	if e.do == &"hotel":
-		story.profile.day += 1
+		if story.daylight.hour >= 7.5:
+			story.profile.day += 1
 		story.player.health.reset()
 	story.profile.feel(3.0)
 	var lines: Array = StoryBook.parse("=== out | Out | home\n*\n- (go in)\n  " + what)[0].steps[0].lines

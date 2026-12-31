@@ -42,6 +42,16 @@ static func main() -> Array:
 static var _talk := {}
 
 ## Scenes that aren't missions of the story: phone, strolls, side, chats (data/talk).
+## The light mission m ends in, if it began in `mood`.
+static func last_light(m: Dictionary, mood: String) -> String:
+	for s: Dictionary in m.steps:
+		if s.kind == &"light":
+			mood = s.light
+		for l: Dictionary in s.get("lines", []):
+			if l.kind == &"do" and l.words[0] == "light":
+				mood = l.words[1]
+	return mood
+
 static func talk(file: String) -> Array:
 	if not _talk.has(file):
 		_talk[file] = parse(FileAccess.get_file_as_string("res://data/talk/%s.story" % file))

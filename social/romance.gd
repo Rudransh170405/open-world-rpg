@@ -954,7 +954,8 @@ func _do(act: StringName) -> void:
 			_beat = 0
 			if music != null:
 				music.tender = true
-			story.daylight.set_mood("dusk")
+			if story.daylight.mood == "day":
+				story.daylight.set_mood("dusk")
 			_ask()
 		&"come":
 			invite(id)
@@ -1054,13 +1055,15 @@ func _close_the_door() -> void:
 	_after(2.6, func() -> void:
 		player.visible = false
 		her.visible = false
-		story.daylight.set_mood("day", 3.5)
-		_after(4.2, _the_morning.bind(id)))
+		var today: bool = story.daylight.hour < 8.0   # it was after midnight already
+		story.daylight.go_to(8.0, 3.5)
+		_after(4.2, _the_morning.bind(id, today)))
 
-func _the_morning(id: StringName) -> void:
+func _the_morning(id: StringName, today := false) -> void:
 	player.visible = true
 	her.visible = true
-	story.profile.day += 1
+	if not today:
+		story.profile.day += 1
 	story.profile.feel(4.0)
 	player.health.reset()
 	story.save()

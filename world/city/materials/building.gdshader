@@ -7,7 +7,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform float floor_height = 3.5;
 uniform float bay_width = 3.0;
 // How dark it is: lamps are lit behind the windows (Daylight).
-global uniform float lamps;
+#include "res://world/wet.gdshaderinc"
 uniform vec3 window_color : source_color = vec3(0.16, 0.2, 0.26);
 
 uniform sampler2D plaster : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
@@ -160,8 +160,11 @@ void fragment() {
 	// the sill below it, lighter and with streaks under it
 	float sill = span(cell.x, lo.x - 0.03, hi.x + 0.03, px.x) * span(cell.y, lo.y - 0.045, lo.y, px.y) * wall * glass * step(1.2, high) * step(style, 0.85) * (1.0 - shop);
 	base = mix(base, base * 1.35 + 0.03, sill);
+	// rain runs down the walls in streaks; roofs are wet all over
+	float damp = wet * mix(1.0, 0.45 + 0.55 * smoothstep(0.4, 0.62, texture(plaster, skin / vec2(2.2, 17.0)).r), wall);
+	base *= 1.0 - 0.34 * damp;
 	ALBEDO = mix(base, pane, w);
-	ROUGHNESS = mix(mix(0.92, tn.a, 0.6), 0.07 + 0.08 * h, w);
+	ROUGHNESS = mix(mix(mix(0.92, tn.a, 0.6), 0.42, damp * 0.8), 0.07 + 0.08 * h, w);
 	SPECULAR = mix(0.3, 0.85, w);
 	// the relief, laid on by hand: these meshes have no tangents
 	vec2 bump = (tn.xy * 2.0 - 1.0) * (1.0 - w) * 0.9;

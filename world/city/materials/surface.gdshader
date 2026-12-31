@@ -4,6 +4,8 @@ shader_type spatial;
 // CellBuilder.ASPHALT), and the grain is laid on in world space, so no mesh needs coordinates.
 render_mode diffuse_burley, specular_schlick_ggx;
 
+#include "res://world/wet.gdshaderinc"
+
 uniform sampler2D asphalt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_n : filter_linear_mipmap, repeat_enable, hint_default_white;
 uniform sampler2D meadow : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -69,13 +71,32 @@ void fragment() {
 			base = mix(base * 0.8, tar * 1.3, smoothstep(0.50, 0.62, texture(plaster, at / 1.7).g) * 0.65);
 		}
 	}
+	// rain: everything porous is darker, streets and slabs shine, water stands where it is low
+	float open_ = flat_ ? 1.0 : 0.6;
+	float pool = 0.0;
+	if (wet > 0.01) {
+		float green = step(tone.r * 1.15, tone.g) * step(tone.b * 1.15, tone.g);
+		if (flat_ && green < 0.5) {
+			float low = low_places(at);
+			pool = puddle(low);
+			vec2 rings = pool > 0.01 && rain > 0.01 ? drop_rings(at) : vec2(0.0);
+			bump = mix(bump * mix(1.0, 0.45, wet), vec3(rings * 0.07, 1.0), pool);
+			metal *= 1.0 - pool;
+		}
+		base *= mix(1.0, mix(0.5, 0.82, max(green, metal)), wet * open_);
+		base = mix(base, base * 0.55, pool);
+		rough = mix(rough, mix(mix(most > 0.38 ? 0.5 : 0.34, 0.7, green), 0.05, pool), wet * open_);
+	}
 	ALBEDO = base;
 	ROUGHNESS = rough;
 	METALLIC = metal;
-	SPECULAR = 0.4;
+	SPECULAR = mix(0.4, most > 0.38 ? 0.35 : 0.6, wet * open_);
 	vec3 n = world_normal;
 	if (flat_) {
 		n = normalize(vec3(bump.x * 0.8, 1.0, bump.y * 0.8));
+	}
+	if (flat_ && wet > 0.03 && lamps > 0.1) {
+		EMISSION = lamp_glints(world_pos, normalize(mix(vec3(0.0, 1.0, 0.0), n, 0.5)), normalize(world_pos - CAMERA_POSITION_WORLD), pool);
 	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz) * (FRONT_FACING ? 1.0 : -1.0);
 }

@@ -6,6 +6,7 @@ render_mode cull_disabled, diffuse_burley, specular_disabled;
 
 uniform sampler2D sheet : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float wind = 1.0;
+global uniform float wet;
 
 varying vec3 crown;
 varying float hue;
@@ -28,7 +29,7 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(sheet, UV);
 	vec3 tone = mix(vec3(0.52, 0.60, 0.46), vec3(0.80, 0.74, 0.58), hue);
-	ALBEDO = t.rgb * mix(vec3(0.9), tone, step(0.01, COLOR.r)) * mix(0.58, 1.1, COLOR.g);
+	ALBEDO = t.rgb * mix(vec3(0.9), tone, step(0.01, COLOR.r)) * mix(0.58, 1.1, COLOR.g) * (1.0 - 0.22 * wet);
 	float grain = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715))));
 	ALPHA = t.a * step(grain, smoothstep(3.0, 5.2, near) + 0.001);
 	ALPHA_SCISSOR_THRESHOLD = 0.42;

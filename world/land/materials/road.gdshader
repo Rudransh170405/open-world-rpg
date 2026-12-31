@@ -2,12 +2,16 @@ shader_type spatial;
 // The roads outside the city. UV = metres (across from the middle, along); COLOR.r = 0 highway,
 // 0.5 lane, 1 dirt track. Lies on the ground and is pulled a little towards the camera, so the
 // ground's coarser far mesh never comes through.
+#include "res://world/wet.gdshaderinc"
 uniform sampler2D asphalt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D asphalt_n : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D earth : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D earth_n : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 
+varying vec3 world_pos;
+
 void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	float d = length(v.xyz);
 	v.xyz *= 1.0 - clamp((d - 25.0) * 0.00012, 0.0, 0.035);
@@ -52,9 +56,21 @@ void fragment() {
 	float edge = wide - x + (texture(earth, UV / 2.3).g - 0.35) * 0.9;
 	if (edge < 0.06) discard;
 	c = mix(e * 0.9, c, smoothstep(0.06, 0.3, edge));
+	float pool = 0.0;
+	rough = clamp(rough, 0.55, 1.0);
+	if (wet > 0.01) {
+		// in the ruts of a track and along the wheels water stands first
+		float low = low_places(UV) + 0.12 * smoothstep(0.55, 0.0, abs(abs(x - wide * 0.5) - 0.8)) + 0.1 * step(0.75, kind);
+		pool = puddle(low) * smoothstep(0.1, 0.5, edge);
+		c *= mix(1.0, 0.56, wet) * mix(1.0, 0.6, pool);
+		rough = mix(rough, mix(kind > 0.75 ? 0.85 : 0.32, 0.05, pool), wet);
+		vec2 rings = pool > 0.01 && rain > 0.01 ? drop_rings(UV) : vec2(0.0);
+		n = mix(mix(n, vec3(0.5, 0.5, 1.0), wet * 0.5), vec3(0.5 + rings * 0.05, 1.0), pool);
+		EMISSION = lamp_glints(world_pos, vec3(0.0, 1.0, 0.0), normalize(world_pos - CAMERA_POSITION_WORLD), pool);
+	}
 	ALBEDO = c;
 	NORMAL_MAP = n;
 	NORMAL_MAP_DEPTH = 0.7;
-	ROUGHNESS = clamp(rough, 0.55, 1.0);
-	SPECULAR = 0.35;
+	ROUGHNESS = rough;
+	SPECULAR = mix(0.35, kind > 0.75 ? mix(0.2, 0.5, pool) : 0.6, wet);
 }

@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled, shadows_disabled;
 uniform sampler2D sheet : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 walker;
+global uniform float wet;
 varying float up;
 varying float tone;
 varying float shade;
@@ -28,6 +29,7 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(sheet, UV);
 	ALBEDO = t.rgb * mix(0.42, 0.92, up) * mix(vec3(0.72, 0.78, 0.62), vec3(0.98, 0.90, 0.72), tone) * mix(vec3(1.0), vec3(0.42, 0.58, 0.45), shade);
+	ALBEDO *= 1.0 - 0.2 * wet;
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.4;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);

@@ -26,6 +26,7 @@ var hud: StoryHud
 var stage: Stage
 var runner: MissionRunner
 var daylight: Daylight
+var weather: Weather
 var talk: StreetTalk
 var trouble: Trouble
 var pastimes: Pastimes            ## what he does because he feels like it
@@ -42,6 +43,7 @@ var _car_seen := false
 var _idle := 0.0
 var _calm := 9.0
 var _chatter := 0.0
+var _own_time := 0.0              ## s since the story last held the light
 
 ## Things the narrator says once, when they happen for the first time.
 const REMARKS := {
@@ -60,6 +62,8 @@ const REMARKS := {
 	&"dance": "I've seen storks land with more grace. But he went back. That's the thing about him. He went back.",
 	&"country": "He'd lived there all his life, and he'd never once gone past the last bus stop. There was a lot of it, he said. Of the outside.",
 	&"swim": "He swam as if he'd learned it from a book. But he swam.",
+	&"rain": "It rains a good deal there. He'd tell you he doesn't mind it. He minds it.",
+	&"storm": "He counted the seconds between the flash and the bang. Everybody does. I still do.",
 	&"mountain": "You can see the whole city from up there. He looked for his own window. He says that he found it.",
 }
 ## What the narrator says outside the scripts: the flat, the trainer.
@@ -75,6 +79,15 @@ func _ready() -> void:
 	if world != null:
 		daylight.setup(world)
 	daylight.player = player
+	daylight.new_day.connect(func() -> void: profile.day += 1)
+	weather = Weather.new()
+	weather.name = "Weather"
+	weather.focus = player
+	weather.light = daylight
+	if world != null:
+		weather.ground = world.get_node_or_null("Terrain3D") as Node3D
+	add_child(weather)
+	daylight.weather = weather
 	hud = StoryHud.new()
 	hud.name = "StoryHud"
 	hud.profile = profile
@@ -88,6 +101,7 @@ func _ready() -> void:
 	stage.profile = profile
 	stage.music = music
 	stage.daylight = daylight
+	stage.weather = weather
 	add_child(stage)
 	stage.setup()
 	if population != null:
@@ -134,6 +148,7 @@ func _ready() -> void:
 	profile.changed.connect(apply_body)
 	if save_path != "" and profile.read(save_path):
 		_catch_up()
+		daylight.go_to(profile.hour, 0.01)
 		if not on_hold:
 			_resume()
 	Voice.enabled = profile.voices
@@ -183,7 +198,7 @@ func start_new(skip_day: bool) -> void:
 	profile.voices = keep
 	if skip_day:
 		_skip_day()
-		daylight.set_mood("day")
+		daylight.go_to(profile.hour)
 	else:
 		profile.set_flag("ordinary")
 		begin(next_mission())
@@ -194,6 +209,8 @@ func _exit_tree() -> void:
 	save()
 
 func save() -> void:
+	if daylight != null:
+		profile.hour = daylight.hour
 	if save_path != "":
 		profile.write(save_path)
 
@@ -231,8 +248,36 @@ func begin(m: Dictionary, career := &"") -> void:
 		_heart()
 		profile.mission = m.id
 		profile.step = 0
+		_light_for(m)
 	save()
 	runner.start(m)
+
+## The main story keeps its own time of day: it begins in the light the part before it ended in.
+func _light_for(m: Dictionary) -> void:
+	var mood := "day"
+	for b: Dictionary in StoryBook.main():
+		if b.id == m.id:
+			break
+		mood = StoryBook.last_light(b, mood)
+	if mood in ["day", "dusk", "night"]:
+		daylight.set_mood(mood, 5.0)
+
+## Nobody holds the light any more: the clock goes on. In the main story the weather is what the
+## script says.
+func _time_goes_on(delta: float) -> void:
+	daylight.running = not on_hold
+	weather.quiet = on_hold or runner.active() and job == &""
+	var holds := on_hold or runner.active() or stage.playing or stage.flying() or romance.talking != &""
+	_own_time = 0.0 if holds else _own_time + delta
+	if daylight.held and _own_time > 1.2:
+		daylight.release()
+	if _own_time > 1.2 and weather.forced != &"":
+		weather.forced = &""
+		weather.hang = false
+	if population != null:
+		var h := daylight.hour
+		var night := smoothstep(21.5, 24.0, h) if h > 12.0 else 1.0 - smoothstep(4.5, 7.0, h)
+		population.share = 1.0 if holds and job == &"" else (1.0 - 0.45 * night) * (1.0 - 0.4 * Weather.rain_now)
 
 ## Who he loves most, for the scenes that ask (heart_ID, or heart_none).
 func _heart() -> void:
@@ -250,6 +295,7 @@ func _heart() -> void:
 func _resume() -> void:
 	var m := next_mission()
 	if profile.mission != "" and not m.is_empty() and m.id == profile.mission:
+		_light_for(m)
 		runner.start.call_deferred(m, clampi(profile.step, 0, m.steps.size() - 1))
 
 func _on_step(i: int) -> void:
@@ -284,8 +330,6 @@ func _on_finished(m: Dictionary) -> void:
 		begin.call_deferred(next_mission())
 	elif m.id == "m01":
 		remark.call_deferred(&"free")
-	if daylight.mood != "day" and next_mission().is_empty():
-		daylight.set_mood("day")
 	save()
 	mission_done.emit(m.id)
 
@@ -302,8 +346,10 @@ func on_respawn() -> void:
 
 func _process(delta: float) -> void:
 	_watch(delta)
+	_time_goes_on(delta)
 	if population != null:
 		population.empty = daylight.mood == "other"
+	hud.clock = "" if daylight.held else "%s, %s" % [daylight.clock(), Weather.SHOWN[weather.shown()]]
 	hud.hidden = stage.playing or romance.talking != &""
 	_calm += delta
 	if busy():
@@ -416,6 +462,8 @@ func _watch(delta: float) -> void:
 		remark(&"country")
 		if at.distance_to(Places.pos(&"viewpoint")) < 40.0:
 			remark(&"mountain")
+	if not Flat.inside(at) and Weather.rain_now > 0.5:
+		remark(&"storm" if weather.now.rain > 0.95 and profile.has("said_rain") else &"rain")
 	if profile.money >= 500:
 		remark(&"rich")
 	if profile.humanity < 28.0:
@@ -479,14 +527,16 @@ func _come() -> void:
 
 ## At home: sleep until morning or until night.
 func rest() -> void:
-	var lines := StoryBook.parse("=== home | Home | home\n*\n-- Two rooms, one window, and a kettle that still works.\n- (sleep until morning)\n  ( fade )\n  ( light day )\n  -- He slept. For once nobody whispered.\n- (sleep until dark)\n  ( fade )\n  ( light night )\n  -- He woke when the lamps came on.\n- (not now)")[0].steps[0].lines as Array
-	lines[1].options[0].act = _slept
-	lines[1].options[1].act = _slept
+	var lines := StoryBook.parse("=== home | Home | home\n*\n-- Two rooms, one window, and a kettle that still works.\n- (sleep until morning)\n  ( fade )\n  ( light morning )\n  -- He slept. For once nobody whispered.\n- (sleep until dark)\n  ( fade )\n  ( light night )\n  -- He woke when the lamps came on.\n- (not now)")[0].steps[0].lines as Array
+	lines[1].options[0].act = _slept.bind(7.5)
+	lines[1].options[1].act = _slept.bind(22.0)
 	remark.call_deferred(&"night")
 	stage.play(lines, {})
 
-func _slept() -> void:
-	profile.day += 1
+## Until hour h: the next day, if that hour is over today.
+func _slept(h: float) -> void:
+	if daylight.hour >= h:
+		profile.day += 1
 	profile.feel(2.0)
 	player.health.reset()
 	save()
@@ -550,8 +600,6 @@ func pick_entry(id: StringName) -> void:
 			Voice.enabled = profile.voices
 		&"abort":
 			runner.abort()
-			if job == &"":
-				daylight.set_mood("day")
 			job = &""
 			profile.mission = ""
 			profile.step = 0

@@ -21,6 +21,7 @@ const SPOT_RANGE := 90.0
 const KEEPER := 45.0              ## m, by so much sooner a shopkeeper comes than anybody else
 
 @export var max_peds := 40            ## adjustable: --peds=N on the command line
+var share := 1.0                       ## of them: fewer at night and in the rain (Story)
 var empty := false: set = _set_empty   ## nobody about (the other side of a crack)
 var player: Node3D
 var streamer: WorldStreamer
@@ -142,6 +143,7 @@ func _tier() -> void:
 func _fill_spots() -> void:
 	if streamer == null:
 		return
+	_seek_shelter()
 	_age += 0.4
 	var here := player.global_position
 	var used := 0
@@ -162,15 +164,15 @@ func _fill_spots() -> void:
 		for s in v.spots:
 			i += 1
 			var d := (s.pos as Vector3).distance_to(here)
-			if d < SPOT_RANGE and not _at_spot.has(i) and _age >= float(_free_at.get(i, 0.0)) and streamer.is_active(WorldGrid.cell_of(s.pos)):
+			if d < SPOT_RANGE and not _at_spot.has(i) and _age >= float(_free_at.get(i, 0.0)) and not (Weather.rain_now > 0.25 and not sheltered(s.pos)) and streamer.is_active(WorldGrid.cell_of(s.pos)):
 				var keeps: bool = s.get("keeper", false)   # behind a counter: a shop he walks into isn't empty
 				if _age <= 4.0 or (d >= (5.0 if keeps else 14.0) and not _seen(s.pos)) or keeps and (d > 30.0 or d > 5.0 and _behind_walls(s.pos)):
 					open.append([d - (KEEPER if keeps else 0.0), i, s])
-	var quota := int(max_peds * SPOT_SHARE) - used
+	var quota := int(room_for() * SPOT_SHARE) - used
 	_kept = clampi(open.size(), 0, maxi(quota, 0))   # the street leaves them these places
 	if open.is_empty():
 		return
-	var room := mini(quota, max_peds - peds.size())
+	var room := mini(quota, room_for() - peds.size())
 	if room <= 0:
 		if quota <= 0:
 			_release_far_spot()
@@ -190,6 +192,25 @@ func _fill_spots() -> void:
 		(e.get_node("Brain") as PedController).start_task(s)
 		_at_spot[row[1]] = e
 		made += 1
+
+func room_for() -> int:
+	return roundi(max_peds * share)
+
+## Is there a roof over p?
+func sheltered(p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.9, p + Vector3.UP * 40.0, Layers.WORLD_STATIC)
+	return not player.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+## Whoever sits or trains out in the rain gets up and goes.
+func _seek_shelter() -> void:
+	if Weather.rain_now < 0.25:
+		return
+	for k: int in _at_spot:
+		var p: CharacterPawn = _at_spot[k] if is_instance_valid(_at_spot[k]) else null
+		var b := p.get_node_or_null(^"Brain") as PedController if p != null else null
+		if b != null and b.state == PedController.State.TASK and not b.spot.is_empty() and not b.spot.get("keeper", false) and not p.has_meta(&"story") and not sheltered(b.spot.pos):
+			b.leave_spot()
+			return   # one after the other
 
 ## Every place is taken: the one furthest away (out of sight, well behind the player) goes, so the
 ## venue he walks up to fills (at the next look).
@@ -229,18 +250,20 @@ func _release_far_walker() -> void:
 
 func _spawn() -> void:
 	var n := peds.size() + _kept
-	if n >= max_peds:
+	if n >= room_for():
+		if n > room_for() + 2:   # it began to rain, or it got late: they go home, unseen
+			_release_far_walker()
 		return
 	if streamer == null:
 		return
 	var made := 0
 	for tries in 30:
-		if made >= PER_TICK or n + made >= max_peds:
+		if made >= PER_TICK or n + made >= room_for():
 			break
 		var at := Sidewalks.random_spot(player.global_position, SPAWN_MIN, SPAWN_MAX, _rng)
 		if at.is_empty() or _seen(at.pos) or not streamer.is_active(WorldGrid.cell_of(at.pos)):
 			continue   # only cells with ground collision: others would drop people into the void
-		made += _spawn_group(at, max_peds - n - made)
+		made += _spawn_group(at, room_for() - n - made)
 
 ## People come as they do in a street: mostly alone, some in pairs walking together, some
 ## standing in a small group talking. Returns how many were made.

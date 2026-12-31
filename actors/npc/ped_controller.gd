@@ -32,6 +32,8 @@ var rng := RandomNumberGenerator.new()
 var transitions := 0
 var yelled := false
 var habit := 0
+var umbrella := false            ## has one with him
+var _rainy := false
 var waypoints := PackedVector3Array()   ## walk between these instead of the pavement network
 var network := false             ## the city's pavement network is there to walk on
 var at_node := Vector4i.ZERO     ## last corner passed
@@ -75,6 +77,7 @@ func possess(p: CharacterPawn) -> void:
 		w.append(h[2])
 	habit = rng.rand_weighted(w)
 	side = rng.randf_range(0.3, 1.6)
+	umbrella = rng.randf() < 0.6
 	if anim != null:
 		anim.pace = rng.randf_range(0.93, 1.07)
 
@@ -166,6 +169,19 @@ func _walk() -> void:
 	_go(State.WALK)
 	_clip = HABITS[habit][0]
 	_hold = HABITS[habit][1]
+	_rainy = wet_through()
+	if _rainy and laps.is_empty():   # under the umbrella, or quickly home
+		_clip = "walk_text" if umbrella else "walk_fast_01"
+		_hold = &"brolly" if umbrella else &""
+
+## It rains hard enough to do something about it.
+static func wet_through() -> bool:
+	return Weather.rain_now > 0.2
+
+## Gets up from the place he holds.
+func leave_spot() -> void:
+	spot = {}
+	_t = 0.0
 
 func _physics_process(delta: float) -> void:
 	if pawn == null or not is_instance_valid(pawn):
@@ -240,7 +256,7 @@ func _animate() -> void:
 			elif _wait > 0.0 or pawn.velocity.length() < 0.05:
 				anim.play(IDLES[habit % IDLES.size()])
 		State.CHAT:
-			anim.hold(&"")
+			anim.hold(&"brolly" if umbrella and wet_through() else &"")
 			anim.play(chat.clip_for(self) if chat != null else "idle_neutral_01", -1.0, 0.6)
 		_:
 			anim.hold(_hold)
@@ -267,6 +283,8 @@ func _decide() -> void:
 					_hold = &""
 		State.WALK:
 			_dodge = _way_round()
+			if _rainy != wet_through():
+				_walk()
 			if friend != null:
 				_follow_friend()
 				return
@@ -326,6 +344,9 @@ func _task() -> void:
 		_t = anim.length(_clip) / anim.pace if anim != null else 5.0
 
 func _stop_for_something() -> void:
+	if _rainy:   # not in this weather
+		_next_goal()
+		return
 	var s: Array = STOPS[rng.randi() % STOPS.size()]
 	if HABITS[habit][1] == &"phone":   # already on the phone: stands still with it for a moment
 		s = STOPS[4 + rng.randi() % 3]

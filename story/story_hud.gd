@@ -10,6 +10,7 @@ var profile: Profile
 var player: Node3D
 var hidden := false
 var title := ""
+var clock := ""                  ## "14:20, rain"
 var task := ""
 var detail := ""
 var target := Vector3.INF
@@ -101,8 +102,10 @@ func _draw() -> void:
 	_canvas.draw_rect(Rect2(s.x - 144, 48, 1.2 * profile.humanity, 6), VIOLET.lerp(Color(1, 0.9, 0.75), profile.humanity / 100.0))
 	var m := "human: %s" % profile.mood()
 	_text(Vector2(s.x - _width(m, 13) - 24, 71), m, 13, Color(0.9, 0.86, 0.9))
+	if clock != "":
+		_text(Vector2(s.x - _width(clock, 13) - 24, 88), clock, 13, Color(0.82, 0.86, 0.92))
 	if task != "":
-		var y := 104.0
+		var y := 114.0
 		if title != "":
 			_text(Vector2(s.x - _width(title, 15) - 24, y), title, 15, GOLD)
 			y += 22

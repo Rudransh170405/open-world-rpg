@@ -209,6 +209,7 @@ func _settings() -> void:
 	_slider("Cars driving", "cars", 0, 20, 2, "%d", 1.0)
 	_slider("Grass", "grass", 0.0, 1.5, 0.25, "%d%%", 100.0)
 	_picture()
+	_weather()
 	if story != null:
 		_check("Spoken lines", story.profile.voices, func(on: bool) -> void:
 			story.profile.voices = on
@@ -218,6 +219,12 @@ func _settings() -> void:
 	_check("Full screen", bool(Settings.get_value("full")), func(on: bool) -> void: _set_value("full", on))
 	_gap(8)
 	_button("Back", show_page.bind("main"))
+
+func _weather() -> void:
+	var now := clampi(int(Settings.get_value("weather")), 0, Weather.CHOICE.size() - 1)
+	_button("Weather:  " + Weather.CHOICE[now], func() -> void:
+		_set_value("weather", (now + 1) % Weather.CHOICE.size())
+		show_page("settings"))
 
 func _picture() -> void:
 	var now := Graphics.level()
@@ -238,7 +245,7 @@ func _continue() -> void:
 	game.player.teleport(game._spawn.global_position, game._spawn.global_rotation.y)
 	game.rig.yaw = game._spawn.global_rotation.y
 	game.streamer.prime()
-	story.daylight.set_mood("day", 0.01)
+	story.daylight.go_to(story.profile.hour, 0.01)
 	close()
 	story.go_on()
 
