@@ -24,6 +24,7 @@ const WON_FOR := 8.0            ## s after a win that counts as "just won" (for 
 @export var pawn_path: NodePath = ^".."
 var pawn: CharacterPawn
 var in_fight := false
+var fought := false              ## there has been one
 var calm_time := 0.0            ## s since the last fight ended (or since spawning)
 var since_won := INF            ## s since the last win
 var crowd := 0                  ## npcs within CROWD_RANGE at the last scan
@@ -107,6 +108,7 @@ func _count_crowd() -> int:
 	return n
 
 func _start() -> void:
+	fought = true
 	if not in_fight:
 		in_fight = true
 		fight_started.emit()

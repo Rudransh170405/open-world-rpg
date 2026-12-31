@@ -139,6 +139,9 @@ func _draw_marks() -> void:
 			_marks.draw_circle(c, r, Color(StoryHud.RED, 0.25), true, -1.0, true)
 	for o: Array in hud.offers:
 		_dot(o[0], 4.0 if o.size() > 3 else 2.5, o[2])
+	var his: VehiclePawn = game.story.own_life.garage.car()
+	if his != null and his.driver == null:
+		_dot(his.global_position, 3.5, Garage.MARK)
 	for p in hud.points:
 		_dot(p, 3.5, StoryHud.VIOLET)
 	for n in get_tree().get_nodes_in_group(&"enemies"):

@@ -65,6 +65,8 @@ func _go() -> void:
 			"course": await _course(st, w)
 			"wear": await _wear(st, w)
 			"flat": await _flat(st, w)
+			"cars": await _cars(st, w)
+			"ring": await _ring(st, StringName(w[1]))
 			"fall": await _fall(st, w)
 			"mini": await _mini(st, w)
 			"hold": await _hold(st, w)
@@ -703,3 +705,85 @@ func _flat(st: Story, w: PackedStringArray) -> void:
 			main.rig.pitch = -0.15
 		await _frames([8, 14, 22, 30, 50, 60][i])
 		await _shot("flat_%s_%d" % [w[1], i])
+
+## cars [spray]: the ones for sale, and a new colour
+func _cars(st: Story, w: PackedStringArray) -> void:
+	st.profile.pay(3000)
+	var g := st.own_life.garage
+	var v: Venues = Garage.stations()[0]
+	st.player.teleport(v.at(Garage.LOT + Vector3(9, 0, 6)), v.yaw(270.0))
+	await _frames(90)
+	for i in 200:
+		if not g.lot.is_empty():
+			break
+		await _frames(2)
+	await _frames(40)
+	main.rig.yaw = st.player.rotation.y
+	main.rig.pitch = -0.2
+	await _frames(20)
+	await _shot("cars_row")
+	st.player.teleport(v.at(Garage.LOT + Vector3(3.4, 0, Garage.GAP * 2)), v.yaw(270.0))
+	main.rig.yaw = st.player.rotation.y
+	await _frames(20)
+	await _shot("cars_near")
+	await _frames(100)
+	g.look_at(2)
+	await _frames(60)
+	await _shot("cars_deal")
+	g.buy(2, 100)
+	st.stage.stop()
+	await _frames(10)
+	if w.size() < 2:
+		return
+	g._spray(Garage.COLOURS.yellow)
+	st.pastimes.begin(st.pastimes._next)
+	for i in 200:
+		await _frames(1)
+		if st.pastimes.phase == &"do":
+			break
+	for i in 5:
+		st.pastimes.hit()
+		await _frames([45, 60, 80, 85, 80][i])
+		main.rig.yaw = st.player.rotation.y + [0.9, -0.9, 0.6, 2.2, 0.0][i]
+		await _frames(3)
+		await _shot("cars_spray_%d" % i)
+
+## ring WHO: she rings, he answers; then she is up in his flat
+func _ring(st: Story, id: StringName) -> void:
+	st.romance.rel(id).scene = 3
+	st.romance.rel(id).love = 55.0
+	var ph := st.own_life.phone
+	st.player.teleport(Stairwell.doorstep() + Vector3.UP * 0.1)
+	await _frames(60)
+	ph.ring(id, &"visit")
+	await _frames(30)
+	await _shot("ring_a")
+	ph.answer()
+	await _frames(80)
+	await _shot("ring_b")
+	st.stage.stop()
+	ph.comes_over(id)
+	for i in 100:
+		await _frames(2)
+		if st.romance.her_pawn(id) != null and Flat.inside(st.romance.her_pawn(id).global_position):
+			break
+	st.player.teleport(Flat.mark(&"door")[0], Flat.mark(&"door")[1])
+	main.rig.yaw = 0.95
+	main.rig.pitch = -0.15
+	await _frames(70)
+	await _shot("ring_c")
+	await _frames(100)
+	await _shot("ring_c2")
+	st.own_life.gets(&"guitar")
+	await _frames(100)
+	var e: Dictionary = st.own_life.at_home().filter(func(x: Dictionary) -> bool: return x.do == &"guitar")[0]
+	st.pastimes.begin(e)
+	await _frames(150)
+	st.own_life.pleased(&"song")
+	main.rig.yaw = st.player.rotation.y + 2.6
+	await _frames(40)
+	await _shot("ring_d")
+	st.pastimes.quit()
+	st.romance.start_talk(id)
+	await _frames(60)
+	await _shot("ring_e")

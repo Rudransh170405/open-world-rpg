@@ -381,7 +381,10 @@ func _process(delta: float) -> void:
 		romance.claimed = stage.playing or pastimes.active() or player.health.dead
 		return
 	if Input.is_action_just_pressed("phone") and hud.journal.is_empty() and InputContexts.is_active(InputContexts.Context.ON_FOOT):
-		call_somebody()
+		if own_life.phone.who != &"":
+			own_life.phone.answer()
+		else:
+			call_somebody()
 		return
 	if Input.is_action_just_pressed("ideas") and hud.journal.is_empty() and InputContexts.is_active(InputContexts.Context.ON_FOOT) and runner._on_foot() and not romance._enemies_near(18.0):
 		pastimes.ideas()
@@ -442,6 +445,9 @@ func _look_for_offers() -> void:
 		shown.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pos.distance_squared_to(player.global_position) < b.pos.distance_squared_to(player.global_position))
 		for o: Dictionary in shown.slice(0, 4):
 			hud.offers.append([o.pos, o.text, o.color])
+	var his := own_life.garage.car()
+	if his != null and his.driver == null and runner._on_foot() and his.global_position.distance_to(player.global_position) < 60.0:
+		hud.offers.append([his.global_position + Vector3.UP, "your car", Garage.MARK])
 	if not runner.active() and player.global_position.y < 4.0 and player.global_position.distance_to(Stairwell.doorstep()) < 90.0:
 		hud.offers.append([Stairwell.doorstep(), "your house: up the stairs", Color(0.7, 0.9, 1)])
 
@@ -507,9 +513,14 @@ func contacts() -> Array:
 ## P: whom he can ring up.
 func call_somebody() -> void:
 	var opts: Array = []
-	for c: Array in contacts().slice(0, 6):
+	if own_life.garage.park() != null:
+		opts.append({text = "(the petrol station: have my car brought)", when = "", fx = "", lines = [{kind = &"do", words = ["sfx", "phone_ring"], when = ""}, {kind = &"do", words = ["wait", "1.1"], when = ""}, {kind = &"choice", options = own_life.garage.calls()}]})
+	for c: Array in contacts():
 		opts.append({text = "(call %s)" % c[1], when = "", fx = "", lines = [{kind = &"do", words = ["sfx", "phone_ring"], when = ""}, {kind = &"do", words = ["wait", "1.1"], when = ""}] + _call(c[0])})
+	if opts.size() > 6:
+		opts = opts.slice(0, 5) + [{text = "(somebody else)", when = "", fx = "", lines = [{kind = &"choice", options = opts.slice(5)}]}]
 	opts.append({text = "(put it away)", when = "", fx = "", lines = []})
+	stage.names[&"SELLER"] = "The car dealer"
 	stage.on_phone = true
 	stage.play([{kind = &"tell", text = CALL, when = ""}, {kind = &"choice", options = opts}], {})
 
@@ -529,6 +540,9 @@ func _call(who: StringName) -> Array:
 	var opts: Array = [{text = a[0], when = "", fx = "", lines = [say.call(who, a[1])]}, {text = b[0], when = "", fx = "", lines = [say.call(who, b[1])]}]
 	if r.scene >= Romance.COMPANION_FROM and romance.with_him != id and not runner.active():
 		opts.append({text = Lovers.COME[id][0], when = "", fx = "", lines = [say.call(who, Lovers.COME[id][1])], act = func() -> void: _coming = id})
+	if r.dating() and own_life.phone.guest.is_empty() and own_life.phone.meet.is_empty() and romance.with_him != id and not Flat.inside(player.global_position):
+		opts.append({text = Calls.OVER, when = "", fx = "", lines = [say.call(who, Calls.OVER_YES)], act = own_life.phone.comes_over.bind(id)})
+	own_life.phone.met(id)
 	var hello: String = Lovers.DEAR[id][n % Lovers.DEAR[id].size()] if r.dating() else d.hello[n % d.hello.size()]
 	return [say.call(who, hello), {kind = &"choice", options = opts}]
 

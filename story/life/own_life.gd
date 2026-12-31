@@ -10,11 +10,14 @@ const SAID := {
 	&"guitar": "Four chords. You'd be surprised how far you get in life with four chords.",
 	&"record": "The people downstairs knocked on the ceiling. Then he heard them put on the same record.",
 	&"paint": "He'd got it on his elbows, on his ear, and on the ceiling. But the room looked like somebody lived there.",
+	&"spray": "Not a professional job. You could see where he'd sneezed. But it was his colour, and his car.",
 	&"plant": "It had a new leaf. Only a small one. He rang nobody about it, but he thought about ringing somebody.",
 }
 
 var story: Story
 var things: FlatThings
+var garage: Garage
+var phone: Ringing
 var _day := -1
 var _playing := ""               ## the record that is on
 
@@ -26,6 +29,18 @@ func _ready() -> void:
 		things = FlatThings.new()
 		things.name = "Things"
 		story.flat.add_child(things)
+	garage = Garage.new()
+	garage.name = "Garage"
+	garage.story = story
+	garage.life = self
+	garage.brings_home = story.auto
+	add_child(garage)
+	phone = Ringing.new()
+	phone.name = "Ringing"
+	phone.story = story
+	phone.life = self
+	phone.auto = story.auto
+	add_child(phone)
 	story.profile.changed.connect(_look_again)
 	_look_again()
 
@@ -173,11 +188,31 @@ func at_home() -> Array:
 			break
 	return out
 
+## Where he can spend his money, for the I menu: the nearest one goes on the map.
+const SHOPS := [["shirts and shorts", "TAILOR"], ["shoes", "SHOES"], ["a haircut", "BARBER"], ["things for the flat", "SECOND HAND"], ["a guitar", "GUITARS"], ["records", "RECORDS & TAPES"], ["paint for the walls", "HARDWARE"]]
+
+func shops() -> Array:
+	var here := story.player.global_position
+	var out: Array = []
+	for s: Array in SHOPS:
+		var best := Vector3.INF
+		for e in PastimePlaces.all():
+			if e.get("menu", "") == s[1] and e.pos.distance_to(here) < best.distance_to(here):
+				best = e.pos
+		if best != Vector3.INF:
+			out.append(_mark(s[0], best))
+	return [_mark("a car", Garage.nearest(here))] + out.slice(0, 3) + [{text = "(more)", when = "", fx = "", lines = [{kind = &"choice", options = out.slice(3) + [{text = "(no, nothing)", when = "", fx = "", lines = []}]}]}]
+
+func _mark(what: String, at: Vector3) -> Dictionary:
+	return {text = "(%s)" % what, when = "", fx = "", lines = [], act = func() -> void:
+		story.hud.waypoint = at
+		story.romance.ui.note("It's on the map")}
+
 # --- company --------------------------------------------------------------------------------------
 
 ## Pancakes for two (`good` sides golden), a song, a record: whoever is there likes it.
-func cooked_for(_good: int) -> void:
-	pass
+func cooked_for(good: int) -> void:
+	phone.likes(&"pancake", 2.0 + good * 2.0)
 
-func pleased(_by: StringName) -> void:
-	pass
+func pleased(by: StringName) -> void:
+	phone.likes(by)

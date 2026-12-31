@@ -94,6 +94,8 @@ func _love() -> void:
 			beats += s.beats
 		for b: Array in beats:
 			_beat(who, b)
+	for l: Array in Calls.spoken():
+		_add(l[0], l[1])
 	for b: Array in Lovers.STREET:
 		_beat("STRANGER", b)
 
@@ -132,6 +134,10 @@ func _street() -> void:
 	for t: String in Hunt.SPOT + Hunt.LOST + Hunt.GIVE_UP + [Hunt.OUT]:
 		_add("GUARD", t)
 		_add("FOE", t)
+	for t: String in Garage.spoken():
+		_add("SELLER", t)
+	for t: String in Garage.ASKS:
+		_add("HIM", t)
 	_add("FOE", Hunt.COLLECTOR)
 	_add("m_sour", Trouble.THIEF)
 	_add("f_sour", Trouble.THIEF)

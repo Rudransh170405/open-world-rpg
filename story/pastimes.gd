@@ -26,7 +26,7 @@ const OWN := {&"horse": preload("res://story/outdoors/riding.gd"), &"boat": prel
 	&"sleep_out": preload("res://story/outdoors/sleeping_out.gd"), &"skip": preload("res://story/outdoors/skipping.gd"), &"photo": preload("res://story/outdoors/snapshot.gd"),
 	&"tin": preload("res://story/outdoors/tin_opening.gd"),
 	&"dress": preload("res://story/life/dressing.gd"), &"cook": preload("res://story/life/cooking.gd"), &"guitar": preload("res://story/life/guitar_playing.gd"),
-	&"water": preload("res://story/life/watering.gd"), &"paint": preload("res://story/life/painting.gd"), &"record": preload("res://story/life/record_playing.gd")}
+	&"water": preload("res://story/life/watering.gd"), &"paint": preload("res://story/life/painting.gd"), &"record": preload("res://story/life/record_playing.gd"), &"spray": preload("res://story/life/spraying.gd")}
 const DANCES := ["dancing_neutral", "dancing_cool", "dancing_silly", "avatar/Hip Hop Dancing"]
 const BLUE := Color(0.6, 0.95, 0.85)
 const SEEN := 17.0                ## m: from here his eye falls on what can be done
@@ -139,7 +139,7 @@ func offers() -> Array:
 		out.append({pos = e.pos, text = e.text, act = begin.bind(e), color = BLUE, far = false, near = e.near, quiet = e.get("quiet", false)})
 	for m in more:
 		for e: Dictionary in m.call():
-			out.append({pos = e.pos, text = e.text, act = begin.bind(e), color = BLUE, far = false, near = e.near, quiet = e.get("quiet", false)})
+			out.append({pos = e.pos, text = e.text, act = e.act if e.has("act") else begin.bind(e), color = BLUE, far = false, near = e.near, quiet = e.get("quiet", false)})
 	return out
 
 func _taken(seat: Vector3) -> bool:
@@ -185,6 +185,8 @@ func ideas() -> void:
 		opts.append({text = "(look at the animal pictures)", when = "", fx = "", lines = [], act = func() -> void: story.stage.ended.connect(func() -> void: outdoors.album.toggle.call_deferred(), CONNECT_ONE_SHOT)})
 	if outdoors != null and outdoors.country != null:
 		opts.append({text = "(get out of the city)", when = "", fx = "", lines = [{kind = &"choice", options = outdoors.ways()}]})
+	if home != null and story.controller != null:
+		opts.append({text = "(spend some money)", when = "", fx = "", lines = [{kind = &"choice", options = home.shops()}]})
 	opts.append({text = "(nothing, go on)", when = "", fx = "", lines = []})
 	story.stage.play([{kind = &"tell", text = THINK, when = ""}, {kind = &"choice", options = opts}], {})
 

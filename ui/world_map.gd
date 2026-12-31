@@ -163,6 +163,15 @@ func _draw_page() -> void:
 			_dot(Vector2(o[0].x, o[0].z), 5.0, o[2])
 			if _zoom > 1.8:
 				_name(Vector2(o[0].x, o[0].z), o[1], 14, o[2])
+	var garage: Garage = game.story.own_life.garage
+	for v: Venues in Garage.stations():
+		_dot(Vector2(v.origin.x, v.origin.z), 2.5, Garage.MARK)
+		if _zoom > 1.8:
+			_name(Vector2(v.origin.x, v.origin.z), "cars for sale", 13, Garage.MARK.lightened(0.3))
+	if garage.car() != null and garage.car().driver == null:
+		var c := garage.car().global_position
+		_dot(Vector2(c.x, c.z), 5.0, Garage.MARK)
+		_name(Vector2(c.x, c.z), "your car", 15, Garage.MARK.lightened(0.3))
 	if hud.target != Vector3.INF:
 		_dot(Vector2(hud.target.x, hud.target.z), 7.0, StoryHud.GOLD)
 	var h: Hunt = game.story.hunt

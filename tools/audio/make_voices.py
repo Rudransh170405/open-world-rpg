@@ -26,6 +26,7 @@ WHO = {
     "VIC": ("af_kore", 1.05, pitch(0.94)), "GUARD": ("am_fenrir", 1.05, ""), "TIBOR": ("am_echo", 1.12, pitch(0.95)),
     "NURSE": ("af_river", 1.12, ""), "PILOT": ("am_liam", 1.12, ""), "RACER": ("am_adam", 1.15, pitch(1.05)),
     "SERGEANT": ("af_alloy", 1.03, pitch(0.95)), "CLIENT": ("bm_lewis", 1.05, pitch(1.05)), "WITNESS": ("af_sarah", 1.0, ""),
+    "SELLER": ("bm_daniel+bm_george", 1.08, pitch(1.03)),
     "FOE": ("am_fenrir", 1.0, pitch(0.88)),
     "SHADE": ("am_onyx", 0.82, pitch(0.84) + ",aecho=0.8:0.7:60|110:0.35|0.25,lowpass=f=3200"),
     "MIRROR": ("am_michael", 0.95, pitch(0.9) + ",aecho=0.8:0.8:35|70:0.4|0.25"),

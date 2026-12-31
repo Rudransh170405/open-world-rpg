@@ -6,6 +6,8 @@ global uniform float lamps;
 global uniform float wet;
 instance uniform float lit = 0.0;       // somebody drives it: lamps on after dark
 instance uniform float stop = 0.0;      // brake lights
+instance uniform vec4 coat_new = vec4(0.0);   // a new colour being sprayed on (rgb, 1 = on)
+instance uniform float coat_to = 0.0;         // from the back up to this z
 uniform vec4 cab;                       // z of the rear window's foot and top, the windscreen's top and foot
 uniform vec4 size;                      // half length, half width, window line, roof
 uniform float hood;
@@ -37,6 +39,9 @@ float box(vec2 p, vec2 c, vec2 h, float r) {
 void fragment() {
 	vec3 col = pow(COLOR.rgb, vec3(2.2));
 	int part = int(round(COLOR.a * 10.0));
+	if (part < 2 || part == 6) {
+		col = mix(col, pow(coat_new.rgb, vec3(2.2)), coat_new.a * smoothstep(0.05, -0.05, at.z - coat_to));
+	}
 	float rough = 0.42;
 	float metal = 0.25;
 	float coat = 1.0;

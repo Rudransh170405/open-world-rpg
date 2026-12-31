@@ -36,6 +36,7 @@ var claimed := false            ## E belongs to the story now
 var save_path := ""             ## empty = nothing is written
 var relations := {}             ## id -> Relationship
 var women := {}                 ## id -> her pawn, while she is in the world
+var elsewhere := {}              ## id -> true: not at her usual place now (Ringing)
 var with_him := &""             ## who comes along
 var companion: CompanionController
 var date := {}                  ## {id, where, seats}: on the way to a date
@@ -227,6 +228,8 @@ func _place_women() -> void:
 		var p := her_pawn(id)
 		if p == null:
 			women.erase(id)
+			if elsewhere.has(id):
+				continue
 			var h := home(id)
 			var d := (h.pos as Vector3).distance_to(player.global_position)
 			if d > SPAWN_RANGE or not population.streamer.is_active(WorldGrid.cell_of(h.pos)):
@@ -760,6 +763,8 @@ func topics() -> Array:
 		elif r.scene >= COMPANION_FROM and not out.any(func(o: Array) -> bool: return o[0] == &"come"):
 			out.append([&"come", "Come with me."])
 	out.append([&"bye", "See you soon."])
+	if Flat.inside(player.global_position):   # up in his flat they stay where they are
+		out = out.filter(func(o: Array) -> bool: return o[0] in Ringing.AT_HOME)
 	return out
 
 func _menu(line: String, mood := "talk") -> void:

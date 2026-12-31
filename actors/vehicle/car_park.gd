@@ -18,6 +18,7 @@ var camera: Camera3D
 var streamer: WorldStreamer
 var own: Array[VehiclePawn] = []   ## cars that don't belong to a spot (the player's first one)
 var cars := {}               ## spot index -> VehiclePawn
+var kept := {}              ## spot index -> true: kept free (his own place, Garage)
 var _moved := {}             ## spot index -> true: he took this one (the spot stays empty)
 var _tick := 0.0
 var _first := true
@@ -80,7 +81,7 @@ func _fill(here: Vector3) -> void:
 	var open: Array = []
 	var spots := CarSpots.all()
 	for i in spots.size():
-		if cars.has(i):
+		if cars.has(i) or kept.has(i):
 			continue
 		var p: Vector3 = spots[i].pos
 		if absf(p.x - here.x) > APPEAR or absf(p.z - here.z) > APPEAR:

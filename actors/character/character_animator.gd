@@ -442,7 +442,7 @@ func _tick_emote(delta: float, speed: float, airborne: bool) -> void:
 		_still = 0.0
 		_idle_wait = IDLE_AGAIN
 		play_emote(HURT_IDLE)
-	elif not fight.in_fight and _still >= IDLE_STILL and _idle_wait <= 0.0 and fight.calm_time < CALM_AFTER:
+	elif not fight.in_fight and _still >= IDLE_STILL and _idle_wait <= 0.0 and fight.fought and fight.calm_time < CALM_AFTER:
 		_still = 0.0
 		_idle_wait = IDLE_AGAIN
 		play_emote(pick(IDLE_FLOURISHES))
