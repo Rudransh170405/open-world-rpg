@@ -24,6 +24,7 @@ const ROAD_PITCH := 128.0
 const ROAD_OFFSET := 64.0                   # road centrelines at 64 + 128k
 const ROAD_WIDTH := 12.0
 const ROAD_EXTENT := 704.0                  # outermost road centreline (ring road)
+const MAP_AT := -720.0                     # corner (x and z) of the city's map picture, a pixel a metre
 const LOT_OFFSET := 29.0                    # lot centres at 128k ± 29
 const LOT_MAX := 44.0                       # widest building footprint (fits between roads)
 const LAMP_SIDE := 7.5                      # lamp posts sit this far from a road centreline

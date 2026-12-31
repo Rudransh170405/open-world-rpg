@@ -32,6 +32,7 @@ var rng := RandomNumberGenerator.new()
 var transitions := 0
 var yelled := false
 var habit := 0
+var dawdles := true             ## stops now and then on the way (to text, to phone)
 var umbrella := false            ## has one with him
 var _rainy := false
 var calling := false             ## tells Meridian about him (Hunt)
@@ -314,7 +315,7 @@ func _decide() -> void:
 					_stop_for_something()
 				else:
 					_next_goal()
-			elif rng.randf() < 0.0012 * (THINK_HZ_CHEAP if not full else 1.0):
+			elif dawdles and rng.randf() < 0.0012 * (THINK_HZ_CHEAP if not full else 1.0):
 				_stop_for_something()
 		State.CHAT:
 			if chat == null or chat.time_left <= 0.0:

@@ -220,6 +220,7 @@ func _settings() -> void:
 		_set_value("hunters", on)
 		if story != null:
 			story.hunt.on = on)
+	_check("Small map", bool(Settings.get_value("minimap")), func(on: bool) -> void: _set_value("minimap", on))
 	_check("Full screen", bool(Settings.get_value("full")), func(on: bool) -> void: _set_value("full", on))
 	_gap(8)
 	_button("Back", show_page.bind("main"))

@@ -137,6 +137,7 @@ func test_people_mind_the_rain() -> bool:
 	var b := without.get_node(^"Brain") as PedController
 	for q: PedController in [a, b]:
 		q.umbrella = q == a
+		q.dawdles = false
 		q.habit = 0
 		q.waypoints = PackedVector3Array([Vector3(12, 0, 90), Vector3(12, 0, 95)])
 	await ticks(150)

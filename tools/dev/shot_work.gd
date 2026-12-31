@@ -12,6 +12,7 @@ extends Node
 ##   spin X Y Z                     what the camera sees there (world), turning once round
 ##   fly FROM TO                    the camera's way over the roofs from one place to another
 ##   menu PAGE MISSION              a page of the menu, with the story done up to MISSION
+##   mini NAME X Z YAW MX MZ [car] [map] [zoom]   the small map with a mark at MX MZ (map: the big one)
 ##   fall X Z YAW                  people hurled and killed there, picture by picture
 ##   hold X Z YAW                  telekinesis: lifted, carried along, thrown
 ##   hunt X Z YAW [MOOD]           Meridian after him there: the call, the men, the car, the search, the map, the one with powers
@@ -59,6 +60,7 @@ func _go() -> void:
 			"fly": await _fly(st, w)
 			"hunt": await _hunt(st, w)
 			"fall": await _fall(st, w)
+			"mini": await _mini(st, w)
 			"hold": await _hold(st, w)
 		print("shots: ", a)
 	get_tree().quit()
@@ -184,6 +186,33 @@ func _land(st: Story, w: PackedStringArray) -> void:
 	if what == "car":
 		main.controller.try_exit_vehicle()
 	await _frames(3)
+
+func _mini(st: Story, w: PackedStringArray) -> void:
+	var at := Vector3(float(w[2]), 0, float(w[3]))
+	var yaw := deg_to_rad(float(w[4]))
+	at.y = main.country.ground(at) + 0.2
+	st.stage.bring(at)
+	st.player.teleport(at, yaw)
+	main.rig.yaw = yaw
+	await _frames(20)
+	if "car" in w:
+		var car := CarModel.make(&"suv")
+		main.world.get_node("Actors").add_child(car)
+		car.global_transform = Transform3D(Basis(Vector3.UP, yaw + PI), at + Vector3.UP * 0.9)
+		await _frames(4)
+		main.controller.try_enter_vehicle()
+	main.map.mark(Vector2(float(w[5]), float(w[6])))
+	if "map" in w:
+		main.map.toggle()
+		main.map._mid = Vector2(at.x, at.z).lerp(Vector2(float(w[5]), float(w[6])), 0.5)
+		main.map._zoom = float(w[w.size() - 1])
+	await _frames(40)
+	await _shot("mini_" + w[1])
+	if "map" in w:
+		main.map.close()
+	if "car" in w:
+		main.controller.try_exit_vehicle()
+	st.hud.waypoint = Vector3.INF
 
 func _fall(st: Story, w: PackedStringArray) -> void:
 	var at := Vector3(float(w[1]), 0.1, float(w[2]))

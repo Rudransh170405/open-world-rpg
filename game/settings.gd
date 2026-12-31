@@ -4,7 +4,7 @@ extends RefCounted
 ## user://settings.json. Command-line numbers (--peds, --traffic) win over these.
 
 const FILE := "user://settings.json"
-const DEFAULTS := {volume = 0.9, music = 0.7, mouse = 1.0, people = 40, cars = 14, grass = 1.0, picture = 0, weather = 0, hunters = true, full = false}
+const DEFAULTS := {volume = 0.9, music = 0.7, mouse = 1.0, people = 40, cars = 14, grass = 1.0, picture = 0, weather = 0, hunters = true, minimap = true, full = false}
 
 static var values := DEFAULTS.duplicate()
 static var _read := false

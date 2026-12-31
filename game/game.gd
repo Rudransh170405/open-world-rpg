@@ -49,6 +49,7 @@ var traffic: Traffic
 var land_traffic: LandTraffic
 var country: Countryside
 var map: WorldMap
+var minimap: Minimap
 var romance: Romance
 var story: Story
 var menu: GameMenu
@@ -292,7 +293,16 @@ func _start_story() -> void:
 	map = WorldMap.new()
 	map.name = "WorldMap"
 	map.game = self
+	map.guide = RouteGuide.new()
+	map.guide.name = "RouteGuide"
+	map.guide.game = self
+	map.add_child(map.guide)
 	add_child(map)
+	minimap = Minimap.new()
+	minimap.name = "Minimap"
+	minimap.game = self
+	minimap.guide = map.guide
+	hud.add_child(minimap)   # steps aside with the bars
 
 ## The title screen comes first when somebody plays (not in tests, perf and smoke runs).
 func _wants_menu() -> bool:

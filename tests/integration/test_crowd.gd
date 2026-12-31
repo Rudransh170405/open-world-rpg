@@ -103,6 +103,7 @@ func test_chat_and_friends() -> bool:
 	assert_eq(talking, 1, "one talks, the others listen")
 	var lead := pop.spawn_at(Vector3(-20, 0, 8), &"", -PI / 2)
 	var lb := lead.get_node("Brain") as PedController
+	lb.dawdles = false
 	lb.waypoints = PackedVector3Array([Vector3(40, 0, 8)])
 	var f := pop.spawn_at(Vector3(-20, 0, 7), &"", -PI / 2)
 	(f.get_node("Brain") as PedController).walk_with(lb)
