@@ -266,21 +266,21 @@ func test_mocap_clips_play_by_moment() -> bool:
 	await _ticks(int(anim.FIGHT_STILL * 60) + 10)
 	assert_true(anim.emote in anim.FIGHT_FLOURISHES, "still in a fight: %s" % anim.emote)
 	anim.stop_emote()
-	# a heavy hit: knocked down, controls locked, the full get-up + blood wipe
+	# a heavy hit: thrown down by physics, controls locked until he stands again
 	pawn.health.apply_damage(DamageEvent.make(30.0, DamageEvent.Type.MELEE))
 	await _ticks(3)
-	assert_eq(anim.emote, anim.KNOCKED, "a heavy hit knocks him down")
+	assert_true(pawn.fallen(), "a heavy hit knocks him down")
 	assert_true(anim.knocked_down(), "controls locked while down")
 	assert_true(anim.KNOCKED_LOCK < 4.5, "back up quickly (%.1f s)" % anim.KNOCKED_LOCK)
 	var start := pawn.global_position
 	pawn.intent.move = Vector3.FORWARD
 	pawn.intent.fire_pressed = true
 	await _ticks(60)
-	assert_eq(anim.emote, anim.KNOCKED, "moving doesn't cancel the get-up")
-	assert_true(pawn.global_position.distance_to(start) < 0.05, "no moving while down")
+	assert_true(pawn.fallen(), "moving doesn't cancel it")
+	assert_true(pawn.global_position.distance_to(start) < 2.5, "no running while down")
 	assert_true(not (pawn.weapons.is_swinging()), "no punching while down")
 	pawn.intent.move = Vector3.ZERO
-	await _ticks(int(anim.KNOCKED_LOCK * 60) + 5)
+	await _ticks(240)
 	assert_true(not (anim.knocked_down()), "standing again after the get-up")
 	pawn.health.reset()
 	anim.stop_emote()

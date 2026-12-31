@@ -28,6 +28,7 @@ var focus: Focus       ## the Focus affinity: meter, Ultra Instinct auto-dodge a
 var powers: Powers     ## supernatural powers on an energy meter (hold R, attack; G picks)
 var bystander := false ## a calm pedestrian: only walks (no fighting parts run)
 var pinned := false    ## a calm person at a fixed place (on a chair, on a bar): not moved at all
+var ragdoll: Ragdoll   ## made when he falls for the first time
 var _dodge_wait := 0.0
 var ordinary := false             ## no powers, no weapons yet (the story's first day)
 var suspended := false ## held in the air by a power (telekinesis): no motor, no fighting
@@ -93,6 +94,36 @@ func _guard_filter(e: DamageEvent) -> float:
 		Sfx.play(self, w.block_sound if w != null and w.block_sound != null else &"shield_block",
 				e.hit_point, -2.0 if w == null or w.block_sound == null else 0.0)
 	return (w.block_factor if w != null else BLOCK_FACTOR) * shelter
+
+const TOUGH := 220.0       ## more health than this: only a very strong push throws him down
+
+## Thrown down at `v` m/s (hit at `at`, by `by`): physics has the body until he gets up (or not).
+## The player only falls when he dies. False: he stands (or there is no room for one more body).
+func fall(v: Vector3, at := Vector3.INF, by: CharacterPawn = null) -> bool:
+	if health == null or animator == null or not is_inside_tree() or not visible:
+		return false
+	if not health.dead and (is_in_group(&"player") or is_in_group(&"companions") or health.max_health > TOUGH and v.length() < 12.0):
+		return false
+	if ragdoll == null:
+		var found := find_children("*", "Skeleton3D", true, false)
+		if found.is_empty() or (found[0] as Skeleton3D).find_bone("LeftUpLeg") < 0:
+			return false
+		var light := get_node_or_null(^"PedAnimator") as PedAnimator
+		if light != null:
+			light.wake()
+		pinned = false
+		ragdoll = Ragdoll.new()
+		ragdoll.name = "Ragdoll"
+		ragdoll.pawn = self
+		found[0].add_child(ragdoll)
+	if not ragdoll.fall(v, at):
+		return false
+	ragdoll.thrower = by
+	return true
+
+## Lies on the ground, flies through the air or is getting up.
+func fallen() -> bool:
+	return ragdoll != null and ragdoll.busy()
 
 ## The nearest living target within `radius`, or null.
 func nearest_target(radius: float) -> Node3D:

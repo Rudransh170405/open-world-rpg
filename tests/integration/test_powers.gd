@@ -132,11 +132,20 @@ func test_telekinesis_lifts_and_hurls() -> bool:
 	var top := [0.0]
 	var watch := func() -> void: top[0] = maxf(top[0], e.global_position.y)
 	tree.physics_frame.connect(watch)
-	await _fire_at(p, _chest(e), 15, 120)
+	await _fire_at(p, _chest(e) + Vector3(0.9, -0.2, 0), 15, 100)   # (a little beside him will do)
+	assert_true(p.powers.holding() and e.ragdoll.held != Vector3.INF, "held up as long as he aims")
+	var side := e.global_position
+	for i in 60:   # the crosshair to the right: he goes along
+		p.intent.aim = true
+		p.intent.aim_direction = Vector3(0.7, 0.05, -0.7).normalized()
+		await tree.physics_frame
+	assert_true(e.global_position.x > side.x + 2.0, "carried along (%.1f m)" % (e.global_position.x - side.x))
+	p.intent.aim = false
+	await _ticks(120)
 	tree.physics_frame.disconnect(watch)
 	assert_true(top[0] > 1.5, "lifted into the air (%.2f m)" % top[0])
 	assert_true(e.health.health < h, "hurled and hurt (%.1f)" % e.health.health)
-	assert_true(not e.suspended, "let go")
+	assert_true(not p.powers.holding() and e.ragdoll.held == Vector3.INF, "let go")
 	var flat := Vector2(e.global_position.x - start.x, e.global_position.z - start.z).length()
 	assert_true(flat > 2.0, "thrown away (%.1f m)" % flat)
 	scene.free()
@@ -151,7 +160,11 @@ func test_telekinesis_throws_a_crate() -> bool:
 	var e := _shade(Vector3(0, 0, -14))
 	await _ticks(30)
 	var h := e.health.health
-	await _fire_at(p, crate.global_position, 15, 150)
+	await _fire_at(p, crate.global_position, 15, 70)
+	p.intent.aim = true
+	p.intent.aim_direction = (_chest(e) - p.eye_position()).normalized()
+	p.intent.fire_pressed = true
+	await _ticks(100)
 	assert_true(e.health.health < h, "the crate flew into the Shade (%.1f)" % e.health.health)
 	scene.free()
 	return true

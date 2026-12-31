@@ -231,7 +231,11 @@ func _run_over(who: Node3D, health: HealthComponent, flat: Vector3, to: Vector3)
 			if not p.is_in_group(&"player"):   # a body: no longer in anybody's way
 				p.collision_layer = 0
 				p.collision_mask = Layers.WORLD_STATIC | Layers.TERRAIN
-			p.motor.shove(dir * minf(speed * 0.85, 16.0) + aside * 2.0 + Vector3.UP * clampf(speed * 0.4, 3.0, 8.0), 0.55)
+			var over := dir * minf(speed * 0.9, 15.0) + aside * 1.5 + Vector3.UP * clampf(speed * 0.3, 1.5, 6.0)
+			if not p.fall(over, at + Vector3.DOWN * 0.5):
+				p.motor.shove(over, 0.55)
+		elif speed > 3.0 and p.fall(aside * maxf(speed * 0.5, 2.5) + dir * speed * 0.7 + Vector3.UP * 1.5, at + Vector3.DOWN * 0.5):
+			pass
 		elif not p.pinned:
 			p.motor.shove(aside * maxf(speed * 0.6, 4.0) + dir * speed * 0.5 + Vector3.UP * 1.5, 0.35)
 	ran_over.emit(who, speed)

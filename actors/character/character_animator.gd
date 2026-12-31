@@ -323,6 +323,10 @@ func stop_emote() -> void:
 ## A heavy hit: falls, lies, gets up and wipes the blood off his mouth. Nothing cancels it until
 ## he is standing (KNOCKED_LOCK); the blood wipe after that ends if he moves.
 func knock_down() -> void:
+	var e := health.last_event if health != null else null
+	if e != null and _pawn().fall(_away(e) * 4.0 + Vector3.UP * 1.2, e.hit_point, e.source as CharacterPawn):
+		stop_action()
+		return
 	if not MOCAP_LIB.has_animation(KNOCKED) or _dead:
 		return
 	stop_action()
@@ -333,7 +337,7 @@ func knock_down() -> void:
 
 ## True while knocked down and not yet standing: the pawn ignores move and fight input.
 func knocked_down() -> bool:
-	return _locked_left > 0.0
+	return _locked_left > 0.0 or motor != null and (motor.body as CharacterPawn).fallen()
 
 ## True while the controls are locked: knocked down, dead, or an action that commits him.
 func input_locked() -> bool:
@@ -667,6 +671,8 @@ func _tick_hit() -> void:
 	if _dead or (health != null and health.dead):
 		return
 	_pain_voice(e, dealt, was_blocked)
+	if not was_blocked and e.type != DamageEvent.Type.FALL:
+		_give_way(e, dealt)
 	if knocked_down():
 		return
 	var player := motor != null and motor.body.is_in_group(&"player")
@@ -726,6 +732,44 @@ func _on_died(e: DamageEvent) -> void:
 	if w != null and not w.deaths.is_empty():
 		list = w.deaths
 	play_action(pick(list), 1.0, INF, 0.0, -1.0, true)
+	if e != null:
+		_pawn().fall(_fall_speed(e), e.hit_point, e.source as CharacterPawn if is_instance_valid(e.source) else null)
+
+func _pawn() -> CharacterPawn:
+	return motor.body as CharacterPawn
+
+## Flat, away from who did it.
+func _away(e: DamageEvent) -> Vector3:
+	var from := motor.body.global_basis.z * -1.0
+	if is_instance_valid(e.source) and e.source is Node3D and e.source != motor.body:
+		from = (e.source as Node3D).global_position - motor.body.global_position
+	elif e.hit_point != Vector3.ZERO:
+		from = e.hit_point - motor.body.global_position
+	from.y = 0.0
+	return -from.normalized() if from.length() > 0.05 else motor.body.global_basis.z
+
+## How a dying man is thrown.
+func _fall_speed(e: DamageEvent) -> Vector3:
+	var dir := _away(e)
+	match e.type:
+		DamageEvent.Type.EXPLOSION:
+			return dir * 7.0 + Vector3.UP * 3.0
+		DamageEvent.Type.VEHICLE:
+			return dir * 6.0 + Vector3.UP * 2.0
+		DamageEvent.Type.FALL:
+			return Vector3.DOWN
+	var push := e.impulse * Vector3(1, 0, 1)
+	return (push.normalized() if push.length() > 0.5 else dir) * clampf(1.6 + e.impulse.length() * 0.35, 1.6, 5.5) + Vector3.UP * 0.6
+
+var _flex: HitFlex
+
+func _give_way(e: DamageEvent, dealt: float) -> void:
+	if _flex == null and hands != null:
+		_flex = HitFlex.new()
+		_flex.name = "HitFlex"
+		hands.get_parent().add_child(_flex)
+	if _flex != null:
+		_flex.hit(_away(e), clampf(0.35 + dealt / 40.0, 0.35, 1.0), e.part == Hurtbox.Part.HEAD)
 
 ## A new weapon in hand: its draw (cancelled by moving), and its draw sound.
 func _on_switched(w: WeaponDef) -> void:
@@ -740,6 +784,8 @@ func _on_switched(w: WeaponDef) -> void:
 ## Back on his feet after a respawn (health reset).
 func revive() -> void:
 	_dead = false
+	if _pawn().ragdoll != null:
+		_pawn().ragdoll.stop()
 	stop_action()
 
 func dead() -> bool:

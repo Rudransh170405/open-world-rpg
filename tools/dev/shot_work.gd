@@ -12,6 +12,8 @@ extends Node
 ##   spin X Y Z                     what the camera sees there (world), turning once round
 ##   fly FROM TO                    the camera's way over the roofs from one place to another
 ##   menu PAGE MISSION              a page of the menu, with the story done up to MISSION
+##   fall X Z YAW                  people hurled and killed there, picture by picture
+##   hold X Z YAW                  telekinesis: lifted, carried along, thrown
 ##   hunt X Z YAW [MOOD]           Meridian after him there: the call, the men, the car, the search, the map, the one with powers
 ##   date WHO                       the bench in the park with her, at night
 
@@ -56,6 +58,8 @@ func _go() -> void:
 			"spin": await _spin(st, w)
 			"fly": await _fly(st, w)
 			"hunt": await _hunt(st, w)
+			"fall": await _fall(st, w)
+			"hold": await _hold(st, w)
 		print("shots: ", a)
 	get_tree().quit()
 
@@ -180,6 +184,73 @@ func _land(st: Story, w: PackedStringArray) -> void:
 	if what == "car":
 		main.controller.try_exit_vehicle()
 	await _frames(3)
+
+func _fall(st: Story, w: PackedStringArray) -> void:
+	var at := Vector3(float(w[1]), 0.1, float(w[2]))
+	var yaw := deg_to_rad(float(w[3]))
+	var ahead := Vector3.FORWARD.rotated(Vector3.UP, yaw)
+	var side := ahead.cross(Vector3.UP)
+	st.stage.bring(at)
+	st.player.teleport(at, yaw)
+	main.rig.yaw = yaw
+	main.show_hud_parts(false)
+	await _frames(30)
+	var cam := Camera3D.new()
+	main.add_child(cam)
+	cam.fov = 60
+	cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	for how: String in ["kill", "hurl", "back"]:
+		var q: CharacterPawn = main.population.spawn_person("male_adult_06" if how != "back" else "business_female_01", at + ahead * 6.0, yaw + (PI if how != "back" else 0.0))
+		main.population.peds.erase(q)
+		await _frames(10)
+		cam.make_current()
+		if how == "kill":
+			q.health.apply_damage(DamageEvent.make(900.0, DamageEvent.Type.MELEE, st.player, q.global_position + Vector3.UP * 1.4, ahead * 9.0))
+		else:
+			q.fall(ahead * 5.0 + side * 4.0 + Vector3.UP * 3.0, q.global_position + Vector3.UP * 1.3, st.player)
+		for i in 12 if how == "kill" else 26:
+			await _frames(3)
+			var see: Vector3 = q.ragdoll._hips.origin if q.ragdoll != null and q.ragdoll.down() else q.global_position + Vector3.UP * 0.8
+			cam.global_position = see - ahead * 2.6 + side * 1.2 + Vector3.UP * 1.0
+			cam.look_at(see)
+			if how == "kill" or i % 2 == 1:
+				await _shot("%s_%02d" % [how, i])
+		q.queue_free()
+	cam.queue_free()
+	main.show_hud_parts(true)
+
+func _hold(st: Story, w: PackedStringArray) -> void:
+	var at := Vector3(float(w[1]), 0.1, float(w[2]))
+	var yaw := deg_to_rad(float(w[3]))
+	var ahead := Vector3.FORWARD.rotated(Vector3.UP, yaw)
+	st.stage.bring(at)
+	st.player.teleport(at, yaw)
+	main.rig.yaw = yaw
+	await _frames(40)
+	var q: CharacterPawn = main.population.spawn_person("male_adult_06", at + ahead * 6.0, yaw + PI)
+	main.population.peds.erase(q)
+	await _frames(10)
+	st.player.powers.select(&"telekinesis")
+	st.player.weapons.select_slot(0) if st.player.weapons.has_method("select_slot") else null
+	Input.action_press(&"aim")
+	await _frames(20)
+	var to_him: Vector3 = q.global_position - main.rig.camera.global_position
+	main.rig.yaw = atan2(-to_him.x, -to_him.z)
+	await _frames(4)
+	Input.action_press(&"fire")
+	await _frames(3)
+	Input.action_release(&"fire")
+	for k in 40:
+		await _frames(4)
+		if k > 16 and k < 28:
+			main.rig.yaw -= 0.05
+		if k == 30:
+			Input.action_press(&"fire")
+		if k == 31:
+			Input.action_release(&"fire")
+		if k % 3 == 2:
+			await _shot("hold_%02d" % k)
+	Input.action_release(&"aim")
 
 func _hunt(st: Story, w: PackedStringArray) -> void:
 	var h := st.hunt

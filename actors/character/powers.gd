@@ -36,8 +36,12 @@ const BLAST_DAMAGE := 22.0     ## + BLAST_CHARGE_DAMAGE at full charge
 const BLAST_CHARGE_DAMAGE := 48.0
 const TK_LIFT := 2.2           ## m up
 const TK_LIFT_TIME := 0.6
-const TK_DAMAGE := 30.0
-const TK_THROW := 13.0         ## m/s
+const TK_DAMAGE := 18.0        ## and what he is thrown against does the rest (Ragdoll)
+const TK_THROW := 15.0         ## m/s
+const TK_HOLD := 4.0           ## s somebody can be held up while aiming (R)
+const TK_NEAR := 9.0           ## degrees beside the crosshair that still catch somebody
+const TK_REACH := 24.0         ## m
+const TK_DRAIN := 9.0          ## energy per s meanwhile
 const SHOCK_RADIUS := 7.0
 const SHOCK_DAMAGE := 24.0
 const SHIELD_TIME := 5.0
@@ -56,6 +60,8 @@ var _orb: MeshInstance3D       ## the energy ball while charging
 var _orb_mat: StandardMaterial3D
 var _tk := {}                  ## the body being lifted: node, start, t, dir, prop
 var _tk_spark := 0.0
+var _leap := 0.0               ## s until he jumps for the shockwave
+const LEAP := 5.2              ## m/s
 
 func _ready() -> void:
 	_build_moves()
@@ -106,6 +112,10 @@ func can_fire(m: MeleeMove) -> bool:
 		return false
 	return energy >= m.energy
 
+## Telekinesis has something in the air.
+func holding() -> bool:
+	return not _tk.is_empty()
+
 func shielded() -> bool:
 	return _shield_left > 0.0
 
@@ -121,6 +131,13 @@ func tick_input(intent: PawnIntent) -> void:
 		select_next()
 	elif intent.power_prev:
 		select_prev()
+	if not _tk.is_empty():
+		_tk.aim = intent.aim
+		if intent.aim:
+			_tk.dir = intent.aim_direction.normalized()
+			_tk.eye = intent.aim_origin
+		if intent.fire_pressed and float(_tk.t) > 0.15:   # (while he still rises: as soon as he is up)
+			_tk.now = true
 	if intent.cast_pressed:
 		cast(intent)
 
@@ -162,11 +179,17 @@ func _on_swung(m: MeleeMove, _step: int) -> void:
 		return
 	energy = maxf(energy - m.energy, 0.0)
 	_regen_wait = REGEN_DELAY
+	if m.power == &"shockwave" and pawn.motor.state == CharacterMotor.State.GROUNDED:   # up, and down with both hands
+		_leap = maxf(m.hit_start - 2.0 * LEAP / pawn.motor.def.gravity, 0.05)
 	used.emit(m.power)
 
 func _physics_process(delta: float) -> void:
 	if pawn.weapons != null:
 		pawn.weapons.forced_aim_move = null   # a Q cast lasts one tick (the pawn ran before this)
+	if _leap > 0.0:
+		_leap -= delta
+		if _leap <= 0.0 and pawn.motor.state == CharacterMotor.State.GROUNDED and not pawn.health.dead:
+			pawn.velocity.y = LEAP
 	_regen_wait = maxf(_regen_wait - delta, 0.0)
 	if _regen_wait <= 0.0:
 		energy = minf(energy + REGEN * delta, max_energy)
@@ -265,7 +288,7 @@ func _shove_actor(hb: Hurtbox, v: Vector3) -> void:
 	var a := hb.health.actor() if hb.health != null else null
 	if a is CharacterPawn and a != pawn and not pawn.weapons.is_ally(hb):
 		var c := a as CharacterPawn
-		if c.motor != null and not c.suspended:
+		if c.motor != null and (v.length() < 5.5 or not c.fall(v, c.global_position + Vector3.UP * 1.2, pawn)) and not c.suspended:
 			c.motor.shove(v, 0.4)
 
 func _fireball(m: MeleeMove, from: Vector3, to: Vector3) -> void:
@@ -379,6 +402,8 @@ func _blast(m: MeleeMove, from: Vector3, to: Vector3, charge: float) -> void:
 	if _fx():
 		BeamFx.spawn(_world(), from, end, 0.12 + 0.25 * charge, BLAST, 0.45)
 		Burst.spawn(_world(), end, burst, BLAST)
+	if pawn.motor.state == CharacterMotor.State.GROUNDED:   # it pushes him back
+		pawn.motor.burst(-flat * (2.0 + 4.5 * charge), 0.12 + 0.12 * charge)
 	_sound(&"thunder_strike", from, 1.0 + 3.0 * charge)
 
 ## Lifts the enemy under the crosshair (or a crate, barrel or tyre near it), then hurls it.
@@ -386,11 +411,14 @@ func _telekinesis(m: MeleeMove, to: Vector3, hit: Hurtbox) -> void:
 	var fwd := Vector3(to.x - pawn.global_position.x, 0, to.z - pawn.global_position.z).normalized()
 	if fwd.length_squared() < 0.0001:
 		fwd = -pawn.global_basis.z
+	if hit == null or hit.health == null or hit.health.dead:
+		hit = _person_near(to)
 	if hit != null and hit.health != null and not hit.health.dead and not pawn.weapons.is_ally(hit):
 		var c := hit.health.actor() as CharacterPawn
 		if c != null and c != pawn:
-			c.suspended = true
 			c.velocity = Vector3.ZERO
+			if not c.fall(Vector3.UP * 2.0, Vector3.INF, pawn):   # limp in the air (a boss stays stiff)
+				c.suspended = true
 			_tk = {node = c, start = c.global_position, t = 0.0, dir = fwd, hb = hit, move = m}
 			_sound(&"whoosh", c.global_position, 2.0)
 			return
@@ -401,6 +429,28 @@ func _telekinesis(m: MeleeMove, to: Vector3, hit: Hurtbox) -> void:
 		_sound(&"whoosh", prop.global_position, 2.0)
 		return
 	energy = minf(energy + m.energy * 0.5, max_energy)   # nothing to lift: half back
+
+## Close to the crosshair will do: who is nearest to the line of aim (within TK_NEAR degrees, in sight).
+func _person_near(to: Vector3) -> Hurtbox:
+	var eye := pawn.eye_position()
+	var line := (to - eye).normalized()
+	var from := eye
+	if pawn.intent.aim and pawn.intent.aim_direction.length_squared() > 0.5:   # as he sees it on the screen
+		from = pawn.intent.aim_origin
+		line = pawn.intent.aim_direction.normalized()
+	var best: Hurtbox = null
+	var best_a := deg_to_rad(TK_NEAR)
+	for hb in pawn.weapons.hurtboxes_near(from + line * TK_REACH * 0.5, TK_REACH * 0.55):
+		var c := hb.health.actor() as CharacterPawn
+		if c == null or c == pawn:
+			continue
+		var a := INF
+		for h: float in [0.2, 0.7, 1.2, 1.7]:   # whatever part of him is nearest
+			a = minf(a, line.angle_to(c.global_position + Vector3.UP * h - from))
+		if a < best_a and _ray(eye, c.global_position + Vector3.UP * 1.3, false).is_empty():
+			best_a = a
+			best = hb
+	return best
 
 func _prop_near(to: Vector3) -> ThrowableProp:
 	var best: ThrowableProp = null
@@ -424,21 +474,49 @@ func _tick_tk(delta: float) -> void:
 	var f := clampf(_tk.t / TK_LIFT_TIME, 0.0, 1.0)
 	var lift := Vector3.UP * TK_LIFT * (1.0 - pow(1.0 - f, 2.0))
 	var wobble := Vector3(sin(_tk.t * 23.0), 0, cos(_tk.t * 19.0)) * 0.04
-	n.global_position = (_tk.start as Vector3) + lift + wobble
-	if n is CharacterPawn:
-		(n as CharacterPawn).velocity = Vector3.ZERO
+	var limp := n is CharacterPawn and (n as CharacterPawn).fallen()
+	var to: Vector3 = (_tk.start as Vector3) + lift
+	if _tk.t > TK_LIFT_TIME and _tk.get("aim", false):   # held up, he goes where the crosshair goes
+		var far := clampf(Vector2(_tk.start.x - pawn.global_position.x, _tk.start.z - pawn.global_position.z).length(), 4.0, 9.0)
+		var aim: Vector3 = _tk.dir
+		var want := pawn.global_position + Vector3(aim.x, 0, aim.z).normalized() * far + Vector3.UP * clampf(TK_LIFT + aim.y * far, 1.2, 6.0)
+		_tk.at = (_tk.get("at", to) as Vector3).lerp(want, 1.0 - exp(-5.0 * delta))
+		to = _tk.at
+		energy = maxf(energy - TK_DRAIN * delta, 0.0)
+		_regen_wait = REGEN_DELAY
+	elif _tk.has("at"):
+		to = _tk.at
+	if limp:
+		(n as CharacterPawn).ragdoll.held = to + Vector3.UP * 0.95 + wobble
+	else:
+		n.global_position = to + wobble
+		if n is CharacterPawn:
+			(n as CharacterPawn).velocity = Vector3.ZERO
 	_tk_spark -= delta
 	if _tk_spark <= 0.0 and _fx():
 		_tk_spark = 0.08
 		LightningFx.strike(_world(), pawn.weapons.hand_position(), n.global_position + Vector3.UP * (1.0 if n is CharacterPawn else 0.0), MIND, 0.03, 0.12, 1)
 	if _tk.t < TK_LIFT_TIME + 0.15:
 		return
+	if _tk.get("aim", false) and not _tk.get("now", false) and _tk.t < TK_LIFT_TIME + TK_HOLD and energy > 0.0:
+		return
 	var dir: Vector3 = _tk.dir
+	if _tk.has("eye") and _tk.has("at"):   # at whatever the crosshair is on
+		var end: Vector3 = (_tk.eye as Vector3) + dir * 60.0
+		var on := _ray(_tk.eye, end)
+		if not on.is_empty() and (on.position as Vector3).distance_to(n.global_position) > 2.5:
+			end = on.position
+		dir = (end - n.global_position - Vector3.UP * 0.9).normalized()
 	var m: MeleeMove = _tk.move
 	if n is CharacterPawn:
 		var c := n as CharacterPawn
-		c.suspended = false
-		c.motor.shove(dir * TK_THROW + Vector3.UP * 2.0, 0.5)
+		var v := dir * TK_THROW + Vector3.UP * 2.0
+		if limp:
+			c.ragdoll.held = Vector3.INF
+			c.fall(v, Vector3.INF, pawn)
+		else:
+			c.suspended = false
+			c.motor.shove(v, 0.5)
 		var hb: Hurtbox = _tk.hb
 		if is_instance_valid(hb) and hb.health != null and not hb.health.dead:
 			_hit(hb, TK_DAMAGE, dir * 10.0, m)
