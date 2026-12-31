@@ -128,20 +128,25 @@ func test_stride_matches_speed() -> bool:
 		var n := 0
 		var last := sk.global_transform * sk.get_bone_global_pose(foot).origin
 		var a := p.get_node("PedAnimator") as PedAnimator
-		if not a.clip.begins_with("walk"):
-			b.start_walk(b.at_node, b.to_node)
-			b._next_goal()
-			await _ticks(60)
-			last = sk.global_transform * sk.get_bone_global_pose(foot).origin
 		var low := INF
 		var rows := []
-		for i in 90:
-			await tree.physics_frame
-			await tree.process_frame
-			var now := sk.global_transform * sk.get_bone_global_pose(foot).origin
-			rows.append([now.y, Vector2(now.x - last.x, now.z - last.z).length() * 60.0])
-			low = minf(low, now.y)
-			last = now
+		for go in 6:   # now and then somebody stops to look at something: then once more
+			if b.state != PedController.State.WALK or not a.clip.begins_with("walk"):
+				b.start_walk(b.at_node, b.to_node)
+				b._next_goal()
+				await _ticks(60)
+			last = sk.global_transform * sk.get_bone_global_pose(foot).origin
+			low = INF
+			rows.clear()
+			for i in 90:
+				await tree.physics_frame
+				await tree.process_frame
+				var now := sk.global_transform * sk.get_bone_global_pose(foot).origin
+				rows.append([now.y, Vector2(now.x - last.x, now.z - last.z).length() * 60.0])
+				low = minf(low, now.y)
+				last = now
+			if b.state == PedController.State.WALK:
+				break
 		for r: Array in rows:
 			if r[0] < low + 0.012:
 				slide += r[1]
