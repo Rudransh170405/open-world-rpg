@@ -205,7 +205,7 @@ static func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 func _on_foot() -> bool:
-	return (controller == null or controller.vehicle == null) and player.motor.state == CharacterMotor.State.GROUNDED
+	return (controller == null or controller.vehicle == null) and not player.has_meta(&"riding") and player.motor.state == CharacterMotor.State.GROUNDED
 
 func here() -> Vector3:
 	if _lead != &"":

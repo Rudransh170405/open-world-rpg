@@ -143,6 +143,10 @@ func _ready() -> void:
 	pastimes.bits.name = "CityBits"
 	pastimes.bits.focus = func() -> Vector3: return player.global_position
 	add_child(pastimes.bits)
+	pastimes.outdoors = Outdoors.new()
+	pastimes.outdoors.name = "Outdoors"
+	pastimes.outdoors.story = self
+	add_child(pastimes.outdoors)
 	romance.story = self
 	romance.scene_finished.connect(func(id: StringName, i: int) -> void:
 		profile.feel(3.0)
@@ -346,7 +350,7 @@ func _on_finished(m: Dictionary) -> void:
 
 ## Something else has him: no offers, no small talk.
 func busy() -> bool:
-	return stage.playing or stage.flying() or pastimes.active() or romance.talking != &"" or player.health.dead or runner.phase == &"failed"
+	return stage.playing or stage.flying() or pastimes.active() and not pastimes.roaming() or romance.talking != &"" or player.health.dead or runner.phase == &"failed"
 
 func on_respawn() -> void:
 	narrate(TAKEN if hunt.took else AGAIN.pick_random())

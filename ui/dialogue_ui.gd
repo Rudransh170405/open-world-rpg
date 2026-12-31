@@ -246,7 +246,10 @@ func _draw() -> void:
 			_canvas.draw_multiline_string(font, box.position + Vector2(10, 34), t, HORIZONTAL_ALIGNMENT_CENTER, size.x, 16, -1, Color(1, 1, 1, a))
 		if not prompt.is_empty():
 			var pw := font.get_string_size(prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
-			_text(Vector2((s.x - pw) * 0.5, s.y * 0.72), prompt, 20, Color(1, 0.9, 0.93))
+			var py := s.y * 0.72
+			if not _caption.is_empty():   # over what is being said
+				py = minf(py, s.y * 0.8 - 62.0)
+			_text(Vector2((s.x - pw) * 0.5, py), prompt, 20, Color(1, 0.9, 0.93))
 		if not target_text.is_empty():
 			var tw := font.get_string_size(target_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 			_text(Vector2((s.x - tw) * 0.5, 64), target_text, 20, Color(1, 0.8, 0.86))

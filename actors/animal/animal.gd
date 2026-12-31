@@ -5,7 +5,7 @@ extends CharacterBody3D
 ## instead. It has health and can be hit by everything that hits people. Its feet stay on the
 ## terrain by the terrain's own height, so it needs no collision with the ground.
 
-enum State { GRAZE, WALK, ALERT, FLEE, ATTACK, DEAD }
+enum State { GRAZE, WALK, ALERT, FLEE, ATTACK, DEAD, RIDDEN, COME }
 
 ## scale of the model, half width, half length, height, health, walk and run m/s, sees him at, runs at, tame, hits for
 const KINDS := {
@@ -19,7 +19,7 @@ const KINDS := {
 }
 const CLIPS := {
 	State.GRAZE: ["Eating", "Eating", "Idle", "Idle_2"],
-	State.WALK: ["Walk"], State.ALERT: ["Idle"], State.FLEE: ["Gallop"], State.ATTACK: ["Gallop"], State.DEAD: ["Death"],
+	State.WALK: ["Walk"], State.ALERT: ["Idle"], State.FLEE: ["Gallop"], State.ATTACK: ["Gallop"], State.DEAD: ["Death"], State.RIDDEN: ["Idle"], State.COME: ["Gallop"],
 }
 const LOOPED := ["Eating", "Idle", "Idle_2", "Walk", "Gallop"]
 const CHARGE := 9.0           ## m: a bull lets nobody come nearer
@@ -123,6 +123,8 @@ func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		_t += delta
 		return
+	if state == State.RIDDEN:   # Riding moves it
+		return
 	_t -= delta
 	_hit_wait -= delta
 	_held -= delta
@@ -132,7 +134,7 @@ func _physics_process(delta: float) -> void:
 	var dir := Vector3.ZERO
 	match state:
 		State.GRAZE:
-			if _t <= 0.0 and _held <= 0.0:
+			if _t <= 0.0 and _held <= 0.0 and roam > 0.0:
 				_goal = home + Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)) * roam
 				if _dry(_goal):
 					_t = 25.0
@@ -152,6 +154,15 @@ func _physics_process(delta: float) -> void:
 				if not penned:
 					home = global_position
 				_t = _rng.randf_range(3.0, 8.0)
+				_go(State.GRAZE)
+		State.COME:   # he whistled, or there is hay
+			dir = _flat(_goal - global_position)
+			want = spec.run * 0.8 if dir.length() > 7.0 else spec.walk * 1.6
+			if want < 3.0:
+				_play("Walk")
+			if dir.length() < 1.2 or _t <= 0.0:
+				home = global_position
+				_t = _rng.randf_range(6.0, 14.0)
 				_go(State.GRAZE)
 		State.ATTACK:
 			dir = _flat(land.player.global_position - global_position)
@@ -203,7 +214,13 @@ func _settle(delta: float) -> void:
 	_model.rotation.x = lerp_angle(_model.rotation.x, -clampf(pitch, -0.5, 0.5), clampf(delta * 6.0, 0.0, 1.0))
 
 func _turn_away() -> void:
-	if state == State.FLEE:
+	if state == State.COME:   # round what is in the way
+		var on := _flat(_goal - global_position).normalized()
+		global_position += on.rotated(Vector3.UP, PI * 0.5 * _side) * 0.12
+		_bumps += 1
+		if _bumps % 90 == 0:
+			_side = -_side
+	elif state == State.FLEE:
 		if penned:
 			_run_on()
 		elif _dodge <= 0.0:   # round the tree, still away from what scared it
@@ -219,7 +236,7 @@ func _turn_away() -> void:
 
 ## Who is near?
 func _sense() -> void:
-	if state == State.ATTACK or state == State.FLEE:
+	if state in [State.ATTACK, State.FLEE, State.COME]:
 		return
 	var me := land.focus()
 	if me == null:
@@ -250,7 +267,7 @@ func _sense() -> void:
 		_go(State.GRAZE)
 
 func scare(from: Vector3, secs := 7.0) -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or state == State.RIDDEN or roam <= 0.0:
 		return
 	_from = from
 	_t = secs + _rng.randf_range(0.0, 3.0)
@@ -311,3 +328,132 @@ func _on_died(e: DamageEvent) -> void:
 	for h in find_children("*", "Hurtbox", true, false):
 		(h as Hurtbox).set_deferred(&"monitorable", false)
 	land.wildlife.fell(self, e.source)
+
+## Comes to `at` (a whistle, a heap of hay) and stays about there.
+func come(at: Vector3, secs := 14.0) -> void:
+	if state in [State.DEAD, State.RIDDEN, State.ATTACK]:
+		return
+	_goal = at
+	_t = secs
+	_bumps = 0
+	_go(State.COME)
+
+# --- ridden ---------------------------------------------------------------------------------------
+
+const TROT := 6.5
+const JUMP := 6.0                 ## m/s upwards: over a fence of 1.25 m
+const FALL := 13.0
+
+var _up := 0.0
+var _air := false
+var _pull := 0.0                  ## how the slope before it slows it down
+
+func saddle(on: bool) -> void:
+	if state == State.DEAD:
+		return
+	_speed = 0.0
+	_air = false
+	penned = penned and not on
+	_go(State.RIDDEN if on else State.GRAZE)
+	if not on:
+		home = global_position
+		roam = 4.0
+		_t = 20.0
+
+func pace() -> float:
+	return _speed
+
+func airborne() -> bool:
+	return _air
+
+## The top of whatever it would stand on at p: the land, a bridge, a quay, the street (not a rail:
+## that is narrower than a stride).
+func floor_at(p: Vector3) -> float:
+	var y := land.ground(p)
+	var space := get_world_3d().direct_space_state
+	var low := INF
+	for q: Vector3 in [p, p - _flat(global_basis.z).normalized() * 0.6]:
+		var ray := PhysicsRayQueryParameters3D.create(Vector3(q.x, global_position.y + 1.1, q.z), Vector3(q.x, global_position.y - 3.0, q.z), Layers.WORLD_STATIC, [get_rid()])
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty() or hit.normal.y < 0.6:
+			return y
+		low = minf(low, hit.position.y)
+	return maxf(y, low)
+
+## One tick under a rider: `to` = where he wants to go (length 0..1), `top` m/s.
+func ride(delta: float, to: Vector3, top: float, jump: bool) -> void:
+	var ahead := -_flat(global_basis.z).normalized()
+	var want := top * minf(to.length(), 1.0)
+	if to.length() > 0.1:
+		var off := absf(ahead.signed_angle_to(to, Vector3.UP))
+		if off > 1.7:
+			want = minf(want, 2.0)
+		elif off > 0.8:
+			want *= 0.6
+		if not _air:
+			rotation.y = rotate_toward(rotation.y, atan2(-to.x, -to.z), lerpf(3.2, 1.7, clampf(_speed / 13.0, 0.0, 1.0)) * delta)
+	var here := global_position.y
+	var rise := floor_at(global_position + ahead * (float(spec.long) + 0.5)) - here
+	_pull = lerpf(_pull, clampf(rise / 1.6, -0.3, 1.0), 6.0 * delta)
+	want *= 1.0 - 0.75 * maxf(_pull, 0.0)
+	if not _air:
+		_speed = move_toward(_speed, want, (4.5 if want > _speed else 9.0) * delta)
+		if jump:
+			_air = true
+			_up = JUMP
+			_speed = maxf(_speed, 5.0)
+			_play("Gallop_Jump", 0.1)
+			_anim.speed_scale = 1.0
+	var was := global_position
+	if _speed > 0.05:
+		velocity = -_flat(global_basis.z).normalized() * _speed
+		move_and_slide()
+		var wet := land.ground(global_position) < Land.WATER - 0.7 and floor_at(global_position) < Land.WATER - 0.7
+		if wet or not _air and floor_at(global_position + ahead * float(spec.long)) - here > 1.35:   # too deep, too steep
+			global_position = was
+			_speed = 0.0
+		elif not _air:
+			_speed = minf(_speed, _flat(global_position - was).length() / delta + 0.6)
+	var y := floor_at(global_position)
+	if _air:
+		_up -= FALL * delta
+		here += _up * delta
+		if here <= y and _up < 0.0:
+			_air = false
+			here = y
+			_go(State.RIDDEN)
+			Sfx.play(self, &"land_hard", global_position, -14.0, 0.1)
+	elif y < here - 0.7:   # off an edge
+		_air = true
+		_up = 0.0
+	else:
+		here = lerpf(here, y, 1.0 - exp(-22.0 * delta))
+	global_position.y = here
+	if not _air:
+		if _speed < 0.25:
+			_play("Idle", 0.35)
+			_anim.speed_scale = 1.0
+		elif _speed < 2.6:
+			_play("Walk", 0.3)
+			_anim.speed_scale = clampf(_speed / float(spec.walk), 0.6, 1.9)
+		else:
+			_play("Gallop", 0.25)
+			_anim.speed_scale = clampf(_speed / float(spec.run), 0.55, 1.15)
+	var f := ahead * float(spec.long)
+	var pitch := 0.0 if _air else atan2(floor_at(global_position + f) - floor_at(global_position - f), float(spec.long) * 2.0)
+	_model.rotation.x = lerp_angle(_model.rotation.x, -clampf(pitch if not _air else _up * 0.05, -0.5, 0.5), clampf(delta * 6.0, 0.0, 1.0))
+
+## Where the saddle is now, with the back's own movement.
+func saddle_at() -> Vector3:
+	if _back < 0:
+		_bones = _model.find_children("*", "Skeleton3D", true, false)[0]
+		_back = _bones.find_bone("Torso2")
+		_seat = _bones.to_local(global_transform * Vector3(0, 1.45 * _model.scale.y / 0.42, 0.02)) - _bones.get_bone_global_rest(_back).origin
+	return _bones.global_transform * (_bones.get_bone_global_pose(_back).origin + _seat)
+
+func mouth() -> Vector3:
+	return _bones.global_transform * _bones.get_bone_global_pose(_bones.find_bone("Head")).origin if _bones != null else global_position + Vector3.UP * 1.6
+
+var _bones: Skeleton3D
+var _back := -1
+var _seat := Vector3.ZERO

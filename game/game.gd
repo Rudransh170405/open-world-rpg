@@ -287,6 +287,9 @@ func _start_story() -> void:
 	story.hunt.car_park = car_park
 	story.hunt.ground = country.ground
 	story.pastimes.more.append(country.wildlife.offers)
+	story.pastimes.outdoors.country = country
+	story.pastimes.outdoors.actors = world.get_node("Actors")
+	story.pastimes.more.append(story.pastimes.outdoors.offers)
 	country.wildlife.killed = func(a: Animal, who: Node) -> void:
 		if who == player and a.spec.tame:
 			story.profile.feel(-3.0)

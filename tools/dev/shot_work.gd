@@ -59,6 +59,8 @@ func _go() -> void:
 			"spin": await _spin(st, w)
 			"fly": await _fly(st, w)
 			"hunt": await _hunt(st, w)
+			"out": await _out(st, w)
+			"course": await _course(st, w)
 			"fall": await _fall(st, w)
 			"mini": await _mini(st, w)
 			"hold": await _hold(st, w)
@@ -516,3 +518,109 @@ func _until(ok: Callable) -> void:
 	while not ok.call() and n < 500:
 		n += 1
 		await get_tree().process_frame
+
+## What there is to do in the country: out KIND PLACE X Z [@HOUR] : he goes there, does it, and is seen from round him.
+func _out(st: Story, w: PackedStringArray) -> void:
+	var kind := StringName(w[1])
+	var at: Vector3 = Outdoors.place(StringName(w[2])).at(Vector3(float(w[3]), 0, float(w[4])))
+	if w.size() > 5:
+		st.daylight.go_to(float(w[5].trim_prefix("@")), 0.01)
+	st.player.teleport(at + Vector3.UP * 0.1)
+	st.player.health.invulnerable = true
+	st.profile.money = 100
+	main.streamer.prime()
+	await _frames(40)
+	var o: Outdoors = st.pastimes.outdoors
+	var found: Array = (o.offers() + PastimePlaces.all()).filter(func(e: Dictionary) -> bool: return e.do == kind)
+	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pos.distance_to(at) < b.pos.distance_to(at))
+	if found.is_empty():
+		push_error("nothing: " + String(kind))
+		return
+	var e: Dictionary = found[0]
+	st.player.teleport(e.pos + Vector3.UP * 0.05, e.yaw)
+	main.rig.yaw = float(e.yaw) + 0.6
+	main.rig.pitch = -0.12
+	await _frames(8)
+	await _shot("out_%s_before" % kind)
+	st.pastimes.begin(e)
+	for i in 160:
+		await _frames(1)
+		if st.pastimes.phase == &"do":
+			break
+	var moves := kind == &"horse" or kind == &"boat"
+	for i in 6:
+		main.rig.yaw = st.player.rotation.y + (0.5 + i * 0.75 if not moves else [1.4, 1.4, 1.2, 0.0, 0.5, 2.6][i])
+		main.rig.pitch = -0.1
+		if moves:
+			await _frames(9 if i < 2 else 26)
+			if i >= 1:
+				Input.action_press("move_forward")
+				main.rig.yaw = main.rig.yaw if kind == &"boat" else st.player.rotation.y + [0.0, 0.0, 0.3, 0.0, 0.3, 0.0][i]
+				if i == 3:
+					Input.action_press("sprint")
+		else:
+			if i != 1:
+				st.pastimes.hit()
+			await _frames(9 + i * 4)
+		await _shot("out_%s_%d" % [kind, i])
+	Input.action_release("move_forward")
+	Input.action_release("sprint")
+	st.pastimes.quit()
+	if kind == &"photo":
+		o.album.toggle()
+		await _frames(4)
+		await _shot("out_album")
+		o.album.toggle()
+
+## A course: course ID : its first gates, from behind whoever goes round it.
+func _course(st: Story, w: PackedStringArray) -> void:
+	var id := StringName(w[1])
+	var o: Outdoors = st.pastimes.outdoors
+	var c: Dictionary = Course.ALL[id]
+	var s: Vector2 = c.start
+	var first: Vector2 = Course.points(id)[0]
+	var yaw := atan2(s.x - first.x, s.y - first.y)
+	st.player.teleport(Vector3(s.x, main.country.ground(Vector3(s.x, 0, s.y)) + 0.1, s.y), yaw)
+	main.streamer.prime()
+	await _frames(30)
+	main.rig.yaw = yaw
+	main.rig.pitch = -0.12
+	await _frames(20)
+	await _shot("course_%s_board" % id)
+	var p := st.player.global_position
+	if c.how == &"horse":
+		var h := Animal.make(&"horse", main.country)
+		main.country.wildlife.add_child(h)
+		h.global_position = p
+		h.rotation.y = yaw
+		o.take(h)
+		st.pastimes.begin({pos = p + h.global_basis.x, yaw = yaw, text = "", do = &"horse", horse = h})
+	elif c.how == &"boat":
+		var b := Boat.make(&"motor", main.country.terrain)
+		b.set_meta(&"berth", 1)
+		o.actors.add_child(b)
+		b.global_position = Vector3(p.x, Land.WATER, p.z)
+		b.rotation.y = yaw
+		o.boats.append(b)
+		st.pastimes.begin({pos = p, yaw = yaw, text = "", do = &"boat", boat = b})
+	else:
+		var car := CarModel.make(&"sedan")
+		main.world.get_node("Actors").add_child(car)
+		car.global_transform = Transform3D(Basis(Vector3.UP, yaw + PI), p + Vector3.UP * 0.5)
+		await _frames(10)
+		st.controller.try_enter_vehicle()
+	await _frames(60)
+	main.rig.yaw = yaw
+	await _shot("course_%s_0" % id)
+	o.course.begin(c.how)
+	Input.action_press("move_forward")
+	Input.action_press("accelerate")
+	Input.action_press("sprint")
+	for i in 3:
+		await _frames(24)
+		await _shot("course_%s_%d" % [id, i + 1])
+	for a: String in ["move_forward", "accelerate", "sprint"]:
+		Input.action_release(a)
+	o.course.stop()
+	if st.pastimes.active():
+		st.pastimes.quit()

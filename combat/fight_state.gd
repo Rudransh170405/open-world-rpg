@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 	_scan_left -= delta
 	if _scan_left <= 0.0:
 		_scan_left = SCAN_EVERY
-		_target_near = not living_targets(RANGE).is_empty()
+		_target_near = living_targets(RANGE).any(func(n: Node3D) -> bool: return not n is Animal or n.state == Animal.State.ATTACK)   # a cow is no enemy
 		var c := _count_crowd()
 		if c >= CROWD_MIN and crowd < CROWD_MIN:
 			crowd_near.emit(c)

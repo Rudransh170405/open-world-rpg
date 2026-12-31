@@ -206,6 +206,13 @@ func _farm() -> void:
 	_pen(Vector3(24, 0, 2), Vector2(32, 32))
 	_box(Vector3(12.0, 0.3, 2), Vector3(0.9, 0.6, 3.0), STEEL.lightened(0.2))
 	_deco(Vector3(12.0, 0.56, 2), Vector3(0.7, 0.05, 2.8), Color(0.3, 0.45, 0.5))
+	if name_ == &"farm_b":   # the bull has a field of his own
+		_pen(Vector3(24, 0, 29), Vector2(16, 16))
+		_deco(Vector3(15.94, 0.95, 29), Vector3(0.05, 0.5, 1.5), Color(0.93, 0.9, 0.82))
+		_sign("MIND THE BULL", Vector3(15.9, 0.95, 29), 0.22, Color(0.7, 0.12, 0.08), 270.0)
+	_wood_block(Vector3(-19.5, 0, -3))
+	_hay_heap(Vector3(6.35, 0, 13.1))
+	_use(Vector3(5.5, 0, 12), 90, "fork hay over the fence", &"hay", {to = Vector3(10.6, 0, 12), stat = &"body"})
 	_use(Vector3(6.9, 0, 6), 90, "scratch the cow behind the ears", &"act", {clip = "work_mid", secs = 6.0, calm = 2.0, note = "It leans on the fence and wants more"})
 	_use(Vector3(-4.6, 0, -13.6), 180, "stack the bales", &"act", {clip = "work_mid", secs = 9.0, wage = 7, stat = &"body", gain = 3, note = "Straw in his hair, seven dollars in his pocket"})
 	_spot(Vector3(-1.0, 0, -14.6), 200, ["work_mid", "work_table"], &"builder")
@@ -219,6 +226,31 @@ func _farm() -> void:
 	_car(Vector3(-12, 0, 4), &"pickup", 0.0, PAINTS[6])
 	_parked(Vector3(-20, 0, 26), 90.0, &"truck" if rng.randf() < 0.5 else &"van")
 	_sign({&"farm_a": "MILLER'S FARM", &"farm_b": "HOLLOW FARM", &"farm_c": "HILL FARM"}[name_], Vector3(-2, 4.9, -11.7), 1.0, Color(0.95, 0.93, 0.85))
+
+## Loose hay: a heap of handfuls, each lying its own way.
+func _hay_heap(p: Vector3) -> void:
+	for i in 22:
+		var a := i * 2.399963
+		var r := 0.68 * sqrt(i / 22.0)
+		var y := 0.46 * (1.0 - r / 0.8)
+		_ball(p + Vector3(cos(a) * r, y * 0.75, sin(a) * r), Vector3(0.52 + 0.14 * sin(i * 1.7), 0.26 + y * 0.35, 0.46 + 0.14 * cos(i * 2.3)), Color(0.74, 0.62, 0.35).darkened(0.06 * (i * 7 % 5)))
+	_block(p + Vector3(0, 0.2, 0), Vector3(0.9, 0.4, 0.9))
+
+## A block to split wood on, and the wall of split wood beside it.
+func _wood_block(p: Vector3) -> void:
+	_rod(p + Vector3(0, 0.25, 0), 0.29, 0.5, Color(0.33, 0.27, 0.2))
+	for i in 18:
+		_rod(p + Vector3(-2.4, 0.13 + (i / 6) * 0.24, -0.62 + (i % 6) * 0.25), 0.125, 0.5, Color(0.55, 0.46, 0.33).darkened(0.1 * (i % 3)), &"x", false)
+	_block(p + Vector3(-2.4, 0.4, 0), Vector3(0.5, 0.8, 1.6))
+	_use(p + Vector3(0, 0, 1.12), 180, "split some wood", &"chop", {stat = &"fury", near = 2.0})
+
+## A ladder on the side of a quay or a jetty, down to the water. `out` = away from it.
+func _ladder(p: Vector3, out: Vector3) -> void:
+	var side := Vector3(out.z, 0, -out.x)
+	for s: float in [-0.24, 0.24]:
+		_box(p + out * 0.1 + side * s + Vector3(0, -1.0, 0), Vector3(0.06, 2.9, 0.06), STEEL, false)
+	for i in 9:
+		_box(p + out * 0.1 + Vector3(0, -2.2 + i * 0.28, 0), side.abs() * 0.48 + Vector3(0.035, 0.035, 0.035), STEEL, false)
 
 ## A square of posts and two rails.
 func _pen(c: Vector3, size: Vector2) -> void:
@@ -265,8 +297,10 @@ func _harbour() -> void:
 		for z: float in [-10.0, -6.0]:
 			_rod(Vector3(42 + i * 6.2, -4.0, z), 0.16, 8.4, WOOD.darkened(0.3), &"", false)
 			_rod(Vector3(42 + i * 6.2, 0.6, z), 0.07, 1.1, WOOD)
-	for z: float in [-10.0, -6.0]:
-		_deco(Vector3(60.5, 1.1, z), Vector3(38, 0.09, 0.09), WOOD)
+	_deco(Vector3(60.5, 1.1, -10.0), Vector3(38, 0.09, 0.09), WOOD)
+	for a: Vector2 in [Vector2(41.5, 54.4), Vector2(60.6, 79.5)]:   # a gap for the ladder
+		_deco(Vector3((a.x + a.y) * 0.5, 1.1, -6.0), Vector3(a.y - a.x, 0.09, 0.09), WOOD)
+	_ladder(Vector3(57.5, 0.08, -5.8), Vector3(0, 0, 1))
 	_bench(Vector3(62, 0.08, -9.3), 0, [SIT])
 	for x: float in [79.0, 70.0]:
 		_use(Vector3(x, 0.08, -6.9), 0, "fish", &"fish", {near = 1.8, catch = &"sea"})
@@ -364,11 +398,16 @@ func _camp() -> void:
 		_bench(a[0], a[1], [SIT] if a[1] == 90.0 else [])
 	_use(Vector3(0, 0, 5.6), 180, "warm your hands at the fire", &"act", {clip = "crouch_idle", secs = 7.0, calm = 2.0, heal = 10, note = "Smoke, pine, and nobody asking anything"})
 	# the jetty
-	_box(Vector3(-43, -0.1, 6), Vector3(26, 0.2, 2.6), WOOD.lightened(0.05))
-	for i in 5:
+	_box(Vector3(-54, -0.1, 6), Vector3(48, 0.2, 2.6), WOOD.lightened(0.05))
+	_ladder(Vector3(-71, 0.0, 4.7), Vector3(0, 0, -1))
+	_wood_block(Vector3(12, 0, 13))
+	_use(Vector3(1.9, 0, 3.2), 270, "roast a sausage ($2)", &"roast", {seat = Vector3(2.58, 0, 3.58), fire = Vector3(0, 0.1, 4), clips = ["sit_chair_idle_neutral_01"], price = 2, near = 1.6})
+	_ground(Vector3(-4.6, 0, 9.0), Vector2(1.1, 2.1), Color(0.3, 0.2, 0.42), 0.05)
+	_use(Vector3(-4.6, 0.05, 9.0), 0, "lie down under the sky", &"sleep_out", {near = 1.8})
+	for i in 8:
 		for z: float in [4.8, 7.2]:
 			_rod(Vector3(-32.0 - i * 5.8, -2.4, z), 0.11, 5.2, WOOD.darkened(0.3), &"", false)
-	_use(Vector3(-54.6, 0.02, 6), 270, "fish", &"fish", {near = 1.8, catch = &"lake"})
+	_use(Vector3(-76.4, 0.02, 6), 270, "fish", &"fish", {near = 1.8, catch = &"lake"})
 	_spot(Vector3(-46, 0.02, 6.6), 0, ["idle_look_around_01", "idle_neutral_01"], &"street")
 	_boat(Vector3(-50, -1.9, 12), 5.0, Color(0.3, 0.5, 0.35))
 	_two(Vector3(8, 0, 6))

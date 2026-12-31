@@ -7,17 +7,19 @@ extends Node3D
 const MAX := 8
 const SEEN := Vector2(55, 130)     ## m from him where a wild one appears
 const GONE := 175.0
-## [place, point in its frame, kind, how many, roam]
+## [place, point in its frame, kind, how many, roam (0 = it stands there, looking to +x)]
 const HOMES := [
 	[&"farm_a", Vector3(24, 0, 2), &"cow", 4, 13.0], [&"farm_b", Vector3(24, 0, 2), &"horse", 3, 13.0], [&"farm_c", Vector3(24, 0, 2), &"cow", 3, 13.0],
-	[&"farm_b", Vector3(24, 0, 2), &"bull", 1, 13.0], [&"farm_a", Vector3(2, 0, 8), &"dog", 1, 5.0], [&"farm_c", Vector3(2, 0, 8), &"dog", 1, 5.0],
+	[&"farm_b", Vector3(24, 0, 29), &"bull", 1, 6.0], [&"farm_a", Vector3(2, 0, 8), &"dog", 1, 5.0], [&"farm_c", Vector3(2, 0, 8), &"dog", 1, 5.0],
 	[&"green", Vector3(-6, 0, 12), &"dog", 2, 6.0], [&"harbour", Vector3(8, 0, 4), &"dog", 1, 7.0], [&"camp", Vector3(4, 0, 9), &"dog", 1, 3.5],
+	[&"farm_a", Vector3(3.2, 0, -19.0), &"cow", 1, 0.0], [&"farm_c", Vector3(3.2, 0, -19.0), &"cow", 1, 0.0],   # in the barn, to be milked
 ]
 const NAMES := {&"cow": "the cow", &"horse": "the horse", &"dog": "the dog"}
 const THANKS := {&"cow": "It leans on him with its whole weight", &"horse": "Warm breath on his neck. It smells of hay", &"dog": "It decides that he belongs to it now"}
 
 var land: Countryside
 var herd: Array[Animal] = []
+var his: Animal                   ## his own horse isn't in the herd (Outdoors)
 var killed := Callable()          ## (Animal, who) -> tells the story
 var _tick := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -30,7 +32,7 @@ func _ready() -> void:
 		var v: Venues = LandPlaces.named_place(h[0])
 		if v == null:   # the village has no middle of its own: its green
 			v = LandPlaces.all().filter(func(p: Venues) -> bool: return p.kind == h[0])[0]
-		_homes.append([v.at(h[1]), h[2], h[3], h[4]])
+		_homes.append([v.at(h[1]), h[2], h[3], h[4], v.yaw(90.0)])
 
 func _physics_process(delta: float) -> void:
 	for k: int in _away.keys():
@@ -52,13 +54,15 @@ func _physics_process(delta: float) -> void:
 	for i in _homes.size():
 		var h: Array = _homes[i]
 		if (h[0] as Vector3).distance_to(here) < 140.0 and float(_away.get(i, 0.0)) <= 0.0:
-			var there := herd.filter(func(a: Animal) -> bool: return a.get_meta(&"home", -1) == i).size()
+			var there := herd.filter(func(a: Animal) -> bool: return a.get_meta(&"home", -1) == i).size() + (1 if is_instance_valid(his) and his.get_meta(&"home", -1) == i else 0)
 			while there < int(h[2]) and herd.size() < MAX:
 				var r: float = h[3]
 				var a := add(h[1], h[0] + Vector3(_rng.randf_range(-r, r), 0, _rng.randf_range(-r, r)), r)
 				a.home = h[0]
-				a.penned = r > 10.0
+				a.penned = r > 0.0 and h[1] != &"dog"
 				a.set_meta(&"home", i)
+				if r <= 0.0:
+					a.rotation.y = h[4]
 				there += 1
 	if herd.size() < MAX and _rng.randf() < 0.5:
 		_wild(here)
@@ -127,6 +131,8 @@ func offers() -> Array:
 			continue
 		var side := p - a.global_position
 		side.y = 0.0
+		if a.roam <= 0.0 or a.kind == &"horse" and side.dot(-a.global_basis.z) < 0.9:   # it is milked; beside a horse he gets on
+			continue
 		side = side.normalized() if side.length() > 0.05 else a.global_basis.x
 		var reach := lerpf(float(a.spec.wide), float(a.spec.long), absf(side.dot(a.global_basis.z))) + 0.45
 		var at := a.global_position + side * reach

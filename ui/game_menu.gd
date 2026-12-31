@@ -7,7 +7,7 @@ const TITLE := "ELEVEN BEATS"
 const UNDER := "a story about a door that somebody left open"
 const GOLD := Color(1.0, 0.82, 0.45)
 const KEYS := [["W A S D", "walk"], ["Shift", "run"], ["N", "walk slowly, or jog again"], ["Mouse", "look"], ["C", "jump, climb"], ["Space", "dodge"], ["Z", "crouch"],
-	["E", "talk, begin, pick up"], ["F", "get in or out of any car"], ["I", "do something you feel like: dance, work out, wave"], ["O", "greet somebody (Shift + O: be rude)"], ["P", "phone: call somebody"], ["M", "journal: story, jobs, money"], ["K", "map; click sets a marker"], ["L", "people you know"],
+	["E", "talk, begin, pick up"], ["F", "get in or out of any car"], ["I", "do something you feel like: dance, work out, wave"], ["O", "greet somebody (Shift + O: be rude)"], ["P", "phone: call somebody"], ["M", "journal: story, jobs, money"], ["K", "map; click sets a marker"], ["6", "whistle for your horse"], ["On a horse", "Shift gallop, Space jump, F get off"], ["L", "people you know"],
 	["Left click", "fast attack"], ["Shift + left click", "strong attack"], ["Middle click", "block"], ["1 to 5, wheel", "weapons"],
 	["Tab (tap)", "lock on to an enemy; flick the mouse for the next"], ["Q", "cast a power (hold Tab to choose)"], ["Right click", "aim; with telekinesis: keep it held to hold him up, click to throw"], ["H", "fly (C up, Z down, Shift fast)"], ["Caps Lock", "Rift Eye: right click picks, left swaps"], ["V", "blink"],
 	["Y", "Focus, when the bar is full"], ["U", "one punch, when rage is full"], ["Backspace", "skip talk"], ["Esc", "this menu"]]

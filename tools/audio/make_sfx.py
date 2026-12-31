@@ -459,6 +459,41 @@ def main():
         y = roll / np.max(np.abs(roll))
         save(nm, y * np.minimum((sec - tt) / 1.0, 1), gain=0.9)
 
+    country()
+
+
+def country():
+    """The countryside: hooves, a whistle, oars, an axe, a camera, milk in a bucket."""
+    for i in range(3):
+        y = thud(0.16, 190 + 25 * i, 70, 1500 + 300 * i)
+        save("hoof" + ("" if i == 0 else f"_{i + 1}"), y, gain=0.8)
+    # two fingers in the mouth: up, a break, and down again
+    tt = t(1.0)
+    f = np.interp(tt, [0, 0.16, 0.34, 0.40, 0.58, 0.95], [1500, 2350, 2300, 1700, 2500, 1500])
+    y = np.sin(2 * np.pi * np.cumsum(f) / SR + 0.25 * np.sin(2 * np.pi * 38 * tt))
+    y = y * np.clip(tt / 0.03, 0, 1) * (1 - 0.92 * bell(len(tt), 0.385, 0.03)) * np.clip((0.97 - tt) / 0.12, 0, 1)
+    save("whistle", y + 0.06 * highpass(rng.standard_normal(len(tt)), 2000) * np.abs(y), gain=0.6)
+    for i in range(2):   # a blade that goes in, and drops from it
+        tt = t(0.75)
+        w = band(rng.standard_normal(len(tt)), 260, 1900 + 500 * i) * np.clip(tt / 0.05, 0, 1) * np.exp(-tt / 0.17)
+        for _ in range(9):
+            a = rng.uniform(0.15, 0.6)
+            d = np.maximum(tt - a, 0)
+            w += 0.12 * (tt >= a) * np.sin(2 * np.pi * (rng.uniform(700, 1500) + 2600 * d) * d) * np.exp(-d / 0.022)
+        save("splash" + ("" if i == 0 else "_2"), w, gain=0.7)
+    y = ring(0.35, [(320, 1.0), (510, 0.8), (870, 0.5), (1450, 0.25)], 0.05) + 1.2 * thud(0.35, 260, 110, 3800)
+    save("chop", y, gain=0.9)
+    tt = t(0.22)   # shutter: two clicks
+    y = highpass(rng.standard_normal(len(tt)), 1800) * (np.exp(-tt / 0.006) + 0.8 * (tt > 0.09) * np.exp(-np.maximum(tt - 0.09, 0) / 0.01))
+    save("shutter", y, gain=0.6)
+    tt = t(0.42)
+    y = band(rng.standard_normal(len(tt)), 900, 3600) * bell(len(tt), 0.14, 0.09)
+    save("milk", y, gain=0.45)
+    tt = t(0.9)   # a horse blows through its nose
+    y = band(rng.standard_normal(len(tt)), 180, 1500) * np.clip(tt / 0.05, 0, 1) * np.exp(-tt / 0.28) * (0.55 + 0.45 * np.sin(2 * np.pi * 23 * tt))
+    save("snort", y, gain=0.7)
+
 
 if __name__ == "__main__":
-    main()
+    import sys
+    country() if sys.argv[1:] == ["country"] else main()

@@ -19,7 +19,12 @@ extends Node
 ##   fuel    fills up the car that stands at the pump
 ##   ride, cinema, hotel
 ##   fish    catch (sea, lake): E casts, and strikes when the float goes under
+##   and what is done out in the country, each an Activity of its own (OWN; story/outdoors)
 
+const OWN := {&"horse": preload("res://story/outdoors/riding.gd"), &"boat": preload("res://story/outdoors/boating.gd"), &"chop": preload("res://story/outdoors/chopping.gd"),
+	&"milk": preload("res://story/outdoors/milking.gd"), &"hay": preload("res://story/outdoors/haying.gd"), &"roast": preload("res://story/outdoors/roasting.gd"),
+	&"sleep_out": preload("res://story/outdoors/sleeping_out.gd"), &"skip": preload("res://story/outdoors/skipping.gd"), &"photo": preload("res://story/outdoors/snapshot.gd"),
+	&"tin": preload("res://story/outdoors/tin_opening.gd")}
 const DANCES := ["dancing_neutral", "dancing_cool", "dancing_silly", "avatar/Hip Hop Dancing"]
 const BLUE := Color(0.6, 0.95, 0.85)
 const SEEN := 17.0                ## m: from here his eye falls on what can be done
@@ -58,6 +63,7 @@ const POSTERS := [
 	"'Lost: a cat. He answers to Professor. Please look up.'",
 	"'Boxing at the open gym. Fists only. Ask for Tibor.'",
 ]
+const THROWN := 18.0             ## damage that puts him out of the saddle or the boat
 const WALKS := 1.5                ## s without a key before a step ends it
 
 var more: Array[Callable] = []    ## others who have something to offer (the animals): -> entries
@@ -90,10 +96,16 @@ var _high := 0.0                  ## how far it swings
 var _worked := 0
 var _work_day := 0
 var _told := {}                   ## what he has heard of KNOCKS and POSTERS
+var activity: Activity            ## what he does, when it is one of OWN
+var outdoors: Outdoors
 var _mine := false                ## the club's music is on because of me
 
 func active() -> bool:
 	return not now.is_empty()
+
+## On a horse or in a boat: he does something, but the game goes on round him.
+func roaming() -> bool:
+	return activity != null and activity.roams()
 
 func _ready() -> void:
 	story.stage.starting.connect(quit)
@@ -102,7 +114,9 @@ func _ready() -> void:
 			var n := _next
 			_next = {}
 			begin.call_deferred(n))
-	story.player.health.damaged.connect(func(_e: DamageEvent, _d: float) -> void: quit())
+	story.player.health.damaged.connect(func(_e: DamageEvent, d: float) -> void:
+		if not roaming() or d >= THROWN:
+			quit())
 
 func _exit_tree() -> void:
 	if active():
@@ -163,6 +177,10 @@ func ideas() -> void:
 		for o: Dictionary in g[1]:
 			o.act = _pick.bind(o.what.merged({pos = here, yaw = yaw, here = true}))
 		opts.append({text = g[0], when = "", fx = "", lines = [{kind = &"choice", options = g[1]}]})
+	if outdoors != null and not story.profile.country.get("album", {}).is_empty():
+		opts.append({text = "(look at the animal pictures)", when = "", fx = "", lines = [], act = func() -> void: story.stage.ended.connect(func() -> void: outdoors.album.toggle.call_deferred(), CONNECT_ONE_SHOT)})
+	if outdoors != null:
+		opts.append({text = "(get out of the city)", when = "", fx = "", lines = [{kind = &"choice", options = outdoors.ways()}]})
 	opts.append({text = "(nothing, go on)", when = "", fx = "", lines = []})
 	story.stage.play([{kind = &"tell", text = THINK, when = ""}, {kind = &"choice", options = opts}], {})
 
@@ -178,6 +196,9 @@ func begin(e: Dictionary) -> void:
 	if active() or story.stage.playing or story.stage.flying() or story.player.health.dead:
 		return
 	match e.do:
+		&"board":
+			story.romance.ui.note(e.say)
+			return
 		&"order": return _order(e)
 		&"ride": return _bus(e)
 		&"cinema": return _night_out(e, 12, "( fade )\n  ( light night )\n  -- It was about a door. He didn't like how it ended, and he stayed for the music.", Story.TOLD[5])
@@ -234,6 +255,11 @@ func _arrive() -> void:
 	_anim.hold(now.get("hold", &""))
 	if now.has("turn"):   # he turns back to the street to read
 		story.player.rotation.y += now.turn
+	if OWN.has(now.do):
+		activity = OWN[now.do].new()
+		activity.setup(self, now)
+		activity.start()
+		return
 	match now.do:
 		&"reps":
 			_set_reps()
@@ -276,10 +302,13 @@ func leave() -> void:
 		return
 	if phase == &"do" and now.do == &"path":
 		return
+	if activity != null and not activity.leave():
+		return
 	if phase == &"do" and (now.has("seat") or now.do == &"swing"):
 		phase = &"leave"
 		_let_go()
 		_clear()
+		_end_activity()
 		_reach.rest()
 		_walk = WalkTo.from_seat(story.player, _anim, [now.get("out", now.pos)], now.yaw)
 		return
@@ -296,6 +325,7 @@ func quit() -> void:
 		p.global_position = now.path[-1]
 	_let_go()
 	_clear()
+	_end_activity()
 	if now.has("seat") or now.do == &"swing" or phase == &"walk":   # thrown off the chair: beside it, not in it
 		p.global_position = Footing.near(p, p.global_position)
 	now = {}
@@ -310,6 +340,12 @@ func quit() -> void:
 		story.music.special = ""
 		_mine = false
 	story.save()
+
+func _end_activity() -> void:
+	var a := activity
+	activity = null
+	if a != null:
+		a.over()
 
 func _let_go() -> void:
 	if _swing != null and is_instance_valid(_swing):
@@ -340,17 +376,24 @@ func _process(delta: float) -> void:
 	var stick := InputContexts.move_vector().length()
 	_released = _released or stick < 0.2
 	if InputContexts.is_active(InputContexts.Context.PASTIME):
-		if _released and stick > 0.5 or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("dodge"):
+		if activity != null and not activity.steps_away():
+			pass
+		elif _released and stick > 0.5 or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("dodge"):
 			leave()
 			return
 		if _t > 0.3 and Input.is_action_just_pressed("interact"):
 			hit()
 	_t += delta
-	call("_do_" + String(now.do), delta)
+	if activity != null:
+		activity.frame(delta)
+	else:
+		call("_do_" + String(now.do), delta)
 	if active() and phase == &"do":
 		_people(delta)
 
 func _physics_process(delta: float) -> void:
+	if activity != null:
+		activity.tick(delta)
 	if _walk == null or not active():
 		return
 	if _walk.step(delta):
@@ -362,6 +405,8 @@ func _physics_process(delta: float) -> void:
 
 func _hint() -> String:
 	var enough := "      W A S D   enough"
+	if activity != null:
+		return activity.hint()
 	match now.do:
 		&"reps": return ("E   once more      %d %s%s" % [count, now.unit, "" if count == 1 else "s"] if count > 0 else "E   " + String(now.unit)) + enough
 		&"flow": return ("E   hit harder" if now.get("hit", false) else "E   another step") + enough
@@ -376,6 +421,9 @@ func _hint() -> String:
 ## E while he is at it.
 func hit() -> void:
 	if phase != &"do":
+		return
+	if activity != null:
+		activity.press()
 		return
 	match now.do:
 		&"reps", &"eat":
@@ -602,7 +650,23 @@ func _heal(by: float) -> void:
 func _tell(id: StringName) -> void:
 	if not story.profile.has("said_" + id) and not Voice.speaking():
 		story.profile.flags["said_" + id] = true
-		story.narrate(RESULTS[id])
+		story.narrate(RESULTS[id] if RESULTS.has(id) else Outdoors.SAID[id])
+
+func tell(id: StringName) -> void:
+	_tell(id)
+
+## Paid work: so often a day there is something for it. Counts this one.
+func may_earn() -> bool:
+	if _work_day == story.profile.day and _worked >= SHIFTS:
+		return false
+	_worked = _worked + 1 if _work_day == story.profile.day else 1
+	_work_day = story.profile.day
+	return true
+
+## He lands in the water.
+func splash() -> void:
+	if outdoors != null and outdoors.country != null:
+		outdoors.country._on_dived(6.0)
 
 ## People who pass by stop and look, clap, or join in.
 func _people(delta: float) -> void:
@@ -906,7 +970,7 @@ func _night_out(e: Dictionary, price: int, what: String, no: String) -> void:
 
 ## What the narrator says here, for the recordings.
 static func spoken() -> Array:
-	var out: Array = [THINK, BUS, "It was about a door. He didn't like how it ended, and he stayed for the music.", "Clean sheets, and a chocolate on the pillow. He slept nine hours."] + RESULTS.values() + KNOCKS + POSTERS
+	var out: Array = [THINK, BUS, "It was about a door. He didn't like how it ended, and he stayed for the music.", "Clean sheets, and a chocolate on the pillow. He slept nine hours."] + RESULTS.values() + KNOCKS + POSTERS + Outdoors.spoken()
 	for m: Dictionary in PastimePlaces.menus().values():
 		out.append(m.told)
 	return out

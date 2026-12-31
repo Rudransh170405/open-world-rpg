@@ -250,7 +250,7 @@ func _draw_lock(c: CharacterPawn, font: Font) -> void:
 		return
 	var l := controller.lock
 	if not l.on():
-		if c.fight != null and c.fight._target_near and not c.health.dead:
+		if c.fight != null and c.fight._target_near and not c.health.dead and not InputContexts.is_active(InputContexts.Context.PASTIME):
 			var t := "Tab  lock on"
 			var at := Vector2(_canvas.size.x * 0.5 - 45, _canvas.size.y * 0.78)
 			_canvas.draw_string_outline(font, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 6, Color(0, 0, 0, 0.7))
